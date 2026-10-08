@@ -1,0 +1,7 @@
+[01:14:21] ACM GADGET UP at t=27s
+[01:14:35] HANDOFF SEEN on the USB console:
+sunstone: found rootfs on /dev/mmcblk0p26
+sunstone: handing off — switch_root /newroot /sbin/init
+[01:15:33] handoff seen but 'df' did not show mmcblk0p24 (console may still be contended)
+[01:15:33] capture: docs/lab/acm-handoff-20260911-011427.txt
+[01:15:33] DONE rc=4

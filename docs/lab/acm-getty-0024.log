@@ -1,0 +1,9 @@
+=== acm-getty-0024 2026-09-08T00:02:24Z ===
+waiting for 0525:a4a7 (7.2.3 g_serial), not current twrpacm 18d1:4ee2
+GADGET t=63s [Bus 003 Device 092: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+crw-rw---- 1 root uucp 166, 0 Sep  7 20:03 /dev/ttyACM0
+crw-rw---- 1 root uucp 166, 0 Sep  7 20:03 /dev/ttyACM0
+stty: /dev/ttyACM0: Permission denied
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+PermissionError: [Errno 13] Permission denied: '/dev/ttyACM0'

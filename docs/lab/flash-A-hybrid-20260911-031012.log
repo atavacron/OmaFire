@@ -1,0 +1,45 @@
+[03:10:12] === flash-A-hybrid start ===
+[03:10:12] image: 16777216 bytes  sha256=418f608615b81d5d
+[03:10:26] t=15s waiting (usb: 1 match)
+[03:10:41] t=30s waiting (usb: 1 match)
+[03:10:57] t=45s waiting (usb: 1 match)
+[03:11:12] t=60s waiting (usb: 1 match)
+[03:11:27] t=75s waiting (usb: 1 match)
+[03:11:42] t=90s waiting (usb: 1 match)
+[03:11:57] t=105s waiting (usb: 1 match)
+[03:12:12] t=120s waiting (usb: 1 match)
+[03:12:27] t=135s waiting (usb: 1 match)
+[03:12:42] t=150s waiting (usb: 0 match)
+[03:12:57] t=165s waiting (usb: 1 match)
+[03:13:08] FASTBOOT at t=176s :: SUNSTONE-SERIAL	 fastboot 
+[03:13:10] fastboot getvar product: product: sunstone
+[03:13:10] ==> flashing p22-gpu-fixed.img to vendor_boot partition
+Sending 'vendor_boot' (16384 KB)                   OKAY [  0.406s]
+Writing 'vendor_boot'                              OKAY [  0.114s]
+Finished. Total time: 0.539s
+[03:13:11] flash rc=0
+[03:13:11] ==> fastboot reboot (booting A-hybrid; init now waits up to 45s for eMMC p24)
+Rebooting                                          OKAY [  0.002s]
+Finished. Total time: 0.052s
+[03:13:37] ACM GADGET UP at t=27s
+[03:13:51] HANDOFF SEEN on the USB console:
+sunstone: found rootfs on /dev/mmcblk0p26
+sunstone: handing off — switch_root /newroot /sbin/init
+[03:14:14]   …still waiting for the rootfs console (~20s of 300s)
+[03:14:54]   …still waiting for the rootfs console (~40s of 300s)
+[03:15:34]   …still waiting for the rootfs console (~60s of 300s)
+[03:16:14]   …still waiting for the rootfs console (~80s of 300s)
+[03:16:40]   …still waiting for the rootfs console (~100s of 300s)
+[03:17:20]   …still waiting for the rootfs console (~120s of 300s)
+[03:18:00]   …still waiting for the rootfs console (~140s of 300s)
+[03:18:27]   …still waiting for the rootfs console (~160s of 300s)
+[03:19:07]   …still waiting for the rootfs console (~180s of 300s)
+[03:19:33]   …still waiting for the rootfs console (~200s of 300s)
+[03:20:13]   …still waiting for the rootfs console (~220s of 300s)
+[03:20:53]   …still waiting for the rootfs console (~240s of 300s)
+[03:21:33]   …still waiting for the rootfs console (~260s of 300s)
+[03:22:13]   …still waiting for the rootfs console (~280s of 300s)
+[03:22:53]   …still waiting for the rootfs console (~300s of 300s)
+[03:23:13] handoff seen but the rootfs console never answered within 300s (no mmcblk0p26/p24 in df)
+[03:23:13] capture: docs/lab/acm-handoff-20260911-031343.txt
+[03:23:13] DONE rc=4

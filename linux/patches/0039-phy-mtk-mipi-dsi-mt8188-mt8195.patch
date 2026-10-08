@@ -1,0 +1,34 @@
+diff --git a/drivers/phy/mediatek/phy-mtk-mipi-dsi.c b/drivers/phy/mediatek/phy-mtk-mipi-dsi.c
+--- a/drivers/phy/mediatek/phy-mtk-mipi-dsi.c
++++ b/drivers/phy/mediatek/phy-mtk-mipi-dsi.c
+@@ -183,6 +183,30 @@
+ 	{ .compatible = "mediatek,mt2701-mipi-tx", .data = &mt2701_mipitx_data },
+ 	{ .compatible = "mediatek,mt8173-mipi-tx", .data = &mt8173_mipitx_data },
+ 	{ .compatible = "mediatek,mt8183-mipi-tx", .data = &mt8183_mipitx_data },
++	/*
++	 * sunstone (Fire Max 11): the vendor_boot DTB declares the DSI D-PHY as
++	 * "mediatek,mt8188-mipi-tx", with "mediatek,mt8195-mipi-tx" as its second
++	 * compatible, and neither string was in this table. With
++	 * CONFIG_PHY_MTK_MIPI_DSI=y the driver registers, but nothing matches
++	 * 11c80000.mipi_dphy0, so no PHY provider exists, and mtk_dsi_probe() then
++	 * stops at
++	 *
++	 *   platform 1c008000.disp_dsi0: deferred probe pending:
++	 *   mtk-dsi: Failed to get MIPI-DPHY
++	 *
++	 * (devm_phy_get(dev, "dphy")). That is the second link in the same chain
++	 * as the DSI "hs" clock: the probe is abandoned after the deferred-probe
++	 * timeout, cannot be revived from userspace, so no card1-DSI-1 and the
++	 * panel is backlit and dark. Verified unbound on the tablet:
++	 *   /sys/devices/platform/11c80000.mipi_dphy0/driver -> (none)
++	 *
++	 * MT8188 and MT8195 use the same generation-2 DSI D-PHY as MT8183, which
++	 * is the only gen2 data this driver carries (alongside gen1 for mt8173).
++	 * This mirrors the mt8188-sdio -> mt8183_compat aliasing that mtk-sd.c
++	 * already needs on this board for the WiFi SDIO host.
++	 */
++	{ .compatible = "mediatek,mt8188-mipi-tx", .data = &mt8183_mipitx_data },
++	{ .compatible = "mediatek,mt8195-mipi-tx", .data = &mt8183_mipitx_data },
+ 	{ /* sentinel */ }
+ };
+ MODULE_DEVICE_TABLE(of, mtk_mipi_tx_match);

@@ -1,0 +1,153 @@
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.c b/drivers/gpu/drm/panfrost/panfrost_device.c
+--- a/drivers/gpu/drm/panfrost/panfrost_device.c
++++ b/drivers/gpu/drm/panfrost/panfrost_device.c
+@@ -5,6 +5,7 @@
+ #include <linux/clk.h>
+ #include <linux/ctype.h>
+ #include <linux/of.h>
++#include <linux/slab.h>
+ #include <linux/reset.h>
+ #include <linux/platform_device.h>
+ #include <linux/pm_domain.h>
+@@ -206,19 +207,13 @@
+ 		if (pfdev->pm_domain_links[i])
+ 			device_link_del(pfdev->pm_domain_links[i]);
+ 
+-		if (pfdev->comp->pm_from_gpufreq) {
+-			pm_runtime_disable(pfdev->pm_domain_devs[i]);
+-			pm_genpd_remove_device(pfdev->pm_domain_devs[i]);
+-			platform_device_unregister(to_platform_device(pfdev->pm_domain_devs[i]));
+-		} else {
+-			dev_pm_domain_detach(pfdev->pm_domain_devs[i], true);
+-		}
++		dev_pm_domain_detach(pfdev->pm_domain_devs[i], true);
+ 		pfdev->pm_domain_devs[i] = NULL;
+ 		pfdev->pm_domain_links[i] = NULL;
+ 	}
+ }
+ 
+-static int panfrost_pm_domain_init_gpufreq(struct panfrost_device *pfdev)
++static int __maybe_unused panfrost_pm_domain_init_gpufreq(struct panfrost_device *pfdev)
+ {
+ 	struct device_node *np;
+ 	int i, num, err;
+@@ -310,13 +305,105 @@
+ 	return err;
+ }
+ 
++static int sunstone_dup_of_prop(struct device_node *from, struct device_node *to,
++				const char *name)
++{
++	const struct property *src;
++	struct property *dst;
++	int err;
++
++	if (of_find_property(to, name, NULL))
++		return 0;
++	src = of_find_property(from, name, NULL);
++	if (!src)
++		return -ENOENT;
++	dst = kzalloc(sizeof(*dst), GFP_KERNEL);
++	if (!dst)
++		return -ENOMEM;
++	dst->name = kstrdup(name, GFP_KERNEL);
++	dst->value = kmemdup(src->value, src->length, GFP_KERNEL);
++	dst->length = src->length;
++	if (!dst->name || !dst->value) {
++		kfree(dst->name);
++		kfree(dst->value);
++		kfree(dst);
++		return -ENOMEM;
++	}
++	err = of_add_property(to, dst);
++	if (err) {
++		kfree(dst->name);
++		kfree(dst->value);
++		kfree(dst);
++	}
++	return err;
++}
++
++static int sunstone_add_pd_names(struct device_node *np)
++{
++	static const char names[] = "core0\0core1\0core2";
++	struct property *dst;
++	int err;
++
++	if (of_find_property(np, "power-domain-names", NULL))
++		return 0;
++	dst = kzalloc(sizeof(*dst), GFP_KERNEL);
++	if (!dst)
++		return -ENOMEM;
++	dst->name = kstrdup("power-domain-names", GFP_KERNEL);
++	dst->value = kmemdup(names, sizeof(names), GFP_KERNEL);
++	dst->length = sizeof(names);
++	if (!dst->name || !dst->value) {
++		kfree(dst->name);
++		kfree(dst->value);
++		kfree(dst);
++		return -ENOMEM;
++	}
++	err = of_add_property(np, dst);
++	if (err) {
++		kfree(dst->name);
++		kfree(dst->value);
++		kfree(dst);
++	}
++	return err;
++}
++
++static int panfrost_pm_domain_copy_gpufreq(struct panfrost_device *pfdev)
++{
++	struct device_node *mali = pfdev->base.dev->of_node;
++	struct device_node *gpu;
++	int n, err;
++
++	n = of_count_phandle_with_args(mali, "power-domains",
++				       "#power-domain-cells");
++	if (n >= 1)
++		return 0;
++	gpu = of_find_compatible_node(NULL, NULL, "mediatek,gpufreq");
++	if (!gpu)
++		return -ENODEV;
++	err = sunstone_dup_of_prop(gpu, mali, "power-domains");
++	if (err) {
++		of_node_put(gpu);
++		return err;
++	}
++	err = sunstone_add_pd_names(mali);
++	of_node_put(gpu);
++	if (err)
++		return err;
++	dev_info(pfdev->base.dev,
++		 "sunstone: copied gpufreq power-domains onto mali (stock attach)\n");
++	return 0;
++}
++
+ static int panfrost_pm_domain_init(struct panfrost_device *pfdev)
+ {
+ 	int err;
+ 	int i, num_domains;
+ 
+-	if (pfdev->comp->pm_from_gpufreq)
+-		return panfrost_pm_domain_init_gpufreq(pfdev);
++	if (pfdev->comp->pm_from_gpufreq) {
++		err = panfrost_pm_domain_copy_gpufreq(pfdev);
++		if (err)
++			return err;
++	}
+ 
+ 	num_domains = of_count_phandle_with_args(pfdev->base.dev->of_node,
+ 						 "power-domains",
+diff --git a/drivers/gpu/drm/panfrost/panfrost_drv.c b/drivers/gpu/drm/panfrost/panfrost_drv.c
+--- a/drivers/gpu/drm/panfrost/panfrost_drv.c
++++ b/drivers/gpu/drm/panfrost/panfrost_drv.c
+@@ -1143,7 +1143,7 @@
+ 	.num_supplies = 0,
+ 	.supply_names = NULL,
+ 	.num_pm_domains = 3,
+-	.pm_domain_names = NULL,
++	.pm_domain_names = mediatek_pm_domains,
+ 	.clk_from_mfgcfg = true,
+ 	.pm_from_gpufreq = true,
+ 	.gpu_quirks = BIT(GPU_QUIRK_FORCE_AARCH64_PGTABLE),

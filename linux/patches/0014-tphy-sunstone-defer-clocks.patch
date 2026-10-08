@@ -1,0 +1,21 @@
+diff --git a/drivers/phy/mediatek/phy-mtk-tphy.c b/drivers/phy/mediatek/phy-mtk-tphy.c
+--- a/drivers/phy/mediatek/phy-mtk-tphy.c
++++ b/drivers/phy/mediatek/phy-mtk-tphy.c
+@@ -1659,11 +1659,13 @@
+ 		retval = devm_clk_bulk_get_optional(subdev, TPHY_CLKS_CNT, clks);
+ 		if (retval) {
+ 			/*
+-			 * Amazon sunstone vendor_boot uses topckgen index
+-			 * 0xD6 (214) for SSUSB PHY P2 ref; mainline
+-			 * CLK_TOP_NR_CLK is 205. Probe must not fail:
+-			 * LK already left the PHY clocks on.
++			 * -EPROBE_DEFER: topckgen not up yet. Swallowing this
++			 * bound tphy without clocks (SUNSTONE-KMSG 14.45s) so
++			 * 0007's 214→202 remap never ran. Analog stays skipped
++			 * (0009). Other errors: LK already left PHY clocks on.
+ 			 */
++			if (retval == -EPROBE_DEFER)
++				return retval;
+ 			dev_warn(subdev,
+ 				 "PHY clocks unavailable (%d); using bootloader state\n",
+ 				 retval);

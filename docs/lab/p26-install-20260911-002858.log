@@ -1,0 +1,32 @@
+[00:28:58] === p26-install-rootfs start ===
+[00:28:59] tarball: 4929513304 bytes  sha256=d46d08005da8ea4c
+[00:28:59] busybox: 1980720 bytes
+[00:28:59] TWRP ADB at t=1s
+[00:28:59] id: uid=0(root) gid=0(root) groups=0(root),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0
+[00:29:00] p26 size: 57560813568 (expect 57560813568)
+[00:29:00] current p26 superblock magic:  53 ef
+[00:29:00] ==> pushing busybox -> /tmp/busybox
+linux/dl/busybox: 1 file pushed, 0 skipped. 359.1 MB/s (1980720 bytes in 0.005s)
+[00:29:00] busybox runs on device: BusyBox v1.38.0 (Debian 1:1.38.0-3+b1) multi-call binary.
+[00:29:00] ==> p26 already mounted at /data (TWRP direct mount) — reusing, no format
+[00:29:00]     (pass FORMAT=1 to reformat; not needed, the filesystem is already full size)
+[00:29:00] p26 superblock magic: '53ef' (expect 53ef)
+[00:29:00] mount in use: /dev/block/mmcblk0p26 /data ext2 rw,seclabel,nosuid,nodev,noatime,noauto_da_alloc,inlinecrypt 0 0
+[00:29:00] p26 filesystem total: 55329448 KiB (52 GiB)
+[00:29:00] ==> pushing tarball -> /data/rootfs-p26.tar.gz
+linux/dl/rootfs-p26.tar.gz: 1 file pushed, 0 skipped. 32.8 MB/s (4929513304 bytes in 143.183s)
+[00:31:23] ==> extracting (busybox tar restores uid/gid + modes as root)
+[00:35:05] tar rc=0
+[00:35:05] ==> verifying
+[00:35:11] marker: sunstone rootfs — Arch Linux ARM aarch64 + Omarchy, hosted on /dev/mmcblk0p26
+[00:35:11] ls /: bin boot dev etc home lib lost+found mnt opt proc recovery root run sbin srv sys tmp usr var 
+[00:35:13] count: 181494 entries
+[00:35:13] init: lrwxrwxrwx 1 root root 22 2009-12-31 20:17 /data/sbin/init -> ../lib/systemd/systemd
+__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+[00:35:13] setuid sanity: -rwsr-xr-x 1 root root  67664 2025-12-31 20:24 /data/usr/bin/pkexec -rwsr-xr-x 1 root root 335056 2026-06-17 06:35 /data/usr/bin/sudo 
+[00:35:13] du: 10G	/data
+[00:35:13] handoff target verified: /sbin/init -> systemd present and executable
+[00:35:13] ==> unmounting
+[00:35:14] final: 0 references to /data (expect 0)
+[00:35:14] DONE rc=0 — now flash p20 with linux/boot-A-hybrid.img and reboot

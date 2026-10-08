@@ -1,0 +1,176 @@
+diff --git i/drivers/gpu/drm/mediatek/mtk_disp_aal.c w/drivers/gpu/drm/mediatek/mtk_disp_aal.c
+index abc9e5525..4b4aa3979 100644
+--- i/drivers/gpu/drm/mediatek/mtk_disp_aal.c
++++ w/drivers/gpu/drm/mediatek/mtk_disp_aal.c
+@@ -212,6 +212,7 @@ static const struct mtk_disp_aal_data mt8173_aal_driver_data = {
+ static const struct of_device_id mtk_disp_aal_driver_dt_match[] = {
+ 	{ .compatible = "mediatek,mt8173-disp-aal", .data = &mt8173_aal_driver_data },
+ 	{ .compatible = "mediatek,mt8183-disp-aal" },
++	{ .compatible = "mediatek,mt8188-disp-aal" },
+ 	{ /* sentinel */ }
+ };
+ MODULE_DEVICE_TABLE(of, mtk_disp_aal_driver_dt_match);
+diff --git i/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c w/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c
+index 6d7bf4afa..c300bb51a 100644
+--- i/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c
++++ w/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c
+@@ -182,6 +182,8 @@ static const struct of_device_id mtk_disp_ccorr_driver_dt_match[] = {
+ 	  .data = &mt8183_ccorr_driver_data},
+ 	{ .compatible = "mediatek,mt8192-disp-ccorr",
+ 	  .data = &mt8192_ccorr_driver_data},
++	{ .compatible = "mediatek,mt8188-disp-ccorr",
++	  .data = &mt8192_ccorr_driver_data},
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, mtk_disp_ccorr_driver_dt_match);
+diff --git i/drivers/gpu/drm/mediatek/mtk_disp_color.c w/drivers/gpu/drm/mediatek/mtk_disp_color.c
+index 39c7de4cd..cc0a2ae0f 100644
+--- i/drivers/gpu/drm/mediatek/mtk_disp_color.c
++++ w/drivers/gpu/drm/mediatek/mtk_disp_color.c
+@@ -151,6 +151,8 @@ static const struct of_device_id mtk_disp_color_driver_dt_match[] = {
+ 	  .data = &mt8167_color_driver_data},
+ 	{ .compatible = "mediatek,mt8173-disp-color",
+ 	  .data = &mt8173_color_driver_data},
++	{ .compatible = "mediatek,mt8188-disp-color",
++	  .data = &mt8173_color_driver_data},
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, mtk_disp_color_driver_dt_match);
+diff --git i/drivers/gpu/drm/mediatek/mtk_disp_gamma.c w/drivers/gpu/drm/mediatek/mtk_disp_gamma.c
+index 8afd15006..c49c7700c 100644
+--- i/drivers/gpu/drm/mediatek/mtk_disp_gamma.c
++++ w/drivers/gpu/drm/mediatek/mtk_disp_gamma.c
+@@ -321,6 +321,8 @@ static const struct of_device_id mtk_disp_gamma_driver_dt_match[] = {
+ 	  .data = &mt8183_gamma_driver_data},
+ 	{ .compatible = "mediatek,mt8195-disp-gamma",
+ 	  .data = &mt8195_gamma_driver_data},
++	{ .compatible = "mediatek,mt8188-disp-gamma",
++	  .data = &mt8195_gamma_driver_data},
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, mtk_disp_gamma_driver_dt_match);
+diff --git i/drivers/gpu/drm/mediatek/mtk_disp_merge.c w/drivers/gpu/drm/mediatek/mtk_disp_merge.c
+index b174dda09..98475c794 100644
+--- i/drivers/gpu/drm/mediatek/mtk_disp_merge.c
++++ w/drivers/gpu/drm/mediatek/mtk_disp_merge.c
+@@ -361,6 +361,7 @@ static void mtk_disp_merge_remove(struct platform_device *pdev)
+ 
+ static const struct of_device_id mtk_disp_merge_driver_dt_match[] = {
+ 	{ .compatible = "mediatek,mt8195-disp-merge", },
++	{ .compatible = "mediatek,mt8188-disp-merge", },
+ 	{},
+ };
+ 
+diff --git i/drivers/gpu/drm/mediatek/mtk_disp_ovl.c w/drivers/gpu/drm/mediatek/mtk_disp_ovl.c
+index 97a899e4b..9ee823db6 100644
+--- i/drivers/gpu/drm/mediatek/mtk_disp_ovl.c
++++ w/drivers/gpu/drm/mediatek/mtk_disp_ovl.c
+@@ -766,6 +766,8 @@ static const struct of_device_id mtk_disp_ovl_driver_dt_match[] = {
+ 	  .data = &mt8192_ovl_2l_driver_data},
+ 	{ .compatible = "mediatek,mt8195-disp-ovl",
+ 	  .data = &mt8195_ovl_driver_data},
++	{ .compatible = "mediatek,mt8188-disp-ovl",
++	  .data = &mt8195_ovl_driver_data},
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, mtk_disp_ovl_driver_dt_match);
+diff --git i/drivers/gpu/drm/mediatek/mtk_disp_ovl_adaptor.c w/drivers/gpu/drm/mediatek/mtk_disp_ovl_adaptor.c
+index 6a259872b..3e6700b06 100644
+--- i/drivers/gpu/drm/mediatek/mtk_disp_ovl_adaptor.c
++++ w/drivers/gpu/drm/mediatek/mtk_disp_ovl_adaptor.c
+@@ -488,6 +488,7 @@ static const struct of_device_id mtk_ovl_adaptor_comp_dt_ids[] = {
+ 	{ .compatible = "mediatek,mt8188-disp-padding", .data = (void *)OVL_ADAPTOR_TYPE_PADDING },
+ 	{ .compatible = "mediatek,mt8195-disp-ethdr", .data = (void *)OVL_ADAPTOR_TYPE_ETHDR },
+ 	{ .compatible = "mediatek,mt8195-disp-merge", .data = (void *)OVL_ADAPTOR_TYPE_MERGE },
++	{ .compatible = "mediatek,mt8188-disp-merge", .data = (void *)OVL_ADAPTOR_TYPE_MERGE },
+ 	{ .compatible = "mediatek,mt8195-vdo1-rdma", .data = (void *)OVL_ADAPTOR_TYPE_MDP_RDMA },
+ 	{ /* sentinel */ }
+ };
+diff --git i/drivers/gpu/drm/mediatek/mtk_disp_rdma.c w/drivers/gpu/drm/mediatek/mtk_disp_rdma.c
+index c9d41d75e..ce7e8073a 100644
+--- i/drivers/gpu/drm/mediatek/mtk_disp_rdma.c
++++ w/drivers/gpu/drm/mediatek/mtk_disp_rdma.c
+@@ -409,6 +409,8 @@ static const struct of_device_id mtk_disp_rdma_driver_dt_match[] = {
+ 	  .data = &mt8183_rdma_driver_data},
+ 	{ .compatible = "mediatek,mt8195-disp-rdma",
+ 	  .data = &mt8195_rdma_driver_data},
++	{ .compatible = "mediatek,mt8188-disp-rdma",
++	  .data = &mt8195_rdma_driver_data},
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, mtk_disp_rdma_driver_dt_match);
+diff --git i/drivers/gpu/drm/mediatek/mtk_drm_drv.c w/drivers/gpu/drm/mediatek/mtk_drm_drv.c
+index c86a3f54f..302ad9a5e 100644
+--- i/drivers/gpu/drm/mediatek/mtk_drm_drv.c
++++ w/drivers/gpu/drm/mediatek/mtk_drm_drv.c
+@@ -708,6 +708,8 @@ static const struct of_device_id mtk_ddp_comp_dt_ids[] = {
+ 	  .data = (void *)MTK_DISP_AAL},
+ 	{ .compatible = "mediatek,mt8183-disp-aal",
+ 	  .data = (void *)MTK_DISP_AAL},
++	{ .compatible = "mediatek,mt8188-disp-aal",
++	  .data = (void *)MTK_DISP_AAL},
+ 	{ .compatible = "mediatek,mt8192-disp-aal",
+ 	  .data = (void *)MTK_DISP_AAL},
+ 	{ .compatible = "mediatek,mt8167-disp-ccorr",
+@@ -716,16 +718,22 @@ static const struct of_device_id mtk_ddp_comp_dt_ids[] = {
+ 	  .data = (void *)MTK_DISP_CCORR },
+ 	{ .compatible = "mediatek,mt8192-disp-ccorr",
+ 	  .data = (void *)MTK_DISP_CCORR },
++	{ .compatible = "mediatek,mt8188-disp-ccorr",
++	  .data = (void *)MTK_DISP_CCORR },
+ 	{ .compatible = "mediatek,mt2701-disp-color",
+ 	  .data = (void *)MTK_DISP_COLOR },
+ 	{ .compatible = "mediatek,mt8167-disp-color",
+ 	  .data = (void *)MTK_DISP_COLOR },
+ 	{ .compatible = "mediatek,mt8173-disp-color",
+ 	  .data = (void *)MTK_DISP_COLOR },
++	{ .compatible = "mediatek,mt8188-disp-color",
++	  .data = (void *)MTK_DISP_COLOR },
+ 	{ .compatible = "mediatek,mt8167-disp-dither",
+ 	  .data = (void *)MTK_DISP_DITHER },
+ 	{ .compatible = "mediatek,mt8183-disp-dither",
+ 	  .data = (void *)MTK_DISP_DITHER },
++	{ .compatible = "mediatek,mt8188-disp-dither",
++	  .data = (void *)MTK_DISP_DITHER },
+ 	{ .compatible = "mediatek,mt8195-disp-dsc",
+ 	  .data = (void *)MTK_DISP_DSC },
+ 	{ .compatible = "mediatek,mt8167-disp-gamma",
+@@ -736,8 +744,12 @@ static const struct of_device_id mtk_ddp_comp_dt_ids[] = {
+ 	  .data = (void *)MTK_DISP_GAMMA, },
+ 	{ .compatible = "mediatek,mt8195-disp-gamma",
+ 	  .data = (void *)MTK_DISP_GAMMA, },
++	{ .compatible = "mediatek,mt8188-disp-gamma",
++	  .data = (void *)MTK_DISP_GAMMA, },
+ 	{ .compatible = "mediatek,mt8195-disp-merge",
+ 	  .data = (void *)MTK_DISP_MERGE },
++	{ .compatible = "mediatek,mt8188-disp-merge",
++	  .data = (void *)MTK_DISP_MERGE },
+ 	{ .compatible = "mediatek,mt2701-disp-mutex",
+ 	  .data = (void *)MTK_DISP_MUTEX },
+ 	{ .compatible = "mediatek,mt2712-disp-mutex",
+@@ -772,12 +784,16 @@ static const struct of_device_id mtk_ddp_comp_dt_ids[] = {
+ 	  .data = (void *)MTK_DISP_OVL },
+ 	{ .compatible = "mediatek,mt8195-disp-ovl",
+ 	  .data = (void *)MTK_DISP_OVL },
++	{ .compatible = "mediatek,mt8188-disp-ovl",
++	  .data = (void *)MTK_DISP_OVL },
+ 	{ .compatible = "mediatek,mt8183-disp-ovl-2l",
+ 	  .data = (void *)MTK_DISP_OVL_2L },
+ 	{ .compatible = "mediatek,mt8192-disp-ovl-2l",
+ 	  .data = (void *)MTK_DISP_OVL_2L },
+ 	{ .compatible = "mediatek,mt8192-disp-postmask",
+ 	  .data = (void *)MTK_DISP_POSTMASK },
++	{ .compatible = "mediatek,mt8188-disp-postmask",
++	  .data = (void *)MTK_DISP_POSTMASK },
+ 	{ .compatible = "mediatek,mt2701-disp-pwm",
+ 	  .data = (void *)MTK_DISP_BLS },
+ 	{ .compatible = "mediatek,mt8167-disp-pwm",
+@@ -794,6 +810,8 @@ static const struct of_device_id mtk_ddp_comp_dt_ids[] = {
+ 	  .data = (void *)MTK_DISP_RDMA },
+ 	{ .compatible = "mediatek,mt8195-disp-rdma",
+ 	  .data = (void *)MTK_DISP_RDMA },
++	{ .compatible = "mediatek,mt8188-disp-rdma",
++	  .data = (void *)MTK_DISP_RDMA },
+ 	{ .compatible = "mediatek,mt8173-disp-ufoe",
+ 	  .data = (void *)MTK_DISP_UFOE },
+ 	{ .compatible = "mediatek,mt8173-disp-wdma",

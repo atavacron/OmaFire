@@ -1,0 +1,33 @@
+Sep 06 21:08:48 oldhost kernel: usb 3-7: USB disconnect, device number 36
+Sep 06 21:08:51 oldhost kernel: usb 3-7: new high-speed USB device number 37 using xhci_hcd
+Sep 06 21:08:52 oldhost kernel: usb 3-7: New USB device found, idVendor=0e8d, idProduct=2000, bcdDevice= 1.00
+Sep 06 21:08:52 oldhost kernel: usb 3-7: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+Sep 06 21:08:52 oldhost kernel: usb 3-7: Product: MT65xx Preloader
+Sep 06 21:08:52 oldhost kernel: usb 3-7: Manufacturer: MediaTek
+Sep 06 21:08:54 oldhost kernel: usb 3-7: USB disconnect, device number 37
+Sep 06 21:08:57 oldhost kernel: usb 3-7: new high-speed USB device number 38 using xhci_hcd
+Sep 06 21:08:57 oldhost kernel: usb 3-7: New USB device found, idVendor=1949, idProduct=06b0, bcdDevice= 1.00
+Sep 06 21:08:57 oldhost kernel: usb 3-7: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Sep 06 21:08:57 oldhost kernel: usb 3-7: Product: Android
+Sep 06 21:08:57 oldhost kernel: usb 3-7: Manufacturer: Amazon
+Sep 06 21:08:57 oldhost kernel: usb 3-7: SerialNumber: SUNSTONE-SERIAL
+Sep 06 21:08:59 oldhost kernel: usb 3-7: USB disconnect, device number 38
+Sep 06 21:09:02 oldhost kernel: usb 3-7: new high-speed USB device number 39 using xhci_hcd
+Sep 06 21:09:02 oldhost kernel: usb 3-7: New USB device found, idVendor=0e8d, idProduct=2000, bcdDevice= 1.00
+Sep 06 21:09:02 oldhost kernel: usb 3-7: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+Sep 06 21:09:02 oldhost kernel: usb 3-7: Product: MT65xx Preloader
+Sep 06 21:09:02 oldhost kernel: usb 3-7: Manufacturer: MediaTek
+Sep 06 21:09:05 oldhost kernel: usb 3-7: USB disconnect, device number 39
+Sep 06 21:09:14 oldhost kernel: usb 3-7: new high-speed USB device number 40 using xhci_hcd
+Sep 06 21:09:14 oldhost kernel: usb 3-7: New USB device found, idVendor=1949, idProduct=06b8, bcdDevice= 4.04
+Sep 06 21:09:14 oldhost kernel: usb 3-7: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+Sep 06 21:09:14 oldhost kernel: usb 3-7: Product: KFSNWI
+Sep 06 21:09:14 oldhost kernel: usb 3-7: Manufacturer: Amazon
+Sep 06 21:09:14 oldhost kernel: usb 3-7: SerialNumber: SUNSTONE-SERIAL
+Sep 06 21:09:15 oldhost kernel: usb 3-7: USB disconnect, device number 40
+Sep 06 21:09:19 oldhost kernel: usb 3-7: new high-speed USB device number 41 using xhci_hcd
+Sep 06 21:09:19 oldhost kernel: usb 3-7: New USB device found, idVendor=0e8d, idProduct=2000, bcdDevice= 1.00
+Sep 06 21:09:19 oldhost kernel: usb 3-7: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+Sep 06 21:09:19 oldhost kernel: usb 3-7: Product: MT65xx Preloader
+Sep 06 21:09:19 oldhost kernel: usb 3-7: Manufacturer: MediaTek
+Sep 06 21:09:22 oldhost kernel: usb 3-7: USB disconnect, device number 41

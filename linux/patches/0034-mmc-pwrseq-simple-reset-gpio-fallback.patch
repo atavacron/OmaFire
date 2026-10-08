@@ -1,0 +1,28 @@
+diff --git a/drivers/mmc/core/pwrseq_simple.c b/drivers/mmc/core/pwrseq_simple.c
+--- a/drivers/mmc/core/pwrseq_simple.c
++++ b/drivers/mmc/core/pwrseq_simple.c
+@@ -137,9 +137,22 @@
+ 	ngpio = of_count_phandle_with_args(dev->of_node, "reset-gpios", "#gpio-cells");
+ 	if (ngpio == 1) {
+ 		pwrseq->reset_ctrl = devm_reset_control_get_optional_shared(dev, NULL);
++		/* sunstone (Fire Max 11): the wifi-pwrseq node has exactly one
++		 * reset-gpios (pin 71 of pinctrl@10005000) and no "resets"
++		 * phandle. __fwnode_reset_control_get() is then called with
++		 * con_id == NULL, so index stays -EINVAL and the "resets" lookup
++		 * returns -EINVAL - which that function propagates on its
++		 * `if (ret == -EINVAL)` path without consulting `optional`. The
++		 * "optional" contract is therefore broken and the probe dies with
++		 * -EINVAL before reaching the GPIO fallback below, which is the
++		 * very fallback this file documents for platforms "without
++		 * support for RESET at all". Observed as:
++		 *   platform wifi-pwrseq: deferred probe pending:
++		 *   pwrseq_simple: reset control not ready
++		 * Treat any failure as "this board has no reset provider" so the
++		 * GPIO path runs, instead of deferring forever. */
+ 		if (IS_ERR(pwrseq->reset_ctrl))
+-			return dev_err_probe(dev, PTR_ERR(pwrseq->reset_ctrl),
+-					     "reset control not ready\n");
++			pwrseq->reset_ctrl = NULL;
+ 	}
+ 
+ 	/*

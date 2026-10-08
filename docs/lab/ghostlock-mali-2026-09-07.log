@@ -1,0 +1,84 @@
+=== ghostlock mali 2026-09-07T18:02:49Z ===
+no flash. Fire OS boot slot. temp root then ls GPU nodes.
+e9016d8cb97af3cf86ed3a0cdf0a4d9e0f007559e2734d8dbc051060eb87fc39  tools/GhostLock-5.10/build/sunstone/bin/preload
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-3 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:14
+
+Attempt 1 of 8
+tools/GhostLock-5.10/build/sunstone/bin/preload: 1 file pushed, 0 skipped. 251.8 MB/s (5535920 bytes in 0.021s)
+ROOTED
+[32m[+] [0mPreload starting pid=2969
+[33m[*] [0mTarget: matched Fire OS 8.3.3.5 (RS8335.2972N / 0027716721796)
+[32m[+] [0mGroom tunables: drain=268 mm_partials=5 core=0 mm_order=3 mm_sz=0x3c0
+[32m[+] [0mStartup context pid=2969 uid=2000 euid=2000 gid=2000 egid=2000 attr=u:r:shell:s0 enforce=1
+[32m[+] [0mStartup limits pid=2969 NoNewPrivs=0 Seccomp=0 Seccomp_filters=0
+[32m[+] [0mP0 profile pid=2969 phys_offset=0000000040000000 kernel_phys_load=0000000040080000 delta=0000000000080000 slide_logger=ffffff8002900928 bootid_data=ffffff8002b619c8 init_task=ffffff800290b440 root_tg=ffffff8002c87d80 sysctl_bootid=<id>
+[33m[*] [0mSlide leak: strategy=HW_CPU_CYCLES samples=1045 ktext_ptrs=2335
+[33m[*] [0mSlide leak: kmin=ffffffd507a6573c kmax=ffffffd50c291310 span=72MB
+[33m[*] [0mSlide leak: densest_bucket=ffffffd50a800000 hits=1137  first_bucket=ffffffd50a800000 (>113)
+[33m[*] [0mSlide leak: chosen text_start(+0x0)=ffffffd50a800000
+[33m[*] [0mSlide leak: low[ 0]=ffffffd50a890168
+[33m[*] [0mSlide leak: low[ 1]=ffffffd50a892100
+[33m[*] [0mSlide leak: low[ 2]=ffffffd50a8928d8
+[33m[*] [0mSlide leak: low[ 3]=ffffffd50a9339e4
+[33m[*] [0mSlide leak: low[ 4]=ffffffd50a933a38
+[33m[*] [0mSlide leak: low[ 5]=ffffffd50a933a40
+[33m[*] [0mSlide leak: low[ 6]=ffffffd50a933a54
+[33m[*] [0mSlide leak: low[ 7]=ffffffd50a974e54
+[33m[*] [0mSlide leak: low[ 8]=ffffffd50a99b8cc
+[33m[*] [0mSlide leak: low[ 9]=ffffffd50a99b8fc
+[33m[*] [0mSlide leak: low[10]=ffffffd50a99b908
+[33m[*] [0mSlide leak: low[11]=ffffffd50a99b968
+[32m[+] [0mKASLR base=ffffffd50a880000 slide=00000014fa880000
+[33m[*] [0mRoot chain: fork settle done iters=49 stable=4 delta=8
+[33m[*] [0mStage started pid=5419
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[33m[*] [0mStage started pid=5504
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[32m[+] [0mRoot chain: ionroot task 0xffffff8070869280 at depth 0
+[33m[*] [0mStage started pid=5516
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[33m[*] [0mStage started pid=5527
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[33m[*] [0mStage started pid=5542
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[33m[*] [0mStage started pid=5551
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[33m[*] [0mStage started pid=5563
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[33m[*] [0mOTA: pm disable com.amazon.device.software.ota ok
+[33m[*] [0mStage started pid=5573
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[33m[*] [0mOTA: pm disable com.amazon.kindle.otter.oobe.forced.ota ok
+[33m[*] [0mSu mount: overlay on /system/xbin failed errno=22, trying tmpfs
+[31m[-] [0mSu mount: tmpfs on /system/xbin, existing contents hidden until reboot
+[32m[+] [0mEmbedded su wrote 1670008 bytes to /system/xbin/su
+[32m[+] [0mEmbedded su wrote 1670008 bytes to /data/local/tmp/su
+[33m[*] [0mLocal su client install ok=1 path=/data/local/tmp/su
+[32m[+] [0mEmbedded su daemon ready pid=5671 socket=/data/local/tmp/temp_su.sock
+[32m[+] [0mSu daemon ready pid=5671, type su for a root shell
+ghostlock-exit:0

@@ -1,0 +1,20 @@
+(bootloader) Available oem commands:
+(bootloader)   oem prechg
+(bootloader)   oem dump-boot-args
+(bootloader)   oem relock
+(bootloader)   oem flags
+(bootloader)   oem ultraflash_en
+(bootloader)   oem ultraflash:
+(bootloader)   oem get_socid
+(bootloader)   oem off-mode-charge
+(bootloader)   oem printk-ratelimit
+(bootloader)   oem kaeru-version
+(bootloader)   oem dmesg
+(bootloader)   oem shutdown
+(bootloader)   oem poweroff
+(bootloader)   oem partitions
+(bootloader)   oem idme
+(bootloader)   oem mem
+(bootloader)   oem help
+OKAY [  0.043s]
+Finished. Total time: 0.043s

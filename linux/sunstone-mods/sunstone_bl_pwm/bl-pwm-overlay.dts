@@ -1,0 +1,16 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target-path = "/disp_pwm0@1100e000";
+		__overlay__ {
+			/* add the name mainline pwm-mtk-disp actually knows; the vendor
+			 * node declares only mt8188/mt8195, neither of which is in the
+			 * driver's table. mt8183_pwm_data is the same register layout.
+			 */
+			compatible = "mediatek,mt8188-disp-pwm", "mediatek,mt8195-disp-pwm",
+				     "mediatek,mt8183-disp-pwm";
+		};
+	};
+};

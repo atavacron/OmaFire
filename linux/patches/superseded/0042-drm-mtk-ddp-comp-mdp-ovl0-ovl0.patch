@@ -1,0 +1,41 @@
+diff --git a/drivers/gpu/drm/mediatek/mtk_drm_drv.c b/drivers/gpu/drm/mediatek/mtk_drm_drv.c
+--- a/drivers/gpu/drm/mediatek/mtk_drm_drv.c
++++ b/drivers/gpu/drm/mediatek/mtk_drm_drv.c
+@@ -766,6 +766,37 @@
+ 	  .data = (void *)MTK_DISP_OVL },
+ 	{ .compatible = "mediatek,mt8173-disp-ovl",
+ 	  .data = (void *)MTK_DISP_OVL },
++	/*
++	 * sunstone (Fire Max 11): this is the table that gives a display block its
++	 * *component identity*, and it is a different table from the component
++	 * driver's own of_match_table. mtk_drm_of_get_ddp_comp_type() classifies each
++	 * sibling of the DRM node through it, and a node whose compatible is absent
++	 * is skipped outright, so comp_node[] is never filled for it.
++	 *
++	 * The vendor_boot DTB calls the display OVL "mediatek,mdp_ovl0"
++	 * (mdp_ovl0@14009000), which is not listed here, so
++	 * DDP_COMPONENT_OVL0 - enum value 36 - stayed NULL and the DSI's DDP path
++	 * check in mtk_crtc_probe() bailed:
++	 *
++	 *   Not creating crtc 0 because component 36 is disabled or missing
++	 *   mediatek-drm.3.auto: Need at least one OVL device
++	 *   mediatek-drm.3.auto: adev bind failed: -19
++	 *   drm: *ERROR* failed to add dsi_host component: -19
++	 *
++	 * No CRTC means mtk_crtc_dma_dev_get() returns NULL at mtk_drm_drv.c:560,
++	 * mtk_drm_probe() returns -ENODEV, no cardN is registered, and the panel
++	 * module reports "mipi_dsi_attach failed: -19 ... no card this attempt".
++	 * Note the OVL *driver* binding is not sufficient on its own: patch 0040
++	 * made mediatek-disp-ovl bind 14009000.mdp_ovl0, and it now shows up bound
++	 * in sysfs, yet the failure was unchanged until this entry existed.
++	 *
++	 * With the entry present, mtk_ddp_comp_get_id() resolves the type to
++	 * DDP_COMPONENT_OVL0 on its own: mtk_ddp_comp_stem[MTK_DISP_OVL] is "ovl",
++	 * and the node carries no "ovl" alias, so the id falls through to the first
++	 * MTK_DISP_OVL entry in mtk_ddp_matches, which is [DDP_COMPONENT_OVL0].
++	 */
++	{ .compatible = "mediatek,mdp_ovl0",
++	  .data = (void *)MTK_DISP_OVL },
+ 	{ .compatible = "mediatek,mt8183-disp-ovl",
+ 	  .data = (void *)MTK_DISP_OVL },
+ 	{ .compatible = "mediatek,mt8192-disp-ovl",

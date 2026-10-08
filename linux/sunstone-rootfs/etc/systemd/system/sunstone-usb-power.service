@@ -1,0 +1,16 @@
+[Unit]
+Description=Sunstone USB input current limit (RT9467 charger)
+# Runs on the vendor DT and on our own DT: the script finds the charger bus by its
+# controller (11e00000.i2c).
+# The RT9467's registers are volatile, so this runs on every boot. It writes only the
+# input limit (reg 0x03), never the charge current. A no-op (SKIP, exit 0) when the bus
+# is not enabled in the running DT.
+After=multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/sunstone-usb-power.sh
+
+[Install]
+WantedBy=multi-user.target

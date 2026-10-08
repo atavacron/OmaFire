@@ -1,0 +1,27 @@
+diff --git a/drivers/phy/mediatek/phy-mtk-tphy.c b/drivers/phy/mediatek/phy-mtk-tphy.c
+--- a/drivers/phy/mediatek/phy-mtk-tphy.c
++++ b/drivers/phy/mediatek/phy-mtk-tphy.c
+@@ -1372,17 +1372,14 @@
+ 	if (ret)
+ 		return ret;
+ 
+-	/* sunstone: tphy clocks only; analog init overwrote LK USB2 (§31). */
+-	if (instance->type == PHY_TYPE_USB2 || instance->type == 0) {
+-		/*
+-		 * Not analog init. If FORCE_SUSPENDM/UART stuck, MAC D+
+-		 * pullup never reaches the wire (SUNSTONE-KMSG §139–§141).
+-		 */
+-		if (instance->type == PHY_TYPE_USB2 && instance->u2_banks.com)
+-			mtk_phy_clear_bits(instance->u2_banks.com + U3P_U2PHYDTM0,
+-					   P2C_FORCE_UART_EN | P2C_FORCE_SUSPENDM);
++	/* sunstone: USB2 analog init (operator un-skip). Type 0 still clocks-only. */
++	if (instance->type == PHY_TYPE_USB2) {
++		u2_phy_instance_init(tphy, instance);
++		dev_info(tphy->dev, "sunstone: USB2 analog init\n");
+ 		return 0;
+ 	}
++	if (instance->type == 0)
++		return 0;
+ 
+ 	phy_efuse_set(instance);
+ 

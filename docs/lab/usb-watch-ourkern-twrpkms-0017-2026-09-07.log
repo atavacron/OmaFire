@@ -1,0 +1,174 @@
+=== ourkern-twrpkms isolation 2026-09-07T20:27:01Z ===
+c27ea4b7b6d6f07cee3978cd6240e6078e0813ba950d8ac6712dab7caffab6f4  linux/boot-ourkern-twrpkms.img
+WATCH USB: 18d1:d001 or 0525:/1d6b:0104 = stayed. 1949:06b8 at ~57s = bounce.
+WATCH GLASS: color blocks = SETCRTC. Tiny RECOVERY mode = LK only. Amazon logo = not recovery.
+RESTORE: twrpacm (not official TWRP).
+fb-wait t=1s ids=
+fb-wait t=2s ids=
+fb-wait t=3s ids=
+fb-wait t=4s ids=
+fb-wait t=5s ids=Bus 003 Device 126: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=6s ids=Bus 003 Device 126: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=7s ids=Bus 003 Device 126: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=8s ids=
+fb-wait t=9s ids=
+fb-wait t=10s ids=
+fb-wait t=11s ids=Bus 003 Device 127: ID 1949:06b0 Lab126, Inc. Android
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=
+wait fos t=18s st=device
+Fire OS fallback OK
+==> reboot recovery 2026-09-07T20:27:30Z
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 008: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=5s [Bus 003 Device 008: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=6s [Bus 003 Device 008: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+t=21s []
+t=22s []
+t=23s []
+t=24s []
+t=25s []
+t=26s []
+t=27s []
+t=28s []
+t=29s []
+t=30s []
+t=31s []
+t=32s []
+t=33s []
+t=34s []
+t=35s []
+t=36s []
+t=37s []
+t=38s []
+t=39s []
+t=40s []
+t=41s []
+t=42s []
+t=43s []
+t=44s []
+t=45s []
+t=46s []
+t=47s []
+t=48s []
+t=49s []
+t=50s []
+t=51s []
+t=52s []
+t=53s []
+t=54s []
+t=55s []
+t=56s []
+t=57s []
+t=58s []
+t=59s []
+t=60s []
+t=61s []
+t=62s []
+t=63s []
+t=64s []
+t=65s []
+t=66s []
+t=67s []
+t=68s []
+t=69s []
+t=70s []
+t=71s []
+t=72s []
+t=73s []
+t=74s []
+t=75s []
+t=76s []
+t=77s []
+t=78s []
+t=79s []
+t=80s []
+t=81s []
+t=82s []
+t=83s []
+t=84s []
+t=85s []
+t=86s []
+t=87s []
+t=88s []
+t=89s []
+t=90s []
+==> restore twrpacm bounce=0 d001=0 gadget=0 kaeru=0
+fb-restore-wait t=1s ids=
+fb-restore-wait t=2s ids=
+fb-restore-wait t=3s ids=
+fb-restore-wait t=4s ids=
+fb-restore-wait t=5s ids=
+fb-restore-wait t=6s ids=
+fb-restore-wait t=7s ids=
+fb-restore-wait t=8s ids=
+fb-restore-wait t=9s ids=
+fb-restore-wait t=10s ids=
+fb-restore-wait t=11s ids=
+fb-restore-wait t=12s ids=
+fb-restore-wait t=13s ids=
+fb-restore-wait t=14s ids=
+fb-restore-wait t=15s ids=
+fb-restore-wait t=16s ids=
+fb-restore-wait t=17s ids=
+fb-restore-wait t=18s ids=
+fb-restore-wait t=19s ids=
+fb-restore-wait t=20s ids=Bus 003 Device 009: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-restore-wait t=21s ids=Bus 003 Device 009: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-restore-wait t=22s ids=Bus 003 Device 009: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-restore-wait t=23s ids=
+fb-restore-wait t=24s ids=
+fb-restore-wait t=25s ids=
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=device
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-3 product:sunstone model:KFSNWI device:sunstone transport_id:49
+
+DONE bounce=0 d001=0 gadget=0

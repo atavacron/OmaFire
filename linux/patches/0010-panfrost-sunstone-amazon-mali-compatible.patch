@@ -1,0 +1,17 @@
+diff --git a/drivers/gpu/drm/panfrost/panfrost_drv.c b/drivers/gpu/drm/panfrost/panfrost_drv.c
+--- a/drivers/gpu/drm/panfrost/panfrost_drv.c
++++ b/drivers/gpu/drm/panfrost/panfrost_drv.c
+@@ -1174,6 +1174,13 @@
+ 	{ .compatible = "mediatek,mt8183-mali", .data = &mediatek_mt8183_data },
+ 	{ .compatible = "mediatek,mt8183b-mali", .data = &mediatek_mt8183_b_data },
+ 	{ .compatible = "mediatek,mt8186-mali", .data = &mediatek_mt8186_data },
++	/*
++	 * Amazon sunstone vendor_boot DTB: mali@13000000 compatible
++	 * "mediatek,mali", "arm,mali-valhall". Recovery isolation uses that
++	 * FDT, not our board DTS.
++	 */
++	{ .compatible = "mediatek,mali", .data = &mediatek_mt8188_data },
++	{ .compatible = "arm,mali-valhall", .data = &mediatek_mt8188_data },
+ 	{ .compatible = "mediatek,mt8188-mali", .data = &mediatek_mt8188_data },
+ 	{ .compatible = "mediatek,mt8192-mali", .data = &mediatek_mt8192_data },
+ 	{ .compatible = "mediatek,mt8370-mali", .data = &mediatek_mt8370_data },

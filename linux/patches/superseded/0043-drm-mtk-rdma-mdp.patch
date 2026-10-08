@@ -1,0 +1,55 @@
+diff --git a/drivers/gpu/drm/mediatek/mtk_drm_drv.c b/drivers/gpu/drm/mediatek/mtk_drm_drv.c
+--- a/drivers/gpu/drm/mediatek/mtk_drm_drv.c
++++ b/drivers/gpu/drm/mediatek/mtk_drm_drv.c
+@@ -797,6 +797,27 @@
+ 	 */
+ 	{ .compatible = "mediatek,mdp_ovl0",
+ 	  .data = (void *)MTK_DISP_OVL },
++	/*
++	 * sunstone (Fire Max 11): next link in the same chain. With OVL0 registered,
++	 * mtk_crtc_probe() advanced to the following component in the DSI's DDP path:
++	 *
++	 *   Not creating crtc 0 because component 53 is disabled or missing
++	 *
++	 * 53 is DDP_COMPONENT_RDMA0. This classifier table had no MTK_DISP_RDMA entry
++	 * at all, and the DTB's node is mdp_rdma0@14001000 with the generic compatible
++	 * "mediatek,mdp" (the only node in the tree with that string, so the mapping is
++	 * unambiguous). Without the entry the node is skipped by
++	 * mtk_drm_of_get_ddp_comp_type(), comp_node[RDMA0] stays NULL, no CRTC is
++	 * created, and mtk_drm again fails with "Need at least one OVL device" /
++	 * "adev bind failed: -19" and the panel logs "mipi_dsi_attach failed: -19".
++	 *
++	 * As with the OVL, mtk_ddp_comp_get_id() then resolves the id by itself: the
++	 * stem for MTK_DISP_RDMA is "rdma" (mtk_ddp_comp.c:443), the node carries no
++	 * "rdma" alias, so the id falls through to the first MTK_DISP_RDMA entry in
++	 * mtk_ddp_matches, which is [DDP_COMPONENT_RDMA0].
++	 */
++	{ .compatible = "mediatek,mdp",
++	  .data = (void *)MTK_DISP_RDMA },
+ 	{ .compatible = "mediatek,mt8183-disp-ovl",
+ 	  .data = (void *)MTK_DISP_OVL },
+ 	{ .compatible = "mediatek,mt8192-disp-ovl",
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_rdma.c b/drivers/gpu/drm/mediatek/mtk_disp_rdma.c
+--- a/drivers/gpu/drm/mediatek/mtk_disp_rdma.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_rdma.c
+@@ -409,6 +409,20 @@
+ 	  .data = &mt8183_rdma_driver_data},
+ 	{ .compatible = "mediatek,mt8195-disp-rdma",
+ 	  .data = &mt8195_rdma_driver_data},
++	/*
++	 * sunstone (Fire Max 11): the DTB names this block "mediatek,mdp"
++	 * (mdp_rdma0@14001000), which no entry matched, so the RDMA component never
++	 * bound. That is the second half of the same failure as the mdp_ovl0 entry in
++	 * mtk_drm_drv.c: the classifier gives the node a component identity, but the
++	 * component's own driver still has to bind or mtk_crtc_probe() fails the
++	 * `if (!comp->dev)` check with "Component ... not initialized".
++	 *
++	 * mt8183 is the closest sibling and the choice is low risk: every rdma data
++	 * table here shares the same formats and differs only in fifo_size
++	 * (mt2701 4K, mt8173 8K, mt8183 5K, mt8195 1920).
++	 */
++	{ .compatible = "mediatek,mdp",
++	  .data = &mt8183_rdma_driver_data},
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, mtk_disp_rdma_driver_dt_match);

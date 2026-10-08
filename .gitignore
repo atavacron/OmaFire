@@ -1,0 +1,83 @@
+# Fire Max 11 (sunstone) port. Track sources, DTS, scripts, docs and logs; keep binary
+# artifacts (device dumps, boot images, kernels, rootfs, third-party binaries) out. Large
+# artifacts are identified by sha256 in the docs and checkpoints instead.
+
+# ---- Device dumps and backups (tens of GB) ----
+backup/
+*.raw
+*.raw.sha256
+# Undo kit: keep only the description and the hashes.
+docs/lab/undo-kit/*
+!docs/lab/undo-kit/README.md
+!docs/lab/undo-kit/SHA256SUMS
+docs/lab/undo-kit-work/
+docs/archive/*/undo-kit/
+docs/archive/*/build/
+work-super/
+
+# ---- Boot images, kernels, ramdisks, archives ----
+*.img
+*.img.gz
+*.img.*
+*.dtbpad
+*.hdr
+Image
+Image.gz
+Image-*.gz
+*.cpio
+*.cpio.gz
+*.tar
+*.tar.*
+*.zst
+*.zst.list
+*.zst.list.err
+*.zip
+*.exe
+*.b64
+*.pdf
+
+# ---- Kernel and module build outputs ----
+*.o
+*.ko
+*.ko.*
+*.a
+*.mod
+*.mod.c
+.*.cmd
+.*.d
+Module.symvers
+modules.order
+.module-common.o
+.tmp_versions/
+
+# ---- Compiled device trees (sources and the kernel-view .dts are kept) ----
+*.dtb
+*.dtbo
+docs/lab/dtb/live/
+# Firmware and test blobs pushed to the device.
+docs/lab/work/*.bin
+
+# ---- Large trees that live elsewhere or are regenerated ----
+linux/upstream/
+linux/build/
+linux/rootfs/
+linux/dl/
+linux/initramfs/
+docs/lab/firmware/
+docs/lab/sunstone-extract/firmware/
+docs/lab/sunstone-extract/unpacked/
+docs/lab/sunstone-extract/modules-lcm/
+
+# ---- Nested git repositories and third-party binaries ----
+tools/omarchy-arm/
+tools/libufdt/
+tools/amonet-sunstone/
+tools/amonet-dist/
+tools/GhostLock-5.10/
+tools/ufdt-build/
+tools/platform-tools/
+
+# ---- Tool caches ----
+.codegraph/
+__pycache__/
+*.pyc

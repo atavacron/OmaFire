@@ -1,0 +1,54 @@
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.c b/drivers/gpu/drm/panfrost/panfrost_device.c
+--- a/drivers/gpu/drm/panfrost/panfrost_device.c
++++ b/drivers/gpu/drm/panfrost/panfrost_device.c
+@@ -364,7 +364,7 @@
+ 
+ static int sunstone_add_pd_names(struct device_node *np)
+ {
+-	static const char names[] = "core0\0core1\0core2";
++	static const char names[] = "core0\0core1";
+ 	struct property *dst;
+ 	int err;
+ 
+@@ -409,12 +409,29 @@
+ 		of_node_put(gpu);
+ 		return err;
+ 	}
++	/*
++	 * Fire OS gpuinfo: "Mali-G57 2 cores r0p0 0x9093". gpufreq still
++	 * lists MFG2/3/4; MFG4 get_sync timed out (-110) (§169).
++	 */
++	{
++		struct property *p = of_find_property(mali, "power-domains", NULL);
++		const int keep_bytes = 2 * 2 * (int)sizeof(__be32);
++
++		if (!p || p->length < keep_bytes) {
++			of_node_put(gpu);
++			return -EINVAL;
++		}
++		if (p->length > keep_bytes)
++			p->length = keep_bytes;
++	}
+ 	err = sunstone_add_pd_names(mali);
+ 	of_node_put(gpu);
+ 	if (err)
+ 		return err;
+ 	dev_info(pfdev->base.dev,
+ 		 "sunstone: copied gpufreq power-domains onto mali (stock attach)\n");
++	dev_info(pfdev->base.dev,
++		 "sunstone: 2-core SKU, skip MFG4 (gpufreq listed 3)\n");
+ 	return 0;
+ }
+ 
+diff --git a/drivers/gpu/drm/panfrost/panfrost_drv.c b/drivers/gpu/drm/panfrost/panfrost_drv.c
+--- a/drivers/gpu/drm/panfrost/panfrost_drv.c
++++ b/drivers/gpu/drm/panfrost/panfrost_drv.c
+@@ -1142,7 +1142,7 @@
+ static const struct panfrost_compatible amazon_sunstone_mali_data = {
+ 	.num_supplies = 0,
+ 	.supply_names = NULL,
+-	.num_pm_domains = 3,
++	.num_pm_domains = 2,
+ 	.pm_domain_names = mediatek_pm_domains,
+ 	.clk_from_mfgcfg = true,
+ 	.pm_from_gpufreq = true,

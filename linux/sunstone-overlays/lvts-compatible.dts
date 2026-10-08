@@ -1,0 +1,57 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * sunstone — let MAINLINE drivers bind to the VENDOR device tree (runtime overlay).
+ *
+ * Why this exists: this tablet boots the OEM device tree, not ours. The live tree reports
+ * model "MT8188JV/A" and names the LVTS block `/lvts@1100b000` with the vendor compatible
+ * `mediatek,mt8188-lvts`; our own DTB (linux/build/arch/arm64/boot/dts/mediatek/
+ * mt8188-amazon-sunstone.dtb, model "Amazon Fire Max 11 (sunstone)") declares it as
+ * `thermal-sensor@1100b000` with the mainline name `mediatek,mt8188-lvts-ap`. The bootloader
+ * supplies the DT (none of our boot images carry one; cmdline shows androidboot.dtb_idx=0,
+ * androidboot.dtbo_idx=3), so the mainline-compatible node we build never reaches the kernel
+ * and lvts_thermal.ko loads without binding: modalias `of:NlvtsT(null)Cmediatek,mt8188-lvts`
+ * matches nothing in lvts_of_match[].
+ *
+ * Nothing else about the vendor node is a problem for the mainline driver, checked in source:
+ *   - `devm_clk_get_enabled(dev, NULL)` takes the clock unnamed  -> `clock-names = "lvts_clk"` is fine;
+ *   - the calibration reader walks `nvmem-cell-names` itself (`of_property_for_each_string`) and
+ *     concatenates whatever cells the node lists -> the vendor's single `e_data1` cell is fine;
+ *   - `devm_platform_get_and_ioremap_resource(pdev, 0, ...)` and `platform_get_irq(pdev, 0)`
+ *     use the first range/IRQ -> the vendor node's two ranges and two interrupts are fine;
+ *   - `of_device_get_match_data(dev)` means the driver *must* be matched normally (a manual
+ *     sysfs bind would carry NULL SoC data), hence an overlay rather than `echo > bind`.
+ * The 15 zones the vendor tree already declares against this node (ids 0..14: soc_max,
+ * cpu_little1-4, cpu_big0-1, apu, gpu1-2, soc1-3, cam1-2) line up one-for-one with
+ * mt8188_lvts_ap_data's sensors, so the zones appear once the driver binds.
+ *
+ * STATUS 2026-09-21: NOT APPLICABLE on the current build. The configfs front-end is a separate
+ * Kconfig symbol from CONFIG_OF_OVERLAY, and our .config enables only the latter, so
+ * /sys/kernel/config/device-tree does not exist and the overlay cannot be applied:
+ *   mkdir: cannot create directory '/sys/kernel/config/device-tree': Operation not permitted
+ * Kept because it is the right mechanism as soon as OF_CONFIGFS is enabled; in the meantime the
+ * same result was obtained driver-side by adding the vendor compatible to lvts_of_match[] (see
+ * the comment there), which needs no kernel rebuild — only the module's.
+ *
+ * Apply (once OF_CONFIGFS is on; reversed by removing the directory):
+ *   mount -t configfs none /sys/kernel/config
+ *   mkdir -p /sys/kernel/config/device-tree/overlays/lvts-compat
+ *   cat lvts-compatible.dtbo > /sys/kernel/config/device-tree/overlays/lvts-compat/dtbo
+ *   rmmod lvts_thermal; modprobe lvts_thermal      # match happens at driver-register time
+ *
+ * Build:
+ *   dtc -@ -I dts -O dtb -o lvts-compatible.dtbo lvts-compatible.dts
+ *
+ * The clean long-term fix is to make the device boot *our* DTB; this overlay is the
+ * no-flash, per-node way to test that hypothesis and to keep subsystems usable meanwhile.
+ * The vendor compatible is kept as the second string so the OEM tree's own naming stays visible.
+ */
+/ {
+	fragment@0 {
+		target-path = "/lvts@1100b000";
+		__overlay__ {
+			compatible = "mediatek,mt8188-lvts-ap", "mediatek,mt8188-lvts";
+		};
+	};
+};

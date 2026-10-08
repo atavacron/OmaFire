@@ -1,0 +1,17 @@
+=== capture-console 2026-09-09T19:33:39Z ===
+BAUD: 115200
+LOOP: 1
+IMAGE: linux/boot-ourkern-twrpkms.img
+SHA: f19f787f34f7302e54dff6f11593ea5b04da5682236e0aa77b84fee6ca319c17
+15:33:39.235627044 --- iteration 1/1 ---
+Sending 'recovery' (38628 KB)                      OKAY [  0.939s]
+Writing 'recovery'                                 OKAY [  0.262s]
+Finished. Total time: 1.224s
+Rebooting into recovery                            OKAY [  0.007s]
+Finished. Total time: 0.057s
+15:34:08.700986902 GADGET at 28s
+15:34:08.702044457 ttyACM0 appeared, starting capture
+15:34:08.703056245 capture started PID=1235825
+15:34:08.706086728 device gone at 28s (watchdog?)
+15:34:08.793709927 capture finished
+15:34:08.795760329 iteration 1 done

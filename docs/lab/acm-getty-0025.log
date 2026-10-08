@@ -1,0 +1,5 @@
+=== acm-getty-capture 2026-09-08T00:28:39Z id=uucp wheel user ===
+crw-rw-rw- 1 root uucp 166, 0 Sep  7 20:28 /dev/ttyACM0
+CAPTURE bytes=0
+
+NO_BYTES: node opened, silent

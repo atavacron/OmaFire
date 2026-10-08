@@ -1,0 +1,46 @@
+=== LED wiggle GPIO144 2026-09-06T04:20:23Z ===
+image ae535a24d7b59b763e5a1a8c7865d8c84025ffa8df073552990d13b25ceee83d  linux/boot-ourkern-stockrd.img
+WATCH GLASS: ~8 backlight blinks in the empty-USB window (~7-13s after reboot recovery)
+fb-wait t=1s ids=
+fb-wait t=2s ids=Bus 003 Device 080: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader 
+fb-wait t=3s ids=Bus 003 Device 080: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader 
+fb-wait t=4s ids=
+fb-wait t=5s ids=Bus 003 Device 081: ID 1949:06b0 Lab126, Inc. Android 
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=device
+Fire OS fallback OK — next is recovery; watch the tablet
+==> reboot recovery 2026-09-06T04:20:51Z
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 084: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=5s [Bus 003 Device 084: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=6s [Bus 003 Device 084: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s [Bus 003 Device 085: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=16s [Bus 003 Device 085: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=17s [Bus 003 Device 085: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=18s []
+t=19s []
+t=20s []
+t=21s [Bus 003 Device 086: ID 1949:06b0 Lab126, Inc. Android ]
+KAERU at 21s
+==> restore TWRP
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:25
+
+DONE

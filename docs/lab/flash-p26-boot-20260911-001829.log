@@ -1,0 +1,20 @@
+[00:18:29] === flash-p26-boot start ===
+[00:18:29] twrp: 50331648 bytes  sha256=bf83f32f13ef3cb4
+[00:18:29] boot: 15048704 bytes  sha256=b225e7a0aee74a6a
+[00:18:29] FASTBOOT at t=1s :: SUNSTONE-SERIAL	 fastboot 
+[00:18:31] getvar product: product: sunstone
+[00:18:31] current slots: Bus 003 Device 112: ID 1949:06b0 Lab126, Inc. Android|
+[00:18:31] ==> flashing TWRP to recovery
+Sending 'recovery' (49152 KB)                      OKAY [  1.158s]
+Writing 'recovery'                                 OKAY [  0.328s]
+Finished. Total time: 1.506s
+[00:18:32] recovery flash rc=0
+[00:18:32] ==> flashing boot-A-hybrid (p26-aware initramfs) to boot
+Sending 'boot' (14696 KB)                          OKAY [  0.360s]
+Writing 'boot'                                     OKAY [  0.104s]
+Finished. Total time: 0.486s
+[00:18:33] boot flash rc=0
+[00:18:33] ==> fastboot reboot recovery (TWRP)
+Rebooting into recovery                            OKAY [  0.007s]
+Finished. Total time: 0.057s
+[00:18:33] DONE rc=0 — now run docs/lab/p26-install-rootfs.sh (it waits for TWRP adb)

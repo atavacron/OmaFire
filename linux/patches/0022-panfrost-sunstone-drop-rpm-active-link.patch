@@ -1,0 +1,18 @@
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.c b/drivers/gpu/drm/panfrost/panfrost_device.c
+--- a/drivers/gpu/drm/panfrost/panfrost_device.c
++++ b/drivers/gpu/drm/panfrost/panfrost_device.c
+@@ -278,9 +278,12 @@
+ 		pm_runtime_enable(&vdev->dev);
+ 		pfdev->pm_domain_devs[i] = &vdev->dev;
+ 		pfdev->pm_domain_links[i] =
++			/*
++			 * sunstone: drop DL_FLAG_RPM_ACTIVE — MFG2 not active
++			 * yet; RPM_ACTIVE makes device_link_add fail (§149).
++			 */
+ 			device_link_add(pfdev->base.dev, &vdev->dev,
+-					DL_FLAG_PM_RUNTIME | DL_FLAG_STATELESS |
+-					DL_FLAG_RPM_ACTIVE);
++					DL_FLAG_PM_RUNTIME | DL_FLAG_STATELESS);
+ 		if (!pfdev->pm_domain_links[i]) {
+ 			dev_err(&vdev->dev, "adding device link failed!\n");
+ 			of_node_put(np);

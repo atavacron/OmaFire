@@ -1,0 +1,23 @@
+diff --git a/drivers/usb/gadget/legacy/serial.c b/drivers/usb/gadget/legacy/serial.c
+--- a/drivers/usb/gadget/legacy/serial.c
++++ b/drivers/usb/gadget/legacy/serial.c
+@@ -314,6 +314,19 @@ static int __init gserial_init(void)
+ 	return usb_composite_probe(&gserial_driver);
+ }
+ module_init(gserial_init);
++
++void sunstone_gserial_reprobe(void)
++{
++	int ret;
++
++	if (!serial_config_driver.label) {
++		pr_info("sunstone-gserial: reprobe skipped (not inited)\n");
++		return;
++	}
++	ret = usb_composite_probe(&gserial_driver);
++	pr_info("sunstone-gserial: reprobe %d\n", ret);
++}
++EXPORT_SYMBOL_GPL(sunstone_gserial_reprobe);
+ 
+ static void __exit gserial_cleanup(void)
+ {

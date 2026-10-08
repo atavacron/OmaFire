@@ -1,0 +1,19 @@
+diff --git a/drivers/usb/mtu3/mtu3_plat.c b/drivers/usb/mtu3/mtu3_plat.c
+--- a/drivers/usb/mtu3/mtu3_plat.c
++++ b/drivers/usb/mtu3/mtu3_plat.c
+@@ -152,11 +152,10 @@
+ 		}
+ 	}
+ 
+-	if (!ssusb->keep_bl_phy) {
+-		ret = clk_bulk_prepare_enable(BULK_CLKS_CNT, ssusb->clks);
+-		if (ret)
+-			goto clks_err;
+-	}
++	/* keep_bl_phy still skips IP reset; clocks are enabled (§83). */
++	ret = clk_bulk_prepare_enable(BULK_CLKS_CNT, ssusb->clks);
++	if (ret)
++		goto clks_err;
+ 
+ 	ret = ssusb_phy_init(ssusb);
+ 	if (ret) {

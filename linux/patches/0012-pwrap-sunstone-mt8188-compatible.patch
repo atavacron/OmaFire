@@ -1,0 +1,16 @@
+diff --git a/drivers/soc/mediatek/mtk-pmic-wrap.c b/drivers/soc/mediatek/mtk-pmic-wrap.c
+--- a/drivers/soc/mediatek/mtk-pmic-wrap.c
++++ b/drivers/soc/mediatek/mtk-pmic-wrap.c
+@@ -2456,6 +2456,12 @@
+ 	{ .compatible = "mediatek,mt8173-pwrap", .data = &pwrap_mt8173 },
+ 	{ .compatible = "mediatek,mt8183-pwrap", .data = &pwrap_mt8183 },
+ 	{ .compatible = "mediatek,mt8186-pwrap", .data = &pwrap_mt8186 },
++	/*
++	 * Amazon sunstone vendor_boot: pwrap@10024000 compatible
++	 * "mediatek,mt8188-pwrap", "syscon" — no mt8195-pwrap fallback.
++	 * Mainline mt8188.dtsi lists both; recovery isolation uses Amazon FDT.
++	 */
++	{ .compatible = "mediatek,mt8188-pwrap", .data = &pwrap_mt8195 },
+ 	{ .compatible = "mediatek,mt8195-pwrap", .data = &pwrap_mt8195 },
+ 	{ .compatible = "mediatek,mt8365-pwrap", .data = &pwrap_mt8365 },
+ 	{ .compatible = "mediatek,mt8516-pwrap", .data = &pwrap_mt8516 },

@@ -1,0 +1,37 @@
+[01:54:51] === flash-A-hybrid start ===
+[01:54:51] image: 2097152 bytes  sha256=414dbdebc3453236
+[01:55:05] t=15s waiting (usb: 1 match)
+[01:55:20] t=30s waiting (usb: 1 match)
+[01:55:35] t=45s waiting (usb: 1 match)
+[01:55:50] t=60s waiting (usb: 1 match)
+[01:56:05] t=75s waiting (usb: 1 match)
+[01:56:20] t=90s waiting (usb: 1 match)
+[01:56:35] t=105s waiting (usb: 1 match)
+[01:56:51] t=120s waiting (usb: 1 match)
+[01:57:06] t=135s waiting (usb: 1 match)
+[01:57:21] t=150s waiting (usb: 1 match)
+[01:57:36] t=165s waiting (usb: 1 match)
+[01:57:51] t=180s waiting (usb: 1 match)
+[01:58:06] t=195s waiting (usb: 1 match)
+[01:58:21] t=210s waiting (usb: 1 match)
+[01:58:36] t=225s waiting (usb: 0 match)
+[01:58:51] t=240s waiting (usb: 0 match)
+[01:58:57] FASTBOOT at t=246s :: SUNSTONE-SERIAL	 fastboot 
+[01:58:59] fastboot getvar product: product: sunstone
+[01:58:59] ==> flashing p10-touch3.img to dtbo partition
+Sending 'dtbo' (2048 KB)                           OKAY [  0.060s]
+Writing 'dtbo'                                     OKAY [  0.018s]
+Finished. Total time: 0.094s
+[01:58:59] flash rc=0
+[01:58:59] ==> fastboot reboot (booting A-hybrid; init now waits up to 45s for eMMC p24)
+Rebooting                                          OKAY [  0.002s]
+Finished. Total time: 0.053s
+[01:59:25] ACM GADGET UP at t=27s
+[01:59:43] HANDOFF SEEN on the USB console:
+sunstone: found rootfs on /dev/mmcblk0p26
+sunstone: handing off — switch_root /newroot /sbin/init
+[02:00:06]   …still waiting for the rootfs console (~20s of 300s)
+[02:00:46]   …still waiting for the rootfs console (~40s of 300s)
+[02:01:13] CONFIRMED: console shell reports /dev/mmcblk0p26 as a mounted filesystem
+/dev/mmcblk0p26  55329448 10050552  42468312  20% /
+[02:01:13] DONE rc=0 — handoff to /dev/mmcblk0p26 works end to end

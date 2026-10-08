@@ -1,0 +1,23 @@
+==> push kms-dumb
+linux/kms-dumb: 1 file pushed, 0 skipped. 329.1 MB/s (704616 bytes in 0.002s)
+crw-rw-rw- 1 root graphics 226,   0 2026-09-06 23:06 /dev/dri/card0
+crtcs=3 connectors=1 encoders=2
+exit:4
+==> push kms-dumb
+linux/kms-dumb: 1 file pushed, 0 skipped. 329.4 MB/s (704616 bytes in 0.002s)
+crw-rw-rw- 1 root graphics 226,   0 2026-09-06 23:06 /dev/dri/card0
+crtcs=3 connectors=1 encoders=2
+sizeof get_connector=80 getresources=64 create_dumb=32
+connector 32 connection=1 modes=1 encoder=31 type=16
+exit:4
+==> push kms-dumb
+linux/kms-dumb: 1 file pushed, 0 skipped. 328.9 MB/s (704616 bytes in 0.002s)
+crw-rw-rw- 1 root graphics 226,   0 2026-09-06 23:06 /dev/dri/card0
+crtcs=3 connectors=1 encoders=2
+sizeof get_connector=80 getresources=64 create_dumb=32
+connector 32 connection=1 modes=1 encoder=0 type=16
+mode 1200x2000 1200x2000 clock=167112
+crtc=65
+dumb handle=1 pitch=4800 size=9600000
+fb_id=114
+exit:9

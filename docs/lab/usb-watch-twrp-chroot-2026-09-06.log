@@ -1,0 +1,144 @@
+=== TWRP chroot session (no flash) 2026-09-07T02:37:29Z ===
+adb reboot recovery only; TWRP already on recovery slot
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 066: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=5s [Bus 003 Device 066: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=6s [Bus 003 Device 066: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+t=21s [Bus 003 Device 067: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=22s [Bus 003 Device 067: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=23s []
+t=24s [Bus 003 Device 068: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+TWRP_USB at 24s
+adb-wait t=1s st=recovery
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:119
+
+=== chroot uname ===
+Linux localhost 5.10.43-android12-9-ge7a6aa0ea53f #1 SMP PREEMPT Wed Nov 19 07:35:43 UTC 2025 aarch64 GNU/Linux
+=== chroot id ===
+uid=0 gid=0 groups=1004,1007,1011,1015,1028,1078,1079,3001,3002,3003,3006,3009,3011,3012
+=== chroot echo ===
+sunstone-chroot-ok
+aarch64
+14
+=== ACM add (keep 18d1:4ee2 + ffs.adb) ===
+=== host after ACM ===
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 069: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:120
+
+=== ttyACM ===
+=== waiting for gadget ===
+t=1s []
+t=2s []
+t=3s []
+t=4s []
+t=5s []
+t=6s []
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+=== adb ===
+List of devices attached
+
+=== host tty ===
+Sep 06 22:37:54 oldhost kernel: usb 3-7: New USB device found, idVendor=18d1, idProduct=4ee2, bcdDevice= 5.10
+Sep 06 22:39:05 oldhost kernel: usb 3-7: New USB device found, idVendor=18d1, idProduct=4ee2, bcdDevice= 5.10
+=== post-dark reconnect 2026-09-07T02:42:39Z ===
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s []
+t=5s []
+t=6s [Bus 003 Device 072: ID 1949:06b8 Lab126, Inc. KFSNWI]
+FIREOS
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:121
+
+device
+=== persist chroot on /data (no flash, no UDC) 2026-09-07T02:43:15Z ===
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 073: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=5s [Bus 003 Device 073: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=6s [Bus 003 Device 073: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+t=21s [Bus 003 Device 074: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=22s [Bus 003 Device 074: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=23s []
+t=24s [Bus 003 Device 075: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+adb-wait t=1s st=recovery
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:123
+
+==> Fire OS, TWRP stays on recovery
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=
+wait fos t=18s st=device
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:124
+
+DONE

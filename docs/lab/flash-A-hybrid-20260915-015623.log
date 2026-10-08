@@ -1,0 +1,34 @@
+[01:56:23] === flash-A-hybrid start ===
+[01:56:23] image: 2097152 bytes  sha256=401a42fa8f32fa74
+[01:56:23] FASTBOOT at t=1s :: SUNSTONE-SERIAL	 fastboot 
+[01:56:25] fastboot getvar product: product: sunstone
+[01:56:25] ==> flashing p10-disp.img to dtbo partition
+Sending 'dtbo' (2048 KB)                           OKAY [  0.060s]
+Writing 'dtbo'                                     OKAY [  0.018s]
+Finished. Total time: 0.095s
+[01:56:25] flash rc=0
+[01:56:25] ==> fastboot reboot (booting A-hybrid; init now waits up to 45s for eMMC p24)
+Rebooting                                          OKAY [  0.002s]
+Finished. Total time: 0.053s
+[01:56:52] ACM GADGET UP at t=27s
+[02:01:02] HANDOFF NOT SEEN in 20 reads — capture at docs/lab/acm-handoff-20260915-015658.txt
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+[02:01:02] DONE rc=3

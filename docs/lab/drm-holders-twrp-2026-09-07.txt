@@ -1,0 +1,158 @@
+==> /dev/dri
+total 0
+crw-rw-rw- 1 root graphics 226,   0__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+ 2026-09-06 23:13 card0
+==> /dev/fb*
+ls: /dev/fb*: No such file or directory
+==> /dev/graphics
+ls: /dev/graphics: No such file or directory
+==> /sys/class/drm
+total 0
+lrwxrwxrwx 1 root root    0__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+ 2026-09-06 23:13 card0 -> ../../devices/platform/1c01d000.vdosys_config/drm/card0
+lrwxrwxrwx 1 root root    0 2026-09-06 23:13 card0-DSI-1 -> ../../devices/platform/1c01d000.vdosys_config/drm/card0/card0-DSI-1
+lrwxrwxrwx 1 root root    0 2026-09-06 23:13 card0-Writeback-1 -> ../../devices/platform/1c01d000.vdosys_config/drm/card0/card0-Writeback-1
+lrwxrwxrwx 1 root root    0 2026-09-06 23:13 ttm -> ../../devices/virtual/drm/ttm
+-r--r--r-- 1 root root 4096 2026-09-06 23:13 version
+==> /sys/class/graphics
+ls: /sys/class/graphics: No such file or directory
+==> /proc/fb
+cat: /proc/fb: No such file or directory
+==> fb0 name
+cat: /sys/class/graphics/fb0/name: No such file or directory
+==> lsmod gpu/disp/drm
+mediatek_drm         2158592  5 focal_hid,aee_rs
+pwm_mtk_disp           24576  1 
+leds_mtk               28672  2 mediatek_drm,leds_mtk_pwm
+mtk_panel_ext          20480  4 mediatek_drm,panel_ili9882t_wuxga_dsi_vdo,panel_nt36523b_wuxga_dsi_vdo,panel_ft8205_wuxga_dsi_vdo
+mmqos_common           28672  2 mediatek_drm,mmqos_mt8188
+mtk_mmdvfs             16384  2 mediatek_drm,mmqos_common
+mtk_icc_core           40960  3 mediatek_drm,mmqos_common,mdp_drv_mt8188
+cmdq_sec_drv           61440  7 mediatek_drm,mdp_drv_mt8188,[permanent]
+mmprofile              98304  3 mediatek_drm,mdp_drv_mt8188,cmdq_sec_drv
+mtk_cmdq_drv_ext      253952  17 mediatek_drm,mdp_drv_mt8188,cmdq_helper_inf,cmdq_sec_drv,cmdq_platform_mt8188,[permanent]
+mtk_smi                98304  3 mediatek_drm,mmqos_common,mdp_drv_mt8188
+mtk_disp_notify        16384  5 focal_hid,i2c_hid_ilitek,i2c_hid_nt36523n,mt6359p_battery,mediatek_drm
+mtk_sync               24576  1 mediatek_drm
+dbgtop_drm             24576  0 
+aee_aed               102400  6 aee_rs,cache_parity,mediatek_drm,mdp_drv_mt8188,mmprofile,clk_common
+==> dmesg drm/disp/gpu
+[    0.938807] [drm] mtk_crtc_init_gce_obj(), CLIENT_SODI_LOOP, 2
+[    0.938809] [drm] mtk_crtc_init_gce_obj(), CLIENT_SUB_CFG, 2
+[    0.938810] [drm] mtk_crtc_init_gce_obj(), CLIENT_DSI_CFG, 2
+[    0.938812] [drm] mtk_crtc_init_gce_obj(), CLIENT_SEC_CFG, 2
+[    0.938909] [cmdq][err] no gce-event-names property or no such event:disp_wdma0_eof @cmdq_dev_get_event,426
+[    0.938913] [cmdq][err] no gce-event-names property or no such event:disp_token_stream_eof2 @cmdq_dev_get_event,426
+[    0.938915] [cmdq][err] no gce-event-names property or no such event:disp_token_stream_dirty2 @cmdq_dev_get_event,426
+[    0.938917] [cmdq][err] no gce-event-names property or no such event:disp_token_sodi2 @cmdq_dev_get_event,426
+[    0.938919] [cmdq][err] no gce-event-names property or no such event:disp_wait_wdma0_te @cmdq_dev_get_event,426
+[    0.938921] [cmdq][err] no gce-event-names property or no such event:disp_token_esd_eof2 @cmdq_dev_get_event,426
+[    0.938923] [cmdq][err] no gce-event-names property or no such event:disp_rdma0_eof2 @cmdq_dev_get_event,426
+[    0.938927] [cmdq][err] no gce-event-names property or no such event:disp_wdma1_eof2 @cmdq_dev_get_event,426
+[    0.938929] [cmdq][err] no gce-event-names property or no such event:disp_token_stream_block2 @cmdq_dev_get_event,426
+[    0.938930] [cmdq][err] no gce-event-names property or no such event:disp_token_cabc_eof2 @cmdq_dev_get_event,426
+[    0.938933] [cmdq][err] no gce-event-names property or no such event:disp_dsi0_sof2 @cmdq_dev_get_event,426
+[    0.938934] [cmdq][err] no gce-event-names property or no such event:disp_token_vfp_period2 @cmdq_dev_get_event,426
+[    0.938936] [cmdq][err] no gce-event-names property or no such event:disp_gpio_te1 @cmdq_dev_get_event,426
+[    0.938938] [cmdq][err] no gce-event-names property or no such event:disp_token_disp_va_start2 @cmdq_dev_get_event,426
+[    0.938940] [cmdq][err] no gce-event-names property or no such event:disp_token_disp_va_end2 @cmdq_dev_get_event,426
+[    0.939093] mtk_drm_crtc_create-CRTC2 create successfully
+[    0.939400] [fps]: drm_invoke_fps_chg_callbacks,new_fps =60
+[    0.939450] CRTC0 hold wakelock mtk_drm_crtc_first_enable 5681
+[    0.939909] [cmdq] cmdq_util_enable_disp_va
+[    0.940063] [disp_aal]Cannot find LED node from dts
+[    0.940065] [disp_aal]get pwm cust info fail
+[    0.940066] [disp_aal]disp_aal_get_cust_led mode=0
+[    0.946440] [drm] Initialized mediatek 1.0.0 20150513 for 1c01d000.vdosys_config on minor 0
+[    0.947358] mtk_disp_merge_probe-
+[    0.947866] mediatek-disp-power vdosys0_client: Adding to iommu group 0
+[    0.948181] BOOTPROF:       948.178925:initcall: init_module.cfi_jt [mediatek_drm]    24.387308ms
+[    0.948714] init: Loaded kernel module /lib/modules/mediatek-drm.ko
+[    1.011103] mtk_disp_notifier_register:battery_metrics
+[    2.565016] [NVT-ts] nvt_i2c_hid_driver_load 1284: display share tp resetpin control init
+[    4.020697] mtk_disp_notifier_register:NVT Touch
+[    4.095485] [METRICS_DISP] LED ON
+[    4.186165] CRTC0 hold wakelock mtk_drm_crtc_atomic_resume 5352
+[    4.186170] [METRICS_DISP] display ON
+[   11.842914] type=1400 audit(1788754419.492:389): avc: denied { getattr } for comm="recovery" path="/data/drm" dev="dm-2" ino=1662977 scontext=u:r:recovery:s0 tcontext=u:object_r:drm_data_file:s0 tclass=dir permissive=1
+[   11.843028] type=1400 audit(1788754419.492:390): avc: denied { read } for comm="recovery" name="drm" dev="dm-2" ino=1662977 scontext=u:r:recovery:s0 tcontext=u:object_r:drm_data_file:s0 tclass=dir permissive=1
+[   11.843135] type=1400 audit(1788754419.492:391): avc: denied { open } for comm="recovery" path="/data/drm" dev="dm-2" ino=1662977 scontext=u:r:recovery:s0 tcontext=u:object_r:drm_data_file:s0 tclass=dir permissive=1
+[   11.843270] type=1400 audit(1788754419.492:392): avc: denied { search } for comm="recovery" name="drm" dev="dm-2" ino=1662977 scontext=u:r:recovery:s0 tcontext=u:object_r:drm_data_file:s0 tclass=dir permissive=1
+[   11.843639] type=1400 audit(1788754419.492:393): avc: denied { getattr } for comm="recovery" path="/data/drm/fwdlock/kek.dat" dev="dm-2" ino=1662979 scontext=u:r:recovery:s0 tcontext=u:object_r:drm_data_file:s0 tclass=file permissive=1
+[   11.872218] type=1400 audit(1788754419.520:424): avc: denied { getattr } for comm="recovery" path="/data/data/com.android.internal.display.cutout.emulation.double" dev="dm-2" ino=1261585 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c15,c256,c512,c768 tclass=dir permissive=1
+[   11.872331] type=1400 audit(1788754419.520:425): avc: denied { read } for comm="recovery" name="com.android.internal.display.cutout.emulation.double" dev="dm-2" ino=1261585 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c15,c256,c512,c768 tclass=dir permissive=1
+[   11.872443] type=1400 audit(1788754419.520:426): avc: denied { open } for comm="recovery" path="/data/data/com.android.internal.display.cutout.emulation.double" dev="dm-2" ino=1261585 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c15,c256,c512,c768 tclass=dir permissive=1
+[   11.872552] type=1400 audit(1788754419.520:427): avc: denied { search } for comm="recovery" name="com.android.internal.display.cutout.emulation.double" dev="dm-2" ino=1261585 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c15,c256,c512,c768 tclass=dir permissive=1
+[   12.037397] type=1400 audit(1788754419.684:520): avc: denied { getattr } for comm="recovery" path="/data/data/com.android.internal.display.cutout.emulation.waterfall" dev="dm-2" ino=1262018 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c4,c256,c512,c768 tclass=dir permissive=1
+[   12.037445] type=1400 audit(1788754419.684:521): avc: denied { read } for comm="recovery" name="com.android.internal.display.cutout.emulation.waterfall" dev="dm-2" ino=1262018 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c4,c256,c512,c768 tclass=dir permissive=1
+[   12.037477] type=1400 audit(1788754419.684:522): avc: denied { open } for comm="recovery" path="/data/data/com.android.internal.display.cutout.emulation.waterfall" dev="dm-2" ino=1262018 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c4,c256,c512,c768 tclass=dir permissive=1
+[   12.037704] type=1400 audit(1788754419.684:523): avc: denied { search } for comm="recovery" name="com.android.internal.display.cutout.emulation.waterfall" dev="dm-2" ino=1262018 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c4,c256,c512,c768 tclass=dir permissive=1
+[   12.108489] type=1400 audit(1788754419.756:577): avc: denied { getattr } for comm="recovery" path="/data/data/com.android.internal.display.cutout.emulation.hole" dev="dm-2" ino=1261756 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c19,c256,c512,c768 tclass=dir permissive=1
+[   12.108538] type=1400 audit(1788754419.756:578): avc: denied { read } for comm="recovery" name="com.android.internal.display.cutout.emulation.hole" dev="dm-2" ino=1261756 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c19,c256,c512,c768 tclass=dir permissive=1
+[   12.108570] type=1400 audit(1788754419.756:579): avc: denied { open } for comm="recovery" path="/data/data/com.android.internal.display.cutout.emulation.hole" dev="dm-2" ino=1261756 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c19,c256,c512,c768 tclass=dir permissive=1
+[   12.108792] type=1400 audit(1788754419.756:580): avc: denied { search } for comm="recovery" name="com.android.internal.display.cutout.emulation.hole" dev="dm-2" ino=1261756 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c19,c256,c512,c768 tclass=dir permissive=1
+[   12.137690] type=1400 audit(1788754419.784:597): avc: denied { getattr } for comm="recovery" path="/data/data/com.android.internal.display.cutout.emulation.corner" dev="dm-2" ino=1261579 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c0,c256,c512,c768 tclass=dir permissive=1
+[   12.137737] type=1400 audit(1788754419.784:598): avc: denied { read } for comm="recovery" name="com.android.internal.display.cutout.emulation.corner" dev="dm-2" ino=1261579 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c0,c256,c512,c768 tclass=dir permissive=1
+[   12.137768] type=1400 audit(1788754419.784:599): avc: denied { open } for comm="recovery" path="/data/data/com.android.internal.display.cutout.emulation.corner" dev="dm-2" ino=1261579 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c0,c256,c512,c768 tclass=dir permissive=1
+[   12.137996] type=1400 audit(1788754419.784:600): avc: denied { search } for comm="recovery" name="com.android.internal.display.cutout.emulation.corner" dev="dm-2" ino=1261579 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c0,c256,c512,c768 tclass=dir permissive=1
+[   12.295354] type=1400 audit(1788754419.944:662): avc: denied { getattr } for comm="recovery" path="/data/data/com.android.internal.display.cutout.emulation.tall" dev="dm-2" ino=1261759 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c35,c256,c512,c768 tclass=dir permissive=1
+[   12.295397] type=1400 audit(1788754419.944:663): avc: denied { read } for comm="recovery" name="com.android.internal.display.cutout.emulation.tall" dev="dm-2" ino=1261759 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c35,c256,c512,c768 tclass=dir permissive=1
+[   12.295428] type=1400 audit(1788754419.944:664): avc: denied { open } for comm="recovery" path="/data/data/com.android.internal.display.cutout.emulation.tall" dev="dm-2" ino=1261759 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c35,c256,c512,c768 tclass=dir permissive=1
+[   12.295664] type=1400 audit(1788754419.944:665): avc: denied { search } for comm="recovery" name="com.android.internal.display.cutout.emulation.tall" dev="dm-2" ino=1261759 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c35,c256,c512,c768 tclass=dir permissive=1
+[   12.373926] SELinux:  Context u:object_r:mediadrm_vendor_data_file:s0 is not valid (left unmapped).
+[   12.447111] type=1400 audit(1788754420.096:747): avc: denied { getattr } for comm="recovery" path="/data/user_de/0/com.android.internal.display.cutout.emulation.double" dev="dm-2" ino=1245280 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c15,c256,c512,c768 tclass=dir permissive=1
+[   12.447350] type=1400 audit(1788754420.096:748): avc: denied { read } for comm="recovery" name="com.android.internal.display.cutout.emulation.double" dev="dm-2" ino=1245280 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c15,c256,c512,c768 tclass=dir permissive=1
+[   12.447383] type=1400 audit(1788754420.096:749): avc: denied { open } for comm="recovery" path="/data/user_de/0/com.android.internal.display.cutout.emulation.double" dev="dm-2" ino=1245280 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c15,c256,c512,c768 tclass=dir permissive=1
+[   12.447431] type=1400 audit(1788754420.096:750): avc: denied { search } for comm="recovery" name="com.android.internal.display.cutout.emulation.double" dev="dm-2" ino=1245280 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c15,c256,c512,c768 tclass=dir permissive=1
+[   13.076154] type=1400 audit(1788754420.724:841): avc: denied { getattr } for comm="recovery" path="/data/drm" dev="dm-2" ino=1662977 scontext=u:r:recovery:s0 tcontext=u:object_r:drm_data_file:s0 tclass=dir permissive=1
+[   13.076265] type=1400 audit(1788754420.724:842): avc: denied { read } for comm="recovery" name="drm" dev="dm-2" ino=1662977 scontext=u:r:recovery:s0 tcontext=u:object_r:drm_data_file:s0 tclass=dir permissive=1
+[   13.076374] type=1400 audit(1788754420.724:843): avc: denied { open } for comm="recovery" path="/data/drm" dev="dm-2" ino=1662977 scontext=u:r:recovery:s0 tcontext=u:object_r:drm_data_file:s0 tclass=dir permissive=1
+[   13.076483] type=1400 audit(1788754420.724:844): avc: denied { search } for comm="recovery" name="drm" dev="dm-2" ino=1662977 scontext=u:r:recovery:s0 tcontext=u:object_r:drm_data_file:s0 tclass=dir permissive=1
+[   13.076593] type=1400 audit(1788754420.724:845): avc: denied { getattr } for comm="recovery" path="/data/drm/fwdlock/kek.dat" dev="dm-2" ino=1662979 scontext=u:r:recovery:s0 tcontext=u:object_r:drm_data_file:s0 tclass=file permissive=1
+[   13.690189] type=1400 audit(1788754421.316:1068): avc: denied { open } for comm="recovery" path="/dev/__properties__/u:object_r:drm_service_config_prop:s0" dev="tmpfs" ino=106 scontext=u:r:recovery:s0 tcontext=u:object_r:drm_service_config_prop:s0 tclass=file permissive=1
+[   13.690301] type=1400 audit(1788754421.316:1069): avc: denied { getattr } for comm="recovery" path="/dev/__properties__/u:object_r:drm_service_config_prop:s0" dev="tmpfs" ino=106 scontext=u:r:recovery:s0 tcontext=u:object_r:drm_service_config_prop:s0 tclass=file permissive=1
+[   13.690414] type=1400 audit(1788754421.316:1070): avc: denied { map } for comm="recovery" path="/dev/__properties__/u:object_r:drm_service_config_prop:s0" dev="tmpfs" ino=106 scontext=u:r:recovery:s0 tcontext=u:object_r:drm_service_config_prop:s0 tclass=file permissive=1
+[   13.698895] type=1400 audit(1788754421.316:1145): avc: denied { open } for comm="recovery" path="/dev/__properties__/u:object_r:surfaceflinger_display_prop:s0" dev="tmpfs" ino=206 scontext=u:r:recovery:s0 tcontext=u:object_r:surfaceflinger_display_prop:s0 tclass=file permissive=1
+[   13.973249] type=1400 audit(1788754421.620:1337): avc: denied { getattr } for comm="recovery" path="/data/user_de/0/com.android.internal.display.cutout.emulation.tall" dev="dm-2" ino=1245445 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c35,c256,c512,c768 tclass=dir permissive=1
+[   13.973359] type=1400 audit(1788754421.620:1338): avc: denied { read } for comm="recovery" name="com.android.internal.display.cutout.emulation.tall" dev="dm-2" ino=1245445 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c35,c256,c512,c768 tclass=dir permissive=1
+[   13.973468] type=1400 audit(1788754421.620:1339): avc: denied { open } for comm="recovery" path="/data/user_de/0/com.android.internal.display.cutout.emulation.tall" dev="dm-2" ino=1245445 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c35,c256,c512,c768 tclass=dir permissive=1
+[   13.973583] type=1400 audit(1788754421.620:1340): avc: denied { search } for comm="recovery" name="com.android.internal.display.cutout.emulation.tall" dev="dm-2" ino=1245445 scontext=u:r:recovery:s0 tcontext=u:object_r:app_data_file:s0:c35,c256,c512,c768 tclass=dir permissive=1
+==> platform names
+1100e000.disp_pwm0
+13000000.mali
+13fbb000.mali_dvfs_hint
+14009000.mdp_ovl0
+14f1f000.svpp1_mdp_ovl
+1c000000.disp_ovl
+1c001000.disp_wdma
+1c002000.disp_rdma
+1c003000.disp_color
+1c004000.disp_ccorr
+1c005000.disp_aal
+1c006000.disp_gamma
+1c007000.disp_dither
+1c008000.disp_dsi0
+1c009000.disp_dsc_wrap
+1c014000.disp_vpp_merge0
+1c016000.disp_mutex
+1c01a000.disp_postmask0
+1c01c000.disp_rsz0
+1c104000.disp_pseudo_ovl0
+1c110000.disp_vpp_merge5
+1c112000.disp_dpi1
+1c114000.disp_ethdr
+disp_pseudo_ovl_l2
+disp_pseudo_ovl_l3
+gpufreq
+==> card0 holders
+420 /dev/dri/card0 /system/bin/recovery 
+482 /dev/dri/card0 /system/bin/recovery 
+drm-probe-ok
+
+==> extra pids
+pid1=/system/bin/init second_stage
+420 recovery PPid=1 holds card0
+482 recovery PPid=420 holds card0 (ffs_epfile_io USB)
+492 adbd PPid=1 (no card0)

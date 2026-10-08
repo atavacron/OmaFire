@@ -1,0 +1,37 @@
+diff --git a/drivers/base/core.c b/drivers/base/core.c
+--- a/drivers/base/core.c
++++ b/drivers/base/core.c
+@@ -26,6 +26,7 @@
+ #include <linux/of.h>
+ #include <linux/of_device.h>
+ #include <linux/pm_runtime.h>
++#include <linux/property.h>
+ #include <linux/sched/mm.h>
+ #include <linux/sched/signal.h>
+ #include <linux/slab.h>
+@@ -1097,8 +1098,23 @@
+ 		return NULL;
+ 
+ 	list_for_each_entry(link, &fwnode->suppliers, c_hook)
+-		if (!(link->flags &
+-		      (FWLINK_FLAG_CYCLE | FWLINK_FLAG_IGNORE)))
++		if (!(link->flags & (FWLINK_FLAG_CYCLE | FWLINK_FLAG_IGNORE)) &&
++		    /*
++		     * sunstone (Fire Max 11): a supplier node with no
++		     * "compatible" cannot ever be bound by a driver, so
++		     * waiting for it defers the consumer forever. The WiFi
++		     * SDIO host's dvfsrc-vcore-supply points at exactly such
++		     * a stub: regulator-name and phandle, nothing else, with
++		     * no driver in this tree claiming "dvfsrc-vcore" and the
++		     * DVFSRC regulator driver not even matching the node's
++		     * mediatek,mt8188-dvfsrc compatible. Observed as
++		     *   platform 11250000.mmc: deferred probe pending:
++		     *   wait for supplier /dvfsrc@10012000/dvfsrc-vcore
++		     * and no mmc host, so the MT7902 stayed invisible. Wait
++		     * only for suppliers that can actually bind; the MMC
++		     * probe itself already tolerates a missing rail.
++		     */
++		    fwnode_property_present(link->supplier, "compatible"))
+ 			return link->supplier;
+ 
+ 	return NULL;

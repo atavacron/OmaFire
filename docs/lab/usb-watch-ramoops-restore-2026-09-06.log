@@ -1,0 +1,145 @@
+=== ramoops hung restore 2026-09-06T22:12:50Z ===
+WAIT: power-hold ~40s until kaeru 1949:06b0 or Fire OS 1949:06b8
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s []
+t=5s []
+t=6s []
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+t=21s []
+t=22s []
+t=23s []
+t=24s []
+t=25s []
+t=26s []
+t=27s []
+t=28s []
+t=29s []
+t=30s []
+t=31s []
+t=32s []
+t=33s []
+t=34s []
+t=35s []
+t=36s []
+t=37s []
+t=38s []
+t=39s []
+t=40s []
+t=41s []
+t=42s []
+t=43s []
+t=44s []
+t=45s []
+t=46s []
+t=47s []
+t=48s []
+t=49s []
+t=50s []
+t=51s []
+t=52s []
+t=53s []
+t=54s []
+t=55s []
+t=56s []
+t=57s []
+t=58s []
+t=59s []
+t=60s []
+t=61s []
+t=62s []
+t=63s []
+t=64s []
+t=65s []
+t=66s []
+t=67s []
+t=68s []
+t=69s []
+t=70s []
+t=71s []
+t=72s []
+t=73s []
+t=74s []
+t=75s []
+t=76s []
+t=77s []
+t=78s []
+t=79s []
+t=80s []
+t=81s []
+t=82s []
+t=83s []
+t=84s [Bus 003 Device 086: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=85s [Bus 003 Device 086: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=86s []
+t=87s []
+t=88s []
+t=89s []
+t=90s []
+t=91s []
+t=92s []
+t=93s []
+t=94s []
+t=95s []
+t=96s [Bus 003 Device 087: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=97s [Bus 003 Device 087: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=98s [Bus 003 Device 087: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=99s []
+t=100s []
+t=101s []
+t=102s []
+t=103s []
+t=104s []
+t=105s []
+t=106s []
+t=107s []
+t=108s [Bus 003 Device 088: ID 1949:06b8 Lab126, Inc. KFSNWI]
+FIREOS at 108s — dump pstore then restore TWRP
+pstore dump docs/lab/pstore-fos-2026-09-06-181440.txt 288 bytes
+fb-wait t=1s ids=
+fb-wait t=2s ids=
+fb-wait t=3s ids=
+fb-wait t=4s ids=
+fb-wait t=5s ids=Bus 003 Device 089: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=6s ids=Bus 003 Device 089: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=7s ids=Bus 003 Device 089: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=8s ids=
+fb-wait t=9s ids=
+fb-wait t=10s ids=
+fb-wait t=11s ids=Bus 003 Device 090: ID 1949:06b0 Lab126, Inc. Android
+wait fos t=1s st= ids=
+wait fos t=2s st= ids=
+wait fos t=3s st= ids=
+wait fos t=4s st= ids=
+wait fos t=5s st= ids=Bus 003 Device 091: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+wait fos t=6s st= ids=Bus 003 Device 091: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+wait fos t=7s st= ids=Bus 003 Device 091: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+wait fos t=8s st= ids=
+wait fos t=9s st= ids=
+wait fos t=10s st= ids=
+wait fos t=11s st= ids=
+wait fos t=12s st= ids=
+wait fos t=13s st= ids=
+wait fos t=14s st= ids=
+wait fos t=15s st= ids=
+wait fos t=16s st= ids=
+wait fos t=17s st=device ids=Bus 003 Device 092: ID 1949:06b8 Lab126, Inc. KFSNWI
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:86
+
+DONE

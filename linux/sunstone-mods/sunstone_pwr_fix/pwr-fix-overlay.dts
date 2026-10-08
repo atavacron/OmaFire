@@ -1,0 +1,22 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target-path = "/disp_dsi0@1c008000/panel@2";
+		__overlay__ {
+			/* VAUX18 (phandle 0x10b live, hardware ON) instead of
+			 * VRF18 (0x117, off + SW writes ignored by PMIC).
+			 * Measured live: VAUX18_CON0=0x1, VRF18_CON0=0x0.
+			 */
+			pp1800-supply = <0x10b>;
+		};
+	};
+	fragment@1 {
+		target-path = "/i2c@11280000/nt36523n@1";
+		__overlay__ {
+			vdd-supply = <0x10b>;
+			vddl-supply = <0x10b>;
+		};
+	};
+};

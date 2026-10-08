@@ -1,0 +1,361 @@
+=== ECM gadget (no flash, no wifi) 2026-09-07T03:03:59Z ===
+host ifaces before:
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+enp132s0         UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+wlp131s0f0       DOWN           <mac> <BROADCAST,MULTICAST> 
+br-91f311d4b01c  DOWN           <mac> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+br-8f81d95a6786  DOWN           <mac> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+tailscale0       UNKNOWN        <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> 
+docker0          UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+veth72a0765@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+tun0             UP             <POINTOPOINT,NOARP,UP,LOWER_UP> 
+veth21c8fa1@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vethceb3179@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vethe740221@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 098: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=5s [Bus 003 Device 098: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=6s [Bus 003 Device 098: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+t=21s [Bus 003 Device 099: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=22s [Bus 003 Device 099: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=23s [Bus 003 Device 099: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=24s []
+t=25s []
+t=26s [Bus 003 Device 100: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+adb-wait t=1s st=recovery
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:140
+
+=== watch gadget ===
+t=0s [Bus 003 Device 100: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=1s [Bus 003 Device 100: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=2s [Bus 003 Device 100: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=3s [Bus 003 Device 100: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=4s []
+t=5s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=6s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=7s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=8s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=9s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=10s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=11s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=12s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=13s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=14s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=15s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=16s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=17s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=18s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=19s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=20s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:141
+
+--- log ---
+__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+start Sun Sep  6 22:04:25 CDT 2026
+UDC was [112b1000.usb]
+UDC after unbind []
+UDC now [112b1000.usb]
+total 0
+-rw-r--r-- 1 root root 4096__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+ 2026-09-06 22:04 MaxPower
+-rw-r--r-- 1 root root 4096 2026-09-06 22:04 bmAttributes
+lrwxrwxrwx 1 root root    0 2026-09-06 22:04 f1 -> ../../../../usb_gadget/g1/functions/ffs.mtp
+lrwxrwxrwx 1 root root    0 2026-09-06 22:04 f2 -> ../../../../usb_gadget/g1/functions/ffs.adb
+lrwxrwxrwx 1 root root    0 2026-09-06 22:04 f3 -> ../../../../usb_gadget/g1/functions/acm.gs0
+lrwxrwxrwx 1 root root    0 2026-09-06 22:04 f4 -> ../../../../usb_gadget/g1/functions/ecm.usb0
+drwxr-xr-x 3 root root    0 2026-09-06 22:04 strings
+crw------- 1 root root 239,   0 2026-09-06 22:04 /dev/ttyGS0
+ecm ifname [usb0]
+ecm addr <lan-ip> on usb0
+alarm agetty pid 514
+__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+done Sun Sep  6 22:04:30 CDT 2026
+--- host ifaces after ---
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+enp132s0         UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+wlp131s0f0       DOWN           <mac> <BROADCAST,MULTICAST> 
+br-91f311d4b01c  DOWN           <mac> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+br-8f81d95a6786  DOWN           <mac> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+tailscale0       UNKNOWN        <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> 
+docker0          UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+veth72a0765@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+tun0             UP             <POINTOPOINT,NOARP,UP,LOWER_UP> 
+veth21c8fa1@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vethceb3179@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vethe740221@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+  idProduct          0x4ee2 Nexus/Pixel Device (MTP + debug)
+    bNumInterfaces          6
+      iInterface              5 MTP
+      iInterface              6 ADB Interface
+      iFunction               9 CDC Serial
+      iInterface              7 CDC Abstract Control Model (ACM)
+      CDC Header:
+        bcdCDC               1.10
+      CDC Call Management:
+      CDC ACM:
+      CDC Union:
+      bInterfaceClass        10 CDC Data
+      iInterface              8 CDC ACM Data
+      bFunctionSubClass       6 Ethernet Networking
+      iFunction              14 CDC ECM
+      bInterfaceSubClass      6 Ethernet Networking
+      iInterface             11 CDC Ethernet Control Model (ECM)
+      CDC Header:
+        bcdCDC               1.10
+      CDC Union:
+      CDC Ethernet:
+        bmEthernetStatistics    0x00000000
+      bInterfaceClass        10 CDC Data
+      bInterfaceClass        10 CDC Data
+      iInterface             13 CDC Ethernet Data
+=== NCM instead of ECM 2026-09-07T03:05:46Z ===
+t=0s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=1s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=2s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=3s [Bus 003 Device 101: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=4s []
+t=5s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=6s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=7s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=8s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=9s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=10s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=11s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=12s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=13s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=14s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=15s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=16s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=17s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=18s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+--- log ---
+__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+start Sun Sep  6 22:05:45 CDT 2026
+UDC was [112b1000.usb]
+UDC after unbind []
+UDC now [112b1000.usb]
+total 0
+-rw-r--r-- 1 root root 4096__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+ 2026-09-06 22:05 MaxPower
+-rw-r--r-- 1 root root 4096 2026-09-06 22:05 bmAttributes
+lrwxrwxrwx 1 root root    0 2026-09-06 22:05 f1 -> ../../../../usb_gadget/g1/functions/ffs.mtp
+lrwxrwxrwx 1 root root    0 2026-09-06 22:05 f2 -> ../../../../usb_gadget/g1/functions/ffs.adb
+lrwxrwxrwx 1 root root    0 2026-09-06 22:04 f3 -> ../../../../usb_gadget/g1/functions/acm.gs0
+lrwxrwxrwx 1 root root    0 2026-09-06 22:05 f4 -> ../../../../usb_gadget/g1/functions/ncm.usb0
+drwxr-xr-x 3 root root    0 2026-09-06 22:04 strings
+crw------- 1 root 5 239,   0 2026-09-06 22:04 /dev/ttyGS0
+ncm ifname [usb1]
+ncm addr <lan-ip> on usb1
+alarm agetty pid 569
+__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+done Sun Sep  6 22:05:49 CDT 2026
+--- host ---
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+enp132s0         UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+wlp131s0f0       DOWN           <mac> <BROADCAST,MULTICAST> 
+br-91f311d4b01c  DOWN           <mac> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+br-8f81d95a6786  DOWN           <mac> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+tailscale0       UNKNOWN        <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> 
+docker0          UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+veth72a0765@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+tun0             UP             <POINTOPOINT,NOARP,UP,LOWER_UP> 
+veth21c8fa1@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vethceb3179@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vethe740221@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+Sep 06 23:05:50 oldhost kernel: cdc_ncm 3-7:1.4: bind() failure
+Sep 06 23:05:50 oldhost kernel: usbcore: registered new interface driver cdc_ncm
+    bNumInterfaces          6
+      iInterface              5 CDC Abstract Control Model (ACM)
+      CDC ACM:
+      iInterface              6 CDC ACM Data
+      iFunction              14 CDC NCM
+      iInterface             11 CDC Network Control Model (NCM)
+      CDC Ethernet:
+        bmEthernetStatistics    0x00000000
+      CDC NCM:
+=== RNDIS as f4 2026-09-07T03:06:40Z ===
+t=0s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=1s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=2s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=3s [Bus 003 Device 102: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=4s []
+t=5s [Bus 003 Device 103: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=6s []
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+--- host ---
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+enp132s0         UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+wlp131s0f0       DOWN           <mac> <BROADCAST,MULTICAST> 
+br-91f311d4b01c  DOWN           <mac> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+br-8f81d95a6786  DOWN           <mac> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+tailscale0       UNKNOWN        <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> 
+docker0          UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+veth72a0765@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+tun0             UP             <POINTOPOINT,NOARP,UP,LOWER_UP> 
+veth21c8fa1@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vethceb3179@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+vethe740221@if2  UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+=== wait after RNDIS config -32 loop 2026-09-07T03:07:21Z ===
+t=0s []
+t=1s [Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+TWRP
+List of devices attached
+
+=== wait Fire OS from RNDIS loop 2026-09-07T03:09:00Z ===
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s []
+t=5s []
+t=6s []
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s [Bus 003 Device 036: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=18s []
+t=19s []
+t=20s []
+t=21s []
+t=22s []
+t=23s []
+t=24s []
+t=25s []
+t=26s []
+t=27s []
+t=28s []
+t=29s []
+t=30s []
+t=31s []
+t=32s []
+t=33s []
+t=34s []
+t=35s []
+t=36s []
+t=37s []
+t=38s []
+t=39s []
+t=40s []
+t=41s []
+t=42s []
+t=43s []
+t=44s []
+t=45s []
+t=46s []
+t=47s []
+t=48s []
+t=49s []
+t=50s []
+t=51s []
+t=52s []
+t=53s []
+t=54s []
+t=55s []
+t=56s []
+t=57s []
+t=58s []
+t=59s [Bus 003 Device 080: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=60s []
+t=61s [Bus 003 Device 082: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=62s []
+t=63s [Bus 003 Device 084: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=64s []
+t=65s []
+t=66s []
+t=67s []
+t=68s []
+t=69s []
+t=70s []
+t=71s []
+t=72s []
+t=73s []
+t=74s []
+t=75s []
+t=76s []
+t=77s []
+t=78s []
+t=79s []
+t=80s []
+t=81s []
+t=82s [Bus 003 Device 104: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=83s []
+t=84s []
+t=85s []
+t=86s []
+t=87s []
+t=88s []
+t=89s []
+t=90s []
+t=91s []
+t=92s []
+t=93s []
+t=94s []
+t=95s []
+t=96s []
+t=97s []
+t=98s []
+t=99s []
+t=100s []
+t=101s []
+t=102s []
+t=103s []
+t=104s []
+t=105s []
+t=106s []
+t=107s []
+t=108s []
+t=109s []
+t=110s []
+t=111s []
+t=112s []
+t=113s []
+t=114s []
+t=115s []
+t=116s []
+t=117s []
+t=118s []
+t=119s []
+t=120s []
+TIMEOUT

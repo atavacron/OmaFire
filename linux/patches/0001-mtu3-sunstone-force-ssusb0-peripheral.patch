@@ -1,0 +1,184 @@
+diff --git a/drivers/usb/mtu3/mtu3_plat.c b/drivers/usb/mtu3/mtu3_plat.c
+--- a/drivers/usb/mtu3/mtu3_plat.c
++++ b/drivers/usb/mtu3/mtu3_plat.c
+@@ -77,6 +77,9 @@
+ 	int i;
+ 	int ret;
+ 
++	if (ssusb->keep_bl_phy)
++		return 0;
++
+ 	for (i = 0; i < ssusb->num_phys; i++) {
+ 		ret = phy_init(ssusb->phys[i]);
+ 		if (ret)
+@@ -95,6 +98,9 @@
+ {
+ 	int i;
+ 
++	if (ssusb->keep_bl_phy)
++		return 0;
++
+ 	for (i = 0; i < ssusb->num_phys; i++)
+ 		phy_exit(ssusb->phys[i]);
+ 
+@@ -105,6 +111,9 @@
+ {
+ 	int i;
+ 	int ret;
++
++	if (ssusb->keep_bl_phy)
++		return 0;
+ 
+ 	for (i = 0; i < ssusb->num_phys; i++) {
+ 		ret = phy_power_on(ssusb->phys[i]);
+@@ -124,6 +133,9 @@
+ {
+ 	unsigned int i;
+ 
++	if (ssusb->keep_bl_phy)
++		return;
++
+ 	for (i = 0; i < ssusb->num_phys; i++)
+ 		phy_power_off(ssusb->phys[i]);
+ }
+@@ -132,15 +144,19 @@
+ {
+ 	int ret = 0;
+ 
+-	ret = regulator_enable(ssusb->vusb33);
+-	if (ret) {
+-		dev_err(ssusb->dev, "failed to enable vusb33\n");
+-		goto vusb33_err;
+-	}
+-
+-	ret = clk_bulk_prepare_enable(BULK_CLKS_CNT, ssusb->clks);
+-	if (ret)
+-		goto clks_err;
++	if (ssusb->vusb33) {
++		ret = regulator_enable(ssusb->vusb33);
++		if (ret) {
++			dev_err(ssusb->dev, "failed to enable vusb33\n");
++			goto vusb33_err;
++		}
++	}
++
++	if (!ssusb->keep_bl_phy) {
++		ret = clk_bulk_prepare_enable(BULK_CLKS_CNT, ssusb->clks);
++		if (ret)
++			goto clks_err;
++	}
+ 
+ 	ret = ssusb_phy_init(ssusb);
+ 	if (ret) {
+@@ -161,15 +177,18 @@
+ phy_init_err:
+ 	clk_bulk_disable_unprepare(BULK_CLKS_CNT, ssusb->clks);
+ clks_err:
+-	regulator_disable(ssusb->vusb33);
++	if (ssusb->vusb33)
++		regulator_disable(ssusb->vusb33);
+ vusb33_err:
+ 	return ret;
+ }
+ 
+ static void ssusb_rscs_exit(struct ssusb_mtk *ssusb)
+ {
+-	clk_bulk_disable_unprepare(BULK_CLKS_CNT, ssusb->clks);
+-	regulator_disable(ssusb->vusb33);
++	if (!ssusb->keep_bl_phy)
++		clk_bulk_disable_unprepare(BULK_CLKS_CNT, ssusb->clks);
++	if (ssusb->vusb33)
++		regulator_disable(ssusb->vusb33);
+ 	ssusb_phy_power_off(ssusb);
+ 	ssusb_phy_exit(ssusb);
+ }
+@@ -224,10 +243,14 @@
+ 	int i;
+ 	int ret;
+ 
+-	ssusb->vusb33 = devm_regulator_get(dev, "vusb33");
++	ssusb->vusb33 = devm_regulator_get_optional(dev, "vusb33");
+ 	if (IS_ERR(ssusb->vusb33)) {
+-		dev_err(dev, "failed to get vusb33\n");
+-		return PTR_ERR(ssusb->vusb33);
++		/*
++		 * Stock DT names mt6359 VUSB. If pwrap/mt6359 has not bound,
++		 * get() returns -EPROBE_DEFER forever and the UDC never
++		 * appears. LK already left the rail on.
++		 */
++		ssusb->vusb33 = NULL;
+ 	}
+ 
+ 	clks[0].id = "sys_ck";
+@@ -237,8 +260,17 @@
+ 	clks[4].id = "xhci_ck";
+ 	clks[5].id = "frmcnt_ck";
+ 	ret = devm_clk_bulk_get_optional(dev, BULK_CLKS_CNT, clks);
+-	if (ret)
+-		return ret;
++	if (ret) {
++		/*
++		 * Amazon ref_ck is topckgen index 0xD5 (213); mainline
++		 * CLK_TOP_NR_CLK is 205. A failed bulk get used to abort
++		 * before phy_get / keep_bl_phy. LK already gated USB.
++		 */
++		dev_warn(dev, "ssusb clocks missing (%d); using bootloader gates\n",
++			 ret);
++		for (i = 0; i < BULK_CLKS_CNT; i++)
++			clks[i].clk = NULL;
++	}
+ 
+ 	ssusb->num_phys = of_count_phandle_with_args(node,
+ 			"phys", "#phy-cells");
+@@ -254,8 +286,14 @@
+ 	for (i = 0; i < ssusb->num_phys; i++) {
+ 		ssusb->phys[i] = devm_of_phy_get_by_index(dev, node, i);
+ 		if (IS_ERR(ssusb->phys[i])) {
+-			dev_err(dev, "failed to get phy-%d\n", i);
+-			return PTR_ERR(ssusb->phys[i]);
++			/*
++			 * Missing tphy, disabled child, or a deferred get:
++			 * do not block the UDC. phy_init(NULL) is a no-op;
++			 * LK already brought the USB2 PHY up.
++			 */
++			dev_warn(dev, "phy-%d unavailable (%d); using bootloader PHY\n",
++				 i, (int)PTR_ERR(ssusb->phys[i]));
++			ssusb->phys[i] = NULL;
+ 		}
+ 	}
+ 
+@@ -270,6 +308,24 @@
+ 	ssusb->dr_mode = usb_get_dr_mode(dev);
+ 	if (ssusb->dr_mode == USB_DR_MODE_UNKNOWN)
+ 		ssusb->dr_mode = USB_DR_MODE_OTG;
++
++	/*
++	 * Fire Max 11 Type-C is usb@112b1000 (ssusb0). Amazon's DTB is OTG +
++	 * usb-role-switch and waits on a TCPC this Image does not bind, and
++	 * the OTG path fails get(vbus). Force gadget so a recovery-slot boot
++	 * still using eMMC vendor_boot can present ACM. Pogo (ssusb1) unchanged.
++	 */
++	{
++		struct resource *mac;
++
++		mac = platform_get_resource_byname(pdev, IORESOURCE_MEM, "mac");
++		if (mac && mac->start == 0x112b1000) {
++			ssusb->dr_mode = USB_DR_MODE_PERIPHERAL;
++			/* Keep LK USB2 PHY; mainline init overwrote it (§31). */
++			ssusb->keep_bl_phy = true;
++			dev_info(dev, "ssusb0: keeping bootloader USB2 PHY\n");
++		}
++	}
+ 
+ 	of_property_read_u32(node, "mediatek,u3p-dis-msk", &ssusb->u3p_dis_msk);
+ 
+@@ -379,7 +435,8 @@
+ 		goto comm_exit;
+ 	}
+ 
+-	ssusb_ip_sw_reset(ssusb);
++	if (!ssusb->keep_bl_phy)
++		ssusb_ip_sw_reset(ssusb);
+ 	ssusb_u3_drd_check(ssusb);
+ 
+ 	if (IS_ENABLED(CONFIG_USB_MTU3_HOST))

@@ -1,0 +1,125 @@
+=== omarchy-arm --skip-packages 2026-09-07T03:30:10Z ===
+==> adb reboot recovery
+==> push ACM-only rebind
+linux/twrp-rebind-acm.sh: 1 file pushed, 0 skipped. 23.6 MB/s (1496 bytes in 0.000s)
+==> wait rebind
+Bus 003 Device 028: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 028: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 028: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 028: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 029: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:158
+
+ACM /dev/ttyACM0
+3128
+UsbFfs tcp:3128 tcp:3128
+
+==> bind mounts
+==> sudo + alarm sudoers
+warning: sudo-1.9.17.p2-6 is up to date -- skipping
+ there is nothing to do
+==> refresh overlay copy
+chown: bad user 'alarm'
+==> chroot chown + skip-packages
+-rwxrwxr-x 1 system system 19616 2026-09-05 11:25 /data/local/alarm/home/alarm/omarchy-arm/install.sh
+
+[1m[34m==> Preflight[0m
+    [32mArchitecture: aarch64[0m
+    [32mDistribution: Arch Linux ARM[0m
+    [33mPlatform forced to 'generic-aarch64' (detection said 'generic-aarch64')[0m
+    [32mPlatform: generic aarch64 (virtual machine or unrecognised board)[0m
+
+[1m[34m==> Package plan[0m
+    [33m--skip-packages: package installation skipped entirely.[0m
+
+[1m[34m==> Deploy Omarchy to /usr/share/omarchy[0m
+==> remount userdata suid for sudo
+
+[1m[34m==> Preflight[0m
+    [32mArchitecture: aarch64[0m
+    [32mDistribution: Arch Linux ARM[0m
+    [33mPlatform forced to 'generic-aarch64' (detection said 'generic-aarch64')[0m
+    [32mPlatform: generic aarch64 (virtual machine or unrecognised board)[0m
+
+[1m[34m==> Package plan[0m
+    [33m--skip-packages: package installation skipped entirely.[0m
+
+[1m[34m==> Deploy Omarchy to /usr/share/omarchy[0m
+
+[1m[34m==> Preflight[0m
+    [32mArchitecture: aarch64[0m
+    [32mDistribution: Arch Linux ARM[0m
+    [33mPlatform forced to 'generic-aarch64' (detection said 'generic-aarch64')[0m
+    [32mPlatform: generic aarch64 (virtual machine or unrecognised board)[0m
+
+[1m[34m==> Package plan[0m
+    [33m--skip-packages: package installation skipped entirely.[0m
+
+[1m[34m==> Deploy Omarchy to /usr/share/omarchy[0m
+==> skip-packages
+
+[1m[34m==> Preflight[0m
+    [32mArchitecture: aarch64[0m
+    [32mDistribution: Arch Linux ARM[0m
+    [33mPlatform forced to 'generic-aarch64' (detection said 'generic-aarch64')[0m
+    [32mPlatform: generic aarch64 (virtual machine or unrecognised board)[0m
+
+[1m[34m==> Package plan[0m
+    [33m--skip-packages: package installation skipped entirely.[0m
+
+[1m[34m==> Deploy Omarchy to /usr/share/omarchy[0m
+    [32mCheckout copied to /usr/share/omarchy.[0m
+
+[1m[34m==> Install the files the omarchy-settings package would own[0m
+    There is no aarch64 build of omarchy-settings, so its file map is
+    replayed straight from the checkout. See install/arm/settings.sh.
+==> /etc drop-ins
+  skip (boot chain, not ours on ARM): /etc/limine-entry-tool.d/omarchy-defaults.conf
+  skip (boot chain, not ours on ARM): /etc/limine-entry-tool.d/omarchy-uki.conf
+  skip (boot chain, not ours on ARM): /etc/mkinitcpio.conf.d/omarchy_hooks.conf
+  skip (boot chain, not ours on ARM): /etc/mkinitcpio.conf.d/thunderbolt_module.conf
+==> commands on PATH
+  linked 439 commands into /usr/bin (2 of them not executable in the checkout)
+==> session, units and shared data
+==> /etc/skel (seeds every new user)
+==> adjusting the defaults for what this machine can run
+  commented out custom_picker_binary: no aarch64 build of the picker
+==> settings installed
+
+[1m[34m==> Keyboard layout[0m
+This machine declares no keyboard layout, so the desktop will use us.
+Set one with: sudo localectl set-x11-keymap <layout> [model] [variant]
+
+[1m[34m==> Shipped defaults for alarm[0m
+Copied 150 shipped defaults into /home/alarm (1 replaced and backed up as *.omarchy-arm.bak, 2 already current, 0 left as you edited them).
+
+[1m[34m==> System setup[0m
+export OMARCHY_PATH="/usr/share/omarchy"
+/data/local/alarm/etc/profile.d/omarchy.sh
+branding
+extensions
+hooks
+shell.json
+themed
+Omarchy command center
+
+Usage:
+  omarchy <command> [args...]
+  omarchy commands [--all] [--json] [--check]
+==> remount nosuid + Fire OS

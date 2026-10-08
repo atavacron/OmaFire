@@ -1,0 +1,75 @@
+diff --git a/drivers/clk/mediatek/clk-mtk.c b/drivers/clk/mediatek/clk-mtk.c
+--- a/drivers/clk/mediatek/clk-mtk.c
++++ b/drivers/clk/mediatek/clk-mtk.c
+@@ -464,6 +464,61 @@
+ }
+ EXPORT_SYMBOL_GPL(mtk_clk_unregister_dividers);
+ 
++/*
++ * sunstone (Fire Max 11): the mmsys chassis creates these clock devices with an
++ * auto instance suffix in the name. The kobject is "clk-mt8188-vdo0.2.auto"
++ * while the driver's id_table entry is "clk-mt8188-vdo0", and platform_match()
++ * needs an exact match, so the device never binds. The probe then fell through
++ * to a bare "return -EINVAL" with no dev_err(), which means: no bind, no dmesg
++ * line, and nothing on /sys/kernel/debug/devices_deferred - the exact
++ * fingerprint this board showed for clk-mt8188-vdo0.2.auto and
++ * clk-mt8188-vpp1.1.auto.
++ *
++ * Because mtk_clk_pdev_probe() registers the provider under
++ * dev->parent->of_node, an unbound clock pdev means no provider on the mmsys
++ * node, so any consumer referencing a clock on that node starves. The DSI is
++ * one: its "hs" clock phandle points at 1c01d000.syscon (mediatek,mt8188-vdosys0)
++ * and its device-link supplier list is literally that node, so
++ *
++ *   platform 1c008000.disp_dsi0: deferred probe pending:
++ *   mtk-dsi: Failed to get hs clock
++ *
++ * and the DSI component stays dead for the whole boot: deferred-probe timeout,
++ * then unrevivable (writing 1c008000.disp_dsi0 to the mtk-dsi bind store returns
++ * 1). No card1-DSI-1, so the panel is backlit and dark.
++ *
++ * This is pre-existing, not a regression from the WiFi work: the stock donor
++ * kernel fails identically. The only thing that ever masked it was
++ * sunstone_drm_gate.ko, loaded at ~110s to rewrite mmsys_dev_num, racing the
++ * ~29s DSI probe.
++ *
++ * So match the id_table by prefix. Written without strlen/strncmp to avoid
++ * pulling in <linux/string.h> for two calls.
++ */
++static const struct mtk_clk_desc *mtk_clk_desc_by_name(struct platform_device *pdev)
++{
++	const struct platform_device_id *id;
++	const struct platform_driver *pdrv;
++	const char *name = dev_name(&pdev->dev);
++
++	pdrv = to_platform_driver(pdev->dev.driver);
++	if (!pdrv || !pdrv->id_table)
++		return NULL;
++
++	for (id = pdrv->id_table; id->name[0]; id++) {
++		const char *a = name, *b = id->name;
++
++		while (*a && *a == *b) {
++			a++;
++			b++;
++		}
++		if (!*b)
++			return (const struct mtk_clk_desc *)id->driver_data;
++	}
++
++	return NULL;
++}
++
+ static int __mtk_clk_simple_probe(struct platform_device *pdev,
+ 				  struct device_node *node)
+ {
+@@ -479,6 +534,9 @@
+ 		id = platform_get_device_id(pdev);
+ 		if (id)
+ 			mcd = (const struct mtk_clk_desc *)id->driver_data;
++
++		if (!mcd)
++			mcd = mtk_clk_desc_by_name(pdev);
+ 
+ 		if (!mcd)
+ 			return -EINVAL;

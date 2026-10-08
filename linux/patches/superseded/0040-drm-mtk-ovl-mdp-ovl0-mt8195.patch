@@ -1,0 +1,42 @@
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_ovl.c b/drivers/gpu/drm/mediatek/mtk_disp_ovl.c
+--- a/drivers/gpu/drm/mediatek/mtk_disp_ovl.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_ovl.c
+@@ -752,6 +752,38 @@
+ static const struct of_device_id mtk_disp_ovl_driver_dt_match[] = {
+ 	{ .compatible = "mediatek,mt2701-disp-ovl",
+ 	  .data = &mt2701_ovl_driver_data},
++	/*
++	 * sunstone (Fire Max 11): the vendor_boot DTB names the display OVL
++	 * "mediatek,mdp_ovl0" (mdp_ovl0@14009000, plus a second
++	 * "mediatek,svpp1_mdp_ovl" on svpp1). No entry matched, so no OVL
++	 * component was ever registered, and mtk_drm then refuses to finish
++	 * assembling its DRM device:
++	 *
++	 *   mediatek-drm mediatek-drm.3.auto: Need at least one OVL device
++	 *   mediatek-drm mediatek-drm.3.auto: adev bind failed: -19
++	 *   drm: *ERROR* failed to add dsi_host component: -19
++	 *
++	 * That is fatal because the OVL is where the CRTC gets its DMA-capable
++	 * device (mtk_crtc_dma_dev_get(), called from mtk_drm_drv.c:560), so
++	 * without it mtk_drm_probe() returns -ENODEV, no cardN is registered, and
++	 * the panel's own attach fails with "mipi_dsi_attach failed: -19 ... no
++	 * card this attempt". This is the last link in the DSI chain on this
++	 * board: the mt8188-sdio host binding, the clk pdev name suffix, the DSI
++	 * "hs" clock and mediatek,mt8188-mipi-tx are all needed to reach it.
++	 *
++	 * mt8195 is the documented alias for mt8188 on the display blocks - the
++	 * mediatek aal/color bindings list "mediatek,mt8195-mdp3-aal" with
++	 * "mediatek,mt8188-mdp3-aal" as its const alias - and
++	 * mtk_disp_ovl_adaptor.c already carries an mt8188 entry. Register risk is
++	 * nil: mt8183, mt8192 and mt8195 (and both _2l variants) all use
++	 * .addr = DISP_REG_OVL_ADDR_MT8173, so they differ only in formats, blend
++	 * modes and afbc support, not in register offsets.
++	 *
++	 * Only mdp_ovl0 is mapped: the requirement is "at least one OVL", and
++	 * leaving svpp1_mdp_ovl unbound keeps the pipeline to a single CRTC.
++	 */
++	{ .compatible = "mediatek,mdp_ovl0",
++	  .data = &mt8195_ovl_driver_data},
+ 	{ .compatible = "mediatek,mt8167-disp-ovl",
+ 	  .data = &mt8167_ovl_driver_data},
+ 	{ .compatible = "mediatek,mt8173-disp-ovl",

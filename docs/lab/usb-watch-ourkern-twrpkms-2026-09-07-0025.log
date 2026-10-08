@@ -1,0 +1,244 @@
+=== ourkern-twrpkms isolation 2026-09-08T00:27:38Z ===
+18a6235b828127b42edb5593925da26ccac4e419f96f85e6eb3318506d69d94e  linux/boot-ourkern-twrpkms.img
+WATCH USB: 18d1:d001 or 0525:/1d6b:0104 = stayed. 1949:06b8 at ~57s = bounce.
+WATCH GLASS: color blocks = SETCRTC. Tiny RECOVERY mode = LK only. Amazon logo = not recovery.
+RESTORE: twrpacm (not official TWRP). Then fastboot reboot recovery + cache kmsg.
+fb-wait t=1s ids=
+fb-wait t=2s ids=
+fb-wait t=3s ids=
+fb-wait t=4s ids=
+fb-wait t=5s ids=Bus 003 Device 101: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=6s ids=Bus 003 Device 101: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=7s ids=Bus 003 Device 101: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=8s ids=
+fb-wait t=9s ids=
+fb-wait t=10s ids=
+fb-wait t=11s ids=Bus 003 Device 102: ID 1949:06b0 Lab126, Inc. Android
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=
+wait fos t=18s st=device
+Fire OS fallback OK
+==> reboot recovery 2026-09-08T00:28:06Z
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 105: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=5s [Bus 003 Device 105: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=6s [Bus 003 Device 105: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+t=21s []
+t=22s []
+t=23s []
+t=24s []
+t=25s []
+t=26s []
+t=27s []
+t=28s []
+t=29s []
+t=30s [Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 30s
+=== acm-getty-capture 2026-09-08T00:28:39Z id=uucp wheel user ===
+crw-rw-rw- 1 root uucp 166, 0 Sep  7 20:28 /dev/ttyACM0
+CAPTURE bytes=0
+
+NO_BYTES: node opened, silent
+ACM_NODE — leave watch (capture already tried)
+==> restore twrpacm bounce=0 d001=0 gadget=1 kaeru=0
+fb-restore-wait t=1s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=2s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=3s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=4s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=5s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=6s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=7s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=8s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=9s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=10s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=11s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=12s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=13s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=14s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=15s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=16s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=17s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=18s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=19s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=20s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=21s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=22s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=23s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=24s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=25s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=26s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=27s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=28s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=29s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=30s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=31s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=32s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=33s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=34s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=35s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=36s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=37s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=38s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=39s ids=Bus 003 Device 106: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=40s ids=
+NEED_POWER_HOLD: no fastboot after USB-dark; do not wait forever
+wait twrpacm t=1s st=
+wait twrpacm t=2s st=
+wait twrpacm t=3s st=
+wait twrpacm t=4s st=
+wait twrpacm t=5s st=
+wait twrpacm t=6s st=
+wait twrpacm t=7s st=
+wait twrpacm t=8s st=
+wait twrpacm t=9s st=
+wait twrpacm t=10s st=
+wait twrpacm t=11s st=
+wait twrpacm t=12s st=
+wait twrpacm t=13s st=
+wait twrpacm t=14s st=
+wait twrpacm t=15s st=
+wait twrpacm t=16s st=
+wait twrpacm t=17s st=
+wait twrpacm t=18s st=
+wait twrpacm t=19s st=
+wait twrpacm t=20s st=
+wait twrpacm t=21s st=
+wait twrpacm t=22s st=
+wait twrpacm t=23s st=
+wait twrpacm t=24s st=
+wait twrpacm t=25s st=
+wait twrpacm t=26s st=
+wait twrpacm t=27s st=
+wait twrpacm t=28s st=
+wait twrpacm t=29s st=
+wait twrpacm t=30s st=
+wait twrpacm t=31s st=
+wait twrpacm t=32s st=
+wait twrpacm t=33s st=
+wait twrpacm t=34s st=
+wait twrpacm t=35s st=
+wait twrpacm t=36s st=
+wait twrpacm t=37s st=
+wait twrpacm t=38s st=
+wait twrpacm t=39s st=
+wait twrpacm t=40s st=
+wait twrpacm t=41s st=
+wait twrpacm t=42s st=
+wait twrpacm t=43s st=
+wait twrpacm t=44s st=
+wait twrpacm t=45s st=
+wait twrpacm t=46s st=
+wait twrpacm t=47s st=
+wait twrpacm t=48s st=
+wait twrpacm t=49s st=
+wait twrpacm t=50s st=
+wait twrpacm t=51s st=
+wait twrpacm t=52s st=
+wait twrpacm t=53s st=
+wait twrpacm t=54s st=
+wait twrpacm t=55s st=
+wait twrpacm t=56s st=
+wait twrpacm t=57s st=
+wait twrpacm t=58s st=
+wait twrpacm t=59s st=
+wait twrpacm t=60s st=
+wait twrpacm t=61s st=
+wait twrpacm t=62s st=
+wait twrpacm t=63s st=
+wait twrpacm t=64s st=
+wait twrpacm t=65s st=
+wait twrpacm t=66s st=
+wait twrpacm t=67s st=
+wait twrpacm t=68s st=
+wait twrpacm t=69s st=
+wait twrpacm t=70s st=
+wait twrpacm t=71s st=
+wait twrpacm t=72s st=
+wait twrpacm t=73s st=
+wait twrpacm t=74s st=
+wait twrpacm t=75s st=
+wait twrpacm t=76s st=
+wait twrpacm t=77s st=
+wait twrpacm t=78s st=
+wait twrpacm t=79s st=
+wait twrpacm t=80s st=
+wait twrpacm t=81s st=
+wait twrpacm t=82s st=
+wait twrpacm t=83s st=
+wait twrpacm t=84s st=
+wait twrpacm t=85s st=
+wait twrpacm t=86s st=
+wait twrpacm t=87s st=
+wait twrpacm t=88s st=
+wait twrpacm t=89s st=
+wait twrpacm t=90s st=
+List of devices attached
+
+DONE bounce=0 d001=0 gadget=1
+=== 0025 restore twrpacm 2026-09-08T00:32:01Z ===
+8a3f830ad556604b9ed12a1404c2073c8c0eadd97d98a899445d7d1af07b478a  linux/boot-amazon510-twrpacm.img
+SUNSTONE-SERIAL	 fastboot
+wait twrpacm t=1s st= ids=
+wait twrpacm t=2s st= ids=
+wait twrpacm t=3s st= ids=
+wait twrpacm t=4s st= ids=
+wait twrpacm t=5s st= ids=
+wait twrpacm t=6s st= ids=
+wait twrpacm t=7s st= ids=
+wait twrpacm t=8s st= ids=
+wait twrpacm t=9s st= ids=
+wait twrpacm t=10s st= ids=
+wait twrpacm t=11s st= ids=
+wait twrpacm t=12s st= ids=
+wait twrpacm t=13s st= ids=
+wait twrpacm t=14s st= ids=
+wait twrpacm t=15s st= ids=
+wait twrpacm t=16s st= ids=
+wait twrpacm t=17s st= ids=
+wait twrpacm t=18s st= ids=
+wait twrpacm t=19s st= ids=
+wait twrpacm t=20s st= ids=
+wait twrpacm t=21s st= ids=
+wait twrpacm t=22s st=recovery ids=Bus 003 Device 110: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-3 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:84
+
+==> pull-cache-kmsg docs/lab/cache-kmsg-2026-09-07-0025.bin
+wrote docs/lab/cache-kmsg-2026-09-07-0025.bin 262144 bytes
+SUNSTONE-KMSG
+
+=== kmsg ===
+SUNSTONE-KMSG
+

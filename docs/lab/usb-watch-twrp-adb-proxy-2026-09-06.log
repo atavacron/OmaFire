@@ -1,0 +1,99 @@
+=== TWRP console + adb reverse proxy 2026-09-07T03:19:14Z ===
+==> adb reboot recovery
+==> push ACM-only rebind
+linux/twrp-rebind-acm.sh: 1 file pushed, 0 skipped. 31.4 MB/s (1496 bytes in 0.000s)
+==> wait rebind
+Bus 003 Device 016: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 016: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 016: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 016: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 017: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:150
+
+ACM /dev/ttyACM0
+3128
+UsbFfs tcp:3128 tcp:3128
+
+=== chroot curl via 127.0.0.1:3128 ===
+/data/local/alarm/usr/bin/curl
+HTTP/1.1 200 Connection Established
+
+HTTP/2 200 
+server: nginx/1.18.0
+date: Mon, 07 Sep 2026 03:20:11 GMT
+content-type: text/html; charset=utf-8
+content-length: 16932
+set-cookie: alarm.session=1128981167~1789356011~U2FsdGVkX1_qTOQcEhsI5YR1VYen6ZDqX38nAgom_MuZkYAmIg23sDOy-3om0fRDERdn-9o9kjXgs52fsLLiAb_XT1FCaouHb4rq-3a5k68~Z79GdqA54wu1B4dlHsRz2sebcrKze2kVE8Qr1cyOwQE; path=/; expires=Mon, 14-Sep-2026 03:20:11 GMT; HttpOnly
+=== pacman -Sy via proxy ===
+#
+# Arch Linux ARM repository mirrorlist
+# Generated on 2026-04-11
+#
+
+## Geo-IP based mirror selection and load balancing
+Server = http://mirror.archlinuxarm.org/$arch/$repo
+
+### Mirrors by country
+
+### Denmark
+## Aalborg
+# Server = http://dk.mirror.archlinuxarm.org/$arch/$repo
+
+### France
+## Paris
+# Server = http://fr.mirror.archlinuxarm.org/$arch/$repo
+
+### Germany
+## Aachen
+:: Synchronizing package databases...
+39:DisableSandboxFilesystem
+40:DisableSandboxSyscalls
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+ alarm downloading...
+ aur downloading...
+total 10616
+-rw-r--r-- 1 root root    62222 2026-09-04 16:09 alarm.db
+-rw-r--r-- 1 root root    10559 2026-08-21 15:11 aur.db
+-rw-r--r-- 1 root root   255149 2026-09-06 04:35 core.db
+-rw-r--r-- 1 root root 10531129 2026-09-06 20:56 extra.db
+==> Fire OS
+t=1s st=
+t=2s st=
+t=3s st=
+t=4s st=
+t=5s st=
+t=6s st=
+t=7s st=
+t=8s st=
+t=9s st=
+t=10s st=
+t=11s st=
+t=12s st=
+t=13s st=
+t=14s st=
+t=15s st=
+t=16s st=
+t=17s st=
+t=18s st=device
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:151
+
+DONE

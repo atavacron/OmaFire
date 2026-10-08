@@ -1,0 +1,772 @@
+[14] LK_LOG_STORE:lk log_store_init start.
+[14] LK_LOG_STORE:dram pl/lk log buff mapping start addr = 0x3ffc0000, size = 0x40000
+[16] LK_LOG_STORE:sram buff header 0x11df00,current log header 0x11df34, sig 0xcdab3412, buff_size 0x40000, pl log size 0xb63c@0x20, lk log size 0x0@0x20!
+[18] LK_LOG_STORE: buff ready.
+Current RTC time:[2010/1/11 5:53:54]
+[19] [LK] segment = 0x1
+[19] [LK] spare4 = 0x1
+[20] [PROFILE] ::: lvl(2) Devinfo Init takes 7 ms
+[22] [PROFILE] ::: lvl(2) WDT Init takes 0 ms
+[23] [SPMI] spmi_read_check done, slvid:6
+[24] [PROFILE] ::: lvl(2) pmif spmi init takes 1 ms
+[25] [PWRAP] pwrap_init_lk
+[25] [PWRAP] is_pwrap_init_done 1
+[26] [PWRAP] wrap_init already init, do nothing
+[27] [PROFILE] ::: lvl(2) pmic_init takes 0 ms
+[28] [PROFILE] ::: lvl(1) platform_early_init takes 15 ms
+[29] hw_board_id is 7
+[29] VCN18 EN: 0x1
+[30] thread: bootstrap2, bottom(stack) = 0x562d289c, limit(stack) = 0x562ca89c
+[31] mblock_reserve-R start: 0x56000000, sz: 0x500000 map:0 name:lk_addr_mb
+[33] mblock_reserve-R start: 0x56900000, sz: 0x8000000 map:0 name:scratch_addr_mb
+[34] Hello from kaeru stage 1!
+[35] [SD0] SET_CLK(260kHz): SCLK(259kHz) MODE(0) DDR(0) DIV(370) DS(0) RS(0)
+[73] [SD0] SET_CLK(260kHz): SCLK(259kHz) MODE(0) DDR(0) DIV(370) DS(0) RS(0)
+[74] [SD0] Size: 59640 MB, Max.Speed: 200000 kHz, blklen(512), nblks(122142720)
+[76] [SD0] Initialized, eMMC45
+[76] [SD0] SET_CLK(200000kHz): SCLK(192000kHz) MODE(0) DDR(0) DIV(0) DS(0) RS(0)
+[78] [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIFO:64,dcrc:0xe3
+[79] [SD0] 32-bit PIO Read Error (2)
+[79] [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIFO:64,dcrc:0xf7
+[80] [SD0] 32-bit PIO Read Error (2)
+[81] [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIFO:64,dcrc:0xff
+[82] [SD0] 32-bit PIO Read Error (2)
+[83] [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIFO:64,dcrc:0xff
+[84] [SD0] 32-bit PIO Read Error (2)
+[85] [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIFO:64,dcrc:0xff
+[86] [SD0] 32-bit PIO Read Error (2)
+[86] [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIFO:64,dcrc:0x7f
+[87] [SD0] 32-bit PIO Read Error (2)
+[88] [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIFO:64,dcrc:0x1f
+[89] [SD0] 32-bit PIO Read Error (2)
+[89] [mt_part_register_device]
+[90] [PART_COMMON_LK][partition init]
+[91] [GPT_LK]Parsing Primary GPT now...
+[92] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[93] [PROFILE] mmc read 32 blks in 1 ms: 16000KB/s
+[93] [GPT_LK] user part id = 0
+[94] [GPT_LK][0]name=misc, start_sect=0x40, nr_sects=0x800, uuid=<uuid>
+[95] [GPT_LK][1]name=lk, start_sect=0x840, nr_sects=0x1800, uuid=<uuid>
+[97] [GPT_LK][2]name=tee1, start_sect=0x2040, nr_sects=0x2800, uuid=<uuid>
+[98] [GPT_LK][3]name=tee2, start_sect=0x4840, nr_sects=0x2800, uuid=<uuid>
+[99] [GPT_LK][4]name=metadata, start_sect=0x7040, nr_sects=0x10000, uuid=<uuid>
+[101] [GPT_LK][5]name=boot_para, start_sect=0x17040, nr_sects=0x800, uuid=<uuid>
+[102] [GPT_LK][6]name=nvcfg, start_sect=0x17840, nr_sects=0x4000, uuid=<uuid>
+[104] [GPT_LK][7]name=spmfw, start_sect=0x1b840, nr_sects=0x800, uuid=<uuid>
+[105] [GPT_LK][8]name=sspm, start_sect=0x1c040, nr_sects=0x800, uuid=<uuid>
+[107] [GPT_LK][9]name=dtbo, start_sect=0x1c840, nr_sects=0x1000, uuid=<uuid>
+[108] [GPT_LK][10]name=apusys, start_sect=0x1d840, nr_sects=0x1800, uuid=<uuid>
+[109] [GPT_LK][11]name=dpm, start_sect=0x1f040, nr_sects=0x800, uuid=<uuid>
+[111] [GPT_LK][12]name=mcupm, start_sect=0x1f840, nr_sects=0x1000, uuid=<uuid>
+[112] [GPT_LK][13]name=cam_vpu1, start_sect=0x20840, nr_sects=0x2800, uuid=<uuid>
+[114] [GPT_LK][14]name=cam_vpu2, start_sect=0x23040, nr_sects=0x5000, uuid=<uuid>
+[115] [GPT_LK][15]name=nvdata_persist, start_sect=0x28040, nr_sects=0x4000, uuid=<uuid>
+[117] [GPT_LK][16]name=misc_ext, start_sect=0x2c040, nr_sects=0x8, uuid=<uuid>
+[118] [GPT_LK][17]name=expdb, start_sect=0x2c048, nr_sects=0xa000, uuid=<uuid>
+[120] [GPT_LK][18]name=reserved, start_sect=0x36048, nr_sects=0x4000, uuid=<uuid>
+[121] [GPT_LK][19]name=boot, start_sect=0x3a048, nr_sects=0x10000, uuid=<uuid>
+[123] [GPT_LK][20]name=recovery, start_sect=0x4a048, nr_sects=0x18000, uuid=<uuid>
+[124] [GPT_LK][21]name=vendor_boot, start_sect=0x62048, nr_sects=0x8000, uuid=<uuid>
+[126] [GPT_LK][22]name=vbmeta, start_sect=0x6a048, nr_sects=0x80, uuid=<uuid>
+[127] [GPT_LK][23]name=cache, start_sect=0x6a0c8, nr_sects=0x10e000, uuid=<uuid>
+[129] [GPT_LK][24]name=super, start_sect=0x1780c8, nr_sects=0x7cccd0, uuid=<uuid>
+[130] [GPT_LK][25]name=userdata, start_sect=0x944d98, nr_sects=0x6b37228, uuid=<uuid>
+[132] [GPT_LK]Success to find valid GPT.
+[132] [PART_COMMON_LK]boot_device str is androidboot.boot_devices=bootdevice,soc/11230000.mmc,11230000.mmc.
+[134] [init_rpmb_sharemem]: RPMB rpmb_init error, ret = -1
+[134] [PROFILE] ::: lvl(1) NAND/EMMC/UFS init takes 99 ms
+[136] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[137] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[138] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[139] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[139] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[140] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[141] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[142] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[143] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[143] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[144] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[145] [PROFILE
+... [truncated; 4384 chars total, full at /tmp/claude-1000/-home-user-AI-Fire-Tablet-Omarchy/<uuid>/scratchpad/acm-last.txt]
+[147] Jumping to kaeru stage 2
+[177] platform_init()
+[178] idme_initialize
+[183] IDME initialize: ret=0
+[184] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[185]
+=========================================
+[185] [LK_BOOT] lk magic number : 0x58881688
+[186] [LK_BOOT] lk name         : lk
+[186] [LK_BOOT] lk size         : 1857520
+[187] =========================================
+[188] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[188] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[189]
+=========================================
+[190] [LK_BOOT] lk magic number : 0x58881688
+[190] [LK_BOOT] lk name         : lk_main_dtb
+[191] [LK_BOOT] lk size         : 190464
+[192] =========================================
+[192] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[194] [PROFILE] mmc read 371 blks in 1 ms: 185500KB/s
+[195] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[196] load_lk_dtb(): load lk_main_dtb dtb_img_size=190464
+[AMZN_LK_VERIFY][lk_main_dtb] image size is: 190464
+[AMZN_LK_VERIFY][lk_main_dtb] first 10 bytes: 0xd00dfeed0002e6e40000 last 10 bytes: 0x734f749f960cb3676f47
+[AMZN_LK_VERIFY][lk_main_dtb] Succeed to pass the verification.
+[AMZN_LK_VERIFY][lk_main_dtb] Succeed to verify lk_main_dtb with prod key.
+[213] [LK_BOOT_MAIN_DTB] lk verification pass.
+[213] [PROFILE] ::: lvl(3) load_lk_dtb takes 29 ms
+[214] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[215] dtbo_total_len: 0x7d74a
+[223] [PROFILE] mmc read 1003 blks in 7 ms: 71642KB/s
+[224] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[224] board_id 006B001400000022 read
+[225] board_id version dvt found
+[225] board dvt found dtb Index = 3
+[226] dtbo_offset: 0x5e2b0
+[226] [PROFILE] ::: lvl(3) load_dtbo_buffer takes 12 ms
+[227] dtbo_size : 128154
+[255] [PROFILE] ::: lvl(3) dtb_overlay takes 27 ms
+[256] [PROFILE] ::: lvl(2) lk_dtb_init takes 72 ms
+[261] [PROFILE] ::: lvl(2) mtk_wdt_doe_setup takes 4 ms
+[261] Cannot not get the LED info from device tree.
+[262] [LEDS]LK: lcd-backlight level is 0
+[263] [I2C-LK] 331: id=3,addr: 2c, transfer error
+[263] [I2C-LK] 337: I2C_ACKERR
+[264] [I2C-LK] 221: I2C structure:
+[I2C-LK] Clk=24960,Id=3,Mode=1,St_rs=0,Dma_en=0,Op=1,Poll_en=1,Irq_stat=3
+[I2C-LK] Trans_len=2,Trans_num=1,Trans_auxlen=0,Data_size=ffff,speed=400
+[266] [I2C-LK] 224: base address 0x11282000
+[267] [I2C-LK] 245: I2C register:
+[I2C-LK] SLAVE_ADDR=58,INTR_MASK=3f8,INTR_STAT=3,CONTROL=28,TRANSFER_LEN=2
+[I2C-LK] TRANSAC_LEN=1,DELAY_LEN=2,HTIMING=405,LTIMING=23,START=0,FIFO_STAT=441
+[I2C-LK] IO_CONFIG=3,HS=0,HW_CG_EN=0,DEBUGSTAT=6000,EXT_CONF=1801,TRANSFER_LEN_AUX=0
+[271] [I2C-LK] 775: Write 2 bytes fails,ret=-121.
+[271] backlight_i2c_write_byte: I2CW[0x01] = 0x80 fail(-1)
+[272] [I2C-LK] 331: id=3,addr: 28, transfer error
+[273] [I2C-LK] 337: I2C_ACKERR
+[273] [I2C-LK] 221: I2C structure:
+[I2C-LK] Clk=24960,Id=3,Mode=1,St_rs=0,Dma_en=0,Op=1,Poll_en=1,Irq_stat=3
+[I2C-LK] Trans_len=2,Trans_num=1,Trans_auxlen=0,Data_size=ffff,speed=400
+[276] [I2C-LK] 224: base address 0x11282000
+[276] [I2C-LK] 245: I2C register:
+[I2C-LK] SLAVE_ADDR=50,INTR_MASK=3f8,INTR_STAT=3,CONTROL=28,TRANSFER_LEN=2
+[I2C-LK] TRANSAC_LEN=1,DELAY_LEN=2,HTIMING=405,LTIMING=23,START=0,FIFO_STAT=441
+[I2C-LK] IO_CONFIG=3,HS=0,HW_CG_EN=0,DEBUGSTAT=6000,EXT_CONF=1801,TRANSFER_LEN_AUX=0
+[280] [I2C-LK] 775: Write 2 bytes fails,ret=-121.
+[281] backlight_i2c_write_byte: I2CW[0x02] = 0x99 fail(-1)
+[281] [I2C-LK] 331: id=3,addr: 2e, transfer error
+[282] [I2C-LK] 337: I2C_ACKERR
+[282] [I2C-LK] 221: I2C structure:
+[I2C-LK] Clk=24960,Id=3,Mode=1,St_rs=0,Dma_en=0,Op=1,Poll_en=1,Irq_stat=3
+[I2C-LK] Trans_len=2,Trans_num=1,Trans_auxlen=0,Data_size=ffff,speed=400
+[285] [I2C-LK] 224: base address 0x11282000
+[286] [I2C-LK] 245: I2C register:
+[I2C-LK] SLAVE_ADDR=5c,INTR_MASK=3f8,INTR_STAT=3,CONTROL=28,TRANSFER_LEN=2
+[I2C-LK] TRANSAC_LEN=1,DELAY_LEN=2,HTIMING=405,LTIMING=23,START=0,FIFO_STAT=441
+[I2C-LK] IO_CONFIG=3,HS=0,HW_CG_EN=0,DEBUGSTAT=6000,EXT_CONF=1801,TRANSFER_LEN_AUX=0
+[289] [I2C-LK] 775: Write 2 bytes fails,ret=-121.
+[290] backlight_i2c_write_byte: I2CW[0x01] = 0x80 fail(-1)
+[291] No match backlight ic.
+[291] [LK_DDP/INFO]error:disable module clock unknow module 27
+[292] [PROFILE] ::: lvl(2) led init takes 31 ms
+[293] [upmu_is_chr_det] 1
+[293] [LK_ENV]read_env_area 0 fail, ret = -5
+[294] [LK_ENV]read_env_area 1 fail, ret = -5
+[294] [LK_ENV]env area: 0
+[295] [LK_ENV]no valid env
+[295] [LK_ENV]env area: 1
+[295] [LK_ENV]no valid env
+[296] [PROFILE] ::: lvl(2) ENV init takes 3 ms
+[298] [LK/LCM][get_lcm_vendor_id] vendor_id = 0 gpio_lcm_id[2]=0, gpio_lcm_id[1]=0, gpio_lcm_id[0] = 0.
+[300] [LK/LCM] get_lcm_vendor_id Not match correct vendor id, vendor_id=0
+[301] config color dirty = 1
+[301] bypass color
+[301] config ccorr dirty = 1
+[302] bypass ccorr
+[302] config aal dirty = 1
+[302] bypass aal
+[303] config gamma dirty = 1
+[303] bypass gamma
+[303] config dither dirty = 1
+[304] [DITHER] invalid dither bpp = 0
+[304] disp_dither_bypass(bypass = 1)[309] [LK/LCM] lcm_init_power enter
+[313] [LK/LCM][get_lcm_id_by_gpio], vendor_id = 0.
+[314] old lcm_id: 00 and new lcd_id: 0.
+[317] update idme_lcm_id to 00.
+[318] [LK/LCM] It's nt36523n IC, vendor_id=0
+[320] [I2C-LK] 331: id=3,addr: 3e, transfer error
+[321] [I2C-LK] 337: I2C_ACKERR
+[321] [I2C-LK] 221: I2C structure:
+[I2C-LK] Clk=24960,Id=3,Mode=1,St_rs=0,Dma_en=0,Op=3,Poll_en=1,Irq_stat=3
+[I2C-LK] Trans_len=1,Trans_num=2,Trans_auxlen=1,Data_size=ffff,speed=400
+[324] [I2C-LK] 224: base address 0x11282000
+[324] [I2C-LK] 245: I2C register:
+[I2C-LK] SLAVE_ADDR=7c,INTR_MASK=3f8,INTR_STAT=3,CONTROL=38,TRANSFER_LEN=1
+[I2C-LK] TRANSAC_LEN=2,DELAY_LEN=8,HTIMING=405,LTIMING=23,START=0,FIFO_STAT=420
+[I2C-LK] IO_CONFIG=3,HS=0,HW_CG_EN=0,DEBUGSTAT=6800,EXT_CONF=1801,TRANSFER_LEN_AUX=1
+[328] [I2C-LK] 814: write_read 0x10001 bytes fails,ret=-121.
+[329] bias_i2c_read_byte: [LCM][BIAS]I2CR failed, code = -1
+[330] [LK/LCM] bias_id: 4
+[330] [LK/LCM] lcm use tps65123syffr bias ic
+[336] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x02] = 0x82
+[337] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x03] = 0x5B
+[338] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x00] = 0x14
+[339] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x01] = 0x14
+[343] [LK/LCM] lcm_bias_on : on
+[348] config color dirty = 1
+[348] bypass color
+[349] config ccorr dirty = 1
+[349] bypass ccorr
+[349] config aal dirty = 1
+[350] bypass aal
+[350] config gamma dirty = 1
+[350] bypass gamma
+[351] config dither dirty = 1
+[351] [DITHER] invalid dither bpp = 0
+[352] disp_dither_bypass(bypass = 1)[356] [LK_DDP/DSI]error:polling SLEEPOUT_DONE 100
+[357] [LK_DDP/DSI]error:polling SLEEPOUT_DONE 200
+[358] [LK/LCM] lcm_compare_id_nt36523b enter.
+[358] we will use lcm: nt36523b_wuxga_dsi_vdo_drv
+[359] mblock_reserve-R start: 0x796c0000, sz: 0x1c10000 map:1 name:framebuffer
+[360] FB base = 0x796c0000, FB size = 0x1c10000 (29425664)
+[361] fb_va: 0x796c0000, fb_pa: 0x796c0000, fb_pa_k: 0x796c0000
+[362] mblock_reserve-R start: 0x7f000000, sz: 0x1000000 map:0 name:logo_db_addr_pa
+[363] [LK_DDP/INFO]error:disable module clock unknow module 29
+[364] [LK/LCM] lcm_init_power enter
+[370] [LK/LCM] bias_id: 0
+[371] [LK/LCM] lcm use tps65123syffr bias ic
+[376] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x02] = 0x82
+[377] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x03] = 0x5B
+[378] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x00] = 0x14
+[380] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x01] = 0x14
+[383] [LK/LCM] lcm_bias_on : on
+[389] config color dirty = 1
+[389] bypass color
+[389] config ccorr dirty = 1
+[390] bypass ccorr
+[390] config aal dirty = 1
+[390] bypass aal
+[391] config gamma dirty = 1
+[391] bypass gamma
+[391] config dither dirty = 1
+[392] disp_dither_bypass(bypass = 1)[396] [LK_DDP/DSI]error:polling SLEEPOUT_DONE 100
+[397] [LK_DDP/DSI]error:polling SLEEPOUT_DONE 200
+[398] [LK/LCM] lcm_reset, nt36523b - Reset
+[LK/LCM] lcm_init
+[435] lcm init nt36523n tg inx.
+[550] config color dirty = 0
+[550] config ccorr dirty = 0
+[551] config aal dirty = 0
+[551] config gamma dirty = 0
+[552] config dither dirty = 0
+[552] disp_dither_bypass(bypass = 1)[553] config color dirty = 0
+[553] config ccorr dirty = 0
+[553] config aal dirty = 0
+[554] config gamma dirty = 0
+[554] config dither dirty = 0
+[555] disp_dither_bypass(bypass = 1)[555] [PROFILE] ::: lvl(2) disp init takes 194 ms
+[556] s_mt65xx_gd.gdfIndex=3[556] [PROFILE] ::: lvl(2) video init takes 0 ms
+kedump: disable
+[557] detecting pmic just reset
+[558] [PROFILE] mmc read 12 blks in 1 ms: 6000KB/s
+[559] [LK_BOOT] Load 'misc' partition to 0x56329da8 (6144 bytes in 2 ms)
+[565] MT65XX_FACTORY_KEY 0x0
+[565] MT65XX_BOOT_MENU_KEY 0x11
+[566] MT65XX_RECOVERY_KEY 0x11
+[610] [LK_ENV]get_env off-mode-charge from area 0
+[610] [LK_ENV]set_env off-mode-charge 1
+[611] checksum 1554
+[611] [LK_ENV]write env fail
+[612] set off-mode-charge failed
+[612] [upmu_is_chr_det] 1
+[612]  < Kernel Power Off Charging Detection Ok>
+[613] [PROFILE] ::: lvl(2) boot mode select takes 56 ms
+[614] mt_get_logo_db_addr_pa: 0x7f000000
+[614] [PROFILE] ::: lvl(2) load_logo takes 0 ms
+[615] [init_cust_data_from_dt]:chroff:0,pe:0,powpath:1,vchrmax:6500,vchrmin:4000,vfast:3100,usb:500,ac:1200 1000,nac:1000,cdp:1500,ta:3000,pd:500,t:55 45 15, precharge_cur:350
+[618] rt9467_is_hw_exist: chip rev(E4,0x04)
+[619] rt9467_reset_chip
+[621] rt9467_init_setting
+[623] rt9467_select_input_current_limit: sel = 2
+[775] rt9467_enable_ilim: en = 0
+[776] rt_charger_set_ichg: ichg = 500
+[777] rt_charger_set_vprec: vprec = 3100
+[779] rt_charger_set_iprec: iprec = 350
+[780] rt_charger_set_aicr: aicr = 500
+[781] rt_charger_set_mivr: mivr = 4500
+[783] rt9467_set_battery_voreg: bat voreg = 4350
+[784] rt_charger_enable_aicr: en = 0
+[786] rt9467_enable_watchdog_timer
+[789] rt9467_lk_set_fast_charge_time: sel = 7
+[790] rt9467_probe: 1.0.5_MTK
+[828] get_chr_volt: vbus = 4700 mV
+[867] get_chr_volt: vbus = 4900 mV
+[867] [PROFILE] ::: lvl(2) charger init takes 252 ms
+[868] [PROFILE] ::: lvl(2) DLPT init takes 0 ms
+[878] [init_bat_cust_data_dt]disable:0, car_tune:1000,fg_meter_r 75,rfg:50, gauge0[33500 500]
+[880] rt_charger_enable_charging: en = 0
+[881] charger_enable_charging: disable charging
+[885] [upmu_is_chr_det] 1
+[944] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfffc,curr:[18,18,18] mA, Rfg:50 ratio:1000
+[955] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfffc,curr:[18,18,18] mA, Rfg:50 ratio:1000
+[965] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfffb,curr:[24,24,24] mA, Rfg:50 ratio:1000
+[975] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfffd,curr:[12,12,12] mA, Rfg:50 ratio:1000
+[985] [fgauge_read_IM_current](discharg)FG_CURRENT:0xffff,curr:[0,0,0] mA, Rfg:50 ratio:1000
+[987] do_ptim_gauge, 42501(42489, 42495, 42501, 42503, 42508), 18(0, 12, 18, 18, 24)
+[989] [fgauge_read_current]g_isbat_init:1,cartune:1000,50,610352
+[990] [fgauge_read_current]is_charge:0 Ori_curr:0xfff9,curr:[36,36,Final:36] Rfg:50 ratio:1000
+[991] [force_get_tbat] 1251,1251,0,3,50,temp:23 r:75 50
+[992] [check_sw_ocv]0 ptim[42501 18] fg_swocv[42501 -18] boot_vbat:4290 shutdowntime:133492 vbat:4257 tmp:23
+[994] rt_charger_enable_charging: en = 1
+[996] charger_enable_charging: enable charging
+[996] [PROFILE] ::: lvl(2) check sw_ocv takes 127 ms
+[997] boot_mode = 0, boot_reason = 1
+[1000] mt_get_logo_db_addr: 0x7f000000
+[1001] mt_get_tempfb_addr: 0x7a974000 ,fb_addr 0x796c0000
+[1001] [decompress_logo decompress_logo 48]in=0x560d4884, out=0x7a974000, inlen=10864, logolen=108288
+[1004] [decompress_logo decompress_logo 97]have=108288
+[1004] fill_logo_to_framebuffer:: bits = 32
+[1005] [show_logo_common: fill_rect_with_content 469]
+[1006] [show_logo_common: fill_rect_with_content_by_32bit_argb8888 149]
+[1007] [show_logo_common: fill_rect_with_content_by_32bit_argb8888 208]
+[1008] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000000
+[1011] [PROFILE] ::: lvl(2) show logo takes 11 ms
+[1062] Cannot not get the LED info from device tree.
+[1062] [LEDS]LK: lcd-backlight level is 76
+[1064] It's lp8556 backlight ic.
+[1064] [PROFILE] ::: lvl(2) backlight takes 52 ms
+[1065] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000000
+[1068] [PROFILE] ::: lvl(2) disp update takes 3 ms
+[1068] mt_clk_post_init()
+[1069] [PROFILE] ::: lvl(2) mt_clk_post_init takes 1 ms
+[1077] [DCM] mediatek,dcm not found in DTS!
+[1085] [DCM] mediatek,dcm not found in DTS!
+[1086] [dcm_set_default]type:0x187, init_dcm_type=0x187, INIT_DCM_TYPE_BY_K=0x0
+[1087] [ARMCORE_DCM 0x1] current state:1 (0)
+[1088] [MCUSYS_DCM 0x2] current state:1 (0)
+[1088] [INFRA_DCM 0x4] current state:1 (0)
+[1089] [STALL_DCM 0x80] current state:1 (0)
+[1089] [BIG_CORE_DCM 0x100] current state:1 (0)
+[1090]
+******** dcm dump register *********
+[1091] MP_CPUSYS_TOP_CPU_PLLDIV_CFG0 (0x0c53a2a0): 0x031012ff
+[1092] MP_CPUSYS_TOP_CPU_PLLDIV_CFG1 (0x0c53a2a4): 0x031012ff
+[1092] MP_CPUSYS_TOP_BUS_PLLDIV_CFG  (0x0c53a2e0): 0x83100aff
+[1093] MP_CPUSYS_TOP_MCSIC_DCM0      (0x0c53a440): 0x0000ffff
+[1094] MP_CPUSYS_TOP_MP_ADB_DCM_CFG0 (0x0c53a500): 0x00020000
+[1095] MP_CPUSYS_TOP_MP_ADB_DCM_CFG4 (0x0c53a510): 0x00278000
+[1096] MP_CPUSYS_TOP_MP_MISC_DCM_CFG0(0x0c53a518): 0x0000003a
+[1097] MP_CPUSYS_TOP_MCUSYS_DCM_CFG0 (0x0c53a5c0): 0x00078100
+[1097] CPCCFG_REG_EMI_WFIFO          (0x0c53a900): 0x0000000f
+[1098] MP_CPUSYS_TOP_MP0_DCM_CFG0    (0x0c53c880): 0x0001000f
+[1099] MP_CPUSYS_TOP_MP0_DCM_CFG7    (0x0c53c89c): 0x00001011
+[1100] [PROFILE] ::: lvl(2) mt_dcm_init takes 31 ms
+[1103] is_low_battery, FALSE
+[1104] rt_charger_enable_aicr: en = 1
+[1110] rt_charger_dump_register: ICHG = 500mA, AICR = 500mA, MIVR = 4500mV, IEOC = 250mA
+[1111] rt_charger_dump_register: CHG_EN = 1, CHG_STATUS = progress, IS_PRECHARGE_MODE = 0, CHG_STATC = 0xA0
+[1113] rt_charger_dump_register: CHG_CTRL1 = 0x10, CHG_CTRL2 = 0x0B, CHG_CTRL3 = 0x22, CHG_CTRL8 = 0xB5, CHG_CTRL12 = 0xE2
+[1116] [fgauge_read_current]g_isbat_init:1,cartune:1000,50,610352
+[1117] [fgauge_read_current]is_charge:1 Ori_curr:0x1ba,curr:[2697,2697,Final:2697] Rfg:50 ratio:1000
+[1118] [force_get_tbat] 1256,1253,1,269,50,temp:23 r:75 50
+[1119] rt9467_enable_watchdog_timer
+[1120] [PROFILE] ::: lvl(2) charger start takes 19 ms
+[1122] rt_charger_enable_charging: en = 0
+[1123] charger_enable_charging: disable charging
+[1124] rt_charger_enable_power_path: en = 0
+[1124] rt_charger_set_mivr: mivr = 13400
+[1185] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfe0f,curr:[3027,3027,3027] mA, Rfg:50 ratio:1000
+[1197] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfd4f,curr:[4199,4199,4199] mA, Rfg:50 ratio:1000
+[1200] [Calculate Rac] bypass due to c_diff < 70mA
+[1210] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfde5,curr:[3283,3283,3283] mA, Rfg:50 ratio:1000
+[1223] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfd1c,curr:[4510,4510,4510] mA, Rfg:50 ratio:1000
+[1226] [Calculate Rac] bypass due to c_diff < 70mA
+[1236] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfde6,curr:[3277,3277,3277] mA, Rfg:50 ratio:1000
+[1248] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfd2b,curr:[4418,4418,4418] mA, Rfg:50 ratio:1000
+[1261] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfdbe,curr:[3521,3521,3521] mA, Rfg:50 ratio:1000
+[1273] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfd09,curr:[4626,4626,4626] mA, Rfg:50 ratio:1000
+[1286] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfdf8,curr:[3167,3167,3167] mA, Rfg:50 ratio:1000
+[1298] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfd02,curr:[4669,4669,4669] mA, Rfg:50 ratio:1000
+[1301] [Calculate Rac] bypass due to c_diff < 70mA
+[1311] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfd99,curr:[3747,3747,3747] mA, Rfg:50 ratio:1000
+[1324] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfce0,curr:[4876,4876,4876] mA, Rfg:50 ratio:1000
+[1336] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfdbb,curr:[3540,3540,3540] mA, Rfg:50 ratio:1000
+[1348] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfced,curr:[4797,4797,4797] mA, Rfg:50 ratio:1000
+[1352] [Calculate Rac] bypass due to c_diff < 70mA
+[1362] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfd7d,curr:[3918,3918,3918] mA, Rfg:50 ratio:1000
+[1374] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfccd,curr:[4992,4992,4992] mA, Rfg:50 ratio:1000
+[1386] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfd79,curr:[3942,3942,3942] mA, Rfg:50 ratio:1000
+[1399] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfcd4,curr:[4949,4949,4949] mA, Rfg:50 ratio:1000
+[1402] [dlpt_R] rac_val:51,57,57,58,65 [51:65:5], imix_r:57
+[1403] rt_charger_enable_power_path: en = 1
+[1404] rt_charger_set_mivr: mivr = 4500
+[1406] rt_charger_enable_charging: en = 0
+[1410] [check_bat_protect_status]: check VBAT=4237 mV with 3500 mV
+[1410] [amzn_precharge_fault_init]start
+[1412] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1413] [misc_ext_init]misc_ext header is misc_ext_header
+[1414] [misc_ext_init]1 precharge:o 2, s 2
+[1414] [misc_ext_init]done, misc_ext has 2 items
+[1415] [misc_ext_get_index]find precharge index 1
+[1416] [amzn_precharge_fault_init]precharge has size of 32, wish 32
+[1417] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1417] [amzn_precharge_read_data]precharge is precharge;time,0;fault,0
+[1418] [amzn_precharge_fault_init]init precharge fault flag 0, precharge minutes 0
+[1419] [amzn_precharge_fault_init]end
+[1420] [PROFILE] ------- Charging takes 10 ms --------
+[1421] rt_charger_set_aicr: aicr = 500
+[1422] rt_charger_set_ichg: ichg = 500
+[1424] rt_charger_enable_charging: en = 1
+[1425] charger_enable_charging: enable charging
+[1426] [PROFILE] ::: lvl(2)  DLPT get imix takes 305 ms
+[1427] [PROFILE] ::: lvl(2) RTC boot check Init takes 0 ms
+[1427] [PROFILE] ::: lvl(2) sw_env takes 0 ms
+[1428] [apusys_power_init][497] initial done
+[1429] [PROFILE] ::: lvl(1) platform_init takes 1252 ms
+[1429] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1430] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1431] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1432] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1433] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1434] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1434] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1435] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1436] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1437] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1438] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1439] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1439] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1440] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1441] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1442] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1443] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1444] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1444] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1445] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1446] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1447] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1448] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1449] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1449] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1450] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1451] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1452] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1453] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1454] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1454] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1455] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1456] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1457] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1458] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1459] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1459] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1460] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1461] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1462] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1462] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1463] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1464] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1465] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1466] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1467] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1467] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1468] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1469] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1470] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1471] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1472] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1472] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1473] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1474] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1475] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1476] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1477] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1477] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1478] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1479] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1480] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1481] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1482] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1483] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1484] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1503] [mmc_switch_part]: failed to switch part_id:8, err=4
+[1504] [PROFILE] mmc read 4 blks in 1 ms: 2000KB/s
+[1505] mblock_reserve-R start: 0xf73f4000, sz: 0x8c00000 map:0 name:avb
+[1506] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[1507] [PROFILE] mmc read 128 blks in 0 ms: 8KB/s
+[1508] avb_vbmeta_image.c[1508] :[1508] 207[1508] : ERROR: [1509] Hash does not match!
+[1509] avb_slot_verify.c[1509] :[1509] 753[1510] : ERROR: [1510] vbmeta[1510] : Error verifying vbmeta image: [1510] HASH_MISMATCH[1511]
+[1714] [PROFILE] mmc read 65536 blks in 203 ms: 161418KB/s
+[1823] [PROFILE] mmc read 32768 blks in 108 ms: 151703KB/s
+[1848] mblock_reserve-R start: 0x54000000, sz: 0x80000 map:1 name:dtb_kernel_addr_mb
+[1849] mblock_reserve-R start: 0x40080000, sz: 0xc800000 map:0 name:kernel_addr_mb
+[1850] mblock_reserve-R start: 0x756c0000, sz: 0x4000000 map:0 name:ramdisk_addr_mb
+[1881] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1881] [avb] cmdline =
+[1882] [avb] boot/recovery vfy time = 377 ms
+[1883] mblock_create mblock start: 0xf73f4000 size: 0x8c00000
+[1884] [avb] avb_ret = 0
+[1884] [avb] ret = 0
+[1884] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[1885] [LK] check_ota_result = 0
+[1885] [LK] ota-fail
+[1886] boot state: orange
+[1886] [PROFILE] ::: lvl(1) load boot image takes 381 ms
+[1890] UNLOCK STATUS: device is unlocked
+[1891] [PROFILE] ::: lvl(1) check unlock status takes 1 ms
+[1892] Bypass write protect!
+[1892] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[1893] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[1894] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[1895] [PROFILE] mmc write 1 blks in 0 ms: 8KB/s
+[1896] LK_LOG_STORE: expdb_write offset 20971008 size 52 ret value = 52
+[1897] LK_LOG_STORE:get last boot flag= 0x0
+[1897] kernel real kernel_sz=0x00c912c4
+[1900] [LK_BOOT_APUSYS] platform_load_apusys_rv: start
+[1903] [LK_BOOT_APUSYS] apusys_rv_prop_off: status=okay
+[1904] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[1905]
+=========================================
+[1906] [LK_BOOT] cam_vpu1 magic number : 0x58881688
+[1906] [LK_BOOT] cam_vpu1 name         : cam_vpu1
+[1907] [LK_BOOT] cam_vpu1 size         : 441632
+[1908] =========================================
+[1911] [PROFILE] mmc read 862 blks in 3 ms: 143666KB/s
+[1912] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[AMZN_LK_VERIFY][vpu] image size is: 441632
+[AMZN_LK_VERIFY][vpu] first 10 bytes: 0x00100021020901237379 last 10 bytes: 0x38739c237cc80f7efc05
+[AMZN_LK_VERIFY][vpu] Succeed to pass the verification.
+[AMZN_LK_VERIFY][vpu] Succeed to verify vpu with prod key.
+[1941] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[1941]
+=========================================
+[1942] [LK_BOOT] cam_vpu2 magic number : 0x58881688
+[1943] [LK_BOOT] cam_vpu2 name         : cam_vpu2
+[1943] [LK_BOOT] cam_vpu2 size         : 3330208
+[1944] =========================================
+[1965] [PROFILE] mmc read 6504 blks in 20 ms: 162600KB/s
+[1966] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[AMZN_LK_VERIFY][vpu] image size is: 3330208
+[AMZN_LK_VERIFY][vpu] first 10 bytes: 0x00100021020901237379 last 10 bytes: 0x93248b0bf083fe8da708
+[AMZN_LK_VERIFY][vpu] Succeed to pass the verification.
+[AMZN_LK_VERIFY][vpu] Succeed to verify vpu with prod key.
+[2123] [LK_BOOT_APUSYS] no APU partition with active bit marked, load apusys
+[2124] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[2125]
+=========================================
+[2126] [LK_BOOT] apusys magic number : 0x58881688
+[2126] [LK_BOOT] apusys name         : tinysys-apusys-RV33_A
+[2127] [LK_BOOT] apusys size         : 1821984
+[2128] =========================================
+[2139] [PROFILE] mmc read 3558 blks in 10 ms: 177900KB/s
+[2140] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[2141] [LK_BOOT_APUSYS] apusys_part_size: 0x1bcd20
+[AMZN_LK_VERIFY][apu] image size is: 1821984
+[AMZN_LK_VERIFY][apu] first 10 bytes: 0x90169058200000004065 last 10 bytes: 0xb2ae76f1230a6d375100
+[AMZN_LK_VERIFY][apu] Succeed to pass the verification.
+[AMZN_LK_VERIFY][apu] Succeed to verify apu with prod key.
+[2244] [LK_BOOT_APUSYS] apusys_rv_load_fw APUSYS part load finished: PM:0x523000a0(up_fw_ofs = 0x1000a0), XM:0x523765f8(up_xfile_ofs = 0x1765e0)
+[2247] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[2248]
+=========================================
+[2249] [LK_BOOT] cam_vpu1 magic number : 0x58881688
+[2249] [LK_BOOT] cam_vpu1 name         : cam_vpu1
+[2250] [LK_BOOT] cam_vpu1 size         : 441632
+[2251] =========================================
+[2254] [PROFILE] mmc read 862 blks in 3 ms: 143666KB/s
+[2255] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[AMZN_LK_VERIFY][vpu] image size is: 441632
+[AMZN_LK_VERIFY][vpu] first 10 bytes: 0x00100021020901237379 last 10 bytes: 0x38739c237cc80f7efc05
+[AMZN_LK_VERIFY][vpu] Succeed to pass the verification.
+[AMZN_LK_VERIFY][vpu] Succeed to verify vpu with prod key.
+[2284] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[2284]
+=========================================
+[2285] [LK_BOOT] cam_vpu2 magic number : 0x58881688
+[2286] [LK_BOOT] cam_vpu2 name         : cam_vpu2
+[2286] [LK_BOOT] cam_vpu2 size         : 3330208
+[2287] =========================================
+[2307] [PROFILE] mmc read 6504 blks in 19 ms: 171157KB/s
+[2308] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s
+[AMZN_LK_VERIFY][vpu] image size is: 3330208
+[AMZN_LK_VERIFY][vpu] first 10 bytes: 0x00100021020901237379 last 10 bytes: 0x93248b0bf083fe8da708
+[AMZN_LK_VERIFY][vpu] Succeed to pass the verification.
+[AMZN_LK_VERIFY][vpu] Succeed to verify vpu with prod key.
+[2488] mblock_reserve-R start: 0x5fa20000, sz: 0x280000 map:0 name:apu_apusys-rv_aee-coredump
+[2490] [PROFILE] ::: lvl(2) load apusys takes 590 ms
+[2491] [PROFILE] ::: lvl(2) load vpu takes 0 ms
+[2492] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[2493]
+=========================================
+[2494] [LK_BOOT] spmfw magic number : 0x58881688
+[2494] [LK_BOOT] spmfw name         : spmfw
+[2495] [LK_BOOT] spmfw size         : 10864
+[2496] =========================================
+[2497] [PROFILE] mmc read 21 blks in 1 ms: 10500KB/s
+[2505] [PROFILE] mmc read 1 blks in 8 ms: 62KB/s
+[AMZN_LK_VERIFY][spmfw] image size is: 10864
+[AMZN_LK_VERIFY][spmfw] first 10 bytes: 0x334d5053102900007370 last 10 bytes: 0xa3af480ff0ead3209f04
+[AMZN_LK_VERIFY][spmfw] Succeed to pass the verification.
+[AMZN_LK_VERIFY][spmfw] Succeed to verify spmfw with prod key.
+[2513] [LK_BOOT_SPM] spmfw verification pass.
+[2514] [PROFILE] ::: lvl(2) load spm takes 22 ms
+[2522] [CCU]: get_ccu_status disabled
+[2522] [PROFILE] ::: lvl(2) load ccu takes 7 ms
+[2523] [ccci] using default loading method
+[2523] [ccci-off] later power down not needed or not ready!
+[2524] [PROFILE] ::: lvl(2) load modem image takes 1 ms
+[2525] no DPM partition with active bit marked, load dpm
+[2528] [DPM]wake_dpm_sram_up start
+[2528] [DPM]wake_dpm_sram_up end
+[2529] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[2530]
+=========================================
+[2530] [LK_BOOT] dpm magic number : 0x58881688
+[2531] [LK_BOOT] dpm name         : dpmpm
+[2531] [LK_BOOT] dpm size         : 19168
+[2532] =========================================
+[2533] [PROFILE] mmc read 37 blks in 0 ms: 8KB/s
+[2534] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[AMZN_LK_VERIFY][dpm] image size is: 19168
+[AMZN_LK_VERIFY][dpm] first 10 bytes: 0x1e0000401e0000821e00 last 10 bytes: 0xf26c0681e3e034916a77
+[AMZN_LK_VERIFY][dpm] Succeed to pass the verification.
+[AMZN_LK_VERIFY][dpm] Succeed to verify dpm with prod key.
+[2543] [LK_BOOT_DPM_] dpm-dpmpm verification pass.
+[2543] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[2544]
+=========================================
+[2545] [LK_BOOT] dpm magic number : 0x58881688
+[2545] [LK_BOOT] dpm name         : dpmpm
+[2546] [LK_BOOT] dpm size         : 19168
+[2547] =========================================
+[2547] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[2548] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[2549]
+=========================================
+[2550] [LK_BOOT] dpm magic number : 0x58881688
+[2550] [LK_BOOT] dpm name         : dpmdm
+[2551] [LK_BOOT] dpm size         : 672
+[2551] =========================================
+[2552] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[2553] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s
+[AMZN_LK_VERIFY][dpm] image size is: 672
+[AMZN_LK_VERIFY][dpm] first 10 bytes: 0x00200a3000200b300080 last 10 bytes: 0xb3cd35a28cf4989fbdd8
+[AMZN_LK_VERIFY][dpm] Succeed to pass the verification.
+[AMZN_LK_VERIFY][dpm] Succeed to verify dpm with prod key.
+[2561] [LK_BOOT_DPM_] dpm-dpmdm verification pass.
+[2565] mblock_create mblock start: 0x52070000 size: 0x190000
+[2566] [PROFILE] ::: lvl(2) load dpm takes 41 ms
+[3015] [PROFILE] ::: lvl(1) decompress_kernel takes 1117 ms
+[3016] proj_code: 0x3
+[3017] [LK] segment = 0x40
+[3018] model=MT8188JV/A
+[3063] PASS memory DTS node
+[3067] SSPM: set reserved mem status=okay
+[3068] spmfw version: pcm_suspend_20221129_v1_MP
+[3070] [atf] ATF does not support ram dump
+[3084] can't find memory-ssmr-features
+[3179] Storage type :1
+[3180] target_atag_imix_r:57
+[3182] fg_swocv_v buf [42501], [0x562d1fac:0x562d1fb1:5]
+[3183] fg_swocv_i buf [-18], [0x562d1fac:0x562d1faf:3]
+[3185] shutdown_time buf [133492], [0x562d1fac:0x562d1fb2:6]
+RAM_CONSOLE. [0x11d000,0x800,0x1,0xec0]
+RAM_CONSOLE. log_store [0x11df00,0x100]
+[3192] boot_voltage buf [4290], [0x562d1fac:0x562d1fb0:4]
+[3194] boot_voltage buf [0], [0x562d1fac:0x562d1fad:1]
+[3195] Not Support VCORE DVFS
+[3243] mt_disp_get_lcd_time, fps=6008
+[3244] videolfb - fb_base    = 0x796c0000
+[3244] videolfb - islcmfound = 1
+[3245] videolfb - fps        = 6008
+[3245] videolfb - vram       = 29425664
+[3246] videolfb - lcmname    = nt36523b_wuxga_dsi_vdo_drv
+[3248] [ccci] modem mem arguments info using default
+[3250] Create PTP DT OK
+[3251] create masp atag OK
+[3251] tee_reserved_mem not supported
+[3252] [LK] non_secure_sram (0x10dc00, 0x12400)
+[3257] set dsi panel index to dtb failed.[3263] [dfd] plat->plat_sram_flag2 = 0x54400000, addr = 0x405400000000, addr_msb = 0x4054
+[3264] mrdump_key_fdt_init: force trigger default to EINT
+[3273] mediatek, mrdump_ext_rst-eint not found
+[3277] mrdump_ddr_rsv_fdt: set ddr_rsv = yes
+[3279]  hw_code = 0x8188
+[3279]  hw_subcode = 0x8a00
+[3280]  hw_ver = 0xca00
+[3280]  sw_ver = 0x0
+[3286] mblock_create mblock start: 0x54000000 size: 0x80000
+[3287] mblock_create mblock start: 0x40080000 size: 0xc800000
+[3287] mblock_create mblock start: 0x756c0000 size: 0x4000000
+[3288] mblock_create mblock start: 0x56000000 size: 0x500000
+[3289] mblock_create mblock start: 0x56900000 size: 0x8000000
+[3290] mblock_create mblock start: 0x7f000000 size: 0x1000000
+[3291] mblock_create mblock start: 0x54500000 size: 0x100000
+[3292] mblock_create mblock start: 0x54800000 size: 0x100000
+[3330] [PROFILE] ::: lvl(0) 1st logo takes 1068 ms
+[3331] [PROFILE] ::: lvl(0) boot_time takes 3326 ms
+[3331] booting linux @ 0x40080000, ramdisk @ 0x756c0000 (2471401)
+[3332] Cannot not get the LED info from device tree.
+[3333] [LEDS]LK: red level is 0
+[3333] Cannot not get the LED info from device tree.
+[3334] [LEDS]LK: green level is 0
+[3335] Cannot not get the LED info from device tree.
+[3335] [LEDS]LK: blue level is 0
+[3336] [DEVAPC] sec_post_init
+[3337] DRAM Rank :1
+[3338] DRAM Rank[0] Start = 0x0, Size = 0x0
+[3339] mblock_magic:0x99999999 mblock_version:0x2
+[3340] mblock[0].start: 0x40000000, size: 0x80000
+[3342] mblock[1].start: 0x40080000, size: 0x12180000
+[3343] mblock[2].start: 0x52f90000, size: 0x60000
+[3344] mblock[3].start: 0x53000000, size: 0x1080000
+[3346] mblock[4].start: 0x54080000, size: 0x580000
+[3347] mblock[5].start: 0x54600000, size: 0x200000
+[3348] mblock[6].start: 0x54800000, size: 0x1d00000
+[3350] mblock[7].start: 0x56500000, size: 0x8400000
+[3351] mblock[8].start: 0x5e900000, size: 0x2ea000
+[3352] mblock[9].start: 0x5ed00000, size: 0xd20000
+[3354] mblock[10].start: 0x5fca0000, size: 0x20000
+[3355] mblock[11].start: 0x5ffc0000, size: 0x0
+[3356] mblock[12].start: 0x6e0c0000, size: 0xb600000
+[3358] mblock[13].start: 0x7b2d0000, size: 0x3d30000
+[3359] mblock[14].start: 0x7f000000, size: 0x80ff4000
+[3360] mblock[15].start: 0xffff4000, size: 0x3ffcc000
+[3362] mblock_reserve-R[0].start: 0x5ec0f000, size: 0x1000 map:0 name:dramc-rk0
+[3364] mblock_reserve-R[1].start: 0x13ffc0000, size: 0x40000 map:1 name:log_store
+[3366] mblock_reserve-R[2].start: 0x5fcc0000, size: 0x200000 map:0 name:atf-reserved
+[3368] mblock_reserve-R[3].start: 0x5ebfa000, size: 0x15000 map:0 name:atf-log-reserved
+[3370] mblock_reserve-R[4].start: 0x5ffc0000, size: 0x100000 map:0 name:SSPM-reserved
+[3372] mblock_reserve-R[5].start: 0x600c0000, size: 0xe000000 map:0 name:optee-reserved
+[3374] mblock_reserve-R[6].start: 0x5fec0000, size: 0x100000 map:0 name:MCUPM-reserved
+[3377] mblock_reserve-R[7].start: 0x52ff0000, size: 0x10000 map:0 name:SPM-reserved
+[3379] mblock_reserve-R[8].start: 0x52200000, size: 0xd90000 map:0 name:APU-reserved
+[3381] mblock_reserve-R[9].start: 0x5ec10000, size: 0xe0000 map:0 name:pstore
+[3383] mblock_reserve-R[10].start: 0x5ecf0000, size: 0x10000 map:0 name:minirdump
+[3385] mblock_reserve-R[11].start: 0x5ebea000, size: 0x10000 map:1 name:me_cmdq_reserved
+[3387] mblock_reserve-R[12].start: 0x796c0000, size: 0x1c10000 map:1 name:framebuffer
+[3389] mblock_reserve-R[13].start: 0x5fa20000, size: 0x280000 map:0 name:apu_apusys-rv_aee-coredump
+[3395] [cmdline clear] extract androidboot.serialno= fails
+[3397] cmdline clear not ok
+[3398] g_cmdline size: 1677
+[3399] cmdline: console=tty0 root=/dev/ram androidboot.hardware=mt8188 vmalloc=496M swiotlb=noforce firmware_class.path=/vendor/firmware cgroup
+[3402]        : .memory=nosocket,nokmem maxcpus=8 loop.max_part=7 sysrq_always_enabled=1 no_console_suspend=1 clk_ignore_unused pd_ignore_unuse
+[3406]        : d has_battery_removed=1 androidboot.boot_devices=bootdevice,soc/11230000.mmc,11230000.mmc androidboot.fstab_suffix=emmc bootopt
+[3409]        : =64S3,32N2,64N2 console=tty0 console=ttyGS0,115200n8 root=/dev/block/mmcblk0p24 rootdelay=5 init=/init loglevel=8 ignore_loglev
+[3413]        : el clk_ignore_unused panic=10 printk.devkmsg=on androidboot.hardware=sunstone cma=64M regulator_ignore_unused ramoops.mem_addre
+[3416]        : ss=0x5ec10000 ramoops.mem_size=0xe0000 ramoops.record_size=0x20000 ramoops.console_size=0x40000 ramoops.pmsg_size=0 ramoops.ftr
+[3420]        : ace_size=0 ramoops.ecc=0 root=/dev/ram vbmeta_rollback_index=6 boot_rollback_index=7 androidboot.verifiedbootstate=orange andro
+[3423]        : idboot.pl_build_desc=3281fdc-20240328_064432 androidboot.lk_build_desc=bc5d1af-20240328_070319 androidboot.secure_cpu=1 android
+[3427]        : boot.prod=1 androidboot.rpmb_state=1 androidboot.unlocked_kernel=true androidboot.pl_version=0x0004 androidboot.tee_version=0x0
+[3430]        : 004 androidboot.lk_version=0x0003 androidboot.mcupm_version=0x0001 androidboot.spm_version=0x0001 androidboot.sspm_version=0x00
+[3433]        : 01 androidboot.apu_version=0x0001 androidboot.dpm_version=0x0001 androidboot.vpu_version=0x0001 androidboot.atm=disabled androi
+[3437]        : dboot.meta_log_disable=0 console=ttyS
+... [truncated; 4453 chars total, full at /tmp/claude-1000/-home-user-AI-Fire-Tablet-Omarchy/<uuid>/scratchpad/acm-last.txt]
+ androidboot.bootreason=usb gpt=1 androidboot.dtb_idx=0 androidboot.dtbo_idx=3 andro
+[3444]        : idboot.veritymode=disabled
+[3445] lk boot mode = 0
+[3446] lk boot reason = 1
+[3446] lk finished --> jump to linux kernel 64Bit
+[3448]
+[LK]jump to K64 0x40080000

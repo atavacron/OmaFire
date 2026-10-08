@@ -1,0 +1,221 @@
+=== restore TWRP after §83 hung 2026-09-07T00:57:44Z ===
+t=1s ids=
+t=2s ids=
+t=3s ids=
+t=4s ids=
+t=5s ids=
+t=6s ids=
+t=7s ids=
+t=8s ids=
+t=9s ids=
+t=10s ids=
+t=11s ids=
+t=12s ids=
+t=13s ids=
+t=14s ids=
+t=15s ids=
+t=16s ids=
+t=17s ids=
+t=18s ids=
+t=19s ids=
+t=20s ids=
+t=21s ids=
+t=22s ids=
+t=23s ids=
+t=24s ids=
+t=25s ids=
+t=26s ids=
+t=27s ids=
+t=28s ids=
+t=29s ids=
+t=30s ids=
+t=31s ids=
+t=32s ids=
+t=33s ids=
+t=34s ids=
+t=35s ids=
+t=36s ids=
+t=37s ids=
+t=38s ids=
+t=39s ids=
+t=40s ids=
+t=41s ids=
+t=42s ids=
+t=43s ids=
+t=44s ids=
+t=45s ids=
+t=46s ids=
+t=47s ids=
+t=48s ids=
+t=49s ids=
+t=50s ids=
+t=51s ids=
+t=52s ids=
+t=53s ids=
+t=54s ids=
+t=55s ids=
+t=56s ids=
+t=57s ids=
+t=58s ids=
+t=59s ids=
+t=60s ids=
+t=61s ids=
+t=62s ids=
+t=63s ids=
+t=64s ids=
+t=65s ids=
+t=66s ids=
+t=67s ids=
+t=68s ids=
+t=69s ids=
+t=70s ids=
+t=71s ids=
+t=72s ids=
+t=73s ids=
+t=74s ids=
+t=75s ids=
+t=76s ids=
+t=77s ids=
+t=78s ids=
+t=79s ids=
+t=80s ids=
+t=81s ids=
+t=82s ids=
+t=83s ids=
+t=84s ids=
+t=85s ids=
+t=86s ids=
+t=87s ids=
+t=88s ids=
+t=89s ids=
+t=90s ids=
+t=91s ids=
+t=92s ids=
+t=93s ids=
+t=94s ids=
+t=95s ids=
+t=96s ids=
+t=97s ids=
+t=98s ids=
+t=99s ids=
+t=100s ids=
+t=101s ids=
+t=102s ids=
+t=103s ids=
+t=104s ids=
+t=105s ids=
+t=106s ids=
+t=107s ids=
+t=108s ids=
+t=109s ids=
+t=110s ids=
+t=111s ids=
+t=112s ids=
+t=113s ids=
+t=114s ids=
+t=115s ids=
+t=116s ids=
+t=117s ids=
+t=118s ids=
+t=119s ids=
+t=120s ids=
+t=121s ids=
+t=122s ids=
+t=123s ids=
+t=124s ids=
+t=125s ids=
+t=126s ids=
+t=127s ids=
+t=128s ids=
+t=129s ids=
+t=130s ids=
+t=131s ids=
+t=132s ids=
+t=133s ids=
+t=134s ids=
+t=135s ids=
+t=136s ids=
+t=137s ids=
+t=138s ids=
+t=139s ids=
+t=140s ids=
+t=141s ids=
+t=142s ids=
+t=143s ids=
+t=144s ids=
+t=145s ids=
+t=146s ids=
+t=147s ids=
+t=148s ids=
+t=149s ids=
+t=150s ids=
+t=151s ids=
+t=152s ids=
+t=153s ids=
+t=154s ids=
+t=155s ids=
+t=156s ids=
+t=157s ids=
+t=158s ids=
+t=159s ids=
+t=160s ids=
+t=161s ids=
+t=162s ids=
+t=163s ids=
+t=164s ids=
+t=165s ids=
+t=166s ids=
+t=167s ids=
+t=168s ids=
+t=169s ids=
+t=170s ids=
+t=171s ids=
+t=172s ids=
+t=173s ids=
+t=174s ids=
+t=175s ids=
+t=176s ids=
+t=177s ids=
+t=178s ids=
+t=179s ids=
+t=180s ids=
+no fastboot yet; waiting kaeru
+fb2 t=1s ids=
+fb2 t=2s ids=
+fb2 t=3s ids=
+fb2 t=4s ids=
+fb2 t=5s ids=
+fb2 t=6s ids=
+fb2 t=7s ids=
+fb2 t=8s ids=
+fb2 t=9s ids=
+fb2 t=10s ids=
+fb2 t=11s ids=
+fb2 t=12s ids=
+fb2 t=13s ids=
+fb2 t=14s ids=
+fb2 t=15s ids=
+fb2 t=16s ids=
+fb2 t=17s ids=
+fb2 t=18s ids=Bus 003 Device 030: ID 1949:06b0 Lab126, Inc. Android
+fos t=1s st=
+fos t=2s st=
+fos t=3s st=
+fos t=4s st=
+fos t=5s st=
+fos t=6s st=
+fos t=7s st=
+fos t=8s st=
+fos t=9s st=
+fos t=10s st=
+fos t=11s st=
+fos t=12s st=
+fos t=13s st=
+fos t=14s st=
+fos t=15s st=
+fos t=16s st=
+fos t=17s st=device
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:105
+
+DONE

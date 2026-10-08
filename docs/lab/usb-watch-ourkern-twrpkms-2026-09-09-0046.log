@@ -1,0 +1,109 @@
+=== ourkern-twrpkms isolation 2026-09-09T08:18:58Z ===
+773cde2d4372e5ceca7f8a33c212dd8623dfcfc0c464a118c2860512f9ec386d  linux/boot-ourkern-twrpkms.img
+WATCH USB: 18d1:d001 or 0525:/1d6b:0104 = stayed. 1949:06b8 at ~57s = bounce.
+WATCH GLASS: color blocks = SETCRTC. Tiny RECOVERY mode = LK only. Amazon logo = not recovery.
+RESTORE: twrpacm (not official TWRP). Then fastboot reboot recovery + cache kmsg.
+fb-wait t=1s ids=
+fb-wait t=2s ids=
+fb-wait t=3s ids=
+fb-wait t=4s ids=
+fb-wait t=5s ids=Bus 003 Device 009: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=6s ids=Bus 003 Device 009: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=7s ids=Bus 003 Device 009: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=8s ids=
+fb-wait t=9s ids=
+fb-wait t=10s ids=
+fb-wait t=11s ids=Bus 003 Device 010: ID 1949:06b0 Lab126, Inc. Android
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=
+wait fos t=18s st=
+wait fos t=19s st=device
+Fire OS fallback OK
+==> reboot recovery 2026-09-09T08:19:28Z
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s []
+t=5s [Bus 003 Device 013: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=6s [Bus 003 Device 013: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+t=21s []
+t=22s []
+t=23s []
+t=24s []
+t=25s []
+t=26s []
+t=27s []
+t=28s []
+t=29s [Bus 003 Device 014: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=30s [Bus 003 Device 014: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=31s [Bus 003 Device 014: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=32s []
+t=33s []
+t=34s []
+t=35s [Bus 003 Device 015: ID 1949:06b0 Lab126, Inc. Android]
+KAERU at 35s
+==> restore twrpacm bounce=0 d001=0 gadget=0 kaeru=1
+fb reboot recovery
+wait twrpacm t=1s st=
+wait twrpacm t=2s st=
+wait twrpacm t=3s st=
+wait twrpacm t=4s st=
+wait twrpacm t=5s st=
+wait twrpacm t=6s st=
+wait twrpacm t=7s st=
+wait twrpacm t=8s st=
+wait twrpacm t=9s st=
+wait twrpacm t=10s st=
+wait twrpacm t=11s st=
+wait twrpacm t=12s st=
+wait twrpacm t=13s st=
+wait twrpacm t=14s st=
+wait twrpacm t=15s st=
+wait twrpacm t=16s st=
+wait twrpacm t=17s st=
+wait twrpacm t=18s st=
+wait twrpacm t=19s st=
+wait twrpacm t=20s st=
+wait twrpacm t=21s st=
+wait twrpacm t=22s st=recovery
+==> pull-cache-kmsg docs/lab/cache-kmsg-2026-09-09-041858.bin
+wrote docs/lab/cache-kmsg-2026-09-09-041858.bin 262144 bytes
+SUNSTONE-KMSG
+
+=== kmsg ===
+SUNSTONE-KMSG
+
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-3 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:3
+
+DONE bounce=0 d001=0 gadget=0

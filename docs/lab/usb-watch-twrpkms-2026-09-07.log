@@ -1,0 +1,146 @@
+=== twrpkms isolation 2026-09-07T04:36:57Z ===
+c6063fe9cec67aa55f1edd892d597e02b15c29d92424a17389707ba2d9179d97  linux/boot-amazon510-twrpkms.img
+WATCH GLASS: four QUADRANTS (red/green/blue/white) blinking ~1Hz.
+fb-wait t=1s ids=
+fb-wait t=2s ids=
+fb-wait t=3s ids=
+fb-wait t=4s ids=
+fb-wait t=5s ids=Bus 003 Device 098: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=6s ids=Bus 003 Device 098: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=7s ids=Bus 003 Device 098: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=8s ids=
+fb-wait t=9s ids=
+fb-wait t=10s ids=
+fb-wait t=11s ids=Bus 003 Device 099: ID 1949:06b0 Lab126, Inc. Android
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=device
+Fire OS fallback OK
+==> reboot recovery 2026-09-07T04:37:26Z WATCH FOR QUADRANTS
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 102: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=5s [Bus 003 Device 102: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=6s [Bus 003 Device 102: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+t=21s []
+t=22s []
+t=23s []
+t=24s []
+t=25s []
+t=26s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=27s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=28s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=29s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=30s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=31s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=32s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=33s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=34s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=35s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=36s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=37s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=38s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=39s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=40s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=41s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=42s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=43s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=44s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=45s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=46s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=47s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=48s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=49s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=50s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=51s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=52s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=53s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=54s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=55s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=56s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=57s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=58s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=59s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=60s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=61s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=62s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=63s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=64s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=65s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=66s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=67s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=68s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=69s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=70s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=71s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=72s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=73s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=74s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=75s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=76s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=77s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=78s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=79s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=80s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=81s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=82s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=83s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=84s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=85s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=86s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=87s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=88s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=89s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=90s [Bus 003 Device 103: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+==> restore TWRP then Fire OS twrp_usb=0 gadget=0
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=device
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:192
+
+DONE

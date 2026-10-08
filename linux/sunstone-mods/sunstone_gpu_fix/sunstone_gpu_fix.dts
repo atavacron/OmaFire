@@ -1,0 +1,30 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * sunstone_gpu_fix — runtime OF overlay for the OEM mali@13000000 node.
+ *
+ * The OEM node (mediatek,mali / arm,mali-valhall) carries no clocks and no
+ * power-domains: the vendor GED/gpufreq framework manages MFG outside DT.
+ * Mainline panfrost needs:
+ *   - clocks         = mfgcfg idx 0 ("subsys_bg3d"/mfgcfg_bg3d, phandle 0xc8)
+ *   - power-domains  = mfg2/3/4 (mediatek,mt8188-power-controller, phandle
+ *                      0x44, ids 2/3/4 — the mt8188-mali core0/1/2 set)
+ *   - interrupt-names lowercased (OEM says "GPU MMU JOB EVENT PWR";
+ *     panfrost looks up "gpu"/"mmu"/"job" — platform_get_irq_byname is
+ *     case-sensitive). IRQ specifiers are unchanged.
+ *
+ * Raw phandles measured live on this boot (p22-gpu-fixed.dtb.rt.dts agrees).
+ * Reboot reverts.
+ */
+/ {
+	fragment@0 {
+		target-path = "/mali@13000000";
+		__overlay__ {
+			interrupt-names = "gpu", "mmu", "job", "event", "pwr";
+			clocks = <0xc8 0x00>;
+			power-domains = <0x44 0x02 0x44 0x03 0x44 0x04>;
+			power-domain-names = "core0", "core1", "core2";
+		};
+	};
+};

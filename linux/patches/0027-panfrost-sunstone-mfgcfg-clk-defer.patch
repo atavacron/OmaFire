@@ -1,0 +1,24 @@
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.c b/drivers/gpu/drm/panfrost/panfrost_device.c
+--- a/drivers/gpu/drm/panfrost/panfrost_device.c
++++ b/drivers/gpu/drm/panfrost/panfrost_device.c
+@@ -85,9 +85,17 @@
+ 		bg3d = of_clk_get(mfg, 0);
+ 		of_node_put(mfg);
+ 		if (IS_ERR(bg3d)) {
+-			dev_err(pfdev->base.dev, "mfgcfg bg3d clock failed %ld\n",
+-				PTR_ERR(bg3d));
+-			return PTR_ERR(bg3d);
++			err = PTR_ERR(bg3d);
++			/*
++			 * sunstone: mfgcfg clock provider not up yet: -ENOENT,
++			 * not -EPROBE_DEFER (§163).
++			 */
++			if (err == -ENOENT)
++				err = -EPROBE_DEFER;
++			if (err != -EPROBE_DEFER)
++				dev_err(pfdev->base.dev,
++					"mfgcfg bg3d clock failed %d\n", err);
++			return err;
+ 		}
+ 		err = devm_add_action_or_reset(pfdev->base.dev, panfrost_clk_put, bg3d);
+ 		if (err)

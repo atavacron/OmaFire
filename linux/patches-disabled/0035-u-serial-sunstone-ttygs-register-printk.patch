@@ -1,0 +1,24 @@
+diff --git a/drivers/usb/gadget/function/u_serial.c b/drivers/usb/gadget/function/u_serial.c
+--- a/drivers/usb/gadget/function/u_serial.c
++++ b/drivers/usb/gadget/function/u_serial.c
+@@ -1321,6 +1321,8 @@
+ 		gserial_free_port(port);
+ 		goto err;
+ 	}
++	pr_info("sunstone: ttyGS%d device %s major=%d\n",
++		port_num, dev_name(tty_dev), gs_tty_driver->major);
+ 	*line_num = port_num;
+ err:
+ 	return ret;
+@@ -1584,9 +1586,8 @@
+ 
+ 	gs_tty_driver = driver;
+ 
+-	pr_debug("%s: registered %d ttyGS* device%s\n", __func__,
+-			MAX_U_SERIAL_PORTS,
+-			str_plural(MAX_U_SERIAL_PORTS));
++	pr_info("sunstone: ttyGS driver registered major=%d n=%d\n",
++		driver->major, MAX_U_SERIAL_PORTS);
+ 
+ 	return status;
+ fail:

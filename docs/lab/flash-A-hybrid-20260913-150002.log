@@ -1,0 +1,23 @@
+[15:00:02] === flash-A-hybrid start ===
+[15:00:02] image: 16777216 bytes  sha256=01b3daa945e75e3d
+[15:00:02] FASTBOOT at t=1s :: SUNSTONE-SERIAL	 fastboot 
+[15:00:04] fastboot getvar product: product: sunstone
+[15:00:04] ==> flashing vendor_boot.img to vendor_boot partition
+Sending 'vendor_boot' (16384 KB)                   OKAY [  0.401s]
+Writing 'vendor_boot'                              OKAY [  0.121s]
+Finished. Total time: 0.542s
+[15:00:05] flash rc=0
+[15:00:05] ==> fastboot reboot (booting A-hybrid; init now waits up to 45s for eMMC p24)
+Rebooting                                          OKAY [  0.002s]
+Finished. Total time: 0.053s
+[15:00:31] ACM GADGET UP at t=27s
+[15:00:45] HANDOFF SEEN on the USB console:
+~ # [6nsunstone: found rootfs on /dev/mmcblk0p26
+sunstone: handing off — switch_root /newroot /sbin/init
+[15:00:55]   …still waiting for the rootfs console (~20s of 300s)
+[15:01:21]   …still waiting for the rootfs console (~40s of 300s)
+[15:01:47]   …still waiting for the rootfs console (~60s of 300s)
+[15:02:14]   …still waiting for the rootfs console (~80s of 300s)
+[15:02:40] CONFIRMED: console shell reports /dev/mmcblk0p26 as a mounted filesystem
+/dev/mmcblk0p26  55329448 10050440  42468424  20% /
+[15:02:40] DONE rc=0 — handoff to /dev/mmcblk0p26 works end to end

@@ -1,0 +1,51 @@
+diff --git a/drivers/base/dd.c b/drivers/base/dd.c
+index 60c005223..8774daa28 100644
+--- a/drivers/base/dd.c
++++ b/drivers/base/dd.c
+@@ -196,6 +196,33 @@ void driver_deferred_probe_trigger(void)
+ 	queue_work(system_dfl_wq, &deferred_probe_work);
+ }
+ 
++void sunstone_deferred_probe_flush_sync(void)
++{
++	driver_deferred_probe_enable = true;
++	mutex_lock(&deferred_probe_mutex);
++	atomic_inc(&deferred_trigger_count);
++	list_splice_tail_init(&deferred_probe_pending_list,
++			      &deferred_probe_active_list);
++	mutex_unlock(&deferred_probe_mutex);
++	pr_info("sunstone-bc: deferred-flush\n");
++	deferred_probe_work_func(&deferred_probe_work);
++	pr_info("sunstone-bc: deferred-flush-done\n");
++}
++EXPORT_SYMBOL_GPL(sunstone_deferred_probe_flush_sync);
++
++unsigned int sunstone_deferred_probe_pending_count(void)
++{
++	unsigned int n = 0;
++	struct device_private *p;
++
++	mutex_lock(&deferred_probe_mutex);
++	list_for_each_entry(p, &deferred_probe_pending_list, deferred_probe)
++		n++;
++	mutex_unlock(&deferred_probe_mutex);
++	return n;
++}
++EXPORT_SYMBOL_GPL(sunstone_deferred_probe_pending_count);
++
+ /**
+  * device_block_probing() - Block/defer device's probes
+  *
+diff --git a/include/linux/device/driver.h b/include/linux/device/driver.h
+index 768a1334c..97f3d788b 100644
+--- a/include/linux/device/driver.h
++++ b/include/linux/device/driver.h
+@@ -247,6 +247,8 @@ driver_find_device_by_acpi_dev(const struct device_driver *drv, const void *adev
+ 
+ void driver_deferred_probe_add(struct device *dev);
+ int driver_deferred_probe_check_state(struct device *dev);
++void sunstone_deferred_probe_flush_sync(void);
++unsigned int sunstone_deferred_probe_pending_count(void);
+ void driver_init(void);
+ 
+ /**

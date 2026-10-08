@@ -1,0 +1,27 @@
+diff --git a/drivers/pmdomain/mediatek/mtk-pm-domains.c b/drivers/pmdomain/mediatek/mtk-pm-domains.c
+--- a/drivers/pmdomain/mediatek/mtk-pm-domains.c
++++ b/drivers/pmdomain/mediatek/mtk-pm-domains.c
+@@ -953,7 +953,23 @@
+ 
+ 		child_pd = scpsys_add_one_domain(scpsys, child);
+ 		if (IS_ERR(child_pd)) {
++			u32 child_id;
++
+ 			ret = PTR_ERR(child_pd);
++			/*
++			 * Amazon FDT: vdec0@22 clocks never bind. Aborting
++			 * here runs scpsys_domain_cleanup and drops mfg0–4
++			 * (SUNSTONE-KMSG §147). Skip non-MFG subdomains.
++			 */
++			if (of_device_is_compatible(scpsys->dev->of_node,
++						    "mediatek,mt8188-power-controller") &&
++			    !of_property_read_u32(child, "reg", &child_id) &&
++			    child_id > MT8188_POWER_DOMAIN_MFG4) {
++				dev_info(scpsys->dev,
++					 "sunstone: skip subdomain %pOF (%d)\n",
++					 child, ret);
++				continue;
++			}
+ 			dev_err_probe(scpsys->dev, ret, "%pOF: failed to get child domain id\n",
+ 				      child);
+ 			goto err_put_node;

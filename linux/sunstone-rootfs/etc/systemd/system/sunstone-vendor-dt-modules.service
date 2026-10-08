@@ -1,0 +1,19 @@
+# Out-of-tree modules that only make sense on Amazon's vendor device tree. They used to be
+# in /etc/modules-load.d/sunstone-gpu.conf, which systemd-modules-load runs on every boot;
+# on our own DT (compatible "amazon,sunstone") sunstone_gpu_fix's overlay has no target
+# nodes and fails with EINVAL. Same gate as the 05-vendor-dt-only.conf drop-ins.
+[Unit]
+Description=Load sunstone modules for the vendor device tree
+DefaultDependencies=no
+After=systemd-modules-load.service
+Before=sysinit.target
+ConditionFirmware=!device-tree-compatible(amazon,sunstone)
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# sunstone_gpu_fix first (modprobe.d softdep also orders it before panfrost_sunstone).
+ExecStart=/usr/bin/modprobe -a sunstone_gpu_fix panfrost_sunstone mtk_devinfo_nvmem lvts_thermal
+
+[Install]
+WantedBy=sysinit.target

@@ -1,0 +1,291 @@
+=== ALARM CLI + alarm getty 2026-09-07T03:43:22Z ===
+23:43:22 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:23 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:24 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:25 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:26 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:27 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:29 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:30 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:31 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:32 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:33 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:34 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:35 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:36 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:37 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:38 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:39 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:40 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:41 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:42 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:43 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:44 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:45 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:46 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+==> adb reboot recovery
+23:43:47 Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:43:48 (no amazon/gadget)
+23:43:49 (no amazon/gadget)
+23:43:50 (no amazon/gadget)
+23:43:51 (no amazon/gadget)
+23:43:52 (no amazon/gadget)
+23:43:53 (no amazon/gadget)
+23:43:54 (no amazon/gadget)
+23:43:55 (no amazon/gadget)
+23:43:56 (no amazon/gadget)
+23:43:57 (no amazon/gadget)
+23:43:58 (no amazon/gadget)
+23:43:59 (no amazon/gadget)
+23:44:00 (no amazon/gadget)
+23:44:01 (no amazon/gadget)
+23:44:02 (no amazon/gadget)
+23:44:03 (no amazon/gadget)
+23:44:04 (no amazon/gadget)
+23:44:05 (no amazon/gadget)
+23:44:06 (no amazon/gadget)
+23:44:07 (no amazon/gadget)
+23:44:08 (no amazon/gadget)
+23:44:09 Bus 003 Device 039: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)
+23:44:10 Bus 003 Device 039: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)
+23:44:11 Bus 003 Device 039: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)
+23:44:12 Bus 003 Device 039: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)
+23:44:13 (no amazon/gadget)
+23:44:14 Bus 003 Device 040: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+==> push ACM-only rebind
+linux/twrp-rebind-acm.sh: 1 file pushed, 0 skipped. 32.5 MB/s (1497 bytes in 0.000s)
+==> wait rebind
+Bus 003 Device 040: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:15 Bus 003 Device 040: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 040: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:16 Bus 003 Device 040: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 040: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:17 Bus 003 Device 040: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 040: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:18 (no amazon/gadget)
+23:44:19 (no amazon/gadget)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:20 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:21 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:22 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:23 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:24 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:25 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:26 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:27 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:28 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:29 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:30 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:31 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:32 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:33 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:34 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:35 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:166
+
+ACM /dev/ttyACM0
+3128
+UsbFfs tcp:3128 tcp:3128
+
+23:44:36 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:37 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:38 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:39 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:40 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:41 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+==> bind mounts
+==> pacman -S --needed --noconfirm git neovim tmux fzf ripgrep fd bat eza jq man-db xdg-user-dirs starship bash-completion btop zoxide gum
+:: Synchronizing package databases...
+23:44:42 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+ core downloading...
+ extra downloading...
+ alarm downloading...
+ aur downloading...
+resolving dependencies...
+warning: git-2.55.0-1 is up to date -- skipping
+warning: neovim-0.12.5-1 is up to date -- skipping
+warning: tmux-3.7_c-1 is up to date -- skipping
+warning: fzf-0.74.3-1 is up to date -- skipping
+warning: ripgrep-15.2.0-1 is up to date -- skipping
+warning: fd-10.5.0-3 is up to date -- skipping
+warning: bat-0.26.1-2 is up to date -- skipping
+warning: eza-0.23.5-2 is up to date -- skipping
+warning: jq-1.8.2-1 is up to date -- skipping
+warning: man-db-2.13.1-2 is up to date -- skipping
+looking for conflicting packages...
+
+Packages (7) hicolor-icon-theme-0.18-1  bash-completion-2.18.0-1  btop-1.4.7-1  gum-2.0.0-1  starship-1.26.0-1  xdg-user-dirs-0.20-1  zoxide-0.10.0-1
+
+Total Download Size:    7.31 MiB
+Total Installed Size:  28.40 MiB
+
+:: Proceed with installation? [Y/n] 
+:: Retrieving packages...
+23:44:43 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:44 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+ gum-2.0.0-1-aarch64 downloading...
+ starship-1.26.0-1-aarch64 downloading...
+ btop-1.4.7-1-aarch64 downloading...
+ zoxide-0.10.0-1-aarch64 downloading...
+ bash-completion-2.18.0-1-any downloading...
+ xdg-user-dirs-0.20-1-aarch64 downloading...
+ hicolor-icon-theme-0.18-1-any downloading...
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+:: Processing package changes...
+installing xdg-user-dirs...
+warning: directory permissions differ on /usr/lib/systemd/user/
+filesystem: 775  package: 755
+Created symlink '/etc/systemd/user/graphical-session-pre.target.wants/xdg-user-dirs.service' -> '/usr/lib/systemd/user/xdg-user-dirs.service'.
+installing starship...
+Optional dependencies for starship
+    ttf-font-nerd: Nerd Font Symbols preset
+installing bash-completion...
+installing hicolor-icon-theme...
+installing btop...
+23:44:45 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Optional dependencies for btop
+    rocm-smi-lib: AMD GPU support
+installing zoxide...
+Optional dependencies for zoxide
+    fzf: for interactive selection [installed]
+installing gum...
+:: Running post-transaction hooks...
+(1/2) Reloading user manager configuration...
+  Skipped: Running in chroot.
+(2/2) Arming ConditionNeedsUpdate...
+alarm-console-pkg-ok
+23:44:46 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:47 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:48 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:49 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:50 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:51 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:52 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:53 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:54 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:55 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:56 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:57 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:58 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:44:59 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:00 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:01 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:02 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:03 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:04 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:06 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:07 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:08 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:09 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:10 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:11 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:12 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:13 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:14 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:15 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:16 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:17 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:18 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:19 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:20 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:21 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:22 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:23 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:24 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:25 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:26 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:27 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:28 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:29 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:30 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:31 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:32 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:33 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:34 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:35 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:36 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:37 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:38 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:39 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:40 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:41 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:42 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:43 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:44 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:45 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:46 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:47 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:48 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:49 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:50 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:51 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:52 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:53 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:54 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:55 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:56 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:57 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:58 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:45:59 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:46:00 Bus 003 Device 041: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:46:01 (no amazon/gadget)
+23:46:02 (no amazon/gadget)
+23:46:03 (no amazon/gadget)
+23:46:04 (no amazon/gadget)
+23:46:05 (no amazon/gadget)
+23:46:06 (no amazon/gadget)
+23:46:07 (no amazon/gadget)
+23:46:08 (no amazon/gadget)
+23:46:09 (no amazon/gadget)
+23:46:10 (no amazon/gadget)
+23:46:11 (no amazon/gadget)
+23:46:12 (no amazon/gadget)
+23:46:13 (no amazon/gadget)
+23:46:14 (no amazon/gadget)
+23:46:15 (no amazon/gadget)
+23:46:16 (no amazon/gadget)
+23:46:17 (no amazon/gadget)
+23:46:18 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:19 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:20 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:21 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:22 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:23 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:24 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:25 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:26 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:27 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:28 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:29 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:30 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:31 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:32 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:33 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:34 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:35 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:36 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:37 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:38 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:39 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:40 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+23:46:41 Bus 003 Device 043: ID 1949:06b8 Lab126, Inc. KFSNWI
+=== Fire OS return 2026-09-07T03:46:46Z transport 167 ===

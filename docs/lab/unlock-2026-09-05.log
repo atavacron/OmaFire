@@ -1,0 +1,20 @@
+[2J[3J[H[1;35mAmazon Fire Max 11 (2023) unlock @ by R0rt1z2[0m
+
+[1;33mThis procedure carries a real chance of bricking the device.[0m
+[1;33mYou accept that risk, the developer takes no responsibility.[0m
+
+
+Waiting for device...
+
+[2J[3J[Hr0rt1z2 was here :)
+uid = 0, euid = 0, boot mode = android
+KFSNWI, Android 11 (SDK 30)
+Amazon/sunstone/sunstone:11/RS8335.2972N/0027716721796:user/amz-p,release-keys
+sunstone-user 11 RS8335.2972N 0027716721664 amz-p,release-keys
+Unlocking bootloader...
+ok
+ok
+ok
+Unlock OK
+Rebooting to TWRP...
+[1;32mDone, device should reboot to TWRP.[0m

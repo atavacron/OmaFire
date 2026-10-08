@@ -1,0 +1,236 @@
+=== ourkern-twrpkms isolation 2026-09-07T21:06:13Z ===
+138b057394de7c8f739d9110358ea8cec104822f5c828bf49659e1f713bcb18d  linux/boot-ourkern-twrpkms.img
+WATCH USB: 18d1:d001 or 0525:/1d6b:0104 = stayed. 1949:06b8 at ~57s = bounce.
+WATCH GLASS: color blocks = SETCRTC. Tiny RECOVERY mode = LK only. Amazon logo = not recovery.
+RESTORE: twrpacm (not official TWRP).
+fb-wait t=1s ids=
+fb-wait t=2s ids=
+fb-wait t=3s ids=
+fb-wait t=4s ids=
+fb-wait t=5s ids=Bus 003 Device 031: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=6s ids=Bus 003 Device 031: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=7s ids=Bus 003 Device 031: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=8s ids=
+fb-wait t=9s ids=
+fb-wait t=10s ids=
+fb-wait t=11s ids=Bus 003 Device 032: ID 1949:06b0 Lab126, Inc. Android
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=
+wait fos t=18s st=device
+Fire OS fallback OK
+==> reboot recovery 2026-09-07T21:06:42Z
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 035: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=5s [Bus 003 Device 035: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=6s [Bus 003 Device 035: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+t=21s []
+t=22s []
+t=23s []
+t=24s []
+t=25s []
+t=26s []
+t=27s []
+t=28s []
+t=29s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 29s
+t=30s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 30s
+t=31s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 31s
+t=32s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 32s
+t=33s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 33s
+t=34s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 34s
+t=35s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 35s
+t=36s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 36s
+t=37s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 37s
+t=38s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 38s
+t=39s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 39s
+t=40s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 40s
+t=41s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 41s
+t=42s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 42s
+t=43s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 43s
+t=44s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 44s
+t=45s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 45s
+t=46s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 46s
+t=47s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 47s
+t=48s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 48s
+t=49s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 49s
+t=50s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 50s
+t=51s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 51s
+t=52s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 52s
+t=53s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 53s
+t=54s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 54s
+t=55s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 55s
+t=56s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 56s
+t=57s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 57s
+t=58s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 58s
+t=59s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 59s
+t=60s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 60s
+t=61s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 61s
+t=62s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 62s
+t=63s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 63s
+t=64s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 64s
+t=65s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 65s
+t=66s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 66s
+t=67s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 67s
+t=68s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 68s
+t=69s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 69s
+t=70s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 70s
+t=71s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 71s
+t=72s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 72s
+t=73s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 73s
+t=74s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 74s
+t=75s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 75s
+t=76s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 76s
+t=77s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 77s
+t=78s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 78s
+t=79s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 79s
+t=80s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 80s
+t=81s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 81s
+t=82s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 82s
+t=83s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 83s
+t=84s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 84s
+t=85s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 85s
+t=86s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 86s
+t=87s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 87s
+t=88s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 88s
+t=89s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 89s
+t=90s [Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)]
+GADGET at 90s
+==> restore twrpacm bounce=0 d001=0 gadget=1 kaeru=0
+fb-restore-wait t=1s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=2s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=3s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=4s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=5s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=6s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=7s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=8s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=9s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=10s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=11s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=12s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=13s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=14s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=15s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=16s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=17s ids=Bus 003 Device 036: ID 0525:a4a7 Netchip Technology, Inc. Linux-USB Serial Gadget (CDC ACM mode)
+fb-restore-wait t=18s ids=
+fb-restore-wait t=19s ids=
+fb-restore-wait t=20s ids=Bus 003 Device 037: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-restore-wait t=21s ids=Bus 003 Device 037: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-restore-wait t=22s ids=Bus 003 Device 037: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-restore-wait t=23s ids=
+fb-restore-wait t=24s ids=
+fb-restore-wait t=25s ids=
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=device
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-3 product:sunstone model:KFSNWI device:sunstone transport_id:59
+
+DONE bounce=0 d001=0 gadget=1

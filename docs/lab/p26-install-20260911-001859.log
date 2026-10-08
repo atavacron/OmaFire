@@ -1,0 +1,10 @@
+[00:18:59] === p26-install-rootfs start ===
+[00:19:00] tarball: 4929513304 bytes  sha256=d46d08005da8ea4c
+[00:19:00] busybox: 1980720 bytes
+[00:19:00] TWRP ADB at t=1s
+[00:19:00] id: uid=0(root) gid=0(root) groups=0(root),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0
+[00:19:00] p26 size: 57560813568 (expect 57560813568)
+[00:19:00] current p26 superblock: /system/bin/sh: blkid: inaccessible or not found
+[00:19:00] ==> pushing busybox -> /tmp/bb
+linux/dl/busybox: 1 file pushed, 0 skipped. 341.7 MB/s (1980720 bytes in 0.006s)
+[00:19:01] FATAL: pushed busybox will not run

@@ -1,0 +1,59 @@
+=== HS200 skip-HS400 nonfatal vmmc 2026-09-06T04:01:38Z ===
+image 401bd21c61d92e28642ee6d24191109d1b7d5e5e18596060b5d4aa3c7d8acfe9  linux/boot-ourkern-stockrd.img
+fb-wait t=1s ids=
+fb-wait t=2s ids=Bus 003 Device 047: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader 
+fb-wait t=3s ids=Bus 003 Device 047: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader 
+fb-wait t=4s ids=
+fb-wait t=5s ids=Bus 003 Device 048: ID 1949:06b0 Lab126, Inc. Android 
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=device
+Fire OS fallback OK
+==> reboot recovery 2026-09-06T04:02:05Z
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 051: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=5s [Bus 003 Device 051: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=6s [Bus 003 Device 051: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s [Bus 003 Device 052: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=15s [Bus 003 Device 052: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=16s [Bus 003 Device 052: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=17s []
+t=18s []
+t=19s []
+t=20s [Bus 003 Device 053: ID 1949:06b0 Lab126, Inc. Android ]
+KAERU at 20s
+result=KAERU
+==> restore TWRP
+wait twrp t=1s st=
+wait twrp t=2s st=
+wait twrp t=3s st=
+wait twrp t=4s st=
+wait twrp t=5s st=
+wait twrp t=6s st=
+wait twrp t=7s st=
+wait twrp t=8s st=
+wait twrp t=9s st=
+wait twrp t=10s st=
+wait twrp t=11s st=recovery
+cache 262144 bytes
+head16 b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+no SUNSTONE-KMSG magic
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:17
+
+DONE

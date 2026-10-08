@@ -1,0 +1,47 @@
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.c b/drivers/gpu/drm/panfrost/panfrost_device.c
+--- a/drivers/gpu/drm/panfrost/panfrost_device.c
++++ b/drivers/gpu/drm/panfrost/panfrost_device.c
+@@ -125,6 +125,16 @@
+ 	rate = clk_get_rate(pfdev->clock);
+ 	dev_info(pfdev->base.dev, "clock rate = %lu\n", rate);
+ 
++	/*
++	 * sunstone 0044: 0030 hung in clk/ioremap with MFG2/3 on.
++	 * 0028: clk_get_rate 390 MHz with PDs off. Get without enable.
++	 */
++	dev_info(pfdev->base.dev,
++		 "sunstone: clk_get ok rate=%lu, skip clk_prepare_enable\n",
++		 rate);
++	sunstone_kmsg_dump_now();
++	return -ENODEV;
++
+ 	err = clk_prepare_enable(pfdev->clock);
+ 	if (err)
+ 		return err;
+@@ -555,20 +565,18 @@
+ 	dev_info(pfdev->base.dev,
+ 		 "sunstone: kmsg dump after PD get, before clk init\n");
+ 	sunstone_kmsg_dump_now();
+-	dev_info(pfdev->base.dev, "sunstone: skip clk/GPU after PD dump\n");
+-	err = -ENODEV;
+-	goto out_pm_domain;
+ 
+-	err = panfrost_reset_init(pfdev);
++	err = panfrost_clk_init(pfdev);
+ 	if (err) {
+-		dev_err(pfdev->base.dev, "reset init failed %d\n", err);
++		dev_info(pfdev->base.dev,
++			 "sunstone: skip clk/GPU after clk_get dump\n");
+ 		goto out_pm_domain;
+ 	}
+ 
+-	err = panfrost_clk_init(pfdev);
++	err = panfrost_reset_init(pfdev);
+ 	if (err) {
+-		dev_err(pfdev->base.dev, "clk init failed %d\n", err);
+-		goto out_reset;
++		dev_err(pfdev->base.dev, "reset init failed %d\n", err);
++		goto out_pm_domain;
+ 	}
+ 
+ 	err = panfrost_devfreq_init(pfdev);

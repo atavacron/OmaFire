@@ -1,0 +1,78 @@
+# Roadmap — Omarchy on the Fire Max 11 (sunstone)
+
+Target: a **shareable image** that other owners can flash, which boots from power-off to a working
+Omarchy desktop, unattended. Current state: `docs/CHECKPOINT.md` (it points at the newest
+checkpoint).
+
+## Battery and charging status in the OS
+
+**Status: planned.** The hardware already works: on USB power the tablet runs from USB and charges
+(verified 2026-09-28: IBUS ~2.05 A at 4.55 V, ~470 mA into the cell, VSYS 4.30 V > VBAT 4.275 V,
+`CHG_STAT` "charge in progress"). But the OS cannot see any of it:
+`/sys/class/power_supply/` is empty and `upower` reports a placeholder 0%. So there is no battery
+percentage or charging indicator in the bar, and no low-battery warning or shutdown. For a
+shareable image that is a real gap: users run on battery blind.
+
+What exists:
+* Charger: `richtek,rt9467` on i2c-1 @ 0x5b. The mainline driver is
+  `drivers/power/supply/rt9467-charger.c`, but `CONFIG_CHARGER_RT9467` is **not set** in the
+  current build, and there is no DT node. Its registers are volatile (reset on power-cycle);
+  `sunstone-usb-power.service` re-applies IAICR 3.0 A every boot. Its ADC gives VBUS, VSYS, VBAT,
+  IBUS and IBAT (charge current only).
+* Fuel gauge: the PMIC's `mediatek,mt6359p-gauge` (vendor `mt6359p_battery.ko`). There is no
+  mainline driver, but `CONFIG_MEDIATEK_MT6359_AUXADC=m` is on, so battery voltage and temperature
+  are reachable.
+* Type-C: `hynetek,husb311` is undriven, so there is no PD. That is fine for 5 V charging.
+
+Plan, in stages:
+
+1. **Out-of-tree `sunstone_battery` module (no flash).** Register two `power_supply` devices from
+   the RT9467 ADC and status registers:
+   * `usb` (type USB): `online` = PWR_RDY, plus `voltage_now` and `current_now` (IBUS).
+   * `battery` (type Battery): `status` from `CHG_STAT` (charging / full / discharging when
+     PWR_RDY=0), `voltage_now`, and `capacity` estimated from VBAT with a Li-ion OCV table,
+     compensated for charge current, with the CV target 4.35 V (reg 0x04 = `0x5a`) as 100%.
+   That gives upower and the Omarchy bar a battery icon and percentage, and lets the existing
+   low-battery logic work. Voltage-based SoC is only approximate, especially under load and near
+   full, so label it as an estimate. Load it the way the other sunstone modules are loaded.
+2. **Real charger driver.** Build `rt9467-charger` (out-of-tree `M=` build if its dependencies are
+   in the running kernel, otherwise `CONFIG_CHARGER_RT9467=m` plus a kernel build) and add a
+   `richtek,rt9467` node through a runtime overlay, as `sunstone_pwr_fix` does. Watch out: its
+   BC1.2 detection shares D+/D- with the USB gadget and would drop IAICR back to 500 mA, so disable
+   or override it. Once the driver owns `input_current_limit`, `sunstone-usb-power.sh` becomes
+   redundant.
+3. **Real fuel gauge.** Coulomb counting via the MT6359P gauge (port the vendor driver or write a
+   minimal one on top of the AUXADC and the gauge's counter registers), plus the battery profile
+   from the vendor DT/ramdisk. This replaces the voltage estimate from stage 1.
+4. **Charge policy (needs an explicit go-ahead).** Charge current `F_ICHG` is still the vendor's
+   500 mA (reg 0x07 = `0x10`). Raising it, for example to 1.5 A, is a battery and thermal decision.
+   Also consider a charge limit (such as 80%) for tablets left plugged in.
+
+Acceptance: on a cold boot the bar shows a battery percentage within about 10% of truth, the
+correct charging/discharging state within a few seconds of plugging or unplugging, and a
+low-battery notification before the cell reaches the undervoltage cutoff.
+
+## Other items for the shareable image (from the checkpoints)
+
+* **Own device tree (stage 2 reached 2026-10-08).** p20 = v2-H boots Arch to systemd on our DT
+  (`docs/CHECKPOINT-20261008-lk-log-found.md`). Remaining stages, in order: WiFi (SSH back),
+  PMIC + regulators, thermal, display + touch, GPU, charger, CPU idle/DVFS
+  (`docs/DTB-PORT.md` §4). Rootfs files the port installs now live in
+  `linux/sunstone-rootfs/`.
+* **Kernel config gaps** (not DT): no netfilter/nf_tables in #19, so `ufw` fails on every boot
+  ("Failed to initialize nft: Protocol not supported"). Needs a kernel rebuild; #19's build is
+  not reproducible as-is (CHECKPOINT-20261006-2350 §3.4).
+* **cups**: `cups.socket`/`cups.path` hit start-limit on every boot; `/var/spool/cups` is missing
+  on the rootfs.
+* **Cold-boot reliability**: several unattended cold boots in a row, each reaching the desktop
+  with touch. Includes the userspace stall seen once, and touch starting late once
+  (`CHECKPOINT-20260928-1000-coldboot-touch-grok.md` §3.1).
+* ~~**udevadm oops at ~18 s every boot**~~ fixed in kernel #20a (g_serial double registration;
+  CHECKPOINT-20261008-lk-log-found.md §10-§12). #19 also spun CPU1 at 100 % (`sunstone-wdt`).
+* **Display off/on (DPMS)** with the fixed panel module, then remove stay-awake so idle and
+  lock work.
+* **Touch-friendly Omarchy**: swipe-to-dismiss notifications, and an on-screen keyboard.
+* **Grok CLI on the tablet**: installed natively (`docs/lab/grok-install.sh`). Sign-in and
+  access (SSH key, privileges) are still to be decided.
+* **p26 ext4 errors**: offline `fsck`, and a clean filesystem in the image.
+* **`sunstone_mt_fix` rmmod use-after-free.**

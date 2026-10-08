@@ -1,0 +1,290 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+/*
+ * D2 - picture: mainline mt8188 DSI0 pipeline, vdosys1 (needed by mediatek-drm), panel
+ * power, backlight. Include AFTER D1-mm-power.dtsi.
+ *
+ * Pipeline, as mt8188-geralt.dtsi / mt8390-genio-common.dtsi:
+ *   vdosys0 -> ovl0 -> rdma0 -> color0 -> ccorr0 -> aal0 -> gamma0 -> postmask0 -> dither0
+ *   -> dsi0 -> panel. All nodes keep the dtsi's mainline compatibles (with fallbacks), so
+ *   patches 0038/0039/0048/0049 are not needed for this tree.
+ *
+ * Panel facts (vendor dtbo3 panel@2 "panel,nt36523b_wuxga_dsi_vdo", LK "nt36523n tg inx"):
+ *   enable GPIO25, LED enable GPIO144, AVDD GPIO130, AVEE GPIO129, reset = GPIO5
+ *   ("ctp-rst", the TDDI reset, shared with the touch controller), pp1800 = MT6359P VRF18,
+ *   TE on GPIO26, bias chip @0x3e and LP8556 @0x2c on i2c3 (0x11282000).
+ */
+
+/ {
+	/*
+	 * Bias rails as plain GPIO switches (the geralt pattern). The bias chip at i2c3 0x3e
+	 * ("lcm_bias", TPS65132-like; LK logs "tps65123syffr") is programmed by LK every boot
+	 * (0x00/0x01 = 0x14 -> +/-6.0 V on a TPS65132, plus vendor regs 0x02 = 0x82,
+	 * 0x03 = 0x5b). Its I2C NACKs while ENP/ENN are low, so a ti,tps65132 node would fail its
+	 * voltage read at registration; see NOTES.md for the tps65132 variant.
+	 */
+	lcm_avdd: regulator-lcm-avdd {
+		compatible = "regulator-fixed";
+		regulator-name = "lcm_avdd";
+		gpio = <&pio 130 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <5000>;	/* vendor: avdd, 5 ms, avee */
+	};
+
+	lcm_avee: regulator-lcm-avee {
+		compatible = "regulator-fixed";
+		regulator-name = "lcm_avee";
+		gpio = <&pio 129 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <7000>;	/* vendor: avee, 6-7 ms */
+	};
+
+	/*
+	 * LP8556 EN (vendor "leden-gpios", GPIO144). LK's LP8556 writes NACK while it is low.
+	 * lp855x programs the chip once at probe and never again, and the chip loses its
+	 * registers when EN drops (panel_pwr_nt36523b.c:709), so keep EN on.
+	 */
+	lcm_bl_en: regulator-lcm-bl-en {
+		compatible = "regulator-fixed";
+		regulator-name = "lcm_bl_en";
+		gpio = <&pio 144 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-always-on;
+	};
+};
+
+/* The panel driver now owns GPIO25: drop the stage-2 hog. */
+&pio {
+	/delete-node/ lcm-enable-hog;
+
+	panel_pins_default: panel-default-pins {
+		pins-gpio {
+			pinmux = <PINMUX_GPIO25__FUNC_B_GPIO25>,
+				 <PINMUX_GPIO5__FUNC_B_GPIO5>,
+				 <PINMUX_GPIO129__FUNC_B_GPIO129>,
+				 <PINMUX_GPIO130__FUNC_B_GPIO130>,
+				 <PINMUX_GPIO144__FUNC_B_GPIO144>;
+		};
+
+		pins-te {
+			pinmux = <PINMUX_GPIO26__FUNC_I0_DSI_TE>;
+			input-enable;
+		};
+	};
+
+	disp_pwm0_pins: disp-pwm0-pins {
+		pins-disp-pwm0 {
+			pinmux = <PINMUX_GPIO29__FUNC_O_DISP_PWM0>;
+			output-high;
+		};
+	};
+
+	i2c3_pins: i2c3-pins {
+		pins-bus {
+			pinmux = <PINMUX_GPIO62__FUNC_B1_SDA3>,
+				 <PINMUX_GPIO61__FUNC_B1_SCL3>;
+			bias-pull-up = <MTK_PULL_SET_RSEL_011>;	/* vendor i2c3_pin: 0xcb */
+		};
+	};
+};
+
+/*
+ * Panel 1.8 V (VDDI, also the touch controller's vdd). Read back on our DT: on at 1.8 V.
+ * min == max: nothing is written at registration. Always-on for the first display boots
+ * (touch shares it; the vendor never cuts it); relax once panel off/on is proven.
+ */
+&pmic {
+	regulators {
+		mt6359_vrf18_ldo_reg: ldo_vrf18 {
+			regulator-name = "vrf18";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-always-on;
+		};
+	};
+};
+
+/* ---- display pipeline (vdosys0) ---- */
+&ovl0 { status = "okay"; };
+&rdma0 { status = "okay"; };
+&color0 { status = "okay"; };
+&ccorr0 { status = "okay"; };
+&aal0 { status = "okay"; };
+&gamma0 { status = "okay"; };
+&postmask0 { status = "okay"; };
+&dither0 { status = "okay"; };
+&mutex0 { status = "okay"; };
+
+&vdosys0 {
+	port {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		vdosys0_ep_main: endpoint@0 {
+			reg = <0>;
+			remote-endpoint = <&ovl0_in>;
+		};
+	};
+};
+
+&ovl0_in { remote-endpoint = <&vdosys0_ep_main>; };
+&gamma0_out { remote-endpoint = <&postmask0_in>; };
+&postmask0_in { remote-endpoint = <&gamma0_out>; };
+&postmask0_out { remote-endpoint = <&dither0_in>; };
+&dither0_in { remote-endpoint = <&postmask0_out>; };
+&dither0_out { remote-endpoint = <&dsi0_in>; };
+
+/*
+ * ---- vdosys1 ----
+ * mediatek-drm's mt8188 vdosys0 data has mmsys_dev_num = 2 (mtk_drm_drv.c:297): the card
+ * is only created once the vdosys1 instance has bound too (mtk_drm_get_all_drm_priv()).
+ * On the vendor DT this never happened and sunstone_drm_gate.ko patched the count to 1.
+ * Here vdosys1 gets its real power domain (VDOSYS1, from D1), so its blocks are enabled as
+ * in mainline (geralt). Its hard-coded ext path is ovl_adaptor -> merge5 -> dp_intf1;
+ * dp_intf1 stays disabled, so mtk_crtc_create() skips that CRTC ("Not creating crtc ...
+ * because component ... is disabled") and only DSI-1 appears.
+ * Lesson of CHECKPOINT-20260915-disp-dtbo.md: never enable ethdr/vdosys1 without the
+ * VDOSYS1 domain; D1 must have shown spm probing VDOSYS1 before this boot.
+ */
+&mutex1 { status = "okay"; };
+&larb2 { status = "okay"; };
+&larb3 { status = "okay"; };
+&vdo1_rdma0 { status = "okay"; };
+&vdo1_rdma1 { status = "okay"; };
+&vdo1_rdma2 { status = "okay"; };
+&vdo1_rdma3 { status = "okay"; };
+&vdo1_rdma4 { status = "okay"; };
+&vdo1_rdma5 { status = "okay"; };
+&vdo1_rdma6 { status = "okay"; };
+&vdo1_rdma7 { status = "okay"; };
+&merge1 { status = "okay"; };
+&merge2 { status = "okay"; };
+&merge3 { status = "okay"; };
+&merge4 { status = "okay"; };
+&merge5 { status = "okay"; };
+&ethdr0 { status = "okay"; };
+&padding0 { status = "okay"; };
+&padding1 { status = "okay"; };
+&padding2 { status = "okay"; };
+&padding3 { status = "okay"; };
+&padding4 { status = "okay"; };
+&padding5 { status = "okay"; };
+&padding6 { status = "okay"; };
+&padding7 { status = "okay"; };
+
+/* ---- DSI0 + D-PHY + panel ---- */
+&mipi_tx_config0 {
+	status = "okay";
+};
+
+&disp_dsi0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	panel: panel@0 {
+		/*
+		 * No mainline driver matches this panel yet. Placeholder compatible for the
+		 * reworked panel_pwr_nt36523b (NOTES.md "panel driver"); the upstream target is
+		 * a desc in panel-novatek-nt36523.c (or a new driver modelled on
+		 * panel-himax-hx83102.c, which has exactly this supply set).
+		 * Mode (variant 0, nt36523n_tg_inx): 1200x2000 portrait, 167.112 MHz,
+		 * 4 lanes, RGB888, video burst; 143 x 235 mm.
+		 */
+		compatible = "amazon,sunstone-nt36523n-inx";
+		reg = <0>;
+		enable-gpios = <&pio 25 GPIO_ACTIVE_HIGH>;
+		/* TDDI reset (vendor "ctp-rst-gpios", flag 0): high = released. */
+		reset-gpios = <&pio 5 GPIO_ACTIVE_LOW>;
+		pp1800-supply = <&mt6359_vrf18_ldo_reg>;
+		avdd-supply = <&lcm_avdd>;
+		avee-supply = <&lcm_avee>;
+		backlight = <&backlight_lcd0>;
+		/* DRM_MODE_PANEL_ORIENTATION_LEFT_UP, = the working "orientation=2". */
+		rotation = <270>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&panel_pins_default>;
+
+		port {
+			panel_in: endpoint {
+				remote-endpoint = <&dsi0_out>;
+			};
+		};
+	};
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+			dsi0_in: endpoint {
+				remote-endpoint = <&dither0_out>;
+			};
+		};
+
+		port@1 {
+			reg = <1>;
+			dsi0_out: endpoint {
+				remote-endpoint = <&panel_in>;
+			};
+		};
+	};
+};
+
+/* ---- backlight: LP8556 in PWM-input mode, PWM from disp_pwm0 ---- */
+&disp_pwm0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&disp_pwm0_pins>;
+	status = "okay";
+};
+
+&i2c3 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c3_pins>;
+	clock-frequency = <400000>;
+	status = "okay";
+
+	/*
+	 * Values from the vendor backlight_i2c.ko (.data @0x150), as replayed by
+	 * panel_pwr_nt36523b.c:552-555 / sunstone_bl_i2c.c:37-39:
+	 *   0x01 = 0x80 (device control), 0x16 = 0x0f, 0xa0 = 0x13, 0xa1 = 0x5e,
+	 *   0xa2 = 0x28, 0xa9 = 0x80.
+	 * lp855x only writes ROM entries inside 0x98..0xaf for the LP8556
+	 * (lp855x_bl.c:25-26), so 0x16 (LED string enable) is NOT written: see NOTES.md.
+	 */
+	backlight_lcd0: backlight@2c {
+		compatible = "ti,lp8556";
+		reg = <0x2c>;
+		bl-name = "lcd-backlight";
+		dev-ctrl = /bits/ 8 <0x80>;
+		init-brt = /bits/ 8 <0x80>;
+		pwms = <&disp_pwm0 0 500000>;	/* vendor pwmleds: 500000 ns */
+		pwm-names = "lp8556";
+		enable-supply = <&lcm_bl_en>;
+
+		rom-a0h {
+			rom-addr = /bits/ 8 <0xa0>;
+			rom-val = /bits/ 8 <0x13>;
+		};
+
+		rom-a1h {
+			rom-addr = /bits/ 8 <0xa1>;
+			rom-val = /bits/ 8 <0x5e>;
+		};
+
+		rom-a2h {
+			rom-addr = /bits/ 8 <0xa2>;
+			rom-val = /bits/ 8 <0x28>;
+		};
+
+		rom-a9h {
+			rom-addr = /bits/ 8 <0xa9>;
+			rom-val = /bits/ 8 <0x80>;
+		};
+	};
+
+	/*
+	 * Other devices on this bus in the vendor tree, left undescribed: alsps@53,
+	 * gsensor@4c (mc3416), bias_ic@3e, and the other backlight SKUs mp3314@28 / sy7758@2e.
+	 */
+};

@@ -1,0 +1,40 @@
+diff --git a/drivers/phy/mediatek/phy-mtk-tphy.c b/drivers/phy/mediatek/phy-mtk-tphy.c
+--- a/drivers/phy/mediatek/phy-mtk-tphy.c
++++ b/drivers/phy/mediatek/phy-mtk-tphy.c
+@@ -18,6 +18,7 @@
+ #include <linux/phy/phy.h>
+ #include <linux/platform_device.h>
+ #include <linux/regmap.h>
++#include <linux/string.h>
+ 
+ #include "phy-mtk-io.h"
+ 
+@@ -1555,6 +1556,7 @@
+ 	{ .compatible = "mediatek,mt2701-u3phy", .data = &tphy_v1_pdata },
+ 	{ .compatible = "mediatek,mt2712-u3phy", .data = &tphy_v2_pdata },
+ 	{ .compatible = "mediatek,mt8173-u3phy", .data = &mt8173_pdata },
++	{ .compatible = "mediatek,mt8188-tphy", .data = &tphy_v2_pdata },
+ 	{ .compatible = "mediatek,mt8195-tphy", .data = &mt8195_pdata },
+ 	{ .compatible = "mediatek,generic-tphy-v1", .data = &tphy_v1_pdata },
+ 	{ .compatible = "mediatek,generic-tphy-v2", .data = &tphy_v2_pdata },
+@@ -1651,8 +1653,18 @@
+ 		clks[0].id = "ref";     /* digital (& analog) clock */
+ 		clks[1].id = "da_ref";  /* analog clock */
+ 		retval = devm_clk_bulk_get_optional(subdev, TPHY_CLKS_CNT, clks);
+-		if (retval)
+-			return retval;
++		if (retval) {
++			/*
++			 * Amazon sunstone vendor_boot uses topckgen index
++			 * 0xD6 (214) for SSUSB PHY P2 ref; mainline
++			 * CLK_TOP_NR_CLK is 205. Probe must not fail:
++			 * LK already left the PHY clocks on.
++			 */
++			dev_warn(subdev,
++				 "PHY clocks unavailable (%d); using bootloader state\n",
++				 retval);
++			memset(clks, 0, sizeof(instance->clks));
++		}
+ 
+ 		retval = phy_type_syscon_get(instance, child_np);
+ 		if (retval)

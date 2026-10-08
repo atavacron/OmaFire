@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+/*
+ * D3 - touchscreen. Include AFTER D2 (needs &panel and the VRF18 node).
+ *
+ * Novatek NT36523N TDDI touch, HID over I2C, VID:PID 0603:6E0C, on i2c0 (0x11280000)
+ * at 0x01 with the HID descriptor at register 0x0000 (vendor dtbo3 fragment@110:
+ * "i2c-hid-of-nvt-ts", irq-gpios GPIO6, novatek,reset-gpio GPIO5).
+ *
+ * The controller is part of the display IC: it is powered by the panel's power-up and its
+ * reset is the panel's reset (GPIO5, owned by &panel in D2). So no reset-gpios here, and
+ * i2c-hid follows the panel (drm_panel_follower, i2c-hid-core.c:1257): it powers up and
+ * fetches the descriptor after every panel prepare instead of racing the panel at boot.
+ * That replaces panel-pwr-rebind.service's unbind/rebind and the re-probe loop.
+ * GPIO5 then has a single DT consumer, so gpio-shared-proxy is no longer needed.
+ */
+&pio {
+	touch_pins_default: touch-default-pins {
+		pins-irq {
+			pinmux = <PINMUX_GPIO6__FUNC_B_GPIO6>;
+			input-enable;
+		};
+	};
+
+	i2c0_pins: i2c0-pins {
+		pins-bus {
+			pinmux = <PINMUX_GPIO56__FUNC_B1_SDA0>,
+				 <PINMUX_GPIO55__FUNC_B1_SCL0>;	/* vendor i2c0_pin: no pull */
+		};
+	};
+};
+
+&i2c0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c0_pins>;
+	clock-frequency = <400000>;
+	status = "okay";
+
+	touchscreen@1 {
+		compatible = "hid-over-i2c";
+		reg = <0x01>;
+		hid-descr-addr = <0x0000>;
+		/* Level-low is what the flashed p10-touch3 overlay used: one IRQ per report. */
+		interrupts-extended = <&pio 6 IRQ_TYPE_LEVEL_LOW>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&touch_pins_default>;
+		vdd-supply = <&mt6359_vrf18_ldo_reg>;
+		vddl-supply = <&mt6359_vrf18_ldo_reg>;
+		/* Vendor value; raise it if the descriptor reads back as garbage. */
+		post-power-on-delay-ms = <50>;
+		panel = <&panel>;
+	};
+};

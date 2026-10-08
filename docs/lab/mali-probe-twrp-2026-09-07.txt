@@ -1,0 +1,229 @@
+==> /dev/dri
+total 0
+crw-rw-rw- 1 root graphics 226,   0__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+ 2026-09-07 12:51 card0
+==> drm version
+drm 1.1.0 20060810
+==> DSI
+connected
+disabled
+1200x2000
+==> lsmod mali/gpu/panfrost/gpufreq
+(none)
+==> modules.alias/dep mali on ramdisk
+8250_mtk.ko
+adapter_class.ko
+aee_aed.ko
+aee_hangdet.ko
+aee_rs.ko
+amazon_logger.ko
+amzn_keycombo.ko
+amzn_ld.ko
+amzn_sign_of_life.ko
+backlight_i2c.ko
+/vendor/lib/modules/mali_kbase.ko
+/vendor/lib/modules/mtk_gpufreq.ko
+==> modules.load.recovery gpu lines
+==> 13000000.mali
+total 0
+-rw-r--r-- 1 root root 4096__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+ 2026-09-07 12:56 driver_override
+-r--r--r-- 1 root root 4096 2026-09-07 12:56 modalias
+lrwxrwxrwx 1 root root    0 2026-09-07 12:56 of_node -> ../../../firmware/devicetree/base/mali@13000000
+drwxr-xr-x 2 root root    0 2026-09-07 12:51 power
+lrwxrwxrwx 1 root root    0 2026-09-07 12:56 subsystem -> ../../../bus/platform
+lrwxrwxrwx 1 root root    0 2026-09-07 12:56 supplier:platform:ged -> ../../virtual/devlink/platform:ged--platform:13000000.mali
+-rw-r--r-- 1 root root 4096 2026-09-07 12:51 uevent
+-r--r--r-- 1 root root 4096 2026-09-07 12:56 waiting_for_supplier
+uevent:
+OF_NAME=mali
+OF_FULLNAME=/mali@13000000
+OF_COMPATIBLE_0=mediatek,mali
+OF_COMPATIBLE_1=arm,mali-valhall
+OF_COMPATIBLE_N=2
+MODALIAS=of:NmaliT(null)Cmediatek,maliCarm,mali-valhall
+driver:
+ls: /sys/devices/platform/13000000.mali/driver: No such file or directory
+waiting_for_supplier:
+0
+status of:
+cat: /sys/devices/platform/13000000.mali/of_node/status: No such file or directory
+compatible:
+mediatek,mali arm,mali-valhall 
+power/runtime:
+unsupported
+==> supplier links
+lrwxrwxrwx 1 root root 0__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+ 2026-09-07 12:56 /sys/devices/platform/13000000.mali/supplier:platform:ged -> ../../virtual/devlink/platform:ged--platform:13000000.mali
+-- /sys/devices/platform/13000000.mali/supplier:platform:ged
+  waiting_for_supplier=
+  driver=
+  status=dormant
+  of_status=
+/system/bin/sh: can't open /sys/devices/platform/13000000.mali/supplier:platform:ged/of_node/compatible: No such file or directory
+  compatible=
+==> consumer links
+ls: /sys/devices/platform/13000000.mali/consumer:*: No such file or directory
+==> device_links
+ls: /sys/devices/platform/13000000.mali/device_links: No such file or directory
+==> gpufreq
+total 0
+lrwxrwxrwx 1 root root    0__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+ 2026-09-07 12:56 consumer:platform:ged -> ../../virtual/devlink/platform:gpufreq--platform:ged
+-rw-r--r-- 1 root root 4096 2026-09-07 12:56 driver_override
+-r--r--r-- 1 root root 4096 2026-09-07 12:56 modalias
+lrwxrwxrwx 1 root root    0 2026-09-07 12:56 of_node -> ../../../firmware/devicetree/base/gpufreq
+drwxr-xr-x 2 root root    0 2026-09-07 12:51 power
+lrwxrwxrwx 1 root root    0 2026-09-07 12:56 subsystem -> ../../../bus/platform
+lrwxrwxrwx 1 root root    0 2026-09-07 12:56 supplier:platform:10000000.syscon -> ../../virtual/devlink/platform:10000000.syscon--platform:gpufreq
+gpufreq driver:
+gpufreq waiting: 0
+gpufreq compatible: mediatek,gpufreq
+==> mali_dvfs_hint
+driver:
+waiting: 0
+compatible: mediatek,mali_dvfs_hint syscon
+==> firmware
+000_dsp_sunstone_model.bin
+001_dsp_sunstone_model.bin
+002_dsp_sunstone_model.bin
+003_dsp_sunstone_model.bin
+004_dsp_sunstone_model.bin
+005_dsp_sunstone_model.bin
+006_dsp_sunstone_model.bin
+007_dsp_sunstone_model.bin
+BT_RAM_CODE_MT7902_1_1_hdr.bin
+EEPROM_MT7902_1.bin
+TxPwrLimit_MT79x1.dat
+WIFI_MT7902_patch_mcu_1_1_hdr.bin
+WIFI_RAM_CODE_MT7902_1.bin
+WMT_SOC.cfg
+aie_mp_fw31
+boe_novatek_ts_fw.bin
+bt_mt7902_1_1.cfg
+dsp_sunstone.bin
+focaltech_ts_fw_kd.bin
+focaltech_ts_fw_tg.bin
+focaltech_ts_hid_fw_kd.bin
+focaltech_ts_hid_fw_tg.bin
+hsd_novatek_ts_fw.bin
+ili9882t_ts_fw_kd_boe.bin
+ili9882t_ts_fw_tg_hsd.bin
+ilitek_hid_kd_boe_fw.bin
+ilitek_hid_tg_hsd_fw.bin
+inx_novatek_ts_fw.bin
+novatek_ts_fw_hid_hsd.bin
+novatek_ts_fw_hid_inx.bin
+regulatory.db
+regulatory.db.p7s
+remoteproc_scp
+sdio_debug_7902.bin
+txpowerctrl.cfg
+valhall-1691526.wa
+wifi.cfg
+/vendor/firmware/valhall-1691526.wa
+==> dmesg mali/gpu/gpufreq/panfrost
+==> devices waiting_for_supplier (gpu-ish)
+mali-probe-ok
+==> vendor modules gpu/ged
+ged.ko
+mali_kbase.ko
+mtk_gpu_hal.ko
+mtk_gpu_qos.ko
+mtk_gpufreq.ko
+==> ramdisk modules same
+clk-mt8188-mfgcfg.ko
+==> modules.load.recovery (full)
+/lib/modules/modules.load.recovery
+dbgtop-drm.ko
+mtk_disp_notify.ko
+pwm-mtk-disp.ko
+mediatek-drm.ko
+==> init.insmod
+/vendor/etc/init.insmod.mt8188.cfg
+==> ged device
+total 0
+lrwxrwxrwx 1 root root    0__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+ 2026-09-07 12:56 consumer:platform:13000000.mali -> ../../virtual/devlink/platform:ged--platform:13000000.mali
+-rw-r--r-- 1 root root 4096 2026-09-07 12:56 driver_override
+-r--r--r-- 1 root root 4096 2026-09-07 12:56 modalias
+lrwxrwxrwx 1 root root    0 2026-09-07 12:56 of_node -> ../../../firmware/devicetree/base/ged
+drwxr-xr-x 2 root root    0 2026-09-07 12:51 power
+lrwxrwxrwx 1 root root    0 2026-09-07 12:56 subsystem -> ../../../bus/platform
+lrwxrwxrwx 1 root root    0 2026-09-07 12:56 supplier:platform:gpufreq -> ../../virtual/devlink/platform:gpufreq--platform:ged
+ged waiting=0
+ged driver=
+ged compatible=mediatek,ged 
+ged status=
+lrwxrwxrwx 1 root root 0__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+ 2026-09-07 12:56 /sys/devices/platform/ged/consumer:platform:13000000.mali -> ../../virtual/devlink/platform:ged--platform:13000000.mali
+lrwxrwxrwx 1 root root 0 2026-09-07 12:56 /sys/devices/platform/ged/supplier:platform:gpufreq -> ../../virtual/devlink/platform:gpufreq--platform:ged
+==> mali kbase strings (depends)
+drivers/gpu/mediatek/gpu_mali/mali_valhall/mali-r25p0/drivers/gpu/arm/midgard/mali_kbase_ctx_sched.c
+drivers/gpu/mediatek/gpu_mali/mali_valhall/mali-r25p0/drivers/gpu/arm/midgard/backend/gpu/mali_kbase_jm_rb.c
+drivers/gpu/mediatek/gpu_mali/mali_valhall/mali-r25p0/drivers/gpu/arm/midgard/backend/gpu/mali_kbase_device_hw.c
+drivers/gpu/mediatek/gpu_mali/mali_valhall/mali-r25p0/drivers/gpu/arm/midgard/backend/gpu/mali_kbase_irq_linux.c
+opp-mali-errata-1485982
+drivers/gpu/mediatek/gpu_mali/mali_valhall/mali-r25p0/drivers/gpu/arm/midgard/mali_kbase_hwcnt_types.c
+drivers/gpu/mediatek/gpu_mali/mali_valhall/mali-r25p0/drivers/gpu/arm/midgard/mali_kbase_gator_api.c
+drivers/gpu/mediatek/gpu_mali/mali_valhall/mali-r25p0/drivers/gpu/arm/midgard/mali_kbase_debugfs_helper.c
+mali-simple-power-model
+mali-tnax-power-model
+drivers/gpu/mediatek/gpu_mali/mali_valhall/mali-r25p0/drivers/gpu/arm/midgard/mali_kbase_sync_file.c
+drivers/gpu/mediatek/gpu_mali/mali_valhall/mali-r25p0/drivers/gpu/arm/midgard/mmu/mali_kbase_mmu_mode_lpae.c
+drivers/gpu/mediatek/gpu_mali/mali_valhall/mali-r25p0/drivers/gpu/arm/midgard/mali_kbase_mem_pool.c
+drivers/gpu/mediatek/gpu_mali/mali_valhall/mali-r25p0/drivers/gpu/arm/midgard/backend/gpu/mali_kbase_clk_rate_trace_mgr.c
+[mali_kinstr_jm]
+ echo [dvfs_freq(ms)] > /proc/mali/dvfs_freq
+drivers/gpu/mediatek/gpu_mali/mali_valhall/mali-r25p0/drivers/gpu/arm/midgard/jm/mali_kbase_jm_js.h
+mali_aeewp
+mali-g51-power-model
+drivers/gpu/mediatek/gpu_mali/mali_valhall/mali-r25p0/drivers/gpu/arm/midgard/backend/gpu/mali_kbase_pm_ca.c
+==> mtk_gpufreq strings
+depends=mtk_gpu_hal
+==> ged.ko exists?
+ls: /lib/modules/ged.ko: No such file or directory
+-rw-r--r-- 1 root root 320464__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+ 2008-12-31 18:00 /vendor/lib/modules/ged.ko
+==> mali of clocks/regulators names
+#cooling-cells
+compatible
+ged-supply
+interrupt-names
+interrupts
+name
+operating-points-v2
+phandle
+reg
+compatible: mediatek,mali arm,mali-valhall 
+operating-points-v2:    ]
+==> dmesg ged/mali/kbase (full)
+[    1.142642] mtk_battery_external_power_changed retry to get chg_psy
+[    1.142644] mtk_battery_external_power_changed event, name:battery online:0, status:0, EOC:0, cur_chr_type:0 old:0
+[    1.157827] mtk_battery_external_power_changed event, name:battery online:0, status:3, EOC:0, cur_chr_type:0 old:0
+[    1.157843] mtk_charger_external_power_changed event, name:mtk-master-charger online:0 type:0 vbus:0
+[    9.286716] liquid_vbus_changed enter
+[    9.343264] mtk_battery_external_power_changed event, name:battery online:1, status:1, EOC:0, cur_chr_type:3 old:0
+[    9.390330] mtk_charger_external_power_changed event, name:mtk-master-charger online:1 type:3 vbus:5000
+[   10.230163] mtk_battery_external_power_changed event, name:battery online:1, status:1, EOC:0, cur_chr_type:3 old:3
+[   40.034456] mtk_battery_external_power_changed event, name:battery online:1, status:4, EOC:1, cur_chr_type:3 old:3
+[   40.102499] mtk_charger_external_power_changed event, name:mtk-master-charger online:1 type:3 vbus:4950
+[   40.554252] mtk_battery_external_power_changed event, name:battery online:1, status:3, EOC:0, cur_chr_type:3 old:3
+[   40.598509] mtk_charger_external_power_changed event, name:mtk-master-charger online:1 type:3 vbus:4950
+[   75.322030] [KERNEL/LCM]]lcm_power_manager:lcm_power_manager requesting LCM_DSB, changed from LCM_ON to LCM_DSB, count=1
+[   75.349229] [KERNEL/LCM]]lcm_power_manager:lcm_power_manager requesting LCM_OFF, changed from LCM_DSB to LCM_OFF, count=0
+==> /dev/mali*
+ls: /dev/mali*: No such file or directory
+ls: /dev/kbase*: No such file or directory
+total 0
+crw-rw-rw- 1 root graphics 226,   0__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+ 2026-09-07 12:51 card0
+mali-probe-extra-ok

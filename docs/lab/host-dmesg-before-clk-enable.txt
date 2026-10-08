@@ -1,0 +1,15 @@
+Sep 06 20:50:15 oldhost kernel: docker0: port 6(vethe2b32f2) entered disabled state
+Sep 06 20:50:15 oldhost kernel: vethe2b32f2 (unregistering): left allmulticast mode
+Sep 06 20:50:15 oldhost kernel: vethe2b32f2 (unregistering): left promiscuous mode
+Sep 06 20:50:15 oldhost kernel: docker0: port 6(vethe2b32f2) entered disabled state
+Sep 06 20:50:22 oldhost kernel: kauditd_printk_skb: 374 callbacks suppressed
+Sep 06 20:50:22 oldhost kernel: audit: type=1400 audit(1788742222.455:27725): apparmor="DENIED" operation="open" class="file" profile="/usr/bin/wsdd" name="/run/systemd/resolve/stub-resolv.conf" pid=172450 comm="python3" requested_mask="r" denied_mask="r" fsuid=1000 ouid=991
+Sep 06 20:50:22 oldhost kernel: audit: type=1400 audit(1788742222.456:27726): apparmor="DENIED" operation="open" class="file" profile="/usr/bin/wsdd" name="/etc/hosts" pid=172450 comm="python3" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Sep 06 20:50:22 oldhost kernel: audit: type=1400 audit(1788742222.456:27727): apparmor="DENIED" operation="open" class="file" profile="/usr/bin/wsdd" name="/run/systemd/resolve/stub-resolv.conf" pid=172450 comm="python3" requested_mask="r" denied_mask="r" fsuid=1000 ouid=991
+Sep 06 20:50:22 oldhost kernel: audit: type=1400 audit(1788742222.456:27728): apparmor="DENIED" operation="open" class="file" profile="/usr/bin/wsdd" name="/etc/hosts" pid=172450 comm="python3" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Sep 06 20:50:22 oldhost kernel: audit: type=1400 audit(1788742222.456:27729): apparmor="DENIED" operation="open" class="file" profile="/usr/bin/wsdd" name="/run/systemd/resolve/stub-resolv.conf" pid=172450 comm="python3" requested_mask="r" denied_mask="r" fsuid=1000 ouid=991
+Sep 06 20:50:22 oldhost kernel: audit: type=1400 audit(1788742222.456:27730): apparmor="DENIED" operation="open" class="file" profile="/usr/bin/wsdd" name="/etc/hosts" pid=172450 comm="python3" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Sep 06 20:50:22 oldhost kernel: audit: type=1400 audit(1788742222.456:27731): apparmor="DENIED" operation="open" class="file" profile="/usr/bin/wsdd" name="/run/systemd/resolve/stub-resolv.conf" pid=172450 comm="python3" requested_mask="r" denied_mask="r" fsuid=1000 ouid=991
+Sep 06 20:50:22 oldhost kernel: audit: type=1400 audit(1788742222.456:27732): apparmor="DENIED" operation="open" class="file" profile="/usr/bin/wsdd" name="/etc/hosts" pid=172450 comm="python3" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0
+Sep 06 20:50:22 oldhost kernel: audit: type=1400 audit(1788742222.456:27733): apparmor="DENIED" operation="open" class="file" profile="/usr/bin/wsdd" name="/run/systemd/resolve/stub-resolv.conf" pid=172450 comm="python3" requested_mask="r" denied_mask="r" fsuid=1000 ouid=991
+Sep 06 20:50:22 oldhost kernel: audit: type=1400 audit(1788742222.456:27734): apparmor="DENIED" operation="open" class="file" profile="/usr/bin/wsdd" name="/etc/hosts" pid=172450 comm="python3" requested_mask="r" denied_mask="r" fsuid=1000 ouid=0

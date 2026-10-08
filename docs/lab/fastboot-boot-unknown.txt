@@ -1,0 +1,16 @@
+# Proof: this sunstone kaeru does not implement fastboot `boot`.
+# Host: tools/platform-tools/fastboot 37.0.1
+# Device: kaeru v2.0.0-g0e8094e-dirty, USB 1949:06b0, is-userspace: no
+# Image: docs/lab/undo-kit/boot.img (32 MiB stock, header v3)
+
+Sending 'boot.img' (32768 KB)                      OKAY [  0.800s]
+Booting                                            FAILED (remote: 'unknown command')
+fastboot: error: Command failed
+
+# oem boot with the download buffer still holding 0x2000000 bytes:
+FAILED (remote: 'unknown command')
+
+# LK dmesg (fastboot oem dmesg), same sitting:
+[12930] [fastboot: command buf]-[boot]-[len=4]
+[12931] [fastboot]-[download_base:0x56900000]-[download_size:0x2000000]
+[12932] [unknown command]*[boot]*

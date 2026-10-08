@@ -1,0 +1,77 @@
+=== isolation flash tphy-v2 clk_ignore 2026-09-06T03:44:03Z ===
+image 3174929218edd1e0542cfbdca7623ea52b3046c9b32c0ca95f1193c65b0bc647  linux/boot-ourkern-stockrd.img
+==> reboot bootloader
+fb-wait t=1s ids=Bus 003 Device 018: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader 
+fb-wait t=2s ids=
+fb-wait t=3s ids=
+fb-wait t=4s ids=Bus 003 Device 019: ID 1949:06b0 Lab126, Inc. Android 
+SUNSTONE-SERIAL	 fastboot
+==> flash recovery isolation
+==> fastboot reboot (Fire OS fallback)
+wait device t=1s st= ids=
+wait device t=2s st= ids=Bus 003 Device 020: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader 
+wait device t=3s st= ids=Bus 003 Device 020: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader 
+wait device t=4s st= ids=
+wait device t=5s st= ids=
+wait device t=6s st= ids=
+wait device t=7s st= ids=
+wait device t=8s st=device ids=Bus 003 Device 021: ID 1949:06b8 Lab126, Inc. KFSNWI 
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:8
+
+Fire OS fallback OK
+==> adb reboot recovery (Linux try) 2026-09-06T03:44:31Z
+t=0s  []
+t=1s  []
+t=2s  []
+t=3s  []
+t=4s  [Bus 003 Device 022: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=5s  [Bus 003 Device 022: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=6s  [Bus 003 Device 022: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=7s  []
+t=8s  []
+t=9s  []
+t=10s  []
+t=11s  []
+t=12s  []
+t=13s  []
+t=14s  [Bus 003 Device 023: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=15s  [Bus 003 Device 023: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=16s  [Bus 003 Device 023: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=17s  []
+t=18s  []
+t=19s  []
+t=20s  [Bus 003 Device 024: ID 1949:06b0 Lab126, Inc. Android ]
+KAERU at 20s
+==> restore TWRP
+twrp-wait t=1s ids=Bus 003 Device 024: ID 1949:06b0 Lab126, Inc. Android 
+wait recovery t=1s st= ids=
+wait recovery t=2s st= ids=Bus 003 Device 025: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader 
+wait recovery t=3s st= ids=Bus 003 Device 025: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader 
+wait recovery t=4s st= ids=
+wait recovery t=5s st= ids=
+wait recovery t=6s st= ids=
+wait recovery t=7s st= ids=
+wait recovery t=8s st= ids=
+wait recovery t=9s st= ids=
+wait recovery t=10s st= ids=
+wait recovery t=11s st=recovery ids=Bus 003 Device 026: ID 18d1:d001 Google Inc. Nexus 4 (fastboot) 
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:9
+
+cache 262144 bytes
+head64 b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+no SUNSTONE-KMSG magic
+==> reboot Fire OS
+wait device t=1s st= ids=
+wait device t=2s st= ids=Bus 003 Device 027: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader 
+wait device t=3s st= ids=Bus 003 Device 027: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader 
+wait device t=4s st= ids=
+wait device t=5s st= ids=
+wait device t=6s st= ids=
+wait device t=7s st= ids=
+wait device t=8s st=device ids=Bus 003 Device 028: ID 1949:06b8 Lab126, Inc. KFSNWI 
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:10
+
+DONE

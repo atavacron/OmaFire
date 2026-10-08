@@ -1,0 +1,21 @@
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.c b/drivers/gpu/drm/panfrost/panfrost_device.c
+--- a/drivers/gpu/drm/panfrost/panfrost_device.c
++++ b/drivers/gpu/drm/panfrost/panfrost_device.c
+@@ -277,6 +277,17 @@
+ 
+ 		pm_runtime_enable(&vdev->dev);
+ 		pfdev->pm_domain_devs[i] = &vdev->dev;
++		/*
++		 * sunstone: pm_runtime_get_sync before device_link_add —
++		 * power MFG2 so link can succeed (§152: 0022 insufficient).
++		 */
++		err = pm_runtime_get_sync(&vdev->dev);
++		if (err < 0) {
++			dev_err(&vdev->dev,
++				"sunstone: pm_runtime_get_sync failed: %d\n", err);
++			of_node_put(np);
++			goto err;
++		}
+ 		pfdev->pm_domain_links[i] =
+ 			/*
+ 			 * sunstone: drop DL_FLAG_RPM_ACTIVE — MFG2 not active

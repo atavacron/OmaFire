@@ -1,0 +1,5 @@
+=== ourkern-twrpkms isolation 2026-09-09T15:58:16Z ===
+edb68ebd64191cd2a38f5bd4cc093760bbe66a476f1845215e0f69f32ba968ea  linux/boot-ourkern-twrpkms.img
+WATCH USB: 18d1:d001 or 0525:/1d6b:0104 = stayed. 1949:06b8 at ~57s = bounce.
+WATCH GLASS: color blocks = SETCRTC. Tiny RECOVERY mode = LK only. Amazon logo = not recovery.
+MODIFIED: skip TWRP restore if gadget comes up (leave for console use).

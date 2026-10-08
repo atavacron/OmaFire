@@ -1,0 +1,27 @@
+[18:58:53] === restore-fireos start ===
+[18:58:53] boot.img: 33554432 bytes  sha256=6f24efa888523f8f
+[18:59:07] t=15s waiting (usb: 1 match)
+[18:59:22] t=30s waiting (usb: 1 match)
+[18:59:37] t=45s waiting (usb: 1 match)
+[18:59:52] t=60s waiting (usb: 0 match)
+[19:00:07] t=75s waiting (usb: 1 match)
+[19:00:22] t=90s waiting (usb: 1 match)
+[19:00:37] t=105s waiting (usb: 0 match)
+[19:00:41] FASTBOOT at t=108s :: SUNSTONE-SERIAL	 fastboot 
+[19:00:43] fastboot getvar product: product: sunstone
+FAILED (remote: 'unknown command')
+fastboot: error: Command failed
+[19:00:43] ==> flashing boot.img (32 MB) to boot partition
+Sending 'boot' (32768 KB)                          OKAY [  0.791s]
+Writing 'boot'                                     OKAY [  0.218s]
+Finished. Total time: 1.027s
+[19:00:44] flash rc=0
+[19:00:44] ==> fastboot reboot
+Rebooting                                          OKAY [  0.002s]
+Finished. Total time: 0.053s
+[19:01:00] FIRE OS ADB UP at t=17s — restore successful
+Fire OS 8.3.3.5 (RS8335/2972)
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-2 product:sunstone model:KFSNWI device:sunstone transport_id:88
+
+[19:01:00] DONE rc=0

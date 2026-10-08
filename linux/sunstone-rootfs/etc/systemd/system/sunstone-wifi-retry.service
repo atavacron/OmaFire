@@ -1,0 +1,18 @@
+# Stop-gap until kernel #21 builds mt7921s as a module. With the driver built in and no
+# boot busy-wait, mt7921s probes at ~1.2 s, inside the initramfs, before the rootfs (and
+# the packaged firmware in /usr/lib/firmware/mediatek) is mounted; when its retries run
+# out it logs "hardware init failed" and no wlan0 appears, and wpa_supplicant@wlan0 gives
+# up waiting for the device. Re-probe the SDIO function once the rootfs is up.
+[Unit]
+Description=Sunstone: re-probe the MT7902 WiFi if it missed its firmware at boot
+After=local-fs.target systemd-udevd.service
+Before=network-pre.target
+ConditionPathExists=/sys/bus/sdio/drivers/mt7921s
+ConditionPathExists=!/sys/class/net/wlan0
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'f=$(ls /sys/bus/sdio/drivers/mt7921s | grep -m1 "^mmc.*:1$"); [ -n "$f" ] || exit 0; echo "$f" > /sys/bus/sdio/drivers/mt7921s/unbind; sleep 1; echo "$f" > /sys/bus/sdio/drivers/mt7921s/bind; for i in $(seq 20); do [ -e /sys/class/net/wlan0 ] && break; sleep 1; done; systemctl --no-block restart wpa_supplicant@wlan0.service'
+
+[Install]
+WantedBy=multi-user.target

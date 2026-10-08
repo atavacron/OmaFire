@@ -1,0 +1,76 @@
+Attempt 1 of 8
+ROOTED
+[32m[+] [0mPreload starting pid=3086
+[33m[*] [0mTarget: matched Fire OS 8.3.3.5 (RS8335.2972N / 0027716721796)
+[32m[+] [0mGroom tunables: drain=268 mm_partials=5 core=0 mm_order=3 mm_sz=0x3c0
+[32m[+] [0mStartup context pid=3086 uid=2000 euid=2000 gid=2000 egid=2000 attr=u:r:shell:s0 enforce=1
+[32m[+] [0mStartup limits pid=3086 NoNewPrivs=0 Seccomp=0 Seccomp_filters=0
+[32m[+] [0mP0 profile pid=3086 phys_offset=0000000040000000 kernel_phys_load=0000000040080000 delta=0000000000080000 slide_logger=ffffff8002900928 bootid_data=ffffff8002b619c8 init_task=ffffff800290b440 root_tg=ffffff8002c87d80 sysctl_bootid=<id>
+[33m[*] [0mSlide leak: strategy=HW_CPU_CYCLES samples=1047 ktext_ptrs=2327
+[33m[*] [0mSlide leak: kmin=ffffffd9409a173c kmax=ffffffd945e91310 span=84MB
+[33m[*] [0mSlide leak: densest_bucket=ffffffd944400000 hits=1145  first_bucket=ffffffd944400000 (>114)
+[33m[*] [0mSlide leak: chosen text_start(+0x0)=ffffffd944400000
+[33m[*] [0mSlide leak: low[ 0]=ffffffd944492100
+[33m[*] [0mSlide leak: low[ 1]=ffffffd9445339e4
+[33m[*] [0mSlide leak: low[ 2]=ffffffd944533a18
+[33m[*] [0mSlide leak: low[ 3]=ffffffd944533a30
+[33m[*] [0mSlide leak: low[ 4]=ffffffd944533a3c
+[33m[*] [0mSlide leak: low[ 5]=ffffffd944533a40
+[33m[*] [0mSlide leak: low[ 6]=ffffffd944533a54
+[33m[*] [0mSlide leak: low[ 7]=ffffffd94459b8d4
+[33m[*] [0mSlide leak: low[ 8]=ffffffd94459b8dc
+[33m[*] [0mSlide leak: low[ 9]=ffffffd94459b8fc
+[33m[*] [0mSlide leak: low[10]=ffffffd94459b90c
+[33m[*] [0mSlide leak: low[11]=ffffffd94459b914
+[32m[+] [0mKASLR base=ffffffd944480000 slide=0000001934480000
+[33m[*] [0mRoot chain: fork settle done iters=57 stable=4 delta=1
+[33m[*] [0mStage started pid=5628
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[33m[*] [0mStage started pid=5708
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[32m[+] [0mRoot chain: ionroot task 0xffffff8071c98000 at depth 0
+[33m[*] [0mStage started pid=5723
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[33m[*] [0mStage started pid=5732
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[33m[*] [0mStage started pid=5744
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[33m[*] [0mStage started pid=5753
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[33m[*] [0mStage started pid=5766
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[33m[*] [0mOTA: pm disable com.amazon.device.software.ota ok
+[33m[*] [0mOTA: pm disable com.amazon.kindle.otter.oobe.forced.ota ok
+[33m[*] [0mStage started pid=5801
+[33m[*] [0mWaiter: futex wait requeue pi
+[33m[*] [0mMain: futex cmp requeue pi
+[33m[*] [0mStamp: select n=320, waiter at +0x30
+[33m[*] [0mMain: chain complete
+[33m[*] [0mSu mount: overlay on /system/xbin failed errno=22, trying tmpfs
+[31m[-] [0mSu mount: tmpfs on /system/xbin, existing contents hidden until reboot
+[32m[+] [0mEmbedded su wrote 1670008 bytes to /system/xbin/su
+[32m[+] [0mEmbedded su wrote 1670008 bytes to /data/local/tmp/su
+[33m[*] [0mLocal su client install ok=1 path=/data/local/tmp/su
+[32m[+] [0mEmbedded su daemon ready pid=5878 socket=/data/local/tmp/temp_su.sock
+[32m[+] [0mSu daemon ready pid=5878, type su for a root shell

@@ -1,0 +1,47 @@
+=== LCM enable GPIO25 2026-09-06T04:26:13Z ===
+image 4b989b3e97d9795c42f95ffd3d8a07e0630af39ad9b77b5381cbeea797336338  linux/boot-ourkern-stockrd.img
+WATCH GLASS: Fire animation should go BLACK 5 times (~2s strobe) after first preloader
+fb-wait t=1s ids=
+fb-wait t=2s ids=Bus 003 Device 089: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader 
+fb-wait t=3s ids=Bus 003 Device 089: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader 
+fb-wait t=4s ids=
+fb-wait t=5s ids=Bus 003 Device 090: ID 1949:06b0 Lab126, Inc. Android 
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=device
+Fire OS fallback OK
+==> reboot recovery 2026-09-06T04:26:41Z WATCH THE TABLET
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 093: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=5s [Bus 003 Device 093: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=6s [Bus 003 Device 093: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s [Bus 003 Device 094: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=17s [Bus 003 Device 094: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=18s [Bus 003 Device 094: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader ]
+t=19s []
+t=20s []
+t=21s []
+t=22s [Bus 003 Device 095: ID 1949:06b0 Lab126, Inc. Android ]
+KAERU at 22s
+==> restore TWRP
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:27
+
+DONE

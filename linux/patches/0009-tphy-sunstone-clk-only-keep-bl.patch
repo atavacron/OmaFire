@@ -1,0 +1,37 @@
+diff --git a/drivers/usb/mtu3/mtu3_plat.c b/drivers/usb/mtu3/mtu3_plat.c
+--- a/drivers/usb/mtu3/mtu3_plat.c
++++ b/drivers/usb/mtu3/mtu3_plat.c
+@@ -77,8 +77,18 @@
+ 	int i;
+ 	int ret;
+ 
+-	if (ssusb->keep_bl_phy)
++	if (ssusb->keep_bl_phy) {
++		for (i = 0; i < ssusb->num_phys; i++) {
++			if (!ssusb->phys[i])
++				continue;
++			ret = phy_init(ssusb->phys[i]);
++			if (ret)
++				dev_warn(ssusb->dev,
++					 "phy-%d clk init %d; continuing\n",
++					 i, ret);
++		}
+ 		return 0;
++	}
+ 
+ 	for (i = 0; i < ssusb->num_phys; i++) {
+ 		ret = phy_init(ssusb->phys[i]);
+diff --git a/drivers/phy/mediatek/phy-mtk-tphy.c b/drivers/phy/mediatek/phy-mtk-tphy.c
+--- a/drivers/phy/mediatek/phy-mtk-tphy.c
++++ b/drivers/phy/mediatek/phy-mtk-tphy.c
+@@ -1372,6 +1372,10 @@
+ 	if (ret)
+ 		return ret;
+ 
++	/* sunstone: tphy clocks only; analog init overwrote LK USB2 (§31). */
++	if (instance->type == PHY_TYPE_USB2 || instance->type == 0)
++		return 0;
++
+ 	phy_efuse_set(instance);
+ 
+ 	switch (instance->type) {

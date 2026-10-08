@@ -1,0 +1,41 @@
+=== twrp-console B 2026-09-07T17:51:18Z ===
+no flash. official TWRP. ACM-only rebind.
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-3 product:sunstone model:KFSNWI device:sunstone transport_id:11
+
+Bus 003 Device 033: ID 1949:06b8 Lab126, Inc. KFSNWI
+==> adb reboot recovery
+==> push ACM-only rebind
+linux/twrp-rebind-acm.sh: 1 file pushed, 0 skipped. 60.7 MB/s (1497 bytes in 0.000s)
+==> wait rebind
+Bus 003 Device 036: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 036: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 036: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 036: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-3 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:14
+
+ACM /dev/ttyACM0
+=== after ===
+Bus 003 Device 037: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+crw-rw---- 1 root uucp 166, 0 Sep  7 13:51 /dev/ttyACM0
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-3 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:14
+
+recovery

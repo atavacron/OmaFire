@@ -1,0 +1,205 @@
+diff --git a/drivers/usb/typec/tcpm/tcpci_rt1711h.c b/drivers/usb/typec/tcpm/tcpci_rt1711h.c
+--- a/drivers/usb/typec/tcpm/tcpci_rt1711h.c
++++ b/drivers/usb/typec/tcpm/tcpci_rt1711h.c
+@@ -16,6 +16,7 @@
+ #include <linux/usb/tcpm.h>
+ #include <linux/regmap.h>
+ #include <linux/regulator/consumer.h>
++#include <linux/workqueue.h>
+ 
+ #define RT1711H_PHYCTRL1	0x80
+ #define RT1711H_PHYCTRL2	0x81
+@@ -58,6 +59,7 @@
+ 	struct device *dev;
+ 	struct regulator *vbus;
+ 	const struct rt1711h_chip_info *info;
++	struct delayed_work poll;
+ 	bool src_en;
+ };
+ 
+@@ -151,6 +153,9 @@
+ 	int ret;
+ 
+ 	if (chip->src_en == src)
++		return 0;
++
++	if (!chip->vbus)
+ 		return 0;
+ 
+ 	if (src)
+@@ -253,6 +258,17 @@
+ 	return 0;
+ }
+ 
++static irqreturn_t rt1711h_irq(int irq, void *dev_id);
++
++static void rt1711h_poll_work(struct work_struct *work)
++{
++	struct rt1711h_chip *chip = container_of(to_delayed_work(work),
++						 struct rt1711h_chip, poll);
++
++	rt1711h_irq(0, chip);
++	schedule_delayed_work(&chip->poll, msecs_to_jiffies(100));
++}
++
+ static irqreturn_t rt1711h_irq(int irq, void *dev_id)
+ {
+ 	int ret;
+@@ -294,7 +310,57 @@
+ 	return 0;
+ }
+ 
+-static void rt1711h_unregister_tcpci_port(void *tcpci);
++static int rt1711h_wait_ready(struct rt1711h_chip *chip)
++{
++	unsigned long timeout = jiffies + msecs_to_jiffies(2000);
++	u8 status;
++	int ret;
++
++	while (time_before_eq(jiffies, timeout)) {
++		ret = rt1711h_read8(chip, TCPC_POWER_STATUS, &status);
++		if (ret < 0)
++			return ret;
++		if (!(status & TCPC_POWER_STATUS_UNINIT))
++			return 0;
++		usleep_range(10000, 20000);
++	}
++	return -ETIMEDOUT;
++}
++
++static int rt1711h_force_sink_rd(struct rt1711h_chip *chip)
++{
++	u8 role;
++	int ret;
++
++	/*
++	 * Do not LOOK4CONNECTION: that starts DRP toggling and can present
++	 * Rp toward a host. Static Rd on both CC is enough for USB2 attach
++	 * (D+/D- are hardwired to ssusb0; WAS4780 is the audio switch).
++	 */
++	ret = rt1711h_init(NULL, &chip->data);
++	if (ret < 0)
++		return ret;
++
++	role = FIELD_PREP(TCPC_ROLE_CTRL_CC1, TCPC_ROLE_CTRL_CC_RD) |
++	       FIELD_PREP(TCPC_ROLE_CTRL_CC2, TCPC_ROLE_CTRL_CC_RD);
++	ret = rt1711h_write8(chip, TCPC_ROLE_CTRL, role);
++	if (ret < 0)
++		return ret;
++
++	return rt1711h_write8(chip, TCPC_COMMAND, TCPC_CMD_ENABLE_VBUS_DETECT);
++}
++
++static void rt1711h_unregister_tcpci_port(void *tcpci)
++{
++	tcpci_unregister_port(tcpci);
++}
++
++static void rt1711h_cancel_poll(void *data)
++{
++	struct rt1711h_chip *chip = data;
++
++	cancel_delayed_work_sync(&chip->poll);
++}
+ 
+ static int rt1711h_probe(struct i2c_client *client)
+ {
+@@ -319,52 +385,71 @@
+ 
+ 	chip->dev = &client->dev;
+ 	i2c_set_clientdata(client, chip);
++	INIT_DELAYED_WORK(&chip->poll, rt1711h_poll_work);
+ 
+ 	ret = rt1711h_sw_reset(chip);
+ 	if (ret < 0)
+ 		return ret;
++
++	ret = rt1711h_wait_ready(chip);
++	if (ret < 0)
++		dev_warn(chip->dev, "TCPC init timeout; continuing\n");
+ 
+ 	/* Disable chip interrupts before requesting irq */
+ 	ret = rt1711h_write16(chip, TCPC_ALERT_MASK, 0);
+ 	if (ret < 0)
+ 		return ret;
+ 
+-	chip->vbus = devm_regulator_get(&client->dev, "vbus");
++	chip->vbus = devm_regulator_get_optional(&client->dev, "vbus");
+ 	if (IS_ERR(chip->vbus))
+-		return PTR_ERR(chip->vbus);
++		chip->vbus = NULL;
+ 
+ 	chip->data.init = rt1711h_init;
+ 	chip->data.set_vbus = rt1711h_set_vbus;
+ 	chip->data.set_vconn = rt1711h_set_vconn;
+ 	chip->data.start_drp_toggling = rt1711h_start_drp_toggling;
+ 	chip->tcpci = tcpci_register_port(chip->dev, &chip->data);
+-	if (IS_ERR_OR_NULL(chip->tcpci))
+-		return PTR_ERR(chip->tcpci);
+-
+-	ret = devm_add_action_or_reset(chip->dev, rt1711h_unregister_tcpci_port, chip->tcpci);
++	if (IS_ERR_OR_NULL(chip->tcpci)) {
++		/*
++		 * Stock husb311 node has no "connector" child, so TCPM
++		 * refuses to register. Still put Rd on CC so a host-C
++		 * cable can attach USB2 to ssusb0.
++		 */
++		dev_info(chip->dev, "no Type-C connector node; forcing CC Rd\n");
++		chip->tcpci = NULL;
++		ret = rt1711h_force_sink_rd(chip);
++		if (ret < 0)
++			return ret;
++		return 0;
++	}
++
++	ret = devm_add_action_or_reset(chip->dev, rt1711h_unregister_tcpci_port,
++				       chip->tcpci);
+ 	if (ret)
+ 		return ret;
+ 
+-	ret = devm_request_threaded_irq(chip->dev, client->irq, NULL,
+-					rt1711h_irq,
+-					IRQF_ONESHOT | IRQF_TRIGGER_LOW,
+-					dev_name(chip->dev), chip);
+-	if (ret < 0)
+-		return ret;
++	if (client->irq > 0) {
++		ret = devm_request_threaded_irq(chip->dev, client->irq, NULL,
++						rt1711h_irq,
++						IRQF_ONESHOT | IRQF_TRIGGER_LOW,
++						dev_name(chip->dev), chip);
++		if (ret < 0)
++			return ret;
++		enable_irq_wake(client->irq);
++	} else {
++		/* Stock husb311 node has interrupt-parent but no interrupts. */
++		ret = devm_add_action_or_reset(chip->dev, rt1711h_cancel_poll, chip);
++		if (ret)
++			return ret;
++		schedule_delayed_work(&chip->poll, msecs_to_jiffies(100));
++	}
+ 
+ 	/* Enable alert interrupts */
+ 	ret = rt1711h_write16(chip, TCPC_ALERT_MASK, alert_mask);
+ 	if (ret < 0)
+ 		return ret;
+ 
+-	enable_irq_wake(client->irq);
+-
+ 	return 0;
+-}
+-
+-static void rt1711h_unregister_tcpci_port(void *tcpci)
+-{
+-	tcpci_unregister_port(tcpci);
+ }
+ 
+ static const struct rt1711h_chip_info rt1711h = {
+@@ -385,6 +470,7 @@
+ 
+ static const struct of_device_id rt1711h_of_match[] = {
+ 	{ .compatible = "etekmicro,et7304", .data = &rt1715 },
++	{ .compatible = "hynetek,husb311", .data = &rt1711h },
+ 	{ .compatible = "richtek,rt1711h", .data = &rt1711h },
+ 	{ .compatible = "richtek,rt1715", .data = &rt1715 },
+ 	{}

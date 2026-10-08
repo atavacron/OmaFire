@@ -1,0 +1,9 @@
+upstream/
+build/
+rootfs/
+initramfs/
+*.tar
+*.tar.*
+*.cpio
+*.cpio.gz
+arch/

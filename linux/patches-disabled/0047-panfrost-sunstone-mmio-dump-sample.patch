@@ -1,0 +1,38 @@
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.c b/drivers/gpu/drm/panfrost/panfrost_device.c
+--- a/drivers/gpu/drm/panfrost/panfrost_device.c
++++ b/drivers/gpu/drm/panfrost/panfrost_device.c
+@@ -4,6 +4,7 @@
+ 
+ #include <linux/clk.h>
+ #include <linux/ctype.h>
++#include <linux/io.h>
+ #include <linux/of.h>
+ #include <dt-bindings/clock/mediatek,mt8188-clk.h>
+ #include <linux/slab.h>
+@@ -22,6 +23,7 @@
+ #include "panfrost_job.h"
+ #include "panfrost_mmu.h"
+ #include "panfrost_perfcnt.h"
++#include "panfrost_regs.h"
+ 
+ void sunstone_kmsg_dump_now(void);
+ 
+@@ -589,7 +591,17 @@
+ 		sunstone_kmsg_dump_now();
+ 		goto out_clk;
+ 	}
+-	dev_info(pfdev->base.dev, "sunstone: ioremap ok, skip gpu_init\n");
++	/*
++	 * sunstone 0047: 0046 ioremap OK. Dump GPU_ID + first feature
++	 * words into kmsg, then bail before gpu_init.
++	 */
++	dev_info(pfdev->base.dev,
++		 "sunstone: mmio GPU_ID=0x%08x w1=0x%08x w2=0x%08x w3=0x%08x\n",
++		 gpu_read(pfdev, GPU_ID),
++		 gpu_read(pfdev, GPU_L2_FEATURES),
++		 gpu_read(pfdev, GPU_CORE_FEATURES),
++		 gpu_read(pfdev, GPU_TILER_FEATURES));
++	dev_info(pfdev->base.dev, "sunstone: mmio dump ok, skip gpu_init\n");
+ 	sunstone_kmsg_dump_now();
+ 	err = -ENODEV;
+ 	goto out_clk;

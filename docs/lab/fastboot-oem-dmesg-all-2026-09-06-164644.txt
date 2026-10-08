@@ -1,0 +1,2115 @@
+(bootloader) PLL init start... 
+(bootloader) PLL init done! 
+(bootloader) MTCMOS init start... 
+(bootloader) MTCMOS init done! 
+(bootloader) DISP PL IOMMU: (0x0, 0x0, 0x0, 0x0) 
+(bootloader) [RGU] rst from: kernel 
+(bootloader) [RGU] MODE:               0x24 
+(bootloader) [RGU] STA:                0x40000000 
+(bootloader) [RGU] LENGTH:             0xFFE0 
+(bootloader) [RGU] INTERVAL:           0xFFF 
+(bootloader) [RGU] SWSYSRST:           0x0 
+(bootloader) [RGU] LATCH_CTL:          0x21E71 
+(bootloader) [RGU] NONRST_REG:         0x0 
+(bootloader) [RGU] NONRST_REG2:        0x2C002003 
+(bootloader) [RGU] DEBUG_CTL:          0x0 
+(bootloader) [RGU] parse g_rgu_status: 2 (0x2) 
+(bootloader) [RGU] Set NONRST_REG to 0x40000000 
+(bootloader) [RGU] mtk_wdt_mode_config mode value=30, tmp:22000030 
+(bootloader) [RGU] mtk_wdt_mode_config mode value=7D, tmp:2200007D 
+(bootloader) [RGU] mtk_wdt_reset_deglitch_enable: MTK_WDT_RSTDEG_EN1(800
+(bootloader) 0A357), MTK_WDT_RSTDEG_EN2(800067D2) 
+(bootloader) [RGU] rgu_update_reg: 0, bits: 0xC000, addr: 0x10007040, va
+(bootloader) l: 0x0 
+(bootloader) [RGU] rgu_update_reg: 0, bits: 0x300, addr: 0x100070A0, val
+(bootloader) : 0x0 
+(bootloader) [RGU] mtk_wdt_pre_init: MTK_WDT_DEBUG_CTL(0x0) 
+(bootloader) [RGU] mtk_wdt_pre_init: MTK_WDT_DEBUG_CTL2(0x0) 
+(bootloader) [RGU] mtk_wdt_pre_init: MTK_WDT_LATCH_CTL(0x21E71) 
+(bootloader) [RGU] mtk_wdt_pre_init: MTK_WDT_REQ_MODE(3F00F2), MTK_WDT_R
+(bootloader) EQ_IRQ_EN(3F00F2) 
+(bootloader) RAM_CONSOLE using SRAM 
+(bootloader) RAM_CONSOLE start: 0x11D000, size: 0x800, sig: 0x43474244 
+(bootloader) RAM_CONSOLE preloader last status: 0x0 0x0 0x0  
+(bootloader) RAM_CONSOLE wdt status (0x2)=0x2 
+(bootloader) [PMIF] Proto/HVT Board! 
+(bootloader) [PMIF] ULPOSC1 K done: 260M, PLL_ULPOSC1_CON0/1/2 0x38A93D 
+(bootloader) 0x2900 0x41 
+(bootloader) [PMIF] ULPOSC1 K done: 260M, PLL_ULPOSC1_CON0/1/2 0x38A93D 
+(bootloader) 0x2900 0x41 
+(bootloader) [PMIF] ULPOSC1 K done: 260M, PLL_ULPOSC1_CON0/1/2 0x38A93D 
+(bootloader) 0x2900 0x41 
+(bootloader) [PMIF] ULPOSC1 K done: 260M, PLL_ULPOSC1_CON0/1/2 0x38A93D 
+(bootloader) 0x2900 0x41 
+(bootloader) [PMIF] ULPOSC1 K done: 260M, PLL_ULPOSC1_CON0/1/2 0x38A93D 
+(bootloader) 0x2900 0x41 
+(bootloader) [PMIF] Using hw calibration! 
+(bootloader) [PMIF] [pmifclkmgr_set_clk] CLK_CFG_9 = 2010400 
+(bootloader) [pmifclkmgr_set_spmi_clk] done 
+(bootloader) [pmifclkmgr_set_spi_clk] done 
+(bootloader) [PMIF] pmif_spmi_force_normal_mode done 
+(bootloader) [SPMI] 653: spmi_read_check next, slvid:6 rdata = 0x2A. 
+(bootloader) [SPMI] spmi_read_check done, slvid:6 
+(bootloader) [SPMI] non-rcs dly:0, pol:1, sampl:0x1 
+(bootloader) [PWRAP] First Valid Sampling Clock Found!!! 
+(bootloader) [PWRAP] si_sampling_ck_dly = 0, si_sampling_ck_pol = 1 
+(bootloader) [PWRAP] si_sample_ctrl = 20, rdata = 5AA5 
+(bootloader) [PWRAP] Data Boundary is Found !!! 
+(bootloader) [PWRAP] si_dly = 5, rdata = 4886 
+(bootloader) [PWRAP] si_sample_ctrl=0x20(before) 
+(bootloader) [PWRAP] si_sample_ctrl=0x40(after)(non-FPGA) 
+(bootloader) [PWRAP] SI Strobe Calibration For PMIC 0 Done 
+(bootloader) [PWRAP] si_sample_ctrl = 40, si_dly = 5 
+(bootloader) [PWRAP] Read Test pass, return_value = 0x0 
+(bootloader) [PWRAP] Write Test pass 
+(bootloader) [PWRAP] REC_CMD0:0x5C2 (The last one adr) 
+(bootloader) [PWRAP] REC_WDATA0:0x1 (The last one wdata) 
+(bootloader) [PWRAP] REC_CMD1:0x5AC (The second-last adr) 
+(bootloader) [PWRAP] REC_WDATA1:0xC700 (The second-last wdata) 
+(bootloader) [PWRAP] REC_CMD2:0x5AA (The third-last adr) 
+(bootloader) [PWRAP] REC_WDATA2:0xE400 (The third-last wdata) 
+(bootloader) [PWRAP] REC_CMD3:0x5A8 (The fourth-last adr) 
+(bootloader) [PWRAP] REC_WDATA3:0x40C1 (The fourth-last wdata) 
+(bootloader) [PWRAP] REC_CMD4:0x5A6 (The fifth-last adr) 
+(bootloader) [PWRAP] REC_WDATA4:0x5000 (The fifth-last wdata) 
+(bootloader) [PWRAP] REC_CMD5:0x5A4 (The sixth-last adr) 
+(bootloader) [PWRAP] REC_WDATA5:0x2000 (The sixth-last wdata) 
+(bootloader) Current RTC time:[2026/9/6 20:46:46] 
+(bootloader) DATE_CODE_YY:0, DATE_CODE_WW:0 
+(bootloader) [SegCode] Segment Code:0x1, PROJECT_CODE:0x0, FAB_CODE:0x0,
+(bootloader)  RW_STA:0x27, CTL:0x0, DCM:0x7 
+(bootloader) [PMIC]Preloader Start 
+(bootloader) [PMIC] CHIP Code = 0x5930 
+(bootloader) [PMIC]POWER_HOLD :0x1 
+(bootloader) [PMIC]TOP_RST_STATUS[0x150]=0x4F 
+(bootloader) [PMIC]PONSTS[0xC]=0x0 
+(bootloader) [PMIC]POFFSTS[0xE]=0x400 
+(bootloader) [PMIC]PG_SDN_STS0[0x16]=0xFFFF 
+(bootloader) [PMIC]PG_SDN_STS1[0x18]=0xFFF8 
+(bootloader) [PMIC]OC_SDN_STS0[0x1A]=0x0 
+(bootloader) [PMIC]OC_SDN_STS1[0x1C]=0x0 
+(bootloader) [PMIC]BUCK_OC_SDN_STATUS[0x1430]=0x0 
+(bootloader) [PMIC]BUCK_OC_SDN_EN[0x1440]=0x7FF 
+(bootloader) [PMIC]THERMALSTATUS[0x1E]=0x0 
+(bootloader) [PMIC]STRUP_CON4[0xA1A]=0x0 
+(bootloader) [PMIC]STRUP_CON12[0xA12]=0xA1E0 
+(bootloader) [PMIC]TOP_RST_MISC[0x14A]=0x2204 
+(bootloader) [PMIC]TOP_CLK_TRIM[0x388]=0x6AC0 
+(bootloader) latch VCORE(VGPU11) 700000 uV(0x28) 
+(bootloader) latch VPU(VPROC1) 400000 uV(0x0) 
+(bootloader) latch VMDLA(VPROC2) 400000 uV(0x0) 
+(bootloader) latch VPROC(VCORE) 806250 uV(0x28) 
+(bootloader) latch VSRAM_PROC1 906250 uV(0x61) 
+(bootloader) latch VSRAM_PROC2 993750 uV(0x68) 
+(bootloader) latch VSRAM_GPU(VSRAM_OTHERS) 500000 uV(0x0) 
+(bootloader) latch VSRAM_APU(VSRAM_MD) 500000 uV(0x0) 
+(bootloader) [pmic_check_rst] AP Watchdog 
+(bootloader) [PMIC]just_rst = 0 
+(bootloader) [pwrkey_dbg_status] powerkey:0 count=0(ms) g_pwrkey_release
+(bootloader) =0 
+(bootloader) [pmic_wdt_set] TOP_RST_MISC=0x2225 
+(bootloader) register vsram_others OK 
+(bootloader) register vsram_proc1 OK 
+(bootloader) register vsram_proc2 OK 
+(bootloader) register vsram_md OK 
+(bootloader) register vcore OK 
+(bootloader) register vproc1 OK 
+(bootloader) register vproc2 OK 
+(bootloader) register vgpu11 OK 
+(bootloader) register vmodem OK 
+(bootloader) register vpu OK 
+(bootloader) register vio18 OK 
+(bootloader) register vrf12 OK 
+(bootloader) [MT6315]S6 RG_SLV_ID[0x136]=0xB6 
+(bootloader) [MT6315]S6 TOP_RST_STATUS[0x129]=0x3 
+(bootloader) [MT6315]S6 POFFSTS[0xC]=0x0 
+(bootloader) [MT6315]S6 RGS_POFFSTS[0xA0F]=0x0 
+(bootloader) [MT6315]S6 PG_SDN_STS0[0xF]=0xF 
+(bootloader) [MT6315]S6 OC_SDN_STS0[0x10]=0x0 
+(bootloader) [MT6315]S6 BUCK_OC_SDN_STS[0x1416]=0x0 
+(bootloader) [MT6315]S6 BUCK_OC_SDN_EN[0x1451]=0x1F 
+(bootloader) [MT6315]S6 TOP_RST_MISC[0x126]=0x4 
+(bootloader) register 6315_6_buck1 OK 
+(bootloader) [MT6315]latch 6315_6_buck1 618750 uV(0x52) 
+(bootloader) register 6315_6_buck3 OK 
+(bootloader) [MT6315]latch 6315_6_buck3 1125000 uV(0xEE) 
+(bootloader) register 6315_6_buck4 OK 
+(bootloader) [MT6315]latch 6315_6_buck4 600000 uV(0x50) 
+(bootloader) [MT6315]S6 set TOP_RST_MISC=0x3 
+(bootloader) [MT6315]S6 set LP setting 
+(bootloader) [MT6315]mt6315_spmi_probe done 
+(bootloader) [rt5748_init] ext. buck:0, support, 750000 uv 
+(bootloader) [PMIC]Init done 
+(bootloader) [PMIC]Turn-off VPROC1 
+(bootloader) vproc/vsram run as hw default 
+(bootloader) [RGU] mtk_wdt_mode_config mode value=30, tmp:22000030 
+(bootloader) [RGU] mtk_wdt_mode_config mode value=7D, tmp:2200007D 
+(bootloader) [RGU] g_rgu_status: 2 (0x2) 
+(bootloader) [RGU] bypass pwrkey: set 
+(bootloader) RAM_CONSOLE wdt status (0x2)=0x2 
+(bootloader) [SD0] Host controller intialization start 
+(bootloader) [SD0] SET_CLK(260kHz): SCLK(259kHz) MODE(0) DDR(0) DIV(370)
+(bootloader)  DS(0) RS(0) 
+(bootloader) [SD0] Host controller intialization done 
+(bootloader) [mmc_init]: msdc0 start mmc_init_card() 
+(bootloader) [mmc_init_card]: start 
+(bootloader) [SD0] EXT_CSD_ERASE_GRP_DEF is Off, wp_size = 8192KB 
+(bootloader) [SD0] csd.write_prot_grpsz = 15, csd.erase_sctsz = 1024 
+(bootloader) [SD0] Switch to HS200 mode! 
+(bootloader) [SD0] Switch to SDR buswidth 
+(bootloader) [SD0] SET_CLK(260kHz): SCLK(259kHz) MODE(0) DDR(0) DIV(370)
+(bootloader)  DS(0) RS(0) 
+(bootloader) [SD0] Size: 59640 MB, Max.Speed: 200000 kHz, blklen(512), n
+(bootloader) blks(122142720) 
+(bootloader) [SD0] Initialized, eMMC45 
+(bootloader) [SD0] SET_CLK(200000kHz): SCLK(192000kHz) MODE(0) DDR(0) DI
+(bootloader) V(0) DS(0) RS(0) 
+(bootloader) [SD0] DAT CRC error (0x8000), Left:128/128 bytes, RXFIFO:12
+(bootloader) 8,dcrc:0xE7 
+(bootloader) [SD0] 32-bit PIO Read Error (2) 
+(bootloader) [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIFO:64,
+(bootloader) dcrc:0xFF 
+(bootloader) [SD0] 32-bit PIO Read Error (2) 
+(bootloader) [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIFO:64,
+(bootloader) dcrc:0xFF 
+(bootloader) [SD0] 32-bit PIO Read Error (2) 
+(bootloader) [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIFO:64,
+(bootloader) dcrc:0xFF 
+(bootloader) [SD0] 32-bit PIO Read Error (2) 
+(bootloader) [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIFO:64,
+(bootloader) dcrc:0xFF 
+(bootloader) [SD0] 32-bit PIO Read Error (2) 
+(bootloader) phase: [map:F83FFFFF] [maxlen:22] [final:7] 
+(bootloader) Final cmd/data pad delay: 7 
+(bootloader) [mmc_init_card]: finish successfully 
+(bootloader) [PLFM] Init Boot Device: OK(0) 
+(bootloader) [PLFM] Init PMIC: OK(0) 
+(bootloader) [PLFM] chip_ver[0] 
+(bootloader) Unmask all EINT event mask 
+(bootloader) [BLDR] PL Build Time: 20240328-064432 
+(bootloader) [BLDR] PL Ver=3281fdc (nobody@android-build) 
+(bootloader) [ROM_INFO] 'v131074' 
+(bootloader)  
+(bootloader) [LIB] Loading SEC config 
+(bootloader) [LIB] Name =  
+(bootloader) [LIB] Config = 0x22, 0x22 
+(bootloader) 0x31,0x41,0x35,0x32 
+(bootloader) [SEC] DBGPORT 00010051 00000000 00000101 00000101 00245BFF 
+(bootloader) [SEC] DBGPORT (1 1) 
+(bootloader) [SEC] DBGPORT 00010051 00000000 00111111 00111111 00245C7D 
+(bootloader) [SEC] seccfg part not found 
+(bootloader) pmwrap_interface_init: PMIF_VLD_RDY 
+(bootloader) M00: 0x0 
+(bootloader) M01: 0x0 
+(bootloader) M02: 0x0 
+(bootloader) M03: 0x0 
+(bootloader) M04: 0x0 
+(bootloader) M05: 0x0 
+(bootloader) M06: 0x0 
+(bootloader) M07: 0x0 
+(bootloader) M08: 0x0 
+(bootloader) M09: 0x0 
+(bootloader) M010: 0x0 
+(bootloader) M011: 0x0 
+(bootloader) M012: 0x0 
+(bootloader) srclken_rc_init: polling M0 status fail.(R:0x0)(C:0x0)(PMRC
+(bootloader) :0x5FFF) 
+(bootloader) srclken_rc_init: polling M2 status fail.(R:0x0)(C:0x0)(PMRC
+(bootloader) :0x5FFF) 
+(bootloader) M00: 0x0 
+(bootloader) M01: 0x0 
+(bootloader) M02: 0x0 
+(bootloader) M04: 0x0 
+(bootloader) M05: 0x0 
+(bootloader) M06: 0x0 
+(bootloader) M07: 0x0 
+(bootloader) M08: 0x0 
+(bootloader) M09: 0x0 
+(bootloader) platform_init: srclken_rc_init fail 
+(bootloader) clk_buf_dump_dts_log: PMIC_CLK_BUF?_STATUS 1/2/3/4/7=2 0 0 
+(bootloader) 0 0 
+(bootloader) clk_buf_dump_dts_log: PMIC_CLK_BUF?_OUTPUT_IMPEDANCE 1/2/3/
+(bootloader) 4/7=6 4 4 4 4 
+(bootloader) clk_buf_dump_dts_log: PMIC_CLK_BUF?_CONTROLS_FOR_DESENSE 2/
+(bootloader) 3/4=4 0 4 
+(bootloader) clk_buf_dump_clkbuf_log DCXO_CW00/09/12/13/15/19=0x624D 53F
+(bootloader) 0 8180 4C F0F 924C 
+(bootloader) clk_buf_dump_clkbuf_log spi_con1/ldo_rf_op/ldo_bb_op/ldo_rf
+(bootloader) _en/ldo_bb_en=0x1 0 0 1 1 
+(bootloader) clk_buf_dump_clkbuf_log clk buf vrfck_hv_en=0x0 
+(bootloader) clk_buf_init_pmic_clkbuf clk buf segment=0x1 
+(bootloader) clk_buf_dump_clkbuf_log DCXO_CW00/09/12/13/15/19=0x4005 1F0
+(bootloader)  8180 4C F0F 924C 
+(bootloader) clk_buf_dump_clkbuf_log spi_con1/ldo_rf_op/ldo_bb_op/ldo_rf
+(bootloader) _en/ldo_bb_en=0x1 1 1 0 0 
+(bootloader) clk_buf_dump_clkbuf_log clk buf vrfck_hv_en=0x0 
+(bootloader) clk_buf_init_pmic_wrap: DCXO_CMD_ADR0/WDATA0=0x0/0 
+(bootloader) clk_buf_init_pmic_wrap: DCXO_CMD_ADR1/WDATA1=0x0/0 
+(bootloader) [RTC]rtc_enable_dcxo con = 0x486, osc32con = 0xDE71, sec = 
+(bootloader) 0x2540 
+(bootloader) [RTC]get_frequency_meter: input=0x0, ouput=5 
+(bootloader) [RTC]get_frequency_meter: input=0x0, ouput=5 
+(bootloader) [RTC]get_frequency_meter: input=0x0, ouput=4019 
+(bootloader) [RTC]rtc_init#1 powerkey1 = 0xA357, powerkey2 = 0x67D2, wit
+(bootloader) hout LPD 
+(bootloader) [RTC]bbpu = 0x1, con = 0x486, osc32con = 0xDE71, sec = 0x25
+(bootloader) 40, yea = 0xC700 
+(bootloader) [RTC]rtc_init#2 powerkey1 = 0xA357, powerkey2 = 0x67D2 
+(bootloader) [RTC]rtc_init Writeif_unlock 
+(bootloader) [RTC]eosc_cali: RG_FQMTR_CKSEL=0x4A 
+(bootloader) [RTC]get_frequency_meter: input=0xF, ouput=758 
+(bootloader) [RTC]eosc_cali: val=0x2F6 
+(bootloader) [RTC]get_frequency_meter: input=0x17, ouput=939 
+(bootloader) [RTC]eosc_cali: val=0x3AB 
+(bootloader) [RTC]get_frequency_meter: input=0x13, ouput=850 
+(bootloader) [RTC]eosc_cali: val=0x352 
+(bootloader) [RTC]get_frequency_meter: input=0x11, ouput=803 
+(bootloader) [RTC]eosc_cali: val=0x323 
+(bootloader) [RTC]get_frequency_meter: input=0x10, ouput=781 
+(bootloader) [RTC]eosc_cali: val=0x30D 
+(bootloader) [RTC]get_frequency_meter: input=0x10, ouput=781 
+(bootloader) [RTC]get_frequency_meter: input=0x11, ouput=803 
+(bootloader) [RTC]EOSC cali val = 0xDE51 
+(bootloader) [RTC]RTC_SPAR0=0x1000  
+(bootloader) [RTC]32k-less mode 
+(bootloader) [RTC]rtc_2sec_reboot_check 0x2540, without 2sec reboot, typ
+(bootloader) e 0x2 
+(bootloader) [RTC]rtc_2sec_stat_clear 
+(bootloader) [RTC]rtc_lpd_init RTC_CON=0x486 
+(bootloader) VAUX18=1841.0mV (0x52), VBG12=1206.0mV (0x4) 
+(bootloader) [PMIC] pmic_init_setting end. v190923 
+(bootloader) [MT6359] get volt 0, 56, 850000 
+(bootloader) [MT6359] 3 0,1 
+(bootloader) vsram_others = 850000 uV, enabled 
+(bootloader) [MT6359] get volt 1, 56, 850000 
+(bootloader) [MT6359] 3 1,1 
+(bootloader) vsram_proc1 = 850000 uV, enabled 
+(bootloader) [MT6359] get volt 2, 56, 850000 
+(bootloader) [MT6359] 3 2,1 
+(bootloader) vsram_proc2 = 850000 uV, enabled 
+(bootloader) [MT6359] get volt 3, 40, 750000 
+(bootloader) [MT6359] 3 3,1 
+(bootloader) vsram_md = 750000 uV, enabled 
+(bootloader) [MT6359] get volt 4, 39, 750000 
+(bootloader) [MT6359] 3 4,1 
+(bootloader) vcore = 750000 uV, enabled 
+(bootloader) [MT6359] get volt 5, 0, 400000 
+(bootloader) [MT6359] 3 5,0 
+(bootloader) vproc1 = 400000 uV, disabled 
+(bootloader) [MT6359] get volt 6, 56, 750000 
+(bootloader) [MT6359] 3 6,1 
+(bootloader) vproc2 = 750000 uV, enabled 
+(bootloader) [MT6359] get volt 7, 56, 750000 
+(bootloader) [MT6359] 3 7,1 
+(bootloader) vgpu = 750000 uV, enabled 
+(bootloader) [MT6359] get volt 9, 56, 750000 
+(bootloader) [MT6359] 3 9,1 
+(bootloader) vpu = 750000 uV, enabled 
+(bootloader) [MT6359] get volt 8, 56, 750000 
+(bootloader) [MT6359] 3 8,1 
+(bootloader) vmodem = 750000 uV, enabled 
+(bootloader) [MT6359] cnvdata 3, n_size 3 
+(bootloader) [MT6359] get volt 11, 3, 1200000 
+(bootloader) [MT6359] 3 11,1 
+(bootloader) vrf12 = 1200000 uV, enabled 
+(bootloader) [MT6359] cnvdata 12, n_size 3 
+(bootloader) [MT6359] get volt 10, 12, 1800000 
+(bootloader) [MT6359] 3 10,1 
+(bootloader) vio18 = 1800000 uV, enabled 
+(bootloader) [MT6315]get volt 16, 120, 750000 
+(bootloader) [MT6315]3 16,1 
+(bootloader) 6315_6_buck1 = 750000 uV, enabled 
+(bootloader) [MT6315]get volt 17, 180, 1125000 
+(bootloader) [MT6315]3 17,1 
+(bootloader) 6315_6_buck3 = 1125000 uV, enabled 
+(bootloader) [MT6315]get volt 18, 96, 600000 
+(bootloader) [MT6315]3 18,1 
+(bootloader) 6315_6_buck4 = 600000 uV, enabled 
+(bootloader) [DDR Reserve] ddr reserve mode not be enabled yet 
+(bootloader) get_vb_volt: original vb = 0x760 
+(bootloader) get_vb_volt: voltage bin: 0x760 RG = 0x761 
+(bootloader) dvfsrc_opp_level_mapping: PTPOD0: 0x0 (ct_enable:0, skip:1)
+(bootloader)  
+(bootloader) dvfsrc_opp_level_mapping: skip use default vcore_opp_uv: 72
+(bootloader) 5000, 650000, 600000, 550000 
+(bootloader) dvfsrc_opp_level_mapping: final vcore_opp_uv: 725000, 65000
+(bootloader) 0, 600000, 550000 
+(bootloader) Enter mtk_kpd_gpio_set!  
+(bootloader) after set KP enable: KP_SEL = 0x1C70 ! 
+(bootloader) [RTC]irqsta = 0x0, pdn1 = 0x0, pdn2 = 0x201, spar0 = 0x1080
+(bootloader) , spar1 = 0x800 
+(bootloader) [RTC]new_spare0 = 0x6000, new_spare1 = 0x5000, new_spare2 =
+(bootloader)  0x40C1, new_spare3 = 0xE400 
+(bootloader) [RTC]bbpu = 0x1, con = 0x486, cali = 0x2540, osc32con = 0xD
+(bootloader) E71 
+(bootloader) [PLFM] WDT reboot bypass power key! 
+(bootloader) [RTC]Check SW Long Press LifeCycle Fail 
+(bootloader) [RTC]Clear SW Long Press RST = 0x1080 
+(bootloader) [PMIC]POWER_HOLD :0x1 
+(bootloader) [RTC]rtc_bbpu_power_on done 
+(bootloader) bat is exist. 
+(bootloader) [pl_battery_init] fg:1 is_fg_init:0 , force_init:0 bat:1 
+(bootloader) [fg_get_time] low:0x17C0 high:0x0 rtime:0xx 0xBE0 p1=3040 p
+(bootloader) 2=7! 
+(bootloader) [pmic_get_auxadc_value] channel = 0, reg_val = 0x5949, adc_
+(bootloader) result = 4394 
+(bootloader) [PMIC]IsUsbCableIn 1 
+(bootloader) [fg_init] fg_reset_status 1 do_init_fgadc_reset 0 fg_curr_t
+(bootloader) ime 3040 fg_soff_valid:0 ..shutdown_pmic_time 3040 hw_id 0x
+(bootloader) 5930 sw_id 0x5920, 4394 0 0x1 0x2359 0 1 efuse_cal 797,rgsp
+(bootloader) are:[2 2] 
+(bootloader) bat is exist. 
+(bootloader) [pmic_get_auxadc_value] channel = 0, reg_val = 0x5948, adc_
+(bootloader) result = 4394 
+(bootloader) [pmic_get_auxadc_value] Invalid channel(14) 
+(bootloader) [pl_check_bat_protect_status]: check VBAT=4394 mV with 0 mV
+(bootloader) , VCHR -9 mV ,VCHR_HV=6500  start charging...  
+(bootloader) [pl_check_bat_protect_status]: check VBAT=4394 mV with 0 mV
+(bootloader) , stop charging...  
+(bootloader) mtk_subpmic_init 
+(bootloader) rt9467_reset_chip 
+(bootloader) rt9467_set_ichg: ichg = 500, reg = 0x000000004 
+(bootloader) rt9467_select_input_current_limit: sel = 2 
+(bootloader) rt9467_enable_ilim: en = 0 
+(bootloader) rt9467_set_aicr: aicr = 500, reg = 0x000000008 
+(bootloader) [dramc] latch check in channel 0 (0x0) 
+(bootloader) [dramc] latch check in channel 1 (0x0) 
+(bootloader) [dramc] latch check in channel 2 (0x0) 
+(bootloader) [dramc] latch check in channel 3 (0x0) 
+(bootloader) dram_type = 9, channel: 4 
+(bootloader) [MT6359] 4 7,1 
+(bootloader) [MT6315]4 17,1 
+(bootloader) [MT6315]4 18,1 
+(bootloader) dramc_set_vio18_voltage 1800000(fixed to 1.8V) 
+(bootloader) dramc_set_vmddr_voltage 750000 
+(bootloader) The voltage is already your expected voltage! 
+(bootloader) dramc_set_vdd12_voltage 1200000 
+(bootloader) [MT6359] cnvdata 1200000, n_size 3 
+(bootloader) [MT6359] 1 11,3 
+(bootloader) [MT6359] votrim_size 16, cnvdata 0 
+(bootloader) [MT6359] 6 11,0 
+(bootloader) dramc_set_vcore_voltage data rate:1600, vcore: 725000 
+(bootloader) [MT6359] 1 7,52 
+(bootloader) dramc_set_vddq_voltage 600000 
+(bootloader) [MT6315]1 18,96 
+(bootloader) dramc_set_vdd2_voltage 1125000 
+(bootloader) [MT6315]1 17,180 
+(bootloader) dramc_get_vio18_voltage 1800000(fixed to 1.8V) 
+(bootloader) Vio18 = 1800000 
+(bootloader) [MT6359] get volt 7, 52, 725000 
+(bootloader) Vcore = 725000 
+(bootloader) [MT6315]get volt 18, 96, 600000 
+(bootloader) dramc_get_vddq_voltage (pmic: RG value: 600000) 
+(bootloader) Vddq = 600000 
+(bootloader) vmddr = 750000 
+(bootloader) [MT6359] cnvdata 3, n_size 3 
+(bootloader) [MT6359] get volt 11, 3, 1200000 
+(bootloader) [MT6359] votrim_size 16, cnvdata 0 
+(bootloader) [MT6359] 7 11,0,0 
+(bootloader) vdd12 = 1200000 
+(bootloader) [MT6315]get volt 17, 180, 1125000 
+(bootloader) vdd2 = 1125000 
+(bootloader) [EMI] CEN_CONA(0x30103114),CEN_CONF(0x421000),CEN_CONH(0x40
+(bootloader) 40003),CEN_CONK(0x0),CHN_CONA(0x4043010) 
+(bootloader) [DOE_ENV]dconfig is disabled 
+(bootloader) dramc_set_vcore_voltage data rate:1600, vcore: 637500 
+(bootloader) [MT6359] 1 7,38 
+(bootloader) Read voltage for 800, 4 
+(bootloader) dramc_get_vio18_voltage 1800000(fixed to 1.8V) 
+(bootloader) Vio18 = 1800000 
+(bootloader) [MT6359] get volt 7, 38, 637500 
+(bootloader) Vcore = 637500 
+(bootloader) Vmddr = 750000 
+(bootloader) [MT6359] cnvdata 3, n_size 3 
+(bootloader) [MT6359] get volt 11, 3, 1200000 
+(bootloader) [MT6359] votrim_size 16, cnvdata 0 
+(bootloader) [MT6359] 7 11,0,0 
+(bootloader) Vdd12 = 1200000 
+(bootloader) [MT6315]get volt 17, 180, 1125000 
+(bootloader) Vdd2 = 1125000 
+(bootloader) [MT6315]get volt 18, 96, 600000 
+(bootloader) dramc_get_vddq_voltage (pmic: RG value: 600000) 
+(bootloader) Vddq = 600000 
+(bootloader) [DOE_ENV]dconfig is disabled 
+(bootloader) [EMI DOE] emi_isu 0 
+(bootloader) [DOE_ENV]dconfig is disabled 
+(bootloader) [EMI DOE] emi_dcm 0 
+(bootloader) [1600][CH0][RK0][CBT] Best Vref 24 VrefRange 1, Window Min 
+(bootloader) 61 at CA3, Window Sum 366 
+(bootloader) [1600][CH0][RK0][RX] Best Vref B0 = 48, Window Min 228 at D
+(bootloader) Q2, Window Sum 1824 
+(bootloader) [1600][CH0][RK0][RX] Best Vref B1 = 52, Window Min 220 at D
+(bootloader) Q1, Window Sum 1832 
+(bootloader) [1600][CH1][RK0][CBT] Best Vref 24 VrefRange 1, Window Min 
+(bootloader) 60 at CA1, Window Sum 360 
+(bootloader) [1600][CH1][RK0][RX] Best Vref B0 = 52, Window Min 220 at D
+(bootloader) Q14, Window Sum 1800 
+(bootloader) [1600][CH1][RK0][RX] Best Vref B1 = 56, Window Min 220 at D
+(bootloader) Q1, Window Sum 1816 
+(bootloader) [1600][CH2][RK0][CBT] Best Vref 24 VrefRange 1, Window Min 
+(bootloader) 60 at CA1, Window Sum 359 
+(bootloader) [1600][CH2][RK0][RX] Best Vref B0 = 56, Window Min 236 at D
+(bootloader) Q0, Window Sum 1904 
+(bootloader) [1600][CH2][RK0][RX] Best Vref B1 = 52, Window Min 236 at D
+(bootloader) Q12, Window Sum 1904 
+(bootloader) [1600][CH3][RK0][CBT] Best Vref 24 VrefRange 1, Window Min 
+(bootloader) 60 at CA5, Window Sum 360 
+(bootloader) [1600][CH3][RK0][RX] Best Vref B0 = 44, Window Min 228 at D
+(bootloader) Q14, Window Sum 1840 
+(bootloader) [1600][CH3][RK0][RX] Best Vref B1 = 52, Window Min 228 at D
+(bootloader) Q3, Window Sum 1856 
+(bootloader) [FAST_K] Bypass saving calibration result to emmc 
+(bootloader) [FAST_K] Bypass saving calibration result to emmc 
+(bootloader) dramc_set_vcore_voltage data rate:3200, vcore: 687500 
+(bootloader) [MT6359] 1 7,46 
+(bootloader) Read voltage for 1600, 1 
+(bootloader) dramc_get_vio18_voltage 1800000(fixed to 1.8V) 
+(bootloader) Vio18 = 1800000 
+(bootloader) [MT6359] get volt 7, 46, 687500 
+(bootloader) Vcore = 687500 
+(bootloader) Vmddr = 750000 
+(bootloader) [MT6359] cnvdata 3, n_size 3 
+(bootloader) [MT6359] get volt 11, 3, 1200000 
+(bootloader) [MT6359] votrim_size 16, cnvdata 0 
+(bootloader) [MT6359] 7 11,0,0 
+(bootloader) Vdd12 = 1200000 
+(bootloader) [MT6315]get volt 17, 180, 1125000 
+(bootloader) Vdd2 = 1125000 
+(bootloader) [MT6315]get volt 18, 96, 600000 
+(bootloader) dramc_get_vddq_voltage (pmic: RG value: 600000) 
+(bootloader) Vddq = 600000 
+(bootloader) [3200][CH0][RK0][CBT] Best Vref 22 VrefRange 0, Window Min 
+(bootloader) 59 at CA2, Window Sum 353 
+(bootloader) [3200][CH0][RK0][TX] Best Vref 16 VrefRange 0, Window Min 2
+(bootloader) 7 at DQ0, Window Sum 444 
+(bootloader) [3200][CH0][RK0][RX] Best Vref B0 = 48, Window Min 108 at D
+(bootloader) Q12, Window Sum 900 
+(bootloader) [3200][CH0][RK0][RX] Best Vref B1 = 52, Window Min 112 at D
+(bootloader) Q15, Window Sum 904 
+(bootloader) [3200][CH0][RK0][TXOE]Byte0 end_step=255  best_step=215 Fin
+(bootloader) al TX OE(2T, 0.5T) = (1, 7) 
+(bootloader) [3200][CH0][RK0][TXOE]Byte1 end_step=255  best_step=0 Final
+(bootloader)  TX OE(2T, 0.5T) = (1, 6) 
+(bootloader) [3200][CH1][RK0][CBT] Best Vref 22 VrefRange 0, Window Min 
+(bootloader) 58 at CA1, Window Sum 352 
+(bootloader) [3200][CH1][RK0][TX] Best Vref 16 VrefRange 0, Window Min 2
+(bootloader) 6 at DQ0, Window Sum 433 
+(bootloader) [3200][CH1][RK0][RX] Best Vref B0 = 54, Window Min 104 at D
+(bootloader) Q14, Window Sum 860 
+(bootloader) [3200][CH1][RK0][RX] Best Vref B1 = 48, Window Min 104 at D
+(bootloader) Q15, Window Sum 868 
+(bootloader) [3200][CH1][RK0][TXOE]Byte0 end_step=255  best_step=211 Fin
+(bootloader) al TX OE(2T, 0.5T) = (1, 7) 
+(bootloader) [3200][CH1][RK0][TXOE]Byte1 end_step=255  best_step=0 Final
+(bootloader)  TX OE(2T, 0.5T) = (1, 6) 
+(bootloader) [3200][CH2][RK0][CBT] Best Vref 22 VrefRange 0, Window Min 
+(bootloader) 57 at CA4, Window Sum 345 
+(bootloader) [3200][CH2][RK0][TX] Best Vref 18 VrefRange 0, Window Min 2
+(bootloader) 6 at DQ1, Window Sum 434 
+(bootloader) [3200][CH2][RK0][RX] Best Vref B0 = 52, Window Min 108 at D
+(bootloader) Q0, Window Sum 888 
+(bootloader) [3200][CH2][RK0][RX] Best Vref B1 = 46, Window Min 112 at D
+(bootloader) Q15, Window Sum 916 
+(bootloader) [3200][CH2][RK0][TXOE]Byte0 end_step=255  best_step=215 Fin
+(bootloader) al TX OE(2T, 0.5T) = (1, 7) 
+(bootloader) [3200][CH2][RK0][TXOE]Byte1 end_step=255  best_step=0 Final
+(bootloader)  TX OE(2T, 0.5T) = (1, 6) 
+(bootloader) [3200][CH3][RK0][CBT] Best Vref 22 VrefRange 0, Window Min 
+(bootloader) 59 at CA5, Window Sum 354 
+(bootloader) [3200][CH3][RK0][TX] Best Vref 20 VrefRange 0, Window Min 2
+(bootloader) 6 at DQ8, Window Sum 431 
+(bootloader) [3200][CH3][RK0][RX] Best Vref B0 = 46, Window Min 104 at D
+(bootloader) Q14, Window Sum 868 
+(bootloader) [3200][CH3][RK0][RX] Best Vref B1 = 50, Window Min 108 at D
+(bootloader) Q3, Window Sum 880 
+(bootloader) [3200][CH3][RK0][TXOE]Byte0 end_step=255  best_step=215 Fin
+(bootloader) al TX OE(2T, 0.5T) = (1, 7) 
+(bootloader) [3200][CH3][RK0][TXOE]Byte1 end_step=255  best_step=0 Final
+(bootloader)  TX OE(2T, 0.5T) = (1, 6) 
+(bootloader) [FAST_K] Bypass saving calibration result to emmc 
+(bootloader) dramc_set_vcore_voltage data rate:3732, vcore: 725000 
+(bootloader) [MT6359] 1 7,52 
+(bootloader) Read voltage for 1866, 0 
+(bootloader) dramc_get_vio18_voltage 1800000(fixed to 1.8V) 
+(bootloader) Vio18 = 1800000 
+(bootloader) [MT6359] get volt 7, 52, 725000 
+(bootloader) Vcore = 725000 
+(bootloader) Vmddr = 750000 
+(bootloader) [MT6359] cnvdata 3, n_size 3 
+(bootloader) [MT6359] get volt 11, 3, 1200000 
+(bootloader) [MT6359] votrim_size 16, cnvdata 0 
+(bootloader) [MT6359] 7 11,0,0 
+(bootloader) Vdd12 = 1200000 
+(bootloader) [MT6315]get volt 17, 180, 1125000 
+(bootloader) Vdd2 = 1125000 
+(bootloader) [MT6315]get volt 18, 96, 600000 
+(bootloader) dramc_get_vddq_voltage (pmic: RG value: 600000) 
+(bootloader) Vddq = 600000 
+(bootloader) [3732][CH0][RK0][CBT] Best Vref 17 VrefRange 0, Window Min 
+(bootloader) 61 at CA2, Window Sum 364 
+(bootloader) [3732][CH0][RK0][TX] Best Vref 18 VrefRange 0, Window Min 2
+(bootloader) 5 at DQ13, Window Sum 431 
+(bootloader) [3732][CH0][RK0][RX] Best Vref B0 = 48, Window Min 92 at DQ
+(bootloader) 12, Window Sum 764 
+(bootloader) [3732][CH0][RK0][RX] Best Vref B1 = 54, Window Min 92 at DQ
+(bootloader) 3, Window Sum 760 
+(bootloader) [3732][CH0][RK0][TXOE]Byte0 end_step=255  best_step=231 Fin
+(bootloader) al TX OE(2T, 0.5T) = (2, 3) 
+(bootloader) [3732][CH0][RK0][TXOE]Byte1 end_step=255  best_step=0 Final
+(bootloader)  TX OE(2T, 0.5T) = (2, 2) 
+(bootloader) [3732][CH1][RK0][CBT] Best Vref 17 VrefRange 0, Window Min 
+(bootloader) 61 at CA1, Window Sum 364 
+(bootloader) [3732][CH1][RK0][TX] Best Vref 16 VrefRange 0, Window Min 2
+(bootloader) 5 at DQ0, Window Sum 423 
+(bootloader) [3732][CH1][RK0][RX] Best Vref B0 = 50, Window Min 88 at DQ
+(bootloader) 2, Window Sum 736 
+(bootloader) [3732][CH1][RK0][RX] Best Vref B1 = 54, Window Min 88 at DQ
+(bootloader) 12, Window Sum 720 
+(bootloader) [3732][CH1][RK0][TXOE]Byte0 end_step=255  best_step=227 Fin
+(bootloader) al TX OE(2T, 0.5T) = (2, 3) 
+(bootloader) [3732][CH1][RK0][TXOE]Byte1 end_step=255  best_step=0 Final
+(bootloader)  TX OE(2T, 0.5T) = (2, 2) 
+(bootloader) [3732][CH2][RK0][CBT] Best Vref 17 VrefRange 0, Window Min 
+(bootloader) 58 at CA5, Window Sum 356 
+(bootloader) [3732][CH2][RK0][TX] Best Vref 16 VrefRange 0, Window Min 2
+(bootloader) 7 at DQ0, Window Sum 448 
+(bootloader) [3732][CH2][RK0][RX] Best Vref B0 = 54, Window Min 92 at DQ
+(bootloader) 7, Window Sum 760 
+(bootloader) [3732][CH2][RK0][RX] Best Vref B1 = 44, Window Min 92 at DQ
+(bootloader) 13, Window Sum 760 
+(bootloader) [3732][CH2][RK0][TXOE]Byte0 end_step=255  best_step=227 Fin
+(bootloader) al TX OE(2T, 0.5T) = (2, 3) 
+(bootloader) [3732][CH2][RK0][TXOE]Byte1 end_step=255  best_step=0 Final
+(bootloader)  TX OE(2T, 0.5T) = (2, 2) 
+(bootloader) [3732][CH3][RK0][CBT] Best Vref 17 VrefRange 0, Window Min 
+(bootloader) 59 at CA5, Window Sum 361 
+(bootloader) [3732][CH3][RK0][TX] Best Vref 18 VrefRange 0, Window Min 2
+(bootloader) 5 at DQ8, Window Sum 428 
+(bootloader) [3732][CH3][RK0][RX] Best Vref B0 = 54, Window Min 88 at DQ
+(bootloader) 15, Window Sum 728 
+(bootloader) [3732][CH3][RK0][RX] Best Vref B1 = 54, Window Min 88 at DQ
+(bootloader) 11, Window Sum 724 
+(bootloader) [3732][CH3][RK0][TXOE]Byte0 end_step=255  best_step=231 Fin
+(bootloader) al TX OE(2T, 0.5T) = (2, 3) 
+(bootloader) [3732][CH3][RK0][T 
+(bootloader) {MISS: 1617 chars} 
+(bootloader) RAM_CONSOLE wdt_status 0x2, fiq_step 0x0, exp_type 0x0 
+(bootloader) [PLFM] Efuse status(1000) 
+(bootloader) CUSTOM_CONFIG_MAX_DRAM_SIZE: 0x0000000800000000 
+(bootloader) total_dram_size: 0x0000000100000000, max_dram_size: 0x00000
+(bootloader) 00800000000 
+(bootloader) dump mblock info  
+(bootloader) mblock[i] start=0000000040000000 size=0000000100000000 
+(bootloader) CUSTOM_CONFIG_MAX_DRAM_SIZE: 0x0000000800000000 
+(bootloader) mblock_reserve: 000000005EC0F000 - 000000005EC10000 from mb
+(bootloader) lock 0 
+(bootloader) [DOE_ENV]dconfig is disabled 
+(bootloader) [GPT_PL]Success to find valid GPT. 
+(bootloader) [LIB] HW ENC 
+(bootloader) PL_LOG_STORE:expdb partition start addr 0x0000000005809000,
+(bootloader)  end addr 0x0000000006C09000, partition size 0x000000000140
+(bootloader) 0000, nr_sects 0xA000, blksz 0x200! 
+(bootloader) PL_LOG_STORE:log_to_emmc function flag 0x427! 
+(bootloader) PL_LOG_STORE:last pl log size 0xB761, lk log size 0xB0EA! 
+(bootloader) PL_LOG_STORE: /* write preloader/lk log addr 0x3FFC0020 siz
+(bootloader) e 0x1684B, offset 0x15000*/ 
+(bootloader) PL_LOG_STORE: /* write ATF log addr 0x5EBFA000 size 15000, 
+(bootloader) offset 0x0*/ 
+(bootloader) PL_LOG_STORE: /* write kernel log addr 0x42C89B10 size 5242
+(bootloader) 88, offset 0x15000*/ 
+(bootloader) mblock_reserve: 000000013FFC0000 - 0000000140000000 from mb
+(bootloader) lock 1 
+(bootloader) PL_LOG_STORE:sram_header 0x11DF00,sig 0xABCD1234, sram_dram
+(bootloader) _buff 0x11DF0C, buf_addr 0x3FFC0000 
+(bootloader) [MT6359] get volt 4, 39, 750000 
+(bootloader) vcore = 750000 uV 
+(bootloader) [BLDR] Tool connection is unlocked 
+(bootloader) [platform_vusb_on] VUSB33 is on 
+(bootloader)  
+(bootloader) [USB] MDCIRQ 0x10000280 before: F 
+(bootloader) [USB] MDCIRQ 0x10000280 after: D 
+(bootloader)  
+(bootloader) [PMIC]IsUsbCableIn 1 
+(bootloader) [PMIC]IsUsbCableIn 1 
+(bootloader) rt9467_enable_chgdet_flow: en = 0 
+(bootloader) rt9467_enable_chgdet_flow: en = 1 
+(bootloader) mtk_ext_chgdet: usb_stats = 0x00000082 
+(bootloader) mtk_ext_chgdet: chg type = 1 
+(bootloader)  
+(bootloader) [PLFM] USB cable in 
+(bootloader) [TOOL] USB enum timeout (Yes), handshake timeout(Yes) 
+(bootloader) [TOOL] Enumeration(Start) 
+(bootloader) [TOOL] Enumeration(End): OK 408ms  
+(bootloader) [TOOL] : usb listen timeout 
+(bootloader) [TOOL] <USB> cannot detect tools! 
+(bootloader) [pmic_get_auxadc_value] channel = 0, reg_val = 0x593C, adc_
+(bootloader) result = 4392 
+(bootloader) [MT6359] 1 1,80 
+(bootloader) [MT6359] 1 4,79 
+(bootloader) [MT6359] 1 2,80 
+(bootloader) [MT6315]1 16,160 
+(bootloader) [MT6359] get volt 4, 79, 1000000 
+(bootloader) [MT6359] get volt 1, 80, 1000000 
+(bootloader) [MT6315]get volt 16, 160, 1000000 
+(bootloader) [MT6359] get volt 2, 80, 1000000 
+(bootloader) [perf] vcore = 1000000 uV,vsram_proc1 = 1000000 uV, 6315_6_
+(bootloader) buck1 = 1000000 uV,vsram_proc2 = 1000000 uV 
+(bootloader) switch to 26MHz 
+(bootloader) ARMPLL_LL switch to OPP 0 
+(bootloader) switch to ARMPLL_LL 
+(bootloader) ARMPLL_LL_CON1: 0x133B14 
+(bootloader) switch to 26MHz 
+(bootloader) ARMPLL_L switch to OPP 5 
+(bootloader) switch to ARMPLL_L 
+(bootloader) ARMPLL_BL_CON1: 0x80102EC5 
+(bootloader) switch to 26MHz 
+(bootloader) CCIPLL switch to OPP 5 
+(bootloader) switch to CCIPLL 
+(bootloader) CCIPLL_CON1: 0x117D89E 
+(bootloader) ARMPLL_LL Freq = 2000068 KHz 
+(bootloader) ARMPLL_L Freq = 1682992 KHz 
+(bootloader) CCIPLL Freq = 1240076 KHz 
+(bootloader) mblock_reserve: 000000005FCC0000 - 000000005FEC0000 from mb
+(bootloader) lock 1 
+(bootloader) mblock_reserve: 000000005EBFA000 - 000000005EC0F000 from mb
+(bootloader) lock 0 
+(bootloader) mblock_reserve: 000000005FFC0000 - 00000000600C0000 from mb
+(bootloader) lock 2 
+(bootloader) [PART] Image with header, name: tinysys-sspm, addr: FFFFFFF
+(bootloader) Fh, mode: FFFFFFFFh, size:543808, magic:58881688h 
+(bootloader) mblock_reserve: 00000000FFFFE000 - 00000000FFFFF000 from mb
+(bootloader) lock 3 
+(bootloader) bootarg.mblock_info.reserved[i].name: dramc-rk0, name: SSPM
+(bootloader) -reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: log_store, name: SSPM
+(bootloader) -reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-reserved, name: S
+(bootloader) SPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-log-reserved, nam
+(bootloader) e: SSPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: SS
+(bootloader) PM-reserved 
+(bootloader)  
+(bootloader) [PART] load "sspm" from 0x0000000003808200 (dev) to 0x5FFC0
+(bootloader) 018 (mem) [SUCCESS] 
+(bootloader) [PART] load speed: 66382KB/s, 543808 bytes, 8ms 
+(bootloader) [AMZN_PL_VERIFY][sspm] Succeed to verify sspm with prod key
+(bootloader) . 
+(bootloader) RAM_CONSOLE wdt_status 0x2, fiq_step 0x0, exp_type 0x0 
+(bootloader) [BLDR] SSPM Start without ddr reserved mode (normal boot) 
+(bootloader) RAM_CONSOLE wdt_status 0x2, fiq_step 0x0, exp_type 0x0 
+(bootloader) [BLDR] lk2 partition not found 
+(bootloader) [BLDR] lk active = 0, lk2 active = 0 
+(bootloader) [BLDR] Loading LK Partition... 
+(bootloader) [PART] Image with header, name: lk, addr: FFFFFFFFh, mode: 
+(bootloader) FFFFFFFFh, size:1857520, magic:58881688h 
+(bootloader) mblock_reserve: 00000000FFFFD000 - 00000000FFFFE000 from mb
+(bootloader) lock 3 
+(bootloader) bootarg.mblock_info.reserved[i].name: dramc-rk0, name: none
+(bootloader)  
+(bootloader) bootarg.mblock_info.reserved[i].name: log_store, name: none
+(bootloader)  
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-reserved, name: n
+(bootloader) one 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-log-reserved, nam
+(bootloader) e: none 
+(bootloader) bootarg.mblock_info.reserved[i].name: SSPM-reserved, name: 
+(bootloader) none 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: no
+(bootloader) ne 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: no
+(bootloader) ne 
+(bootloader)  
+(bootloader) [PART] load "lk" from 0x0000000000108200 (dev) to 0x5600000
+(bootloader) 0 (mem) [SUCCESS] 
+(bootloader) [PART] load speed: 139537KB/s, 1857520 bytes, 13ms 
+(bootloader) LK addr: 0x56000000, size: 0x1C57F0 
+(bootloader) [AMZN_PL_VERIFY][lk] Succeed to verify lk with prod key. 
+(bootloader) mblock_reserve: 000000005FF40000 - 000000005FFC0000 from mb
+(bootloader) lock 2 
+(bootloader) [BLDR] Loading DTB Partition... 
+(bootloader) [PART] Image with header, name: lk_main_dtb, addr: FFFFFFFF
+(bootloader) h, mode: FFFFFFFFh, size:190464, magic:58881688h 
+(bootloader) mblock_reserve: 00000000FFFFC000 - 00000000FFFFD000 from mb
+(bootloader) lock 3 
+(bootloader) bootarg.mblock_info.reserved[i].name: dramc-rk0, name: DTB-
+(bootloader) reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: log_store, name: DTB-
+(bootloader) reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-reserved, name: D
+(bootloader) TB-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-log-reserved, nam
+(bootloader) e: DTB-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: SSPM-reserved, name: 
+(bootloader) DTB-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DT
+(bootloader) B-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DT
+(bootloader) B-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DT
+(bootloader) B-reserved 
+(bootloader)  
+(bootloader) [PART] load "lk" from 0x00000000002CDBF0 (dev) to 0x5FF4000
+(bootloader) 0 (mem) [SUCCESS] 
+(bootloader) [PART] load speed: 62000KB/s, 190464 bytes, 3ms 
+(bootloader) [AMZN_PL_VERIFY][lk_main_dtb] Succeed to verify lk_main_dtb
+(bootloader)  with prod key. 
+(bootloader) [PART] Image with header, name: atf, addr: FFFFFFFFh, mode:
+(bootloader)  FFFFFFFFh, size:150016, magic:58881688h 
+(bootloader) mblock_reserve: 00000000FFFFB000 - 00000000FFFFC000 from mb
+(bootloader) lock 3 
+(bootloader) bootarg.mblock_info.reserved[i].name: dramc-rk0, name: atf-
+(bootloader) reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: log_store, name: atf-
+(bootloader) reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-log-reserved, nam
+(bootloader) e: atf-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: SSPM-reserved, name: 
+(bootloader) atf-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: at
+(bootloader) f-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: at
+(bootloader) f-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: at
+(bootloader) f-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: at
+(bootloader) f-reserved 
+(bootloader)  
+(bootloader) [PART] load "tee1" from 0x0000000000408200 (dev) to 0x5FCC0
+(bootloader) 000 (mem) [SUCCESS] 
+(bootloader) [PART] load speed: 146500KB/s, 150016 bytes, 1ms 
+(bootloader) [BLDR] tee1 part. ATF load addr:0x5FCC0000, size:0x24A00 
+(bootloader) [BLDR_MTEE] sha256 takes 1 (ms) for 148944 bytes 
+(bootloader) [BLDR_MTEE] rsa2048 takes 116 (ms) 
+(bootloader) [BLDR_MTEE] verify pkcs#1 pss takes 1 (ms) 
+(bootloader) [BLDR_MTEE] aes128cbc takes 1 (ms) for 148944 
+(bootloader) [PART] Image with header, name: tee, addr: E000000h, mode: 
+(bootloader) 0h, size:2206720, magic:58881688h 
+(bootloader) mblock_reserve: 00000000600C0000 - 000000006E0C0000 from mb
+(bootloader) lock 3 
+(bootloader) mblock_reserve: 00000000FFFFA000 - 00000000FFFFB000 from mb
+(bootloader) lock 3 
+(bootloader) bootarg.mblock_info.reserved[i].name: dramc-rk0, name: opte
+(bootloader) e-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: log_store, name: opte
+(bootloader) e-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-reserved, name: o
+(bootloader) ptee-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-log-reserved, nam
+(bootloader) e: optee-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: SSPM-reserved, name: 
+(bootloader) optee-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: op
+(bootloader) tee-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: op
+(bootloader) tee-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: op
+(bootloader) tee-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: op
+(bootloader) tee-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: op
+(bootloader) tee-reserved 
+(bootloader)  
+(bootloader) [PART] load "tee1" from 0x000000000042CE00 (dev) to 0x600C0
+(bootloader) 000 (mem) [SUCCESS] 
+(bootloader) [PART] load speed: 179583KB/s, 2206720 bytes, 12ms 
+(bootloader) [BLDR_MTEE] sha256 takes 15 (ms) for 2205648 bytes 
+(bootloader) [BLDR_MTEE] rsa2048 takes 115 (ms) 
+(bootloader) [BLDR_MTEE] verify pkcs#1 pss takes 0 (ms) 
+(bootloader) [BLDR_MTEE] aes128cbc takes 18 (ms) for 2205648 
+(bootloader) [BLDR] bldr load tee part ret=0x0, addr=0x5FCC0000 
+(bootloader) mblock_reserve: 000000005FEC0000 - 000000005FFC0000 from mb
+(bootloader) lock 2 
+(bootloader) [PART] Image with header, name: tinysys-mcupm-RV33_A, addr:
+(bootloader)  FFFFFFFFh, mode: FFFFFFFFh, size:441696, magic:58881688h 
+(bootloader) mblock_reserve: 00000000FFFF9000 - 00000000FFFFA000 from mb
+(bootloader) lock 3 
+(bootloader) bootarg.mblock_info.reserved[i].name: dramc-rk0, name: MCUP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: log_store, name: MCUP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-reserved, name: M
+(bootloader) CUPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-log-reserved, nam
+(bootloader) e: MCUPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: SSPM-reserved, name: 
+(bootloader) MCUPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: MC
+(bootloader) UPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: MC
+(bootloader) UPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: MC
+(bootloader) UPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: MC
+(bootloader) UPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: optee-reserved, name:
+(bootloader)  MCUPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: MC
+(bootloader) UPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: MC
+(bootloader) UPM-reserved 
+(bootloader)  
+(bootloader) [PART] load "mcupm" from 0x0000000003F08200 (dev) to 0x5FEC
+(bootloader) 0018 (mem) [SUCCESS] 
+(bootloader) [PART] load speed: 143781KB/s, 441696 bytes, 3ms 
+(bootloader) [AMZN_PL_VERIFY][mcupm] Succeed to verify mcupm with prod k
+(bootloader) ey. 
+(bootloader) RAM_CONSOLE wdt_status 0x2, fiq_step 0x0, exp_type 0x0 
+(bootloader) [BLDR] MCUPM start with normal boot 
+(bootloader) [BLDR] MCUPM part. load & reset finished 
+(bootloader) [BLDR] Loading SPMFW Partition... 
+(bootloader) mblock_reserve: 0000000052FF0000 - 0000000053000000 from mb
+(bootloader) lock 0 
+(bootloader) [PART] Image with header, name: spmfw, addr: FFFFFFFFh, mod
+(bootloader) e: FFFFFFFFh, size:10864, magic:58881688h 
+(bootloader) mblock_reserve: 00000000FFFF8000 - 00000000FFFF9000 from mb
+(bootloader) lock 4 
+(bootloader) bootarg.mblock_info.reserved[i].name: dramc-rk0, name: SPM-
+(bootloader) reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: log_store, name: SPM-
+(bootloader) reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-reserved, name: S
+(bootloader) PM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-log-reserved, nam
+(bootloader) e: SPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: SSPM-reserved, name: 
+(bootloader) SPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: SP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: SP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: SP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: SP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: optee-reserved, name:
+(bootloader)  SPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: SP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: MCUPM-reserved, name:
+(bootloader)  SPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: SP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: SP
+(bootloader) M-reserved 
+(bootloader)  
+(bootloader) [PART] load "spmfw" from 0x0000000003708200 (dev) to 0x52FF
+(bootloader) 0000 (mem) [SUCCESS] 
+(bootloader) [PART] load speed: 5304KB/s, 10864 bytes, 2ms 
+(bootloader) [AMZN_PL_VERIFY][spmfw] Succeed to verify spmfw with prod k
+(bootloader) ey. 
+(bootloader) [BLDR] Loading APU Partition... 
+(bootloader) mblock_reserve: 0000000052200000 - 0000000052F90000 from mb
+(bootloader) lock 0 
+(bootloader) [PART] Image with header, name: tinysys-apusys-RV33_A, addr
+(bootloader) : FFFFFFFFh, mode: FFFFFFFFh, size:1821984, magic:58881688h
+(bootloader)  
+(bootloader) mblock_reserve: 00000000FFFF7000 - 00000000FFFF8000 from mb
+(bootloader) lock 5 
+(bootloader) bootarg.mblock_info.reserved[i].name: dramc-rk0, name: APU-
+(bootloader) reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: log_store, name: APU-
+(bootloader) reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-reserved, name: A
+(bootloader) PU-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-log-reserved, nam
+(bootloader) e: APU-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: SSPM-reserved, name: 
+(bootloader) APU-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: AP
+(bootloader) U-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: AP
+(bootloader) U-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: AP
+(bootloader) U-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: AP
+(bootloader) U-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: optee-reserved, name:
+(bootloader)  APU-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: AP
+(bootloader) U-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: MCUPM-reserved, name:
+(bootloader)  APU-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: AP
+(bootloader) U-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: SPM-reserved, name: A
+(bootloader) PU-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: AP
+(bootloader) U-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: AP
+(bootloader) U-reserved 
+(bootloader)  
+(bootloader) [PART] load "apusys" from 0x0000000003B08200 (dev) to 0x522
+(bootloader) 00000 (mem) [SUCCESS] 
+(bootloader) [PART] load speed: 161751KB/s, 1821984 bytes, 11ms 
+(bootloader) [AMZN_PL_VERIFY][apu] Succeed to verify apu with prod key. 
+(bootloader) [BLDR] Loading DPMPM Partition... 
+(bootloader) mblock_reserve: 0000000052070000 - 0000000052200000 from mb
+(bootloader) lock 0 
+(bootloader) [PART] Image with header, name: dpmpm, addr: FFFFFFFFh, mod
+(bootloader) e: FFFFFFFFh, size:19168, magic:58881688h 
+(bootloader) mblock_reserve: 00000000FFFF6000 - 00000000FFFF7000 from mb
+(bootloader) lock 5 
+(bootloader) bootarg.mblock_info.reserved[i].name: dramc-rk0, name: DPM-
+(bootloader) reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: log_store, name: DPM-
+(bootloader) reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-reserved, name: D
+(bootloader) PM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-log-reserved, nam
+(bootloader) e: DPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: SSPM-reserved, name: 
+(bootloader) DPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: optee-reserved, name:
+(bootloader)  DPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: MCUPM-reserved, name:
+(bootloader)  DPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: SPM-reserved, name: D
+(bootloader) PM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: APU-reserved, name: D
+(bootloader) PM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader)  
+(bootloader) [PART] load "dpm" from 0x0000000003E08200 (dev) to 0x520700
+(bootloader) 00 (mem) [SUCCESS] 
+(bootloader) [PART] load speed: 3743KB/s, 19168 bytes, 5ms 
+(bootloader) [AMZN_PL_VERIFY][dpmpm] Succeed to verify dpmpm with prod k
+(bootloader) ey. 
+(bootloader) [BLDR] Loading DPMDM Partition... 
+(bootloader) [PART] Image with header, name: dpmdm, addr: FFFFFFFFh, mod
+(bootloader) e: FFFFFFFFh, size:672, magic:58881688h 
+(bootloader) mblock_reserve: 00000000FFFF5000 - 00000000FFFF6000 from mb
+(bootloader) lock 5 
+(bootloader) bootarg.mblock_info.reserved[i].name: dramc-rk0, name: DPM-
+(bootloader) reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: log_store, name: DPM-
+(bootloader) reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-reserved, name: D
+(bootloader) PM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-log-reserved, nam
+(bootloader) e: DPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: SSPM-reserved, name: 
+(bootloader) DPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: optee-reserved, name:
+(bootloader)  DPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: MCUPM-reserved, name:
+(bootloader)  DPM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: SPM-reserved, name: D
+(bootloader) PM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: APU-reserved, name: D
+(bootloader) PM-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: DP
+(bootloader) M-reserved 
+(bootloader)  
+(bootloader) [PART] load "dpm" from 0x0000000003E0CEE0 (dev) to 0x52074C
+(bootloader) E0 (mem) [SUCCESS] 
+(bootloader) [PART] load speed: 656KB/s, 672 bytes, 1ms 
+(bootloader) [AMZN_PL_VERIFY][dpmdm] Succeed to verify dpmdm with prod k
+(bootloader) ey. 
+(bootloader) [BLDR] Loading CAM_VPUx Partition... 
+(bootloader) mblock_reserve: 0000000051850000 - 0000000052070000 from mb
+(bootloader) lock 0 
+(bootloader) [PART] Image with header, name: cam_vpu1, addr: FFFFFFFFh, 
+(bootloader) mode: FFFFFFFFh, size:441632, magic:58881688h 
+(bootloader) mblock_reserve: 00000000FFFF4000 - 00000000FFFF5000 from mb
+(bootloader) lock 5 
+(bootloader) bootarg.mblock_info.reserved[i].name: dramc-rk0, name: vpu_
+(bootloader) binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: log_store, name: vpu_
+(bootloader) binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-reserved, name: v
+(bootloader) pu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-log-reserved, nam
+(bootloader) e: vpu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: SSPM-reserved, name: 
+(bootloader) vpu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: optee-reserved, name:
+(bootloader)  vpu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: MCUPM-reserved, name:
+(bootloader)  vpu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: SPM-reserved, name: v
+(bootloader) pu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: APU-reserved, name: v
+(bootloader) pu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: DPM-reserved, name: v
+(bootloader) pu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader)  
+(bootloader) [PART] load "cam_vpu1" from 0x0000000004108200 (dev) to 0x5
+(bootloader) 1850000 (mem) [SUCCESS] 
+(bootloader) [PART] load speed: 86255KB/s, 441632 bytes, 5ms 
+(bootloader) [AMZN_PL_VERIFY][vpu] Succeed to verify vpu with prod key. 
+(bootloader) [PART] Image with header, name: cam_vpu2, addr: FFFFFFFFh, 
+(bootloader) mode: FFFFFFFFh, size:3330208, magic:58881688h 
+(bootloader) mblock_reserve: 00000000FFFF3000 - 00000000FFFF4000 from mb
+(bootloader) lock 5 
+(bootloader) bootarg.mblock_info.reserved[i].name: dramc-rk0, name: vpu_
+(bootloader) binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: log_store, name: vpu_
+(bootloader) binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-reserved, name: v
+(bootloader) pu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: atf-log-reserved, nam
+(bootloader) e: vpu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: SSPM-reserved, name: 
+(bootloader) vpu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: optee-reserved, name:
+(bootloader)  vpu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: MCUPM-reserved, name:
+(bootloader)  vpu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: SPM-reserved, name: v
+(bootloader) pu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: APU-reserved, name: v
+(bootloader) pu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: DPM-reserved, name: v
+(bootloader) pu_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader) bootarg.mblock_info.reserved[i].name: img_loading, name: vp
+(bootloader) u_binary 
+(bootloader)  
+(bootloader) [PART] load "cam_vpu2" from 0x0000000004608200 (dev) to 0x5
+(bootloader) 1850000 (mem) [SUCCESS] 
+(bootloader) [PART] load speed: 154864KB/s, 3330208 bytes, 21ms 
+(bootloader) [AMZN_PL_VERIFY][vpu] Succeed to verify vpu with prod key. 
+(bootloader) [BLDR] - wdt_rpmb_program_mode MTK_WDT_NONRST_REG2: 2C00200
+(bootloader) 3 
+(bootloader) RAM_CONSOLE wdt_status 0x2, fiq_step 0x0, exp_type 0x0 
+(bootloader) [PTP3][INFO][ptp3_init():77][Cluster0] ptp3_get_SafeFreqEn 
+(bootloader) = 1 . 
+(bootloader) [PTP3][INFO][ptp3_init():77][Cluster1] ptp3_get_SafeFreqEn 
+(bootloader) = 1 . 
+(bootloader) [CPU_SES] disable. 
+(bootloader) [pl_battery_init] is_fg_init: 1 , skip init 
+(bootloader) mblock_reserve: 000000005EC10000 - 000000005ECF0000 from mb
+(bootloader) lock 3 
+(bootloader) mblock_reserve: 000000005ECF0000 - 000000005ED00000 from mb
+(bootloader) lock 3 
+(bootloader) mblock_reserve: 0000000054500000 - 0000000054600000 from mb
+(bootloader) lock 2 
+(bootloader) mblock_reserve: 0000000054800000 - 0000000054900000 from mb
+(bootloader) lock 3 
+(bootloader) mblock_reserve: 000000005EBEA000 - 000000005EBFA000 from mb
+(bootloader) lock 4 
+(bootloader)  
+(bootloader) [PLFM] boot to LK by ATAG reason=4 addr=0x54800000 
+(bootloader) [SD0] EXT_CSD_ERASE_GRP_DEF is Off, wp_size = 8192KB 
+(bootloader) [SD0] csd.write_prot_grpsz = 15, csd.erase_sctsz = 1024 
+(bootloader) mmc_rpmb_get_wc, mmc_set_part_config done!! 
+(bootloader) mmc_rpmb_post_frame, rpmb_cfg->wc = 618 
+(bootloader) mmc_rpmb_dump_result RPMB result OK  
+(bootloader) [SECURITY]: device is anti-rollback enabled 
+(bootloader) [SECURITY]: device is production device 
+(bootloader) [AR] pl version found. 
+(bootloader) [mt_charger_type_detection] Got data !!, 0, 1 
+(bootloader) RAM_CONSOLE wdt_status 0x2, fiq_step 0x0, exp_type 0x0 
+(bootloader) RAM_CONSOLE offset:0xEC0 
+(bootloader) RAM_CONSOLE sram_plat_dbg_info_addr:0x11D800, sram_plat_dbg
+(bootloader) _info_size:0x400, sram_log_store_addr:0x11DF00, sram_log_st
+(bootloader) ore_size:0x100 
+(bootloader) RAM_CONSOLE mrdump_addr:0x11E000, mrdump_size:0x2000, dram_
+(bootloader) addr:0x5FCA0000, dram_size:0x10000 
+(bootloader) RAM_CONSOLE pstore_addr:0x5EC10000, pstore_size:0xE0000, ps
+(bootloader) tore_console_size:0x40000, pstore_pmsg_size:0x10000 
+(bootloader) RAM_CONSOLE mrdump_mini_header_addr:0x5ECF0000, mrdump_mini
+(bootloader) _header_size:0x10000, magic1:0x61646472, magic2:0x73697A65 
+(bootloader) [SD0] EXT_CSD_ERASE_GRP_DEF is Off, wp_size = 8192KB 
+(bootloader) [SD0] csd.write_prot_grpsz = 15, csd.erase_sctsz = 1024 
+(bootloader) mmc_rpmb_block_read, mmc_set_part_config done!! 
+(bootloader) mmc_rpmb_dump_result RPMB result OK  
+(bootloader) [SD0] EXT_CSD_ERASE_GRP_DEF is Off, wp_size = 8192KB 
+(bootloader) [SD0] csd.write_prot_grpsz = 15, csd.erase_sctsz = 1024 
+(bootloader) mmc_rpmb_get_wc, mmc_set_part_config done!! 
+(bootloader) mmc_rpmb_post_frame, rpmb_cfg->wc = 618 
+(bootloader) mmc_rpmb_dump_result RPMB result OK  
+(bootloader) [SD0] EXT_CSD_ERASE_GRP_DEF is Off, wp_size = 8192KB 
+(bootloader) [SD0] csd.write_prot_grpsz = 15, csd.erase_sctsz = 1024 
+(bootloader) mmc_rpmb_get_wc, mmc_set_part_config done!! 
+(bootloader) mmc_rpmb_post_frame, rpmb_cfg->wc = 618 
+(bootloader) mmc_rpmb_dump_result RPMB result OK  
+(bootloader) [SD0] EXT_CSD_ERASE_GRP_DEF is Off, wp_size = 8192KB 
+(bootloader) [SD0] csd.write_prot_grpsz = 15, csd.erase_sctsz = 1024 
+(bootloader) mmc_rpmb_block_write, mmc_set_part_config done!! 
+(bootloader) mmc_rpmb_post_frame, rpmb_cfg->wc = 619 
+(bootloader) mmc_rpmb_dump_result RPMB result OK  
+(bootloader) [LIB] HW DEC 
+(bootloader)  
+(bootloader) [PLFM] boot_tag size = 0x5C54 
+(bootloader) BOOT_REASON: 4 
+(bootloader) BOOT_MODE: 0 
+(bootloader) META_COM TYPE: 0 
+(bootloader) META_COM ID: 0 
+(bootloader) META_COM PORT: 285217024 
+(bootloader) META LOG DISABLE: 0 
+(bootloader) FAST META GPIO: -1 
+(bootloader) LOG_COM PORT: 285217024 
+(bootloader) LOG_COM BAUD: 921600 
+(bootloader) LOG_COM EN: 1 
+(bootloader) MEM_NUM: 1 
+(bootloader) MEM_SIZE: 0xA437 
+(bootloader) mblock num: 0x9 
+(bootloader) mblock start: 0x0000000040000000 
+(bootloader) mblock size: 0x0000000012070000 
+(bootloader) mblock rank: 0x0 
+(bootloader) mblock start: 0x0000000052F90000 
+(bootloader) mblock size: 0x0000000000060000 
+(bootloader) mblock rank: 0x0 
+(bootloader) mblock start: 0x0000000053000000 
+(bootloader) mblock size: 0x0000000001500000 
+(bootloader) mblock rank: 0x0 
+(bootloader) mblock start: 0x0000000054600000 
+(bootloader) mblock size: 0x0000000000200000 
+(bootloader) mblock rank: 0x0 
+(bootloader) mblock start: 0x0000000054900000 
+(bootloader) mblock size: 0x000000000A2EA000 
+(bootloader) mblock rank: 0x0 
+(bootloader) mblock start: 0x000000005ED00000 
+(bootloader) mblock size: 0x0000000000FC0000 
+(bootloader) mblock rank: 0x0 
+(bootloader) mblock start: 0x000000005FFC0000 
+(bootloader) mblock size: 0x0000000000000000 
+(bootloader) mblock rank: 0x0 
+(bootloader) mblock start: 0x000000006E0C0000 
+(bootloader) mblock size: 0x0000000091F34000 
+(bootloader) mblock rank: 0x0 
+(bootloader) mblock start: 0x00000000FFFF4000 
+(bootloader) mblock size: 0x000000003FFCC000 
+(bootloader) mblock rank: 0x0 
+(bootloader) magic=0xx version=0xx reserve num: 0x99999999 
+(bootloader) mblock start: 0x000000005EC0F000 
+(bootloader) mblock size: 0x0000000000001000 
+(bootloader) mblock mapping: 0x0 
+(bootloader) mblock name: dramc-rk0 
+(bootloader) mblock start: 0x000000013FFC0000 
+(bootloader) mblock size: 0x0000000000040000 
+(bootloader) mblock mapping: 0x1 
+(bootloader) mblock name: log_store 
+(bootloader) mblock start: 0x000000005FCC0000 
+(bootloader) mblock size: 0x0000000000200000 
+(bootloader) mblock mapping: 0x0 
+(bootloader) mblock name: atf-reserved 
+(bootloader) mblock start: 0x000000005EBFA000 
+(bootloader) mblock size: 0x0000000000015000 
+(bootloader) mblock mapping: 0x0 
+(bootloader) mblock name: atf-log-reserved 
+(bootloader) mblock start: 0x000000005FFC0000 
+(bootloader) mblock size: 0x0000000000100000 
+(bootloader) mblock mapping: 0x0 
+(bootloader) mblock name: SSPM-reserved 
+(bootloader) mblock start: 0x00000000600C0000 
+(bootloader) mblock size: 0x000000000E000000 
+(bootloader) mblock mapping: 0x0 
+(bootloader) mblock name: optee-reserved 
+(bootloader) mblock start: 0x000000005FEC0000 
+(bootloader) mblock size: 0x0000000000100000 
+(bootloader) mblock mapping: 0x0 
+(bootloader) mblock name: MCUPM-reserved 
+(bootloader) mblock start: 0x0000000052FF0000 
+(bootloader) mblock size: 0x0000000000010000 
+(bootloader) mblock mapping: 0x0 
+(bootloader) mblock name: SPM-reserved 
+(bootloader) mblock start: 0x0000000052200000 
+(bootloader) mblock size: 0x0000000000D90000 
+(bootloader) mblock mapping: 0x0 
+(bootloader) mblock name: APU-reserved 
+(bootloader) mblock start: 0x0000000052070000 
+(bootloader) mblock size: 0x0000000000190000 
+(bootloader) mblock mapping: 0x0 
+(bootloader) mblock name: DPM-reserved 
+(bootloader) mblock start: 0x000000005EC10000 
+(bootloader) mblock size: 0x00000000000E0000 
+(bootloader) mblock mapping: 0x0 
+(bootloader) mblock name: pstore 
+(bootloader) mblock start: 0x000000005ECF0000 
+(bootloader) mblock size: 0x0000000000010000 
+(bootloader) mblock mapping: 0x0 
+(bootloader) mblock name: minirdump 
+(bootloader) mblock start: 0x0000000054500000 
+(bootloader) mblock size: 0x0000000000100000 
+(bootloader) mblock mapping: 0x1 
+(bootloader) mblock name: pl-drambuf 
+(bootloader) mblock start: 0x0000000054800000 
+(bootloader) mblock size: 0x0000000000100000 
+(bootloader) mblock mapping: 0x1 
+(bootloader) mblock name: pl-boottag 
+(bootloader) mblock start: 0x000000005EBEA000 
+(bootloader) mblock size: 0x0000000000010000 
+(bootloader) mblock mapping: 0x1 
+(bootloader) mblock name: me_cmdq_reserved 
+(bootloader) orig_dram num: 0x1 
+(bootloader) orig_dram start: 0x0000000040000000 
+(bootloader) orig_dram size: 0x0000000100000000 
+(bootloader) orig_dram start: 0x0000000000000000 
+(bootloader) orig_dram size: 0x0000000000000000 
+(bootloader) orig_dram start: 0x0000000000000000 
+(bootloader) orig_dram size: 0x0000000000000000 
+(bootloader) orig_dram start: 0x0000000000000000 
+(bootloader) orig_dram size: 0x0000000000000000 
+(bootloader) lca start: 0x0000000000000000 
+(bootloader) lca size: 0x0000000000000000 
+(bootloader) tee start: 0x000000005EBFA000 
+(bootloader) tee size: 0x0000000000015000 
+(bootloader) MD_INFO: 0x0 
+(bootloader) MD_INFO: 0x0 
+(bootloader) MD_INFO: 0x0 
+(bootloader) MD_INFO: 0x0 
+(bootloader) BOOT_TIME: 5526 
+(bootloader) DA_INFO: 0x0 
+(bootloader) DA_INFO: 0x0 
+(bootloader) DA_INFO: 0x0 
+(bootloader) DA_INFO: 0x0 
+(bootloader) DA_INFO: 0x0 
+(bootloader) SEC_INFO: 0x0 
+(bootloader) SEC_INFO: 0x0 
+(bootloader) PART_NUM: 12 
+(bootloader) PART_INFO: 0x545766A4 
+(bootloader) EFLAG: 0 
+(bootloader) DDR_RESERVE: 0 
+(bootloader) DDR_RESERVE: 0 
+(bootloader) DDR_RESERVE: 38146 
+(bootloader) DRAM_BUF: 596608 
+(bootloader) EMI dram_type: 9 
+(bootloader) EMI ch_cnt: 4 
+(bootloader) EMI rk_cnt: 1 
+(bootloader) EMI rank0 size: 0x0 
+(bootloader) SRAM start: 0x10DC00 
+(bootloader) SRAM size: 0x12400 
+(bootloader) PLAT_DBG_INFO key: 0xD8A3 
+(bootloader) PLAT_DBG_INFO base: 0x11D80C 
+(bootloader) PLAT_DBG_INFO size: 0x94 
+(bootloader) PLAT_DBG_INFO key: 0xE31C 
+(bootloader) PLAT_DBG_INFO base: 0x11D8A0 
+(bootloader) PLAT_DBG_INFO size: 0x2C 
+(bootloader) PLAT_DBG_INFO key: 0xDB45 
+(bootloader) PLAT_DBG_INFO base: 0x11D8CC 
+(bootloader) PLAT_DBG_INFO size: 0x10 
+(bootloader) sbc_enabled: 0x1 
+(bootloader) daa_enabled: 0x1 
+(bootloader) rpmb_state: 0x1 
+(bootloader) prod_dev: 0x1 
+(bootloader) antirback_pl_version: 0x4 
+(bootloader) antirback_tee_version: 0x4 
+(bootloader) antirback_lk_version: 0x3 
+(bootloader) antirback_mcupm_version: 0x1 
+(bootloader) antirback_spm_version: 0x1 
+(bootloader) antirback_sspm_version: 0x1 
+(bootloader) antirback_apu_version: 0x1 
+(bootloader) antirback_dpm_version: 0x1 
+(bootloader) antirback_vpu_version: 0x1 
+(bootloader) boot_voltage: 0x112A 
+(bootloader) shutdown_time: 0x0 
+(bootloader) is abnormal boot: 0 
+(bootloader) ram_console info sram_addr: 0x11D000 
+(bootloader) ram_console info sram_size: 0x800 
+(bootloader) ram_console info def_type: 0x1 
+(bootloader) ram_console memory_info_offset: 0xEC0 
+(bootloader) spm reserve memory: 0x52FF0000 
+(bootloader) apu reserve memory: 0x52200000 
+(bootloader) dpm reserve memory: 0x52070000 
+(bootloader) [TZ_TAGS] 0x6E0C0000-0x6E0C0000 
+(bootloader) [TZ_TAGS] no space for secmem tags! 
+(bootloader) [BLDR] Others, jump to ATF 
+(bootloader)  
+(bootloader) [BLDR] jump to 0x56000000 
+(bootloader) [BLDR] <0x56000000>=0xEA000007 
+(bootloader) [BLDR] <0x56000004>=0xEA009724 
+(bootloader) [TZ_SEC_CFG] [B]SRAMROM SEC_ADDR:0x0, SEC_ADDR1:0x0, SEC_AD
+(bootloader) DR2:0x0 
+(bootloader) [TZ_SEC_CFG] [B]SRAMROM SEC_CTRL:0x0, SEC_CTRL2:0x0, SEC_CT
+(bootloader) RL5:0x0, SEC_CTRL6:0x0 
+(bootloader) [TZ_SEC_CFG] [B]SRAMROM DM_REMAP0:0x0,  DM_REMAP1:0x0 
+(bootloader) [TZ_SEC_CFG] [A]SRAMROM SEC_ADDR:0x9000DC00, SEC_ADDR1:0xDC
+(bootloader) 00, SEC_ADDR2:0xDC00 
+(bootloader) [TZ_SEC_CFG] [A]SRAMROM SEC_CTRL:0xB69, SEC_CTRL2:0xB6D, SE
+(bootloader) C_CTRL5:0xA000000, SEC_CTRL6:0xB6D0000 
+(bootloader) [TZ_SEC_CFG] [A]SRAMROM DM_REMAP0:0x0,  DM_REMAP1:0x0 
+(bootloader) [13] LK_LOG_STORE:lk log_store_init start. 
+(bootloader) [14] LK_LOG_STORE:dram pl/lk log buff mapping start addr = 
+(bootloader) 0x3ffc0000, size = 0x40000 
+(bootloader) [15] LK_LOG_STORE:sram buff header 0x11df00,current log hea
+(bootloader) der 0x11df34, sig 0xcdab3412, buff_size 0x40000, pl log siz
+(bootloader) e 0xb761@0x20, lk log size 0x0@0x20! 
+(bootloader) [18] LK_LOG_STORE: buff ready. 
+(bootloader)  
+(bootloader) Current RTC time:[2026/9/6 20:46:51] 
+(bootloader) [19] [LK] segment = 0x1 
+(bootloader) [19] [LK] spare4 = 0x1 
+(bootloader) [20] [PROFILE] ::: lvl(2) Devinfo Init takes 7 ms 
+(bootloader) [22] [PROFILE] ::: lvl(2) WDT Init takes 0 ms 
+(bootloader) [23] [SPMI] spmi_read_check done, slvid:6 
+(bootloader) [24] [PROFILE] ::: lvl(2) pmif spmi init takes 1 ms 
+(bootloader) [25] [PWRAP] pwrap_init_lk 
+(bootloader) [25] [PWRAP] is_pwrap_init_done 1 
+(bootloader) [26] [PWRAP] wrap_init already init, do nothing 
+(bootloader) [27] [PROFILE] ::: lvl(2) pmic_init takes 0 ms 
+(bootloader) [27] [PROFILE] ::: lvl(1) platform_early_init takes 15 ms 
+(bootloader) [28] hw_board_id is 7  
+(bootloader) [29] VCN18 EN: 0x1 
+(bootloader) [29] thread: bootstrap2, bottom(stack) = 0x562d289c, limit(
+(bootloader) stack) = 0x562ca89c 
+(bootloader) [31] mblock_reserve-R start: 0x56000000, sz: 0x500000 map:0
+(bootloader)  name:lk_addr_mb 
+(bootloader) [33] mblock_reserve-R start: 0x56900000, sz: 0x8000000 map:
+(bootloader) 0 name:scratch_addr_mb 
+(bootloader) [34] Hello from kaeru stage 1! 
+(bootloader) [35] [SD0] SET_CLK(260kHz): SCLK(259kHz) MODE(0) DDR(0) DIV
+(bootloader) (370) DS(0) RS(0) 
+(bootloader) [73] [SD0] SET_CLK(260kHz): SCLK(259kHz) MODE(0) DDR(0) DIV
+(bootloader) (370) DS(0) RS(0) 
+(bootloader) [74] [SD0] Size: 59640 MB, Max.Speed: 200000 kHz, blklen(51
+(bootloader) 2), nblks(122142720) 
+(bootloader) [75] [SD0] Initialized, eMMC45 
+(bootloader) [76] [SD0] SET_CLK(200000kHz): SCLK(192000kHz) MODE(0) DDR(
+(bootloader) 0) DIV(0) DS(0) RS(0) 
+(bootloader) [78] [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIF
+(bootloader) O:64,dcrc:0x60 
+(bootloader) [79] [SD0] 32-bit PIO Read Error (2) 
+(bootloader) [79] [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIF
+(bootloader) O:64,dcrc:0xe7 
+(bootloader) [80] [SD0] 32-bit PIO Read Error (2) 
+(bootloader) [81] [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIF
+(bootloader) O:64,dcrc:0xff 
+(bootloader) [82] [SD0] 32-bit PIO Read Error (2) 
+(bootloader) [82] [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIF
+(bootloader) O:64,dcrc:0xff 
+(bootloader) [83] [SD0] 32-bit PIO Read Error (2) 
+(bootloader) [84] [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIF
+(bootloader) O:64,dcrc:0x1f 
+(bootloader) [85] [SD0] 32-bit PIO Read Error (2) 
+(bootloader) [86] [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIF
+(bootloader) O:64,dcrc:0x3f 
+(bootloader) [87] [SD0] 32-bit PIO Read Error (2) 
+(bootloader) [87] [SD0] DAT CRC error (0x8000), Left:64/128 bytes, RXFIF
+(bootloader) O:64,dcrc:0x1e 
+(bootloader) [88] [SD0] 32-bit PIO Read Error (2) 
+(bootloader) [89] [mt_part_register_device] 
+(bootloader) [89] [PART_COMMON_LK][partition init] 
+(bootloader) [91] [GPT_LK]Parsing Primary GPT now... 
+(bootloader) [91] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [92] [PROFILE] mmc read 32 blks in 0 ms: 8KB/s 
+(bootloader) [93] [GPT_LK] user part id = 0 
+(bootloader) [93] [GPT_LK][0]name=misc, start_sect=0x40, nr_sects=0x800,
+(bootloader)  uuid=<uuid> 
+(bootloader) [95] [GPT_LK][1]name=lk, start_sect=0x840, nr_sects=0x1800,
+(bootloader)  uuid=<uuid> 
+(bootloader) [96] [GPT_LK][2]name=tee1, start_sect=0x2040, nr_sects=0x28
+(bootloader) 00, uuid=<uuid> 
+(bootloader) [98] [GPT_LK][3]name=tee2, start_sect=0x4840, nr_sects=0x28
+(bootloader) 00, uuid=<uuid> 
+(bootloader) [99] [GPT_LK][4]name=metadata, start_sect=0x7040, nr_sects=
+(bootloader) 0x10000, uuid=<uuid> 
+(bootloader) [100] [GPT_LK][5]name=boot_para, start_sect=0x17040, nr_sec
+(bootloader) ts=0x800, uuid=<uuid> 
+(bootloader) [102] [GPT_LK][6]name=nvcfg, start_sect=0x17840, nr_sects=0
+(bootloader) x4000, uuid=<uuid> 
+(bootloader) [103] [GPT_LK][7]name=spmfw, start_sect=0x1b840, nr_sects=0
+(bootloader) x800, uuid=<uuid> 
+(bootloader) [105] [GPT_LK][8]name=sspm, start_sect=0x1c040, nr_sects=0x
+(bootloader) 800, uuid=<uuid> 
+(bootloader) [106] [GPT_LK][9]name=dtbo, start_sect=0x1c840, nr_sects=0x
+(bootloader) 1000, uuid=<uuid> 
+(bootloader) [108] [GPT_LK][10]name=apusys, start_sect=0x1d840, nr_sects
+(bootloader) =0x1800, uuid=<uuid> 
+(bootloader) [109] [GPT_LK][11]name=dpm, start_sect=0x1f040, nr_sects=0x
+(bootloader) 800, uuid=<uuid> 
+(bootloader) [110] [GPT_LK][12]name=mcupm, start_sect=0x1f840, nr_sects=
+(bootloader) 0x1000, uuid=<uuid> 
+(bootloader) [112] [GPT_LK][13]name=cam_vpu1, start_sect=0x20840, nr_sec
+(bootloader) ts=0x2800, uuid=<uuid> 
+(bootloader) [113] [GPT_LK][14]name=cam_vpu2, start_sect=0x23040, nr_sec
+(bootloader) ts=0x5000, uuid=<uuid> 
+(bootloader) [115] [GPT_LK][15]name=nvdata_persist, start_sect=0x28040, 
+(bootloader) nr_sects=0x4000, uuid=<uuid> 
+(bootloader) [116] [GPT_LK][16]name=misc_ext, start_sect=0x2c040, nr_sec
+(bootloader) ts=0x8, uuid=<uuid> 
+(bootloader) [118] [GPT_LK][17]name=expdb, start_sect=0x2c048, nr_sects=
+(bootloader) 0xa000, uuid=<uuid> 
+(bootloader) [119] [GPT_LK][18]name=reserved, start_sect=0x36048, nr_sec
+(bootloader) ts=0x4000, uuid=<uuid> 
+(bootloader) [121] [GPT_LK][19]name=boot, start_sect=0x3a048, nr_sects=0
+(bootloader) x10000, uuid=<uuid> 
+(bootloader) [122] [GPT_LK][20]name=recovery, start_sect=0x4a048, nr_sec
+(bootloader) ts=0x18000, uuid=<uuid> 
+(bootloader) [124] [GPT_LK][21]name=vendor_boot, start_sect=0x62048, nr_
+(bootloader) sects=0x8000, uuid=<uuid> 
+(bootloader) [125] [GPT_LK][22]name=vbmeta, start_sect=0x6a048, nr_sects
+(bootloader) =0x80, uuid=<uuid> 
+(bootloader) [127] [GPT_LK][23]name=cache, start_sect=0x6a0c8, nr_sects=
+(bootloader) 0x10e000, uuid=<uuid> 
+(bootloader) [128] [GPT_LK][24]name=super, start_sect=0x1780c8, nr_sects
+(bootloader) =0x7cccd0, uuid=<uuid> 
+(bootloader) [130] [GPT_LK][25]name=userdata, start_sect=0x944d98, nr_se
+(bootloader) cts=0x6b37228, uuid=<uuid> 
+(bootloader) [131] [GPT_LK]Success to find valid GPT. 
+(bootloader) [132] [PART_COMMON_LK]boot_device str is androidboot.boot_d
+(bootloader) evices=bootdevice,soc/11230000.mmc,11230000.mmc. 
+(bootloader) [133] [init_rpmb_sharemem]: RPMB rpmb_init error, ret = -1 
+(bootloader)  
+(bootloader) [134] [PROFILE] ::: lvl(1) NAND/EMMC/UFS init takes 100 ms 
+(bootloader) [136] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [137] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [137] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [138] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [139] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [140] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [141] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [142] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [143] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [143] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [144] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [145] [PROFILE] mmc read 42 blks in 0 ms: 8KB/s 
+(bootloader) [146] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [147] Jumping to kaeru stage 2 
+(bootloader) [177] platform_init() 
+(bootloader) [178] idme_initialize 
+(bootloader) [181] IDME initialize: ret=0 
+(bootloader) [181] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [182]  
+(bootloader) ========================================= 
+(bootloader) [182] [LK_BOOT] lk magic number : 0x58881688 
+(bootloader) [183] [LK_BOOT] lk name         : lk 
+(bootloader) [184] [LK_BOOT] lk size         : 1857520 
+(bootloader) [184] ========================================= 
+(bootloader) [185] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [186] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [186]  
+(bootloader) ========================================= 
+(bootloader) [187] [LK_BOOT] lk magic number : 0x58881688 
+(bootloader) [188] [LK_BOOT] lk name         : lk_main_dtb 
+(bootloader) [188] [LK_BOOT] lk size         : 190464 
+(bootloader) [189] ========================================= 
+(bootloader) [190] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [192] [PROFILE] mmc read 371 blks in 2 ms: 92750KB/s 
+(bootloader) [192] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [193] load_lk_dtb(): load lk_main_dtb dtb_img_size=190464 
+(bootloader) [AMZN_LK_VERIFY][lk_main_dtb] image size is: 190464 
+(bootloader) [AMZN_LK_VERIFY][lk_main_dtb] first 10 bytes: 0xd00dfeed000
+(bootloader) 2e6e40000 last 10 bytes: 0x734f749f960cb3676f47 
+(bootloader) [AMZN_LK_VERIFY][lk_main_dtb] Succeed to pass the verificat
+(bootloader) ion. 
+(bootloader) [AMZN_LK_VERIFY][lk_main_dtb] Succeed to verify lk_main_dtb
+(bootloader)  with prod key. 
+(bootloader) [210] [LK_BOOT_MAIN_DTB] lk verification pass. 
+(bootloader) [211] [PROFILE] ::: lvl(3) load_lk_dtb takes 30 ms 
+(bootloader) [212] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [212] dtbo_total_len: 0x7d4fa 
+(bootloader) [216] [PROFILE] mmc read 1002 blks in 3 ms: 167000KB/s 
+(bootloader) [217] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [217] board_id 006B001400000022 read 
+(bootloader) [218] board_id version dvt found 
+(bootloader) [218] board dvt found dtb Index = 3 
+(bootloader) [219] dtbo_offset: 0x5e188 
+(bootloader) [219] [PROFILE] ::: lvl(3) load_dtbo_buffer takes 8 ms 
+(bootloader) [220] dtbo_size : 127858 
+(bootloader) [248] [PROFILE] ::: lvl(3) dtb_overlay takes 28 ms 
+(bootloader) [249] [PROFILE] ::: lvl(2) lk_dtb_init takes 68 ms 
+(bootloader) [253] [PROFILE] ::: lvl(2) mtk_wdt_doe_setup takes 4 ms 
+(bootloader) [254] Cannot not get the LED info from device tree.  
+(bootloader) [255] [LEDS]LK: lcd-backlight level is 0  
+(bootloader)  [256] [I2C-LK] 331: id=3,addr: 2c, transfer error 
+(bootloader) [256] [I2C-LK] 337: I2C_ACKERR 
+(bootloader) [257] [I2C-LK] 221: I2C structure: 
+(bootloader) [I2C-LK] Clk=24960,Id=3,Mode=1,St_rs=0,Dma_en=0,Op=1,Poll_e
+(bootloader) n=1,Irq_stat=3 
+(bootloader) [I2C-LK] Trans_len=2,Trans_num=1,Trans_auxlen=0,Data_size=f
+(bootloader) fff,speed=400 
+(bootloader) [259] [I2C-LK] 224: base address 0x11282000 
+(bootloader) [260] [I2C-LK] 245: I2C register: 
+(bootloader) [I2C-LK] SLAVE_ADDR=58,INTR_MASK=3f8,INTR_STAT=3,CONTROL=28
+(bootloader) ,TRANSFER_LEN=2 
+(bootloader) [I2C-LK] TRANSAC_LEN=1,DELAY_LEN=2,HTIMING=405,LTIMING=23,S
+(bootloader) TART=0,FIFO_STAT=441 
+(bootloader) [I2C-LK] IO_CONFIG=3,HS=0,HW_CG_EN=0,DEBUGSTAT=6000,EXT_CON
+(bootloader) F=1801,TRANSFER_LEN_AUX=0 
+(bootloader) [263] [I2C-LK] 775: Write 2 bytes fails,ret=-121. 
+(bootloader) [264] backlight_i2c_write_byte: I2CW[0x01] = 0x80 fail(-1) 
+(bootloader) [265] [I2C-LK] 331: id=3,addr: 28, transfer error 
+(bootloader) [266] [I2C-LK] 337: I2C_ACKERR 
+(bootloader) [266] [I2C-LK] 221: I2C structure: 
+(bootloader) [I2C-LK] Clk=24960,Id=3,Mode=1,St_rs=0,Dma_en=0,Op=1,Poll_e
+(bootloader) n=1,Irq_stat=3 
+(bootloader) [I2C-LK] Trans_len=2,Trans_num=1,Trans_auxlen=0,Data_size=f
+(bootloader) fff,speed=400 
+(bootloader) [268] [I2C-LK] 224: base address 0x11282000 
+(bootloader) [269] [I2C-LK] 245: I2C register: 
+(bootloader) [I2C-LK] SLAVE_ADDR=50,INTR_MASK=3f8,INTR_STAT=3,CONTROL=28
+(bootloader) ,TRANSFER_LEN=2 
+(bootloader) [I2C-LK] TRANSAC_LEN=1,DELAY_LEN=2,HTIMING=405,LTIMING=23,S
+(bootloader) TART=0,FIFO_STAT=441 
+(bootloader) [I2C-LK] IO_CONFIG=3,HS=0,HW_CG_EN=0,DEBUGSTAT=6000,EXT_CON
+(bootloader) F=1801,TRANSFER_LEN_AUX=0 
+(bootloader) [273] [I2C-LK] 775: Write 2 bytes fails,ret=-121. 
+(bootloader) [273] backlight_i2c_write_byte: I2CW[0x02] = 0x99 fail(-1) 
+(bootloader) [274] [I2C-LK] 331: id=3,addr: 2e, transfer error 
+(bootloader) [275] [I2C-LK] 337: I2C_ACKERR 
+(bootloader) [275] [I2C-LK] 221: I2C structure: 
+(bootloader) [I2C-LK] Clk=24960,Id=3,Mode=1,St_rs=0,Dma_en=0,Op=1,Poll_e
+(bootloader) n=1,Irq_stat=3 
+(bootloader) [I2C-LK] Trans_len=2,Trans_num=1,Trans_auxlen=0,Data_size=f
+(bootloader) fff,speed=400 
+(bootloader) [278] [I2C-LK] 224: base address 0x11282000 
+(bootloader) [278] [I2C-LK] 245: I2C register: 
+(bootloader) [I2C-LK] SLAVE_ADDR=5c,INTR_MASK=3f8,INTR_STAT=3,CONTROL=28
+(bootloader) ,TRANSFER_LEN=2 
+(bootloader) [I2C-LK] TRANSAC_LEN=1,DELAY_LEN=2,HTIMING=405,LTIMING=23,S
+(bootloader) TART=0,FIFO_STAT=441 
+(bootloader) [I2C-LK] IO_CONFIG=3,HS=0,HW_CG_EN=0,DEBUGSTAT=6000,EXT_CON
+(bootloader) F=1801,TRANSFER_LEN_AUX=0 
+(bootloader) [282] [I2C-LK] 775: Write 2 bytes fails,ret=-121. 
+(bootloader) [283] backlight_i2c_write_byte: I2CW[0x01] = 0x80 fail(-1) 
+(bootloader) [283] No match backlight ic. 
+(bootloader) [284] [LK_DDP/INFO]error:disable module clock unknow module
+(bootloader)  27  
+(bootloader) [285] [PROFILE] ::: lvl(2) led init takes 31 ms 
+(bootloader) [285] [LK_ENV]read_env_area 0 fail, ret = -5 
+(bootloader) [286] [LK_ENV]read_env_area 1 fail, ret = -5 
+(bootloader) [287] [LK_ENV]env area: 0 
+(bootloader) [287] [LK_ENV]no valid env 
+(bootloader) [287] [LK_ENV]env area: 1 
+(bootloader) [288] [LK_ENV]no valid env 
+(bootloader) [288] [PROFILE] ::: lvl(2) ENV init takes 3 ms 
+(bootloader) [291] [LK/LCM][get_lcm_vendor_id] vendor_id = 0 gpio_lcm_id
+(bootloader) [2]=0, gpio_lcm_id[1]=0, gpio_lcm_id[0] = 0. 
+(bootloader) [292] [LK/LCM] get_lcm_vendor_id Not match correct vendor i
+(bootloader) d, vendor_id=0 
+(bootloader) [293] config color dirty = 1 
+(bootloader) [294] bypass color 
+(bootloader) [294] config ccorr dirty = 1 
+(bootloader) [294] bypass ccorr 
+(bootloader) [294] config aal dirty = 1 
+(bootloader) [295] bypass aal 
+(bootloader) [295] config gamma dirty = 1 
+(bootloader) [296] bypass gamma 
+(bootloader) [296] config dither dirty = 1 
+(bootloader) [296] [DITHER] invalid dither bpp = 0 
+(bootloader) [297] disp_dither_bypass(bypass = 1)[301] [LK/LCM] lcm_init
+(bootloader) _power enter 
+(bootloader) [306] [LK/LCM][get_lcm_id_by_gpio], vendor_id = 0. 
+(bootloader) [307] old lcm_id: 00 and new lcd_id: 0. 
+(bootloader) [310] update idme_lcm_id to 00. 
+(bootloader) [311] [LK/LCM] It's nt36523n IC, vendor_id=0 
+(bootloader) [313] [I2C-LK] 331: id=3,addr: 3e, transfer error 
+(bootloader) [314] [I2C-LK] 337: I2C_ACKERR 
+(bootloader) [314] [I2C-LK] 221: I2C structure: 
+(bootloader) [I2C-LK] Clk=24960,Id=3,Mode=1,St_rs=0,Dma_en=0,Op=3,Poll_e
+(bootloader) n=1,Irq_stat=3 
+(bootloader) [I2C-LK] Trans_len=1,Trans_num=2,Trans_auxlen=1,Data_size=f
+(bootloader) fff,speed=400 
+(bootloader) [317] [I2C-LK] 224: base address 0x11282000 
+(bootloader) [317] [I2C-LK] 245: I2C register: 
+(bootloader) [I2C-LK] SLAVE_ADDR=7c,INTR_MASK=3f8,INTR_STAT=3,CONTROL=38
+(bootloader) ,TRANSFER_LEN=1 
+(bootloader) [I2C-LK] TRANSAC_LEN=2,DELAY_LEN=c,HTIMING=405,LTIMING=23,S
+(bootloader) TART=0,FIFO_STAT=420 
+(bootloader) [I2C-LK] IO_CONFIG=3,HS=0,HW_CG_EN=0,DEBUGSTAT=6800,EXT_CON
+(bootloader) F=1801,TRANSFER_LEN_AUX=1 
+(bootloader) [321] [I2C-LK] 814: write_read 0x10001 bytes fails,ret=-121
+(bootloader) . 
+(bootloader) [322] bias_i2c_read_byte: [LCM][BIAS]I2CR failed, code = -1
+(bootloader)  
+(bootloader) [323] [LK/LCM] bias_id: 4  
+(bootloader) [323] [LK/LCM] lcm use tps65123syffr bias ic 
+(bootloader) [329] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x02] = 0x82 
+(bootloader) [330] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x03] = 0x5B 
+(bootloader) [331] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x00] = 0x14 
+(bootloader) [332] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x01] = 0x14 
+(bootloader) [336] [LK/LCM] lcm_bias_on : on 
+(bootloader) [341] config color dirty = 1 
+(bootloader) [341] bypass color 
+(bootloader) [342] config ccorr dirty = 1 
+(bootloader) [342] bypass ccorr 
+(bootloader) [342] config aal dirty = 1 
+(bootloader) [343] bypass aal 
+(bootloader) [343] config gamma dirty = 1 
+(bootloader) [343] bypass gamma 
+(bootloader) [344] config dither dirty = 1 
+(bootloader) [344] [DITHER] invalid dither bpp = 0 
+(bootloader) [345] disp_dither_bypass(bypass = 1)[349] [LK_DDP/DSI]error
+(bootloader) :polling SLEEPOUT_DONE 100 
+(bootloader) [350] [LK_DDP/DSI]error:polling SLEEPOUT_DONE 200 
+(bootloader) [351] [LK/LCM] lcm_compare_id_nt36523b enter. 
+(bootloader) [351] we will use lcm: nt36523b_wuxga_dsi_vdo_drv 
+(bootloader) [352] mblock_reserve-R start: 0x796c0000, sz: 0x1c10000 map
+(bootloader) :1 name:framebuffer 
+(bootloader) [353] FB base = 0x796c0000, FB size = 0x1c10000 (29425664) 
+(bootloader) [354] fb_va: 0x796c0000, fb_pa: 0x796c0000, fb_pa_k: 0x796c
+(bootloader) 0000 
+(bootloader) [355] mblock_reserve-R start: 0x7f000000, sz: 0x1000000 map
+(bootloader) :0 name:logo_db_addr_pa 
+(bootloader) [356] [LK_DDP/INFO]error:disable module clock unknow module
+(bootloader)  29  
+(bootloader) [357] [LK/LCM] lcm_init_power enter 
+(bootloader) [363] [LK/LCM] bias_id: 0  
+(bootloader) [364] [LK/LCM] lcm use tps65123syffr bias ic 
+(bootloader) [369] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x02] = 0x82 
+(bootloader) [370] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x03] = 0x5B 
+(bootloader) [371] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x00] = 0x14 
+(bootloader) [373] bias_i2c_write_byte: [LCM][BIAS]I2CW[0x01] = 0x14 
+(bootloader) [376] [LK/LCM] lcm_bias_on : on 
+(bootloader) [382] config color dirty = 1 
+(bootloader) [382] bypass color 
+(bootloader) [382] config ccorr dirty = 1 
+(bootloader) [383] bypass ccorr 
+(bootloader) [383] config aal dirty = 1 
+(bootloader) [383] bypass aal 
+(bootloader) [384] config gamma dirty = 1 
+(bootloader) [384] bypass gamma 
+(bootloader) [384] config dither dirty = 1 
+(bootloader) [385] disp_dither_bypass(bypass = 1)[389] [LK_DDP/DSI]error
+(bootloader) :polling SLEEPOUT_DONE 100 
+(bootloader) [390] [LK_DDP/DSI]error:polling SLEEPOUT_DONE 200 
+(bootloader) [391] [LK/LCM] lcm_reset, nt36523b - Reset 
+(bootloader) [LK/LCM] lcm_init 
+(bootloader) [428] lcm init nt36523n tg inx. 
+(bootloader) [543] config color dirty = 0 
+(bootloader) [543] config ccorr dirty = 0 
+(bootloader) [544] config aal dirty = 0 
+(bootloader) [544] config gamma dirty = 0 
+(bootloader) [545] config dither dirty = 0 
+(bootloader) [545] disp_dither_bypass(bypass = 1)[546] config color dirt
+(bootloader) y = 0 
+(bootloader) [546] config ccorr dirty = 0 
+(bootloader) [546] config aal dirty = 0 
+(bootloader) [547] config gamma dirty = 0 
+(bootloader) [547] config dither dirty = 0 
+(bootloader) [548] disp_dither_bypass(bypass = 1)[548] [PROFILE] ::: lvl
+(bootloader) (2) disp init takes 194 ms 
+(bootloader) [549] s_mt65xx_gd.gdfIndex=3[549] [PROFILE] ::: lvl(2) vide
+(bootloader) o init takes 0 ms 
+(bootloader) kedump: disable 
+(bootloader) [550] [PROFILE] ::: lvl(2) boot mode select takes 0 ms 
+(bootloader) [551] mt_get_logo_db_addr_pa: 0x7f000000 
+(bootloader) [551] [PROFILE] ::: lvl(2) load_logo takes 0 ms 
+(bootloader) [552] [init_cust_data_from_dt]:chroff:0,pe:0,powpath:1,vchr
+(bootloader) max:6500,vchrmin:4000,vfast:3100,usb:500,ac:1200 1000,nac:1
+(bootloader) 000,cdp:1500,ta:3000,pd:500,t:55 45 15, precharge_cur:350 
+(bootloader) [555] rt9467_is_hw_exist: chip rev(E4,0x04) 
+(bootloader) [556] rt9467_reset_chip 
+(bootloader) [558] rt9467_init_setting 
+(bootloader) [560] rt9467_select_input_current_limit: sel = 2 
+(bootloader) [712] rt9467_enable_ilim: en = 0 
+(bootloader) [713] rt_charger_set_ichg: ichg = 500 
+(bootloader) [714] rt_charger_set_vprec: vprec = 3100 
+(bootloader) [716] rt_charger_set_iprec: iprec = 350 
+(bootloader) [717] rt_charger_set_aicr: aicr = 500 
+(bootloader) [718] rt_charger_set_mivr: mivr = 4500 
+(bootloader) [720] rt9467_set_battery_voreg: bat voreg = 4350 
+(bootloader) [721] rt_charger_enable_aicr: en = 0 
+(bootloader) [723] rt9467_enable_watchdog_timer 
+(bootloader) [725] rt9467_lk_set_fast_charge_time: sel = 7 
+(bootloader) [727] rt9467_probe: 1.0.5_MTK 
+(bootloader) [765] get_chr_volt: vbus = 5125 mV 
+(bootloader) [804] get_chr_volt: vbus = 5125 mV 
+(bootloader) [804] [PROFILE] ::: lvl(2) charger init takes 252 ms 
+(bootloader) [805] [PROFILE] ::: lvl(2) DLPT init takes 0 ms 
+(bootloader) [815] [init_bat_cust_data_dt]disable:0, car_tune:1000,fg_me
+(bootloader) ter_r 75,rfg:50, gauge0[33500 500] 
+(bootloader) [817] rt_charger_enable_charging: en = 0 
+(bootloader) [818] charger_enable_charging: disable charging 
+(bootloader) [822] [upmu_is_chr_det] 1 
+(bootloader) [881] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfebe,c
+(bootloader) urr:[1959,1959,1959] mA, Rfg:50 ratio:1000 
+(bootloader) [892] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfeb9,c
+(bootloader) urr:[1989,1989,1989] mA, Rfg:50 ratio:1000 
+(bootloader) [902] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfeb9,c
+(bootloader) urr:[1989,1989,1989] mA, Rfg:50 ratio:1000 
+(bootloader) [912] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfeb9,c
+(bootloader) urr:[1989,1989,1989] mA, Rfg:50 ratio:1000 
+(bootloader) [923] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfeba,c
+(bootloader) urr:[1983,1983,1983] mA, Rfg:50 ratio:1000 
+(bootloader) [924] do_ptim_gauge, 43848(43846, 43848, 43848, 43848, 4385
+(bootloader) 0), 1989(1959, 1983, 1989, 1989, 1989) 
+(bootloader) [927] [fgauge_read_current]g_isbat_init:1,cartune:1000,50,6
+(bootloader) 10352 
+(bootloader) [928] [fgauge_read_current]is_charge:0 Ori_curr:0xfeb9,curr
+(bootloader) :[1989,1989,Final:1989] Rfg:50 ratio:1000 
+(bootloader) [929] [force_get_tbat] 1176,1178,0,198,50,temp:26 r:75 50 
+(bootloader) [930] [check_sw_ocv]0 ptim[43848 1989] fg_swocv[43848 -1989
+(bootloader) ] boot_vbat:4394 shutdowntime:0 vbat:4385 tmp:26 
+(bootloader) [932] rt_charger_enable_charging: en = 1 
+(bootloader) [933] charger_enable_charging: enable charging 
+(bootloader) [934] [PROFILE] ::: lvl(2) check sw_ocv takes 128 ms 
+(bootloader) [935] boot_mode = 99, boot_reason = 4 
+(bootloader) [935] mt_clk_post_init() 
+(bootloader) [935] [PROFILE] ::: lvl(2) mt_clk_post_init takes 0 ms 
+(bootloader) [944] [DCM] mediatek,dcm not found in DTS! 
+(bootloader) [952] [DCM] mediatek,dcm not found in DTS! 
+(bootloader) [953] [dcm_set_default]type:0x187, init_dcm_type=0x187, INI
+(bootloader) T_DCM_TYPE_BY_K=0x0 
+(bootloader) [954] [ARMCORE_DCM 0x1] current state:1 (0) 
+(bootloader) [954] [MCUSYS_DCM 0x2] current state:1 (0) 
+(bootloader) [955] [INFRA_DCM 0x4] current state:1 (0) 
+(bootloader) [956] [STALL_DCM 0x80] current state:1 (0) 
+(bootloader) [956] [BIG_CORE_DCM 0x100] current state:1 (0) 
+(bootloader) [957]  
+(bootloader) ******** dcm dump register ********* 
+(bootloader) [957] MP_CPUSYS_TOP_CPU_PLLDIV_CFG0 (0x0c53a2a0): 0x031012f
+(bootloader) f 
+(bootloader) [958] MP_CPUSYS_TOP_CPU_PLLDIV_CFG1 (0x0c53a2a4): 0x031012f
+(bootloader) f 
+(bootloader) [959] MP_CPUSYS_TOP_BUS_PLLDIV_CFG  (0x0c53a2e0): 0x83100af
+(bootloader) f 
+(bootloader) [960] MP_CPUSYS_TOP_MCSIC_DCM0      (0x0c53a440): 0x0000fff
+(bootloader) f 
+(bootloader) [961] MP_CPUSYS_TOP_MP_ADB_DCM_CFG0 (0x0c53a500): 0x0002000
+(bootloader) 0 
+(bootloader) [961] MP_CPUSYS_TOP_MP_ADB_DCM_CFG4 (0x0c53a510): 0x0027800
+(bootloader) 0 
+(bootloader) [962] MP_CPUSYS_TOP_MP_MISC_DCM_CFG0(0x0c53a518): 0x0000003
+(bootloader) a 
+(bootloader) [963] MP_CPUSYS_TOP_MCUSYS_DCM_CFG0 (0x0c53a5c0): 0x0007810
+(bootloader) 0 
+(bootloader) [964] CPCCFG_REG_EMI_WFIFO          (0x0c53a900): 0x0000000
+(bootloader) f 
+(bootloader) [965] MP_CPUSYS_TOP_MP0_DCM_CFG0    (0x0c53c880): 0x0001000
+(bootloader) f 
+(bootloader) [966] MP_CPUSYS_TOP_MP0_DCM_CFG7    (0x0c53c89c): 0x0000101
+(bootloader) 1 
+(bootloader) [966] [PROFILE] ::: lvl(2) mt_dcm_init takes 30 ms 
+(bootloader) [970] is_low_battery, FALSE 
+(bootloader) [970] rt_charger_enable_aicr: en = 1 
+(bootloader) [977] rt_charger_dump_register: ICHG = 500mA, AICR = 500mA,
+(bootloader)  MIVR = 4500mV, IEOC = 250mA 
+(bootloader) [978] rt_charger_dump_register: CHG_EN = 1, CHG_STATUS = pr
+(bootloader) ogress, IS_PRECHARGE_MODE = 0, CHG_STATC = 0x80 
+(bootloader) [979] rt_charger_dump_register: CHG_CTRL1 = 0x10, CHG_CTRL2
+(bootloader)  = 0x0B, CHG_CTRL3 = 0x22, CHG_CTRL8 = 0xB5, CHG_CTRL12 = 0
+(bootloader) xE2 
+(bootloader) [982] [fgauge_read_current]g_isbat_init:1,cartune:1000,50,6
+(bootloader) 10352 
+(bootloader) [983] [fgauge_read_current]is_charge:0 Ori_curr:0xfeab,curr
+(bootloader) :[2075,2075,Final:2075] Rfg:50 ratio:1000 
+(bootloader) [985] [force_get_tbat] 1181,1183,0,207,50,temp:25 r:75 50 
+(bootloader) [986] rt9467_enable_watchdog_timer 
+(bootloader) [987] [PROFILE] ::: lvl(2) charger start takes 20 ms 
+(bootloader) [988] rt_charger_enable_charging: en = 0 
+(bootloader) [989] charger_enable_charging: disable charging 
+(bootloader) [990] rt_charger_enable_power_path: en = 0 
+(bootloader) [991] rt_charger_set_mivr: mivr = 13400 
+(bootloader) [1051] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfeb2,
+(bootloader) curr:[2032,2032,2032] mA, Rfg:50 ratio:1000 
+(bootloader) [1063] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfe0d,
+(bootloader) curr:[3039,3039,3039] mA, Rfg:50 ratio:1000 
+(bootloader) [1076] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfeab,
+(bootloader) curr:[2075,2075,2075] mA, Rfg:50 ratio:1000 
+(bootloader) [1088] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfe13,
+(bootloader) curr:[3002,3002,3002] mA, Rfg:50 ratio:1000 
+(bootloader) [1101] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfea7,
+(bootloader) curr:[2099,2099,2099] mA, Rfg:50 ratio:1000 
+(bootloader) [1113] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfe10,
+(bootloader) curr:[3021,3021,3021] mA, Rfg:50 ratio:1000 
+(bootloader) [1117] [Calculate Rac] bypass due to Rac < 50mOhm 
+(bootloader) [1126] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfeae,
+(bootloader) curr:[2056,2056,2056] mA, Rfg:50 ratio:1000 
+(bootloader) [1139] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfe09,
+(bootloader) curr:[3063,3063,3063] mA, Rfg:50 ratio:1000 
+(bootloader) [1151] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfeba,
+(bootloader) curr:[1983,1983,1983] mA, Rfg:50 ratio:1000 
+(bootloader) [1164] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfe0d,
+(bootloader) curr:[3039,3039,3039] mA, Rfg:50 ratio:1000 
+(bootloader) [1167] [Calculate Rac] bypass due to Rac < 50mOhm 
+(bootloader) [1177] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfea6,
+(bootloader) curr:[2105,2105,2105] mA, Rfg:50 ratio:1000 
+(bootloader) [1189] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfe09,
+(bootloader) curr:[3063,3063,3063] mA, Rfg:50 ratio:1000 
+(bootloader) [1202] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfec6,
+(bootloader) curr:[1910,1910,1910] mA, Rfg:50 ratio:1000 
+(bootloader) [1214] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfe0d,
+(bootloader) curr:[3039,3039,3039] mA, Rfg:50 ratio:1000 
+(bootloader) [1218] [Calculate Rac] bypass due to Rac < 50mOhm 
+(bootloader) [1227] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfeab,
+(bootloader) curr:[2075,2075,2075] mA, Rfg:50 ratio:1000 
+(bootloader) [1240] [fgauge_read_IM_current](discharg)FG_CURRENT:0xfe0e,
+(bootloader) curr:[3033,3033,3033] mA, Rfg:50 ratio:1000 
+(bootloader) [1243] [dlpt_R] rac_val:55,64,55,56,58 [55:64:5], imix_r:56
+(bootloader)  
+(bootloader) [1244] rt_charger_enable_power_path: en = 1 
+(bootloader) [1245] rt_charger_set_mivr: mivr = 4500 
+(bootloader) [1246] rt_charger_enable_charging: en = 0 
+(bootloader) [1250] [check_bat_protect_status]: check VBAT=4384 mV with 
+(bootloader) 3500 mV 
+(bootloader) [1251] [amzn_precharge_fault_init]start 
+(bootloader) [1253] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1254] [misc_ext_init]misc_ext header is misc_ext_header 
+(bootloader) [1255] [misc_ext_init]1 precharge:o 2, s 2 
+(bootloader) [1255] [misc_ext_init]done, misc_ext has 2 items 
+(bootloader) [1256] [misc_ext_get_index]find precharge index 1 
+(bootloader) [1257] [amzn_precharge_fault_init]precharge has size of 32,
+(bootloader)  wish 32 
+(bootloader) [1258] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1258] [amzn_precharge_read_data]precharge is precharge;tim
+(bootloader) e,0;fault,0 
+(bootloader) [1259] [amzn_precharge_fault_init]init precharge fault flag
+(bootloader)  0, precharge minutes 0 
+(bootloader) [1260] [amzn_precharge_fault_init]end 
+(bootloader) [1261] [PROFILE] ------- Charging takes 10 ms --------  
+(bootloader) [1262] rt_charger_set_aicr: aicr = 500 
+(bootloader) [1263] rt_charger_set_ichg: ichg = 500 
+(bootloader) [1265] rt_charger_enable_charging: en = 1 
+(bootloader) [1266] charger_enable_charging: enable charging 
+(bootloader) [1267] [PROFILE] ::: lvl(2)  DLPT get imix takes 279 ms 
+(bootloader) [1268] [PROFILE] ::: lvl(2) RTC boot check Init takes 0 ms 
+(bootloader) [1268] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [1271] [PROFILE] ::: lvl(2) display update takes 3 ms 
+(bootloader) [1322] Cannot not get the LED info from device tree.  
+(bootloader) [1323] [LEDS]LK: lcd-backlight level is 76  
+(bootloader)  [1324] It's lp8556 backlight ic. 
+(bootloader) [1324] [PROFILE] ::: lvl(2) backlight takes 52 ms 
+(bootloader) [1375] Cannot not get the LED info from device tree.  
+(bootloader) [1376] [PROFILE] ::: lvl(2) backlight takes 51 ms 
+(bootloader) [1376] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [1379] [PROFILE] ::: lvl(2) sw_env takes 3 ms 
+(bootloader) [1380] [apusys_power_init][497] initial done 
+(bootloader) [1380] [PROFILE] ::: lvl(1) platform_init takes 1203 ms 
+(bootloader) [1381] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1383] [PROFILE] mmc read 1 blks in 2 ms: 250KB/s 
+(bootloader) [1384] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1385] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1385] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1386] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1387] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1388] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1389] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1390] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1390] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1391] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1392] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1393] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1393] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1394] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1395] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1396] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1397] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1398] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1398] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1399] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1400] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1401] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1402] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1403] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1403] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1404] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1405] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1406] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1407] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1408] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1408] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1409] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1410] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1411] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1412] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1413] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1413] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1414] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1415] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1416] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1417] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1418] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1418] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1419] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1420] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1421] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1422] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1422] [PROFILE] mmc read 1 blks in 0 ms: 8KB/s 
+(bootloader) [1423] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1424] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1425] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1426] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1426] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1427] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1428] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1429] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1430] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1431] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1431] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1432] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1433] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1434] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1435] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1436] [PROFILE] mmc read 1 blks in 1 ms: 500KB/s 
+(bootloader) [1459] MT65XX_FACTORY_KEY 0x0 
+(bootloader) [1460] MT65XX_BOOT_MENU_KEY 0x11 
+(bootloader) [1460] MT65XX_RECOVERY_KEY 0x11 
+(bootloader) [1461] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1463] [PROFILE] mmc read 4 blks in 2 ms: 1000KB/s 
+(bootloader) [1463] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1464] [PROFILE] mmc read 4 blks in 1 ms: 2000KB/s 
+(bootloader) [1465] [mmc_switch_part]: failed to switch part_id:8, err=4
+(bootloader)  
+(bootloader) [1466] [PROFILE] mmc write 4 blks in 1 ms: 2000KB/s 
+(bootloader) [1519] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [1522] [LK_ENV]get_env off-mode-charge from area 0 
+(bootloader) [1523] [LK_ENV]set_env off-mode-charge 1 
+(bootloader) [1524] checksum 1554 
+(bootloader) [1524] [LK_ENV]write env fail 
+(bootloader) [1524] set off-mode-charge failed 
+(bootloader) [1528] [AVB] ver(0) = 6 
+(bootloader) [1528] [AVB] ver(1) = 7 
+(bootloader) [1528] [AVB] ver(2) = 7 
+(bootloader) [1629] [USB] USB: speed HS!! 
+(bootloader) [1801] [USB] USB: speed HS!! 
+(bootloader) [2041] [USB] USB: speed HS!! 
+(bootloader) [2042] fastboot: processing commands 
+(bootloader) [2723] [fastboot: command buf]-[oem kaeru-version]-[len=17]
+(bootloader)  
+(bootloader) [2724] [fastboot]-[download_base:0x56900000]-[download_size
+(bootloader) :0x0] 
+(bootloader) [2725] [Cmd process]-[buf:oem kaeru-version]-[lenBuf:] 
+(bootloader) [2726] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2728] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2731] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2734] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2737] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2740] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2742] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2745] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2748] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2751] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2753] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2756] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2759] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2762] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2764] fb dump: 0x00000000, 0x00000000, 0x00000000, 0x00000
+(bootloader) 000 
+(bootloader) [2767] [fastboot: command buf]-[oem dmesg]-[len=9] 
+(bootloader) [2768] [fastboot]-[download_base:0x56900000]-[download_size
+(bootloader) :0x0] 
+(bootloader) [2769] [Cmd process]-[buf:oem dmesg]-[lenBuf:] 
+(bootloader) [2808] [fastboot: command buf]-[oem dmesg pl]-[len=12] 
+(bootloader) [2809] [fastboot]-[download_base:0x56900000]-[download_size
+(bootloader) :0x0] 
+(bootloader) [2810] [Cmd process]-[buf:oem dmesg pl]-[lenBuf: pl] 
+(bootloader) [2877] [fastboot: command buf]-[oem dmesg all]-[len=13] 
+(bootloader) [2877] [fastboot]-[download_base:0x56900000]-[download_size
+(bootloader) :0x0] 
+(bootloader) [2878] [Cmd process]-[buf:oem dmesg all]-[lenBuf: all] 
+OKAY [  0.088s]
+Finished. Total time: 0.088s

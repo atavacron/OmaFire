@@ -1,0 +1,3 @@
+Capture failed: gadget had already dropped (usb_read: No such device).
+The successful `unknown command` / `boot` LK lines are in docs/lab/fastboot-boot-unknown.txt
+(from the earlier sitting's `fastboot oem dmesg`, before USB desync).

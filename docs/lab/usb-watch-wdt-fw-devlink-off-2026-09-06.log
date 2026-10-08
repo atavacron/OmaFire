@@ -1,0 +1,160 @@
+=== WDT disarm isolation 2026-09-06T19:14:05Z ===
+8ebd45cf24ac430d645abc35b4441d158059880547a1474baa9f322974625852  linux/boot-ourkern-stockrd.img
+WATCH: Fire animation should APPEAR then CUT OUT; USB window should last past 26s
+fb-wait t=1s ids=
+fb-wait t=2s ids=
+fb-wait t=3s ids=
+fb-wait t=4s ids=
+fb-wait t=5s ids=Bus 003 Device 003: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=6s ids=Bus 003 Device 003: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=7s ids=Bus 003 Device 003: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=8s ids=
+fb-wait t=9s ids=
+fb-wait t=10s ids=
+fb-wait t=11s ids=Bus 003 Device 004: ID 1949:06b0 Lab126, Inc. Android
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=device
+Fire OS fallback OK
+==> reboot recovery 2026-09-06T19:14:33Z WATCH ANIMATION THEN CUT; USB past 26s
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 010: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=5s [Bus 003 Device 010: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=6s [Bus 003 Device 010: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+t=21s []
+t=22s []
+t=23s []
+t=24s []
+t=25s []
+t=26s []
+t=27s []
+t=28s []
+t=29s []
+t=30s []
+t=31s []
+t=32s []
+t=33s []
+t=34s []
+t=35s []
+t=36s []
+t=37s []
+t=38s []
+t=39s []
+t=40s []
+t=41s []
+t=42s []
+t=43s []
+t=44s []
+t=45s []
+t=46s []
+t=47s []
+t=48s []
+t=49s []
+t=50s []
+t=51s []
+t=52s []
+t=53s []
+t=54s []
+t=55s []
+t=56s []
+t=57s []
+t=58s []
+t=59s []
+t=60s []
+t=61s []
+t=62s []
+t=63s []
+t=64s []
+t=65s []
+t=66s []
+t=67s []
+t=68s []
+t=69s []
+t=70s []
+t=71s []
+t=72s []
+t=73s []
+t=74s []
+t=75s []
+t=76s []
+t=77s []
+t=78s []
+t=79s []
+t=80s []
+t=81s []
+t=82s []
+t=83s []
+t=84s []
+t=85s []
+t=86s []
+t=87s []
+t=88s []
+t=89s [Bus 003 Device 011: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=90s [Bus 003 Device 011: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=91s [Bus 003 Device 011: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=92s []
+t=93s []
+t=94s []
+t=95s [Bus 003 Device 012: ID 1949:06b0 Lab126, Inc. Android]
+KAERU at 95s
+==> restore TWRP, pull cache kmsg, then Fire OS
+twrp-wait t=1s st=
+twrp-wait t=2s st=
+twrp-wait t=3s st=
+twrp-wait t=4s st=
+twrp-wait t=5s st=
+twrp-wait t=6s st=
+twrp-wait t=7s st=
+twrp-wait t=8s st=
+twrp-wait t=9s st=
+twrp-wait t=10s st=
+twrp-wait t=11s st=
+twrp-wait t=12s st=
+twrp-wait t=13s st=
+twrp-wait t=14s st=
+twrp-wait t=15s st=
+twrp-wait t=16s st=
+twrp-wait t=17s st=
+twrp-wait t=18s st=
+twrp-wait t=19s st=
+twrp-wait t=20s st=
+twrp-wait t=21s st=
+twrp-wait t=22s st=recovery
+wrote docs/lab/cache-kmsg-2026-09-06-151632.bin 262144 bytes
+
+no SUNSTONE-KMSG magic — MMC write did not land
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:65
+
+DONE

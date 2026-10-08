@@ -1,0 +1,15 @@
+00: 00 10 0b 22 5a 67 0d 10 b5 3c 58 2c f2 52 05 00
+10: 10 10 d1 82 20 23 00 00 80 00 40 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+40: 94 00 60 06 00 c9 00 00 00 00 00 00 00 00 00 00
+50: a0 00 08 00 00 00 00 00 00 00 00 00 00 00 00 00
+[root@sunstone ~]#
+
+# RT9467 charger (i2c-1 @ 0x5b) raw register dump, taken 2026-09-26 BEFORE any write.
+# Decoded against drivers/power/supply/rt9467-charger.c (mainline) - see
+# docs/CHECKPOINT-20260926-usb-power-15w.md section 3.
+# 0x03=0x22 -> F_IAICR=0x08 = 500 mA input limit (the cap), F_ILIM_EN=0
+# 0x40=0x94 -> F_VENDOR=9 = RT9467
+# 0x42=0x60 -> F_CHG_STAT=1 (PROGRESS, charging)
+# 0x50=0xa0 -> F_PWR_RDY=1, F_CHG_MIVR=0

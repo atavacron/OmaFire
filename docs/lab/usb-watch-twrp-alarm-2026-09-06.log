@@ -1,0 +1,705 @@
+=== ALARM → /data/local/alarm (no flash) 2026-09-07T02:54:03Z ===
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 086: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=5s [Bus 003 Device 086: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=6s [Bus 003 Device 086: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+t=21s [Bus 003 Device 087: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=22s [Bus 003 Device 087: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=23s []
+t=24s [Bus 003 Device 088: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+adb-wait t=1s st=recovery
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:132
+
+-rwxr-xr-x 1 root root 1980720 2026-08-12 03:53 /data/local/sunstone-root/bin/busybox
+BusyBox v1.38.0 (Debian 1:1.38.0-3+b1) multi-call binary.
+
+Usage: tar c|x|t [-ZzJjahmvokO] [-f TARFILE] [-C DIR] [FILE]...
+
+Create, extract, or list files from a tar file
+==> push 791M → /data/local/ArchLinuxARM-aarch64-latest.tar.gz
+linux/dl/ArchLinuxARM-aarch64-latest.tar.gz: 1 file pushed, 0 skipped. 33.2 MB/s (829367415 bytes in 23.799s)
+==> extract → /data/local/alarm
+==> bind + chroot probe
+Linux localhost 5.10.43-android12-9-ge7a6aa0ea53f #1 SMP PREEMPT Wed Nov 19 07:35:43 UTC 2025 aarch64 GNU/Linux
+NAME="Arch Linux ARM"
+ID=archarm
+alarm-chroot-ok
+==> leave tarball at /data/local/ArchLinuxARM-aarch64-latest.tar.gz (delete later if space is tight)
+du: /data/local/alarm/proc/2/task/2/exe: No such file or directory
+du: /data/local/alarm/proc/2/exe: No such file or directory
+du: /data/local/alarm/proc/3/task/3/exe: No such file or directory
+du: /data/local/alarm/proc/3/exe: No such file or directory
+du: /data/local/alarm/proc/4/task/4/exe: No such file or directory
+du: /data/local/alarm/proc/4/exe: No such file or directory
+du: /data/local/alarm/proc/5/task/5/exe: No such file or directory
+du: /data/local/alarm/proc/5/exe: No such file or directory
+du: /data/local/alarm/proc/6/task/6/exe: No such file or directory
+du: /data/local/alarm/proc/6/exe: No such file or directory
+du: /data/local/alarm/proc/7/task/7/exe: No such file or directory
+du: /data/local/alarm/proc/7/exe: No such file or directory
+du: /data/local/alarm/proc/8/task/8/exe: No such file or directory
+du: /data/local/alarm/proc/8/exe: No such file or directory
+du: /data/local/alarm/proc/9/task/9/exe: No such file or directory
+du: /data/local/alarm/proc/9/exe: No such file or directory
+du: /data/local/alarm/proc/10/task/10/exe: No such file or directory
+du: /data/local/alarm/proc/10/exe: No such file or directory
+du: /data/local/alarm/proc/11/task/11/exe: No such file or directory
+du: /data/local/alarm/proc/11/exe: No such file or directory
+du: /data/local/alarm/proc/12/task/12/exe: No such file or directory
+du: /data/local/alarm/proc/12/exe: No such file or directory
+du: /data/local/alarm/proc/13/task/13/exe: No such file or directory
+du: /data/local/alarm/proc/13/exe: No such file or directory
+du: /data/local/alarm/proc/14/task/14/exe: No such file or directory
+du: /data/local/alarm/proc/14/exe: No such file or directory
+du: /data/local/alarm/proc/15/task/15/exe: No such file or directory
+du: /data/local/alarm/proc/15/exe: No such file or directory
+du: /data/local/alarm/proc/16/task/16/exe: No such file or directory
+du: /data/local/alarm/proc/16/exe: No such file or directory
+du: /data/local/alarm/proc/17/task/17/exe: No such file or directory
+du: /data/local/alarm/proc/17/exe: No such file or directory
+du: /data/local/alarm/proc/18/task/18/exe: No such file or directory
+du: /data/local/alarm/proc/18/exe: No such file or directory
+du: /data/local/alarm/proc/19/task/19/exe: No such file or directory
+du: /data/local/alarm/proc/19/exe: No such file or directory
+du: /data/local/alarm/proc/20/task/20/exe: No such file or directory
+du: /data/local/alarm/proc/20/exe: No such file or directory
+du: /data/local/alarm/proc/21/task/21/exe: No such file or directory
+du: /data/local/alarm/proc/21/exe: No such file or directory
+du: /data/local/alarm/proc/22/task/22/exe: No such file or directory
+du: /data/local/alarm/proc/22/exe: No such file or directory
+du: /data/local/alarm/proc/23/task/23/exe: No such file or directory
+du: /data/local/alarm/proc/23/exe: No such file or directory
+du: /data/local/alarm/proc/24/task/24/exe: No such file or directory
+du: /data/local/alarm/proc/24/exe: No such file or directory
+du: /data/local/alarm/proc/25/task/25/exe: No such file or directory
+du: /data/local/alarm/proc/25/exe: No such file or directory
+du: /data/local/alarm/proc/26/task/26/exe: No such file or directory
+du: /data/local/alarm/proc/26/exe: No such file or directory
+du: /data/local/alarm/proc/27/task/27/exe: No such file or directory
+du: /data/local/alarm/proc/27/exe: No such file or directory
+du: /data/local/alarm/proc/28/task/28/exe: No such file or directory
+du: /data/local/alarm/proc/28/exe: No such file or directory
+du: /data/local/alarm/proc/29/task/29/exe: No such file or directory
+du: /data/local/alarm/proc/29/exe: No such file or directory
+du: /data/local/alarm/proc/30/task/30/exe: No such file or directory
+du: /data/local/alarm/proc/30/exe: No such file or directory
+du: /data/local/alarm/proc/31/task/31/exe: No such file or directory
+du: /data/local/alarm/proc/31/exe: No such file or directory
+du: /data/local/alarm/proc/32/task/32/exe: No such file or directory
+du: /data/local/alarm/proc/32/exe: No such file or directory
+du: /data/local/alarm/proc/33/task/33/exe: No such file or directory
+du: /data/local/alarm/proc/33/exe: No such file or directory
+du: /data/local/alarm/proc/34/task/34/exe: No such file or directory
+du: /data/local/alarm/proc/34/exe: No such file or directory
+du: /data/local/alarm/proc/35/task/35/exe: No such file or directory
+du: /data/local/alarm/proc/35/exe: No such file or directory
+du: /data/local/alarm/proc/36/task/36/exe: No such file or directory
+du: /data/local/alarm/proc/36/exe: No such file or directory
+du: /data/local/alarm/proc/37/task/37/exe: No such file or directory
+du: /data/local/alarm/proc/37/exe: No such file or directory
+du: /data/local/alarm/proc/38/task/38/exe: No such file or directory
+du: /data/local/alarm/proc/38/exe: No such file or directory
+du: /data/local/alarm/proc/39/task/39/exe: No such file or directory
+du: /data/local/alarm/proc/39/exe: No such file or directory
+du: /data/local/alarm/proc/40/task/40/exe: No such file or directory
+du: /data/local/alarm/proc/40/exe: No such file or directory
+du: /data/local/alarm/proc/41/task/41/exe: No such file or directory
+du: /data/local/alarm/proc/41/exe: No such file or directory
+du: /data/local/alarm/proc/42/task/42/exe: No such file or directory
+du: /data/local/alarm/proc/42/exe: No such file or directory
+du: /data/local/alarm/proc/43/task/43/exe: No such file or directory
+du: /data/local/alarm/proc/43/exe: No such file or directory
+du: /data/local/alarm/proc/44/task/44/exe: No such file or directory
+du: /data/local/alarm/proc/44/exe: No such file or directory
+du: /data/local/alarm/proc/45/task/45/exe: No such file or directory
+du: /data/local/alarm/proc/45/exe: No such file or directory
+du: /data/local/alarm/proc/46/task/46/exe: No such file or directory
+du: /data/local/alarm/proc/46/exe: No such file or directory
+du: /data/local/alarm/proc/47/task/47/exe: No such file or directory
+du: /data/local/alarm/proc/47/exe: No such file or directory
+du: /data/local/alarm/proc/48/task/48/exe: No such file or directory
+du: /data/local/alarm/proc/48/exe: No such file or directory
+du: /data/local/alarm/proc/49/task/49/exe: No such file or directory
+du: /data/local/alarm/proc/49/exe: No such file or directory
+du: /data/local/alarm/proc/50/task/50/exe: No such file or directory
+du: /data/local/alarm/proc/50/exe: No such file or directory
+du: /data/local/alarm/proc/51/task/51/exe: No such file or directory
+du: /data/local/alarm/proc/51/exe: No such file or directory
+du: /data/local/alarm/proc/52/task/52/exe: No such file or directory
+du: /data/local/alarm/proc/52/exe: No such file or directory
+du: /data/local/alarm/proc/53/task/53/exe: No such file or directory
+du: /data/local/alarm/proc/53/exe: No such file or directory
+du: /data/local/alarm/proc/54/task/54/exe: No such file or directory
+du: /data/local/alarm/proc/54/exe: No such file or directory
+du: /data/local/alarm/proc/55/task/55/exe: No such file or directory
+du: /data/local/alarm/proc/55/exe: No such file or directory
+du: /data/local/alarm/proc/56/task/56/exe: No such file or directory
+du: /data/local/alarm/proc/56/exe: No such file or directory
+du: /data/local/alarm/proc/57/task/57/exe: No such file or directory
+du: /data/local/alarm/proc/57/exe: No such file or directory
+du: /data/local/alarm/proc/58/task/58/exe: No such file or directory
+du: /data/local/alarm/proc/58/exe: No such file or directory
+du: /data/local/alarm/proc/59/task/59/exe: No such file or directory
+du: /data/local/alarm/proc/59/exe: No such file or directory
+du: /data/local/alarm/proc/60/task/60/exe: No such file or directory
+du: /data/local/alarm/proc/60/exe: No such file or directory
+du: /data/local/alarm/proc/61/task/61/exe: No such file or directory
+du: /data/local/alarm/proc/61/exe: No such file or directory
+du: /data/local/alarm/proc/62/task/62/exe: No such file or directory
+du: /data/local/alarm/proc/62/exe: No such file or directory
+du: /data/local/alarm/proc/63/task/63/exe: No such file or directory
+du: /data/local/alarm/proc/63/exe: No such file or directory
+du: /data/local/alarm/proc/64/task/64/exe: No such file or directory
+du: /data/local/alarm/proc/64/exe: No such file or directory
+du: /data/local/alarm/proc/65/task/65/exe: No such file or directory
+du: /data/local/alarm/proc/65/exe: No such file or directory
+du: /data/local/alarm/proc/107/task/107/exe: No such file or directory
+du: /data/local/alarm/proc/107/exe: No such file or directory
+du: /data/local/alarm/proc/108/task/108/exe: No such file or directory
+du: /data/local/alarm/proc/108/exe: No such file or directory
+du: /data/local/alarm/proc/109/task/109/exe: No such file or directory
+du: /data/local/alarm/proc/109/exe: No such file or directory
+du: /data/local/alarm/proc/110/task/110/exe: No such file or directory
+du: /data/local/alarm/proc/110/exe: No such file or directory
+du: /data/local/alarm/proc/111/task/111/exe: No such file or directory
+du: /data/local/alarm/proc/111/exe: No such file or directory
+du: /data/local/alarm/proc/112/task/112/exe: No such file or directory
+du: /data/local/alarm/proc/112/exe: No such file or directory
+du: /data/local/alarm/proc/133/task/133/exe: No such file or directory
+du: /data/local/alarm/proc/133/exe: No such file or directory
+du: /data/local/alarm/proc/134/task/134/exe: No such file or directory
+du: /data/local/alarm/proc/134/exe: No such file or directory
+du: /data/local/alarm/proc/136/task/136/exe: No such file or directory
+du: /data/local/alarm/proc/136/exe: No such file or directory
+du: /data/local/alarm/proc/137/task/137/exe: No such file or directory
+du: /data/local/alarm/proc/137/exe: No such file or directory
+du: /data/local/alarm/proc/138/task/138/exe: No such file or directory
+du: /data/local/alarm/proc/138/exe: No such file or directory
+du: /data/local/alarm/proc/139/task/139/exe: No such file or directory
+du: /data/local/alarm/proc/139/exe: No such file or directory
+du: /data/local/alarm/proc/140/task/140/exe: No such file or directory
+du: /data/local/alarm/proc/140/exe: No such file or directory
+du: /data/local/alarm/proc/141/task/141/exe: No such file or directory
+du: /data/local/alarm/proc/141/exe: No such file or directory
+du: /data/local/alarm/proc/142/task/142/exe: No such file or directory
+du: /data/local/alarm/proc/142/exe: No such file or directory
+du: /data/local/alarm/proc/150/task/150/exe: No such file or directory
+du: /data/local/alarm/proc/150/exe: No such file or directory
+du: /data/local/alarm/proc/151/task/151/exe: No such file or directory
+du: /data/local/alarm/proc/151/exe: No such file or directory
+du: /data/local/alarm/proc/152/task/152/exe: No such file or directory
+du: /data/local/alarm/proc/152/exe: No such file or directory
+du: /data/local/alarm/proc/153/task/153/exe: No such file or directory
+du: /data/local/alarm/proc/153/exe: No such file or directory
+du: /data/local/alarm/proc/154/task/154/exe: No such file or directory
+du: /data/local/alarm/proc/154/exe: No such file or directory
+du: /data/local/alarm/proc/155/task/155/exe: No such file or directory
+du: /data/local/alarm/proc/155/exe: No such file or directory
+du: /data/local/alarm/proc/156/task/156/exe: No such file or directory
+du: /data/local/alarm/proc/156/exe: No such file or directory
+du: /data/local/alarm/proc/157/task/157/exe: No such file or directory
+du: /data/local/alarm/proc/157/exe: No such file or directory
+du: /data/local/alarm/proc/158/task/158/exe: No such file or directory
+du: /data/local/alarm/proc/158/exe: No such file or directory
+du: /data/local/alarm/proc/159/task/159/exe: No such file or directory
+du: /data/local/alarm/proc/159/exe: No such file or directory
+du: /data/local/alarm/proc/160/task/160/exe: No such file or directory
+du: /data/local/alarm/proc/160/exe: No such file or directory
+du: /data/local/alarm/proc/161/task/161/exe: No such file or directory
+du: /data/local/alarm/proc/161/exe: No such file or directory
+du: /data/local/alarm/proc/162/task/162/exe: No such file or directory
+du: /data/local/alarm/proc/162/exe: No such file or directory
+du: /data/local/alarm/proc/163/task/163/exe: No such file or directory
+du: /data/local/alarm/proc/163/exe: No such file or directory
+du: /data/local/alarm/proc/164/task/164/exe: No such file or directory
+du: /data/local/alarm/proc/164/exe: No such file or directory
+du: /data/local/alarm/proc/165/task/165/exe: No such file or directory
+du: /data/local/alarm/proc/165/exe: No such file or directory
+du: /data/local/alarm/proc/166/task/166/exe: No such file or directory
+du: /data/local/alarm/proc/166/exe: No such file or directory
+du: /data/local/alarm/proc/167/task/167/exe: No such file or directory
+du: /data/local/alarm/proc/167/exe: No such file or directory
+du: /data/local/alarm/proc/168/task/168/exe: No such file or directory
+du: /data/local/alarm/proc/168/exe: No such file or directory
+du: /data/local/alarm/proc/169/task/169/exe: No such file or directory
+du: /data/local/alarm/proc/169/exe: No such file or directory
+du: /data/local/alarm/proc/170/task/170/exe: No such file or directory
+du: /data/local/alarm/proc/170/exe: No such file or directory
+du: /data/local/alarm/proc/171/task/171/exe: No such file or directory
+du: /data/local/alarm/proc/171/exe: No such file or directory
+du: /data/local/alarm/proc/172/task/172/exe: No such file or directory
+du: /data/local/alarm/proc/172/exe: No such file or directory
+du: /data/local/alarm/proc/173/task/173/exe: No such file or directory
+du: /data/local/alarm/proc/173/exe: No such file or directory
+du: /data/local/alarm/proc/174/task/174/exe: No such file or directory
+du: /data/local/alarm/proc/174/exe: No such file or directory
+du: /data/local/alarm/proc/175/task/175/exe: No such file or directory
+du: /data/local/alarm/proc/175/exe: No such file or directory
+du: /data/local/alarm/proc/176/task/176/exe: No such file or directory
+du: /data/local/alarm/proc/176/exe: No such file or directory
+du: /data/local/alarm/proc/177/task/177/exe: No such file or directory
+du: /data/local/alarm/proc/177/exe: No such file or directory
+du: /data/local/alarm/proc/178/task/178/exe: No such file or directory
+du: /data/local/alarm/proc/178/exe: No such file or directory
+du: /data/local/alarm/proc/179/task/179/exe: No such file or directory
+du: /data/local/alarm/proc/179/exe: No such file or directory
+du: /data/local/alarm/proc/180/task/180/exe: No such file or directory
+du: /data/local/alarm/proc/180/exe: No such file or directory
+du: /data/local/alarm/proc/181/task/181/exe: No such file or directory
+du: /data/local/alarm/proc/181/exe: No such file or directory
+du: /data/local/alarm/proc/182/task/182/exe: No such file or directory
+du: /data/local/alarm/proc/182/exe: No such file or directory
+du: /data/local/alarm/proc/183/task/183/exe: No such file or directory
+du: /data/local/alarm/proc/183/exe: No such file or directory
+du: /data/local/alarm/proc/184/task/184/exe: No such file or directory
+du: /data/local/alarm/proc/184/exe: No such file or directory
+du: /data/local/alarm/proc/185/task/185/exe: No such file or directory
+du: /data/local/alarm/proc/185/exe: No such file or directory
+du: /data/local/alarm/proc/186/task/186/exe: No such file or directory
+du: /data/local/alarm/proc/186/exe: No such file or directory
+du: /data/local/alarm/proc/187/task/187/exe: No such file or directory
+du: /data/local/alarm/proc/187/exe: No such file or directory
+du: /data/local/alarm/proc/192/task/192/exe: No such file or directory
+du: /data/local/alarm/proc/192/exe: No such file or directory
+du: /data/local/alarm/proc/193/task/193/exe: No such file or directory
+du: /data/local/alarm/proc/193/exe: No such file or directory
+du: /data/local/alarm/proc/194/task/194/exe: No such file or directory
+du: /data/local/alarm/proc/194/exe: No such file or directory
+du: /data/local/alarm/proc/195/task/195/exe: No such file or directory
+du: /data/local/alarm/proc/195/exe: No such file or directory
+du: /data/local/alarm/proc/196/task/196/exe: No such file or directory
+du: /data/local/alarm/proc/196/exe: No such file or directory
+du: /data/local/alarm/proc/197/task/197/exe: No such file or directory
+du: /data/local/alarm/proc/197/exe: No such file or directory
+du: /data/local/alarm/proc/198/task/198/exe: No such file or directory
+du: /data/local/alarm/proc/198/exe: No such file or directory
+du: /data/local/alarm/proc/199/task/199/exe: No such file or directory
+du: /data/local/alarm/proc/199/exe: No such file or directory
+du: /data/local/alarm/proc/200/task/200/exe: No such file or directory
+du: /data/local/alarm/proc/200/exe: No such file or directory
+du: /data/local/alarm/proc/201/task/201/exe: No such file or directory
+du: /data/local/alarm/proc/201/exe: No such file or directory
+du: /data/local/alarm/proc/202/task/202/exe: No such file or directory
+du: /data/local/alarm/proc/202/exe: No such file or directory
+du: /data/local/alarm/proc/203/task/203/exe: No such file or directory
+du: /data/local/alarm/proc/203/exe: No such file or directory
+du: /data/local/alarm/proc/204/task/204/exe: No such file or directory
+du: /data/local/alarm/proc/204/exe: No such file or directory
+du: /data/local/alarm/proc/205/task/205/exe: No such file or directory
+du: /data/local/alarm/proc/205/exe: No such file or directory
+du: /data/local/alarm/proc/206/task/206/exe: No such file or directory
+du: /data/local/alarm/proc/206/exe: No such file or directory
+du: /data/local/alarm/proc/207/task/207/exe: No such file or directory
+du: /data/local/alarm/proc/207/exe: No such file or directory
+du: /data/local/alarm/proc/208/task/208/exe: No such file or directory
+du: /data/local/alarm/proc/208/exe: No such file or directory
+du: /data/local/alarm/proc/209/task/209/exe: No such file or directory
+du: /data/local/alarm/proc/209/exe: No such file or directory
+du: /data/local/alarm/proc/210/task/210/exe: No such file or directory
+du: /data/local/alarm/proc/210/exe: No such file or directory
+du: /data/local/alarm/proc/211/task/211/exe: No such file or directory
+du: /data/local/alarm/proc/211/exe: No such file or directory
+du: /data/local/alarm/proc/212/task/212/exe: No such file or directory
+du: /data/local/alarm/proc/212/exe: No such file or directory
+du: /data/local/alarm/proc/213/task/213/exe: No such file or directory
+du: /data/local/alarm/proc/213/exe: No such file or directory
+du: /data/local/alarm/proc/214/task/214/exe: No such file or directory
+du: /data/local/alarm/proc/214/exe: No such file or directory
+du: /data/local/alarm/proc/215/task/215/exe: No such file or directory
+du: /data/local/alarm/proc/215/exe: No such file or directory
+du: /data/local/alarm/proc/216/task/216/exe: No such file or directory
+du: /data/local/alarm/proc/216/exe: No such file or directory
+du: /data/local/alarm/proc/217/task/217/exe: No such file or directory
+du: /data/local/alarm/proc/217/exe: No such file or directory
+du: /data/local/alarm/proc/218/task/218/exe: No such file or directory
+du: /data/local/alarm/proc/218/exe: No such file or directory
+du: /data/local/alarm/proc/219/task/219/exe: No such file or directory
+du: /data/local/alarm/proc/219/exe: No such file or directory
+du: /data/local/alarm/proc/220/task/220/exe: No such file or directory
+du: /data/local/alarm/proc/220/exe: No such file or directory
+du: /data/local/alarm/proc/221/task/221/exe: No such file or directory
+du: /data/local/alarm/proc/221/exe: No such file or directory
+du: /data/local/alarm/proc/222/task/222/exe: No such file or directory
+du: /data/local/alarm/proc/222/exe: No such file or directory
+du: /data/local/alarm/proc/223/task/223/exe: No such file or directory
+du: /data/local/alarm/proc/223/exe: No such file or directory
+du: /data/local/alarm/proc/224/task/224/exe: No such file or directory
+du: /data/local/alarm/proc/224/exe: No such file or directory
+du: /data/local/alarm/proc/225/task/225/exe: No such file or directory
+du: /data/local/alarm/proc/225/exe: No such file or directory
+du: /data/local/alarm/proc/226/task/226/exe: No such file or directory
+du: /data/local/alarm/proc/226/exe: No such file or directory
+du: /data/local/alarm/proc/227/task/227/exe: No such file or directory
+du: /data/local/alarm/proc/227/exe: No such file or directory
+du: /data/local/alarm/proc/228/task/228/exe: No such file or directory
+du: /data/local/alarm/proc/228/exe: No such file or directory
+du: /data/local/alarm/proc/229/task/229/exe: No such file or directory
+du: /data/local/alarm/proc/229/exe: No such file or directory
+du: /data/local/alarm/proc/230/task/230/exe: No such file or directory
+du: /data/local/alarm/proc/230/exe: No such file or directory
+du: /data/local/alarm/proc/231/task/231/exe: No such file or directory
+du: /data/local/alarm/proc/231/exe: No such file or directory
+du: /data/local/alarm/proc/232/task/232/exe: No such file or directory
+du: /data/local/alarm/proc/232/exe: No such file or directory
+du: /data/local/alarm/proc/233/task/233/exe: No such file or directory
+du: /data/local/alarm/proc/233/exe: No such file or directory
+du: /data/local/alarm/proc/234/task/234/exe: No such file or directory
+du: /data/local/alarm/proc/234/exe: No such file or directory
+du: /data/local/alarm/proc/235/task/235/exe: No such file or directory
+du: /data/local/alarm/proc/235/exe: No such file or directory
+du: /data/local/alarm/proc/236/task/236/exe: No such file or directory
+du: /data/local/alarm/proc/236/exe: No such file or directory
+du: /data/local/alarm/proc/237/task/237/exe: No such file or directory
+du: /data/local/alarm/proc/237/exe: No such file or directory
+du: /data/local/alarm/proc/238/task/238/exe: No such file or directory
+du: /data/local/alarm/proc/238/exe: No such file or directory
+du: /data/local/alarm/proc/239/task/239/exe: No such file or directory
+du: /data/local/alarm/proc/239/exe: No such file or directory
+du: /data/local/alarm/proc/240/task/240/exe: No such file or directory
+du: /data/local/alarm/proc/240/exe: No such file or directory
+du: /data/local/alarm/proc/241/task/241/exe: No such file or directory
+du: /data/local/alarm/proc/241/exe: No such file or directory
+du: /data/local/alarm/proc/242/task/242/exe: No such file or directory
+du: /data/local/alarm/proc/242/exe: No such file or directory
+du: /data/local/alarm/proc/243/task/243/exe: No such file or directory
+du: /data/local/alarm/proc/243/exe: No such file or directory
+du: /data/local/alarm/proc/244/task/244/exe: No such file or directory
+du: /data/local/alarm/proc/244/exe: No such file or directory
+du: /data/local/alarm/proc/245/task/245/exe: No such file or directory
+du: /data/local/alarm/proc/245/exe: No such file or directory
+du: /data/local/alarm/proc/246/task/246/exe: No such file or directory
+du: /data/local/alarm/proc/246/exe: No such file or directory
+du: /data/local/alarm/proc/247/task/247/exe: No such file or directory
+du: /data/local/alarm/proc/247/exe: No such file or directory
+du: /data/local/alarm/proc/248/task/248/exe: No such file or directory
+du: /data/local/alarm/proc/248/exe: No such file or directory
+du: /data/local/alarm/proc/249/task/249/exe: No such file or directory
+du: /data/local/alarm/proc/249/exe: No such file or directory
+du: /data/local/alarm/proc/250/task/250/exe: No such file or directory
+du: /data/local/alarm/proc/250/exe: No such file or directory
+du: /data/local/alarm/proc/251/task/251/exe: No such file or directory
+du: /data/local/alarm/proc/251/exe: No such file or directory
+du: /data/local/alarm/proc/252/task/252/exe: No such file or directory
+du: /data/local/alarm/proc/252/exe: No such file or directory
+du: /data/local/alarm/proc/253/task/253/exe: No such file or directory
+du: /data/local/alarm/proc/253/exe: No such file or directory
+du: /data/local/alarm/proc/254/task/254/exe: No such file or directory
+du: /data/local/alarm/proc/254/exe: No such file or directory
+du: /data/local/alarm/proc/255/task/255/exe: No such file or directory
+du: /data/local/alarm/proc/255/exe: No such file or directory
+du: /data/local/alarm/proc/256/task/256/exe: No such file or directory
+du: /data/local/alarm/proc/256/exe: No such file or directory
+du: /data/local/alarm/proc/257/task/257/exe: No such file or directory
+du: /data/local/alarm/proc/257/exe: No such file or directory
+du: /data/local/alarm/proc/258/task/258/exe: No such file or directory
+du: /data/local/alarm/proc/258/exe: No such file or directory
+du: /data/local/alarm/proc/259/task/259/exe: No such file or directory
+du: /data/local/alarm/proc/259/exe: No such file or directory
+du: /data/local/alarm/proc/260/task/260/exe: No such file or directory
+du: /data/local/alarm/proc/260/exe: No such file or directory
+du: /data/local/alarm/proc/261/task/261/exe: No such file or directory
+du: /data/local/alarm/proc/261/exe: No such file or directory
+du: /data/local/alarm/proc/262/task/262/exe: No such file or directory
+du: /data/local/alarm/proc/262/exe: No such file or directory
+du: /data/local/alarm/proc/263/task/263/exe: No such file or directory
+du: /data/local/alarm/proc/263/exe: No such file or directory
+du: /data/local/alarm/proc/264/task/264/exe: No such file or directory
+du: /data/local/alarm/proc/264/exe: No such file or directory
+du: /data/local/alarm/proc/265/task/265/exe: No such file or directory
+du: /data/local/alarm/proc/265/exe: No such file or directory
+du: /data/local/alarm/proc/266/task/266/exe: No such file or directory
+du: /data/local/alarm/proc/266/exe: No such file or directory
+du: /data/local/alarm/proc/267/task/267/exe: No such file or directory
+du: /data/local/alarm/proc/267/exe: No such file or directory
+du: /data/local/alarm/proc/268/task/268/exe: No such file or directory
+du: /data/local/alarm/proc/268/exe: No such file or directory
+du: /data/local/alarm/proc/269/task/269/exe: No such file or directory
+du: /data/local/alarm/proc/269/exe: No such file or directory
+du: /data/local/alarm/proc/270/task/270/exe: No such file or directory
+du: /data/local/alarm/proc/270/exe: No such file or directory
+du: /data/local/alarm/proc/271/task/271/exe: No such file or directory
+du: /data/local/alarm/proc/271/exe: No such file or directory
+du: /data/local/alarm/proc/272/task/272/exe: No such file or directory
+du: /data/local/alarm/proc/272/exe: No such file or directory
+du: /data/local/alarm/proc/273/task/273/exe: No such file or directory
+du: /data/local/alarm/proc/273/exe: No such file or directory
+du: /data/local/alarm/proc/274/task/274/exe: No such file or directory
+du: /data/local/alarm/proc/274/exe: No such file or directory
+du: /data/local/alarm/proc/275/task/275/exe: No such file or directory
+du: /data/local/alarm/proc/275/exe: No such file or directory
+du: /data/local/alarm/proc/276/task/276/exe: No such file or directory
+du: /data/local/alarm/proc/276/exe: No such file or directory
+du: /data/local/alarm/proc/277/task/277/exe: No such file or directory
+du: /data/local/alarm/proc/277/exe: No such file or directory
+du: /data/local/alarm/proc/278/task/278/exe: No such file or directory
+du: /data/local/alarm/proc/278/exe: No such file or directory
+du: /data/local/alarm/proc/279/task/279/exe: No such file or directory
+du: /data/local/alarm/proc/279/exe: No such file or directory
+du: /data/local/alarm/proc/280/task/280/exe: No such file or directory
+du: /data/local/alarm/proc/280/exe: No such file or directory
+du: /data/local/alarm/proc/281/task/281/exe: No such file or directory
+du: /data/local/alarm/proc/281/exe: No such file or directory
+du: /data/local/alarm/proc/282/task/282/exe: No such file or directory
+du: /data/local/alarm/proc/282/exe: No such file or directory
+du: /data/local/alarm/proc/283/task/283/exe: No such file or directory
+du: /data/local/alarm/proc/283/exe: No such file or directory
+du: /data/local/alarm/proc/284/task/284/exe: No such file or directory
+du: /data/local/alarm/proc/284/exe: No such file or directory
+du: /data/local/alarm/proc/285/task/285/exe: No such file or directory
+du: /data/local/alarm/proc/285/exe: No such file or directory
+du: /data/local/alarm/proc/286/task/286/exe: No such file or directory
+du: /data/local/alarm/proc/286/exe: No such file or directory
+du: /data/local/alarm/proc/287/task/287/exe: No such file or directory
+du: /data/local/alarm/proc/287/exe: No such file or directory
+du: /data/local/alarm/proc/288/task/288/exe: No such file or directory
+du: /data/local/alarm/proc/288/exe: No such file or directory
+du: /data/local/alarm/proc/289/task/289/exe: No such file or directory
+du: /data/local/alarm/proc/289/exe: No such file or directory
+du: /data/local/alarm/proc/290/task/290/exe: No such file or directory
+du: /data/local/alarm/proc/290/exe: No such file or directory
+du: /data/local/alarm/proc/291/task/291/exe: No such file or directory
+du: /data/local/alarm/proc/291/exe: No such file or directory
+du: /data/local/alarm/proc/292/task/292/exe: No such file or directory
+du: /data/local/alarm/proc/292/exe: No such file or directory
+du: /data/local/alarm/proc/293/task/293/exe: No such file or directory
+du: /data/local/alarm/proc/293/exe: No such file or directory
+du: /data/local/alarm/proc/294/task/294/exe: No such file or directory
+du: /data/local/alarm/proc/294/exe: No such file or directory
+du: /data/local/alarm/proc/295/task/295/exe: No such file or directory
+du: /data/local/alarm/proc/295/exe: No such file or directory
+du: /data/local/alarm/proc/296/task/296/exe: No such file or directory
+du: /data/local/alarm/proc/296/exe: No such file or directory
+du: /data/local/alarm/proc/297/task/297/exe: No such file or directory
+du: /data/local/alarm/proc/297/exe: No such file or directory
+du: /data/local/alarm/proc/298/task/298/exe: No such file or directory
+du: /data/local/alarm/proc/298/exe: No such file or directory
+du: /data/local/alarm/proc/299/task/299/exe: No such file or directory
+du: /data/local/alarm/proc/299/exe: No such file or directory
+du: /data/local/alarm/proc/300/task/300/exe: No such file or directory
+du: /data/local/alarm/proc/300/exe: No such file or directory
+du: /data/local/alarm/proc/301/task/301/exe: No such file or directory
+du: /data/local/alarm/proc/301/exe: No such file or directory
+du: /data/local/alarm/proc/302/task/302/exe: No such file or directory
+du: /data/local/alarm/proc/302/exe: No such file or directory
+du: /data/local/alarm/proc/303/task/303/exe: No such file or directory
+du: /data/local/alarm/proc/303/exe: No such file or directory
+du: /data/local/alarm/proc/304/task/304/exe: No such file or directory
+du: /data/local/alarm/proc/304/exe: No such file or directory
+du: /data/local/alarm/proc/305/task/305/exe: No such file or directory
+du: /data/local/alarm/proc/305/exe: No such file or directory
+du: /data/local/alarm/proc/306/task/306/exe: No such file or directory
+du: /data/local/alarm/proc/306/exe: No such file or directory
+du: /data/local/alarm/proc/307/task/307/exe: No such file or directory
+du: /data/local/alarm/proc/307/exe: No such file or directory
+du: /data/local/alarm/proc/308/task/308/exe: No such file or directory
+du: /data/local/alarm/proc/308/exe: No such file or directory
+du: /data/local/alarm/proc/309/task/309/exe: No such file or directory
+du: /data/local/alarm/proc/309/exe: No such file or directory
+du: /data/local/alarm/proc/310/task/310/exe: No such file or directory
+du: /data/local/alarm/proc/310/exe: No such file or directory
+du: /data/local/alarm/proc/311/task/311/exe: No such file or directory
+du: /data/local/alarm/proc/311/exe: No such file or directory
+du: /data/local/alarm/proc/312/task/312/exe: No such file or directory
+du: /data/local/alarm/proc/312/exe: No such file or directory
+du: /data/local/alarm/proc/313/task/313/exe: No such file or directory
+du: /data/local/alarm/proc/313/exe: No such file or directory
+du: /data/local/alarm/proc/314/task/314/exe: No such file or directory
+du: /data/local/alarm/proc/314/exe: No such file or directory
+du: /data/local/alarm/proc/315/task/315/exe: No such file or directory
+du: /data/local/alarm/proc/315/exe: No such file or directory
+du: /data/local/alarm/proc/316/task/316/exe: No such file or directory
+du: /data/local/alarm/proc/316/exe: No such file or directory
+du: /data/local/alarm/proc/317/task/317/exe: No such file or directory
+du: /data/local/alarm/proc/317/exe: No such file or directory
+du: /data/local/alarm/proc/318/task/318/exe: No such file or directory
+du: /data/local/alarm/proc/318/exe: No such file or directory
+du: /data/local/alarm/proc/319/task/319/exe: No such file or directory
+du: /data/local/alarm/proc/319/exe: No such file or directory
+du: /data/local/alarm/proc/320/task/320/exe: No such file or directory
+du: /data/local/alarm/proc/320/exe: No such file or directory
+du: /data/local/alarm/proc/321/task/321/exe: No such file or directory
+du: /data/local/alarm/proc/321/exe: No such file or directory
+du: /data/local/alarm/proc/322/task/322/exe: No such file or directory
+du: /data/local/alarm/proc/322/exe: No such file or directory
+du: /data/local/alarm/proc/323/task/323/exe: No such file or directory
+du: /data/local/alarm/proc/323/exe: No such file or directory
+du: /data/local/alarm/proc/324/task/324/exe: No such file or directory
+du: /data/local/alarm/proc/324/exe: No such file or directory
+du: /data/local/alarm/proc/325/task/325/exe: No such file or directory
+du: /data/local/alarm/proc/325/exe: No such file or directory
+du: /data/local/alarm/proc/326/task/326/exe: No such file or directory
+du: /data/local/alarm/proc/326/exe: No such file or directory
+du: /data/local/alarm/proc/327/task/327/exe: No such file or directory
+du: /data/local/alarm/proc/327/exe: No such file or directory
+du: /data/local/alarm/proc/328/task/328/exe: No such file or directory
+du: /data/local/alarm/proc/328/exe: No such file or directory
+du: /data/local/alarm/proc/329/task/329/exe: No such file or directory
+du: /data/local/alarm/proc/329/exe: No such file or directory
+du: /data/local/alarm/proc/330/task/330/exe: No such file or directory
+du: /data/local/alarm/proc/330/exe: No such file or directory
+du: /data/local/alarm/proc/331/task/331/exe: No such file or directory
+du: /data/local/alarm/proc/331/exe: No such file or directory
+du: /data/local/alarm/proc/332/task/332/exe: No such file or directory
+du: /data/local/alarm/proc/332/exe: No such file or directory
+du: /data/local/alarm/proc/333/task/333/exe: No such file or directory
+du: /data/local/alarm/proc/333/exe: No such file or directory
+du: /data/local/alarm/proc/334/task/334/exe: No such file or directory
+du: /data/local/alarm/proc/334/exe: No such file or directory
+du: /data/local/alarm/proc/335/task/335/exe: No such file or directory
+du: /data/local/alarm/proc/335/exe: No such file or directory
+du: /data/local/alarm/proc/336/task/336/exe: No such file or directory
+du: /data/local/alarm/proc/336/exe: No such file or directory
+du: /data/local/alarm/proc/337/task/337/exe: No such file or directory
+du: /data/local/alarm/proc/337/exe: No such file or directory
+du: /data/local/alarm/proc/338/task/338/exe: No such file or directory
+du: /data/local/alarm/proc/338/exe: No such file or directory
+du: /data/local/alarm/proc/339/task/339/exe: No such file or directory
+du: /data/local/alarm/proc/339/exe: No such file or directory
+du: /data/local/alarm/proc/340/task/340/exe: No such file or directory
+du: /data/local/alarm/proc/340/exe: No such file or directory
+du: /data/local/alarm/proc/341/task/341/exe: No such file or directory
+du: /data/local/alarm/proc/341/exe: No such file or directory
+du: /data/local/alarm/proc/342/task/342/exe: No such file or directory
+du: /data/local/alarm/proc/342/exe: No such file or directory
+du: /data/local/alarm/proc/343/task/343/exe: No such file or directory
+du: /data/local/alarm/proc/343/exe: No such file or directory
+du: /data/local/alarm/proc/344/task/344/exe: No such file or directory
+du: /data/local/alarm/proc/344/exe: No such file or directory
+du: /data/local/alarm/proc/345/task/345/exe: No such file or directory
+du: /data/local/alarm/proc/345/exe: No such file or directory
+du: /data/local/alarm/proc/346/task/346/exe: No such file or directory
+du: /data/local/alarm/proc/346/exe: No such file or directory
+du: /data/local/alarm/proc/347/task/347/exe: No such file or directory
+du: /data/local/alarm/proc/347/exe: No such file or directory
+du: /data/local/alarm/proc/348/task/348/exe: No such file or directory
+du: /data/local/alarm/proc/348/exe: No such file or directory
+du: /data/local/alarm/proc/349/task/349/exe: No such file or directory
+du: /data/local/alarm/proc/349/exe: No such file or directory
+du: /data/local/alarm/proc/350/task/350/exe: No such file or directory
+du: /data/local/alarm/proc/350/exe: No such file or directory
+du: /data/local/alarm/proc/351/task/351/exe: No such file or directory
+du: /data/local/alarm/proc/351/exe: No such file or directory
+du: /data/local/alarm/proc/352/task/352/exe: No such file or directory
+du: /data/local/alarm/proc/352/exe: No such file or directory
+du: /data/local/alarm/proc/353/task/353/exe: No such file or directory
+du: /data/local/alarm/proc/353/exe: No such file or directory
+du: /data/local/alarm/proc/354/task/354/exe: No such file or directory
+du: /data/local/alarm/proc/354/exe: No such file or directory
+du: /data/local/alarm/proc/355/task/355/exe: No such file or directory
+du: /data/local/alarm/proc/355/exe: No such file or directory
+du: /data/local/alarm/proc/356/task/356/exe: No such file or directory
+du: /data/local/alarm/proc/356/exe: No such file or directory
+du: /data/local/alarm/proc/357/task/357/exe: No such file or directory
+du: /data/local/alarm/proc/357/exe: No such file or directory
+du: /data/local/alarm/proc/358/task/358/exe: No such file or directory
+du: /data/local/alarm/proc/358/exe: No such file or directory
+du: /data/local/alarm/proc/359/task/359/exe: No such file or directory
+du: /data/local/alarm/proc/359/exe: No such file or directory
+du: /data/local/alarm/proc/412/task/412/exe: No such file or directory
+du: /data/local/alarm/proc/412/exe: No such file or directory
+du: /data/local/alarm/proc/416/task/416/exe: No such file or directory
+du: /data/local/alarm/proc/416/exe: No such file or directory
+du: /data/local/alarm/proc/417/task/417/exe: No such file or directory
+du: /data/local/alarm/proc/417/exe: No such file or directory
+du: /data/local/alarm/proc/418/task/418/exe: No such file or directory
+du: /data/local/alarm/proc/418/exe: No such file or directory
+du: /data/local/alarm/proc/419/task/419/exe: No such file or directory
+du: /data/local/alarm/proc/419/exe: No such file or directory
+du: /data/local/alarm/proc/423/task/423/exe: No such file or directory
+du: /data/local/alarm/proc/423/exe: No such file or directory
+du: /data/local/alarm/proc/429/task/429/exe: No such file or directory
+du: /data/local/alarm/proc/429/exe: No such file or directory
+du: /data/local/alarm/proc/430/task/430/exe: No such file or directory
+du: /data/local/alarm/proc/430/exe: No such file or directory
+du: /data/local/alarm/proc/432/task/432/exe: No such file or directory
+du: /data/local/alarm/proc/432/exe: No such file or directory
+du: /data/local/alarm/proc/436/task/436/exe: No such file or directory
+du: /data/local/alarm/proc/436/exe: No such file or directory
+du: /data/local/alarm/proc/438/task/438/exe: No such file or directory
+du: /data/local/alarm/proc/438/exe: No such file or directory
+du: /data/local/alarm/proc/439/task/439/exe: No such file or directory
+du: /data/local/alarm/proc/439/exe: No such file or directory
+du: /data/local/alarm/proc/441/task/441/exe: No such file or directory
+du: /data/local/alarm/proc/441/exe: No such file or directory
+du: /data/local/alarm/proc/442/task/442/exe: No such file or directory
+du: /data/local/alarm/proc/442/exe: No such file or directory
+du: /data/local/alarm/proc/443/task/443/exe: No such file or directory
+du: /data/local/alarm/proc/443/exe: No such file or directory
+du: /data/local/alarm/proc/444/task/444/exe: No such file or directory
+du: /data/local/alarm/proc/444/exe: No such file or directory
+du: /data/local/alarm/proc/445/task/445/exe: No such file or directory
+du: /data/local/alarm/proc/445/exe: No such file or directory
+du: /data/local/alarm/proc/450/task/450/exe: No such file or directory
+du: /data/local/alarm/proc/450/exe: No such file or directory
+du: /data/local/alarm/proc/451/task/451/exe: No such file or directory
+du: /data/local/alarm/proc/451/exe: No such file or directory
+du: /data/local/alarm/proc/452/task/452/exe: No such file or directory
+du: /data/local/alarm/proc/452/exe: No such file or directory
+du: /data/local/alarm/proc/460/task/460/exe: No such file or directory
+du: /data/local/alarm/proc/460/exe: No such file or directory
+du: /data/local/alarm/proc/488/task/488/ns/net: No such file or directory
+du: /data/local/alarm/proc/488/task/488/ns/uts: No such file or directory
+du: /data/local/alarm/proc/488/task/488/ns/mnt: No such file or directory
+du: /data/local/alarm/proc/488/task/488/ns/cgroup: No such file or directory
+du: /data/local/alarm/proc/488/task/488/ns/time: No such file or directory
+du: /data/local/alarm/proc/488/task/488/ns/time_for_children: No such file or directory
+du: /data/local/alarm/proc/488/task/488/cwd: No such file or directory
+du: /data/local/alarm/proc/488/task/488/root: No such file or directory
+du: /data/local/alarm/proc/488/task/488/exe: No such file or directory
+du: /data/local/alarm/proc/488/ns/net: No such file or directory
+du: /data/local/alarm/proc/488/ns/uts: No such file or directory
+du: /data/local/alarm/proc/488/ns/mnt: No such file or directory
+du: /data/local/alarm/proc/488/ns/cgroup: No such file or directory
+du: /data/local/alarm/proc/488/ns/time: No such file or directory
+du: /data/local/alarm/proc/488/ns/time_for_children: No such file or directory
+du: /data/local/alarm/proc/488/cwd: No such file or directory
+du: /data/local/alarm/proc/488/root: No such file or directory
+du: /data/local/alarm/proc/488/exe: No such file or directory
+2.0G	/data/local/alarm
+791M	/data/local/ArchLinuxARM-aarch64-latest.tar.gz
+aarch64
+pacman-ok
+uid=0(root) gid=0(root) groups=0(root),1004,1007,1011,1015,1028,1078,1079,3001,3002,3003,3006,3009,3011,3012
+==> Fire OS, TWRP stays; ALARM stays on userdata
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=
+wait fos t=18s st=
+wait fos t=19s st=
+wait fos t=20s st=device
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:133
+
+DONE

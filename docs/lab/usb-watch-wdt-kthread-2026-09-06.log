@@ -1,0 +1,72 @@
+=== WDT disarm isolation 2026-09-06T15:48:28Z ===
+7088d31b1d121affe2d5ca1fa32b82dfe32e47a278b9e3c26d19b5d1c5575b79  linux/boot-ourkern-stockrd.img
+WATCH: Fire animation should APPEAR then CUT OUT; USB window should last past 26s
+fb-wait t=1s ids=
+fb-wait t=2s ids=
+fb-wait t=3s ids=
+fb-wait t=4s ids=
+fb-wait t=5s ids=Bus 003 Device 012: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=6s ids=Bus 003 Device 012: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=7s ids=Bus 003 Device 012: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=8s ids=
+fb-wait t=9s ids=
+fb-wait t=10s ids=
+fb-wait t=11s ids=Bus 003 Device 013: ID 1949:06b0 Lab126, Inc. Android
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=device
+Fire OS fallback OK
+==> reboot recovery 2026-09-06T15:48:55Z WATCH ANIMATION THEN CUT; USB past 26s
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 016: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=5s [Bus 003 Device 016: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=6s [Bus 003 Device 016: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+t=21s []
+t=22s []
+t=23s []
+t=24s []
+t=25s []
+t=26s [Bus 003 Device 017: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=27s [Bus 003 Device 017: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=28s [Bus 003 Device 017: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=29s []
+t=30s []
+t=31s []
+t=32s [Bus 003 Device 018: ID 1949:06b0 Lab126, Inc. Android]
+KAERU at 32s
+==> restore TWRP
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:37
+
+DONE

@@ -1,0 +1,307 @@
+diff --git a/drivers/mmc/host/mtk-sd.c b/drivers/mmc/host/mtk-sd.c
+--- a/drivers/mmc/host/mtk-sd.c
++++ b/drivers/mmc/host/mtk-sd.c
+@@ -724,7 +724,9 @@
+ 	{ .compatible = "mediatek,mt8135-mmc", .data = &mt8135_compat},
+ 	{ .compatible = "mediatek,mt8173-mmc", .data = &mt8173_compat},
+ 	{ .compatible = "mediatek,mt8183-mmc", .data = &mt8183_compat},
++	{ .compatible = "mediatek,mt8188-mmc", .data = &mt8183_compat},
+ 	{ .compatible = "mediatek,mt8189-mmc", .data = &mt8189_compat},
++	{ .compatible = "mediatek,mt8195-mmc", .data = &mt8183_compat},
+ 	{ .compatible = "mediatek,mt8196-mmc", .data = &mt8196_compat},
+ 	{ .compatible = "mediatek,mt8516-mmc", .data = &mt8516_compat},
+ 
+@@ -963,13 +965,15 @@
+ 	clk_prepare_enable(host->src_clk_cg);
+ 	clk_prepare_enable(host->crypto_clk);
+ 	ret = clk_bulk_prepare_enable(MSDC_NR_CLOCKS, host->bulk_clks);
+-	if (ret) {
+-		dev_err(host->dev, "Cannot enable pclk/axi/ahb clock gates\n");
+-		return ret;
+-	}
+-
+-	return readl_poll_timeout(host->base + MSDC_CFG, val,
+-				  (val & MSDC_CFG_CKSTB), 1, 20000);
++	if (ret)
++		dev_warn(host->dev, "Cannot enable pclk/axi/ahb clock gates (%d)\n",
++			 ret);
++
++	ret = readl_poll_timeout(host->base + MSDC_CFG, val,
++				 (val & MSDC_CFG_CKSTB), 1, 20000);
++	if (ret)
++		dev_warn(host->dev, "Cannot ungate clocks (%d); continuing\n", ret);
++	return 0;
+ }
+ 
+ static void msdc_new_tx_setting(struct msdc_host *host)
+@@ -1660,6 +1664,13 @@
+ 	dev_dbg(host->dev, "Bus Width = %d", width);
+ }
+ 
++static void msdc_pinctrl_select(struct msdc_host *host, struct pinctrl_state *st)
++{
++	if (IS_ERR_OR_NULL(host->pinctrl) || IS_ERR_OR_NULL(st))
++		return;
++	pinctrl_select_state(host->pinctrl, st);
++}
++
+ static int msdc_ops_switch_volt(struct mmc_host *mmc, struct mmc_ios *ios)
+ {
+ 	struct msdc_host *host = mmc_priv(mmc);
+@@ -1681,9 +1692,9 @@
+ 
+ 		/* Apply different pinctrl settings for different signal voltage */
+ 		if (ios->signal_voltage == MMC_SIGNAL_VOLTAGE_180)
+-			pinctrl_select_state(host->pinctrl, host->pins_uhs);
++			msdc_pinctrl_select(host, host->pins_uhs);
+ 		else
+-			pinctrl_select_state(host->pinctrl, host->pins_default);
++			msdc_pinctrl_select(host, host->pins_default);
+ 	}
+ 	return 0;
+ }
+@@ -1753,7 +1764,7 @@
+ 			 * Since the current pinstate is pins_uhs, to ensure pinctrl select take
+ 			 * affect successfully, we change the pinstate to pins_eint firstly.
+ 			 */
+-			pinctrl_select_state(host->pinctrl, host->pins_eint);
++			msdc_pinctrl_select(host, host->pins_eint);
+ 			ret = dev_pm_set_dedicated_wake_irq_reverse(host->dev, host->eint_irq);
+ 
+ 			if (ret) {
+@@ -1764,7 +1775,7 @@
+ 				dev_dbg(host->dev, "SDIO eint irq: %d!\n", host->eint_irq);
+ 			}
+ 
+-			pinctrl_select_state(host->pinctrl, host->pins_uhs);
++			msdc_pinctrl_select(host, host->pins_uhs);
+ 		} else {
+ 			dev_pm_clear_wake_irq(host->dev);
+ 		}
+@@ -2148,14 +2159,14 @@
+ 	/* Suspend/Resume will do power off/on */
+ 	switch (ios->power_mode) {
+ 	case MMC_POWER_UP:
++		msdc_init_hw(host);
+ 		if (!IS_ERR(mmc->supply.vmmc)) {
+-			msdc_init_hw(host);
+ 			ret = mmc_regulator_set_ocr(mmc, mmc->supply.vmmc,
+ 					ios->vdd);
+-			if (ret) {
+-				dev_err(host->dev, "Failed to set vmmc power!\n");
+-				return;
+-			}
++			if (ret)
++				dev_warn(host->dev,
++					 "Failed to set vmmc power (%d); using bootloader rails\n",
++					 ret);
+ 		}
+ 		break;
+ 	case MMC_POWER_ON:
+@@ -2926,25 +2937,39 @@
+ 		host->cqhci = false;
+ }
+ 
++static struct clk *msdc_clk_get_boot(struct device *dev, const char *id,
++				     bool optional)
++{
++	struct clk *clk = optional ? devm_clk_get_optional(dev, id)
++				   : devm_clk_get(dev, id);
++
++	if (IS_ERR(clk)) {
++		dev_warn(dev, "clk %s missing (%d); using bootloader gates\n",
++			 id, (int)PTR_ERR(clk));
++		return NULL;
++	}
++	return clk;
++}
++
+ static int msdc_of_clock_parse(struct platform_device *pdev,
+ 			       struct msdc_host *host)
+ {
+ 	int ret;
+ 
+-	host->src_clk = devm_clk_get(&pdev->dev, "source");
++	host->src_clk = msdc_clk_get_boot(&pdev->dev, "source", false);
+ 	if (IS_ERR(host->src_clk))
+ 		return PTR_ERR(host->src_clk);
+ 
+-	host->h_clk = devm_clk_get(&pdev->dev, "hclk");
++	host->h_clk = msdc_clk_get_boot(&pdev->dev, "hclk", false);
+ 	if (IS_ERR(host->h_clk))
+ 		return PTR_ERR(host->h_clk);
+ 
+-	host->bus_clk = devm_clk_get_optional(&pdev->dev, "bus_clk");
++	host->bus_clk = msdc_clk_get_boot(&pdev->dev, "bus_clk", true);
+ 	if (IS_ERR(host->bus_clk))
+-		host->bus_clk = NULL;
+-
+-	/*source clock control gate is optional clock*/
+-	host->src_clk_cg = devm_clk_get_optional(&pdev->dev, "source_cg");
++		return PTR_ERR(host->bus_clk);
++
++	/* source clock control gate is optional */
++	host->src_clk_cg = msdc_clk_get_boot(&pdev->dev, "source_cg", true);
+ 	if (IS_ERR(host->src_clk_cg))
+ 		return PTR_ERR(host->src_clk_cg);
+ 
+@@ -2955,10 +2980,10 @@
+ 	 * during a clk mode switch to avoid hw hangs, we need to gate
+ 	 * its parent (specified as a different clock only on new DTs).
+ 	 */
+-	if (!host->src_clk_cg) {
++	if (!host->src_clk_cg && host->src_clk) {
+ 		host->src_clk_cg = clk_get_parent(host->src_clk);
+ 		if (IS_ERR(host->src_clk_cg))
+-			return PTR_ERR(host->src_clk_cg);
++			host->src_clk_cg = NULL;
+ 	}
+ 
+ 	/* If present, always enable for this clock gate */
+@@ -2972,8 +2997,9 @@
+ 	ret = devm_clk_bulk_get_optional(&pdev->dev, MSDC_NR_CLOCKS,
+ 					 host->bulk_clks);
+ 	if (ret) {
+-		dev_err(&pdev->dev, "Cannot get pclk/axi/ahb clock gates\n");
+-		return ret;
++		dev_warn(&pdev->dev,
++			 "Cannot get pclk/axi/ahb clock gates (%d); continuing\n",
++			 ret);
+ 	}
+ 
+ 	return 0;
+@@ -2999,6 +3025,12 @@
+ 	ret = mmc_of_parse(mmc);
+ 	if (ret)
+ 		return ret;
++	/*
++	 * Amazon sunstone DT advertises HS400 ES. Live Fire OS still retunes
++	 * PAD_DS_TUNE (0x1441b vs overlay 0x1481B). Until we have kmsg, stay
++	 * on HS200 so a disk can appear at all.
++	 */
++	mmc->caps2 &= ~(MMC_CAP2_HS400 | MMC_CAP2_HS400_ES);
+ 
+ 	host->base = devm_platform_ioremap_resource(pdev, 0);
+ 	if (IS_ERR(host->base))
+@@ -3013,8 +3045,19 @@
+ 	}
+ 
+ 	ret = mmc_regulator_get_supply(mmc);
+-	if (ret)
+-		return ret;
++	if (ret) {
++		/*
++		 * Stock sunstone DT names mt6359 VEMC/VUFS. Missing pwrap
++		 * used to defer forever. Any get() failure: LK already left
++		 * the rails on.
++		 */
++		dev_warn(&pdev->dev, "vmmc/vqmmc missing (%d); using bootloader rails\n",
++			 ret);
++		mmc->supply.vmmc = ERR_PTR(-ENODEV);
++		mmc->supply.vqmmc = ERR_PTR(-ENODEV);
++		mmc->ocr_avail = MMC_VDD_165_195 | MMC_VDD_32_33 | MMC_VDD_33_34;
++		ret = 0;
++	}
+ 
+ 	ret = msdc_of_clock_parse(pdev, host);
+ 	if (ret)
+@@ -3025,9 +3068,12 @@
+ 	if (IS_ERR(host->reset))
+ 		return PTR_ERR(host->reset);
+ 
+-	/* only eMMC has crypto property */
++	/* only eMMC has crypto property; Amazon DT names it crypto_clk */
+ 	if (!(mmc->caps2 & MMC_CAP2_NO_MMC)) {
+ 		host->crypto_clk = devm_clk_get_optional(&pdev->dev, "crypto");
++		if (IS_ERR(host->crypto_clk) || !host->crypto_clk)
++			host->crypto_clk = msdc_clk_get_boot(&pdev->dev,
++							     "crypto_clk", true);
+ 		if (IS_ERR(host->crypto_clk))
+ 			return PTR_ERR(host->crypto_clk);
+ 		else if (host->crypto_clk)
+@@ -3039,24 +3085,28 @@
+ 		return host->irq;
+ 
+ 	host->pinctrl = devm_pinctrl_get(&pdev->dev);
+-	if (IS_ERR(host->pinctrl))
+-		return dev_err_probe(&pdev->dev, PTR_ERR(host->pinctrl),
+-				     "Cannot find pinctrl");
+-
+-	host->pins_default = pinctrl_lookup_state(host->pinctrl, "default");
+-	if (IS_ERR(host->pins_default)) {
+-		dev_err(&pdev->dev, "Cannot find pinctrl default!\n");
+-		return PTR_ERR(host->pins_default);
+-	}
+-
+-	host->pins_uhs = pinctrl_lookup_state(host->pinctrl, "state_uhs");
+-	if (IS_ERR(host->pins_uhs)) {
+-		dev_err(&pdev->dev, "Cannot find pinctrl uhs!\n");
+-		return PTR_ERR(host->pins_uhs);
++	if (IS_ERR(host->pinctrl)) {
++		dev_warn(&pdev->dev, "Cannot find pinctrl (%d); continuing\n",
++			 (int)PTR_ERR(host->pinctrl));
++		host->pinctrl = NULL;
++		host->pins_default = NULL;
++		host->pins_uhs = NULL;
++	} else {
++		host->pins_default = pinctrl_lookup_state(host->pinctrl, "default");
++		if (IS_ERR(host->pins_default)) {
++			dev_warn(&pdev->dev, "Cannot find pinctrl default!\n");
++			host->pins_default = NULL;
++		}
++		host->pins_uhs = pinctrl_lookup_state(host->pinctrl, "state_uhs");
++		if (IS_ERR(host->pins_uhs)) {
++			dev_warn(&pdev->dev, "Cannot find pinctrl uhs!\n");
++			host->pins_uhs = NULL;
++		}
+ 	}
+ 
+ 	/* Support for SDIO eint irq ? */
+-	if ((mmc->pm_caps & MMC_PM_WAKE_SDIO_IRQ) && (mmc->pm_caps & MMC_PM_KEEP_POWER)) {
++	if (host->pinctrl &&
++	    (mmc->pm_caps & MMC_PM_WAKE_SDIO_IRQ) && (mmc->pm_caps & MMC_PM_KEEP_POWER)) {
+ 		host->eint_irq = platform_get_irq_byname_optional(pdev, "sdio_wakeup");
+ 		if (host->eint_irq > 0) {
+ 			host->pins_eint = pinctrl_lookup_state(host->pinctrl, "state_eint");
+@@ -3072,7 +3122,9 @@
+ 	msdc_of_property_parse(pdev, host);
+ 
+ 	host->dev = &pdev->dev;
+-	host->src_clk_freq = clk_get_rate(host->src_clk);
++	host->src_clk_freq = host->src_clk ? clk_get_rate(host->src_clk) : 0;
++	if (!host->src_clk_freq)
++		host->src_clk_freq = 200000000;
+ 	/* Set host parameters to mmc */
+ 	mmc->ops = &mt_msdc_ops;
+ 	if (host->dev_comp->clk_div_bits == 8)
+@@ -3128,10 +3180,8 @@
+ 
+ 	platform_set_drvdata(pdev, mmc);
+ 	ret = msdc_ungate_clock(host);
+-	if (ret) {
+-		dev_err(&pdev->dev, "Cannot ungate clocks!\n");
+-		goto release_clk;
+-	}
++	if (ret)
++		dev_warn(&pdev->dev, "Cannot ungate clocks (%d); continuing\n", ret);
+ 	msdc_init_hw(host);
+ 
+ 	if (mmc->caps2 & MMC_CAP2_CQE) {
+@@ -3313,7 +3363,7 @@
+ 	if (sdio_irq_claimed(mmc)) {
+ 		if (host->pins_eint) {
+ 			disable_irq(host->irq);
+-			pinctrl_select_state(host->pinctrl, host->pins_eint);
++			msdc_pinctrl_select(host, host->pins_eint);
+ 		}
+ 
+ 		__msdc_enable_sdio_irq(host, 0);
+@@ -3339,7 +3389,7 @@
+ 	msdc_restore_reg(host);
+ 
+ 	if (sdio_irq_claimed(mmc) && host->pins_eint) {
+-		pinctrl_select_state(host->pinctrl, host->pins_uhs);
++		msdc_pinctrl_select(host, host->pins_uhs);
+ 		enable_irq(host->irq);
+ 	}
+ 

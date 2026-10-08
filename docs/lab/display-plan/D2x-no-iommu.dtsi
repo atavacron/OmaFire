@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+/*
+ * D2x - fallback for D2 if the IOMMU path fails ("mtk-smi-larb ...: Enable iommu fail, ret
+ * -1", i.e. Amazon's TF-A does not implement MTK_SIP_KERNEL_IOMMU_CONTROL 0x514, or
+ * translation faults). Include AFTER D2. This is how every working vendor-DT boot ran:
+ * the IOMMUs never probed there, so the display DMA'd to physical addresses with the larbs
+ * in bypass as LK left them. Needs a bigger CMA pool for scanout buffers
+ * (1200x2000x4 = 9.6 MB each; CONFIG_CMA_SIZE_MBYTES=32): add cma=128M to the cmdline.
+ */
+&ovl0 { /delete-property/ iommus; };
+&rdma0 { /delete-property/ iommus; };
+&vdo1_rdma0 { /delete-property/ iommus; };
+&vdo1_rdma1 { /delete-property/ iommus; };
+&vdo1_rdma2 { /delete-property/ iommus; };
+&vdo1_rdma3 { /delete-property/ iommus; };
+&vdo1_rdma4 { /delete-property/ iommus; };
+&vdo1_rdma5 { /delete-property/ iommus; };
+&vdo1_rdma6 { /delete-property/ iommus; };
+&vdo1_rdma7 { /delete-property/ iommus; };
+&ethdr0 { /delete-property/ iommus; };
+&vdo_iommu { status = "disabled"; };
+&vpp_iommu { status = "disabled"; };

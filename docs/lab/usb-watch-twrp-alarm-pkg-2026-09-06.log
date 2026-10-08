@@ -1,0 +1,974 @@
+=== ALARM console pkgs 2026-09-07T03:37:11Z ===
+23:37:11 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:12 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:13 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:14 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:15 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:16 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:17 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:18 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:19 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:20 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:21 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:22 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:23 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:24 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:25 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:26 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:27 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:28 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:29 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:30 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:31 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:32 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:33 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:34 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:35 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:36 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:37 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:38 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:39 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:40 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 031: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+==> adb reboot recovery
+23:37:41 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:42 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:43 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:44 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:45 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:46 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:47 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:48 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:49 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:50 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:51 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:52 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:53 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:54 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:55 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:56 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:57 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:58 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:37:59 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:00 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:01 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:02 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 033: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:03 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 033: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:04 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 033: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:06 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 033: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:07 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+==> push ACM-only rebind
+linux/twrp-rebind-acm.sh: 1 file pushed, 0 skipped. 38.8 MB/s (1496 bytes in 0.000s)
+==> wait rebind
+Bus 003 Device 034: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:08 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 034: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 034: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:09 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 034: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 034: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:10 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 034: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 034: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:11 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:12 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:13 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:14 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:15 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:16 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:17 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:18 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:19 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:20 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:21 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:22 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:23 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:24 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:25 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:26 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:27 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+23:38:28 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:162
+
+ACM /dev/ttyACM0
+3128
+UsbFfs tcp:3128 tcp:3128
+
+23:38:29 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:30 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:31 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:32 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+==> bind mounts
+23:38:33 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+==> pacman -S --needed --noconfirm git neovim tmux fzf ripgrep fd bat eza jq man-db
+:: Synchronizing package databases...
+ core downloading...
+ extra downloading...
+ alarm downloading...
+ aur downloading...
+23:38:34 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (39) db5.3-5.3.28-7  groff-1.24.1-1  jemalloc-1:5.3.1-3  less-1:704-1  libgit2-1:1.9.7-1  libluv-1.52.1-1  libpipeline-1.5.8-1  libutempter-1.2.3-1  libutf8proc-2.11.3-1  libuv-1.52.1-2  libvterm-0.3.3-2  llhttp-9.3.1-1  lua51-lpeg-1.1.0-5  luajit-2.1.1788460057+24c20c9-1  msgpack-c-7.0.1-1  oniguruma-6.9.10-1  perl-5.42.2-2  perl-error-0.17030-3  perl-mailtools-2.22-3  perl-timedate-2.35-1  tree-sitter-0.26.9-1  tree-sitter-c-0.24.1-2  tree-sitter-lua-0.5.0-3  tree-sitter-markdown-0.5.3-2  tree-sitter-query-0.8.0-2  tree-sitter-vim-0.8.1-3  tree-sitter-vimdoc-4.1.0-2  unibilium-2.1.4-1  zlib-ng-2.3.3-1  bat-0.26.1-2  eza-0.23.5-2  fd-10.5.0-3  fzf-0.74.3-1  git-2.55.0-1  jq-1.8.2-1  man-db-2.13.1-2  neovim-0.12.5-1  ripgrep-15.2.0-1  tmux-3.7_c-1
+
+Total Download Size:    43.94 MiB
+Total Installed Size:  195.06 MiB
+
+:: Proceed with installation? [Y/n] 
+:: Retrieving packages...
+23:38:35 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:36 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:37 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:38 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+ perl-5.42.2-2-aarch64 downloading...
+ git-2.55.0-1-aarch64 downloading...
+ neovim-0.12.5-1-aarch64 downloading...
+ groff-1.24.1-1-aarch64 downloading...
+ bat-0.26.1-2-aarch64 downloading...
+ fzf-0.74.3-1-aarch64 downloading...
+ ripgrep-15.2.0-1-aarch64 downloading...
+ man-db-2.13.1-2-aarch64 downloading...
+ db5.3-5.3.28-7-aarch64 downloading...
+ fd-10.5.0-3-aarch64 downloading...
+ libgit2-1:1.9.7-1-aarch64 downloading...
+ eza-0.23.5-2-aarch64 downloading...
+ tmux-3.7_c-1-aarch64 downloading...
+ jemalloc-1:5.3.1-3-aarch64 downloading...
+ luajit-2.1.1788460057+24c20c9-1-aarch64 downloading...
+ libuv-1.52.1-2-aarch64 downloading...
+ jq-1.8.2-1-aarch64 downloading...
+ oniguruma-6.9.10-1-aarch64 downloading...
+ less-1:704-1-aarch64 downloading...
+ tree-sitter-vim-0.8.1-3-aarch64 downloading...
+ tree-sitter-markdown-0.5.3-2-aarch64 downloading...
+ tree-sitter-0.26.9-1-aarch64 downloading...
+ zlib-ng-2.3.3-1-aarch64 downloading...
+ unibilium-2.1.4-1-aarch64 downloading...
+ perl-timedate-2.35-1-any downloading...
+ libutf8proc-2.11.3-1-aarch64 downloading...
+ perl-mailtools-2.22-3-any downloading...
+ libluv-1.52.1-1-aarch64 downloading...
+ tree-sitter-c-0.24.1-2-aarch64 downloading...
+ libvterm-0.3.3-2-aarch64 downloading...
+ libpipeline-1.5.8-1-aarch64 downloading...
+ msgpack-c-7.0.1-1-aarch64 downloading...
+ tree-sitter-vimdoc-4.1.0-2-aarch64 downloading...
+ llhttp-9.3.1-1-aarch64 downloading...
+ lua51-lpeg-1.1.0-5-aarch64 downloading...
+ perl-error-0.17030-3-any downloading...
+ tree-sitter-lua-0.5.0-3-aarch64 downloading...
+ tree-sitter-query-0.8.0-2-aarch64 downloading...
+ libutempter-1.2.3-1-aarch64 downloading...
+checking keyring...
+checking package integrity...
+23:38:39 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+loading package files...
+checking for file conflicts...
+:: Processing package changes...
+installing db5.3...
+installing perl...
+23:38:40 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:41 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+installing perl-error...
+installing perl-timedate...
+installing perl-mailtools...
+installing zlib-ng...
+installing git...
+Optional dependencies for git
+    git-zsh-completion: upstream zsh completion
+    tk: gitk and git gui
+    openssh: ssh transport and crypto [installed]
+    man: show help with `git command --help` [pending]
+    perl-libwww: git svn
+    perl-term-readkey: git svn and interactive.singlekey setting
+    perl-io-socket-ssl: git send-email TLS support
+    perl-authen-sasl: git send-email TLS support
+    perl-cgi: gitweb (web interface) support
+    python: git svn & git p4
+    subversion: git svn
+    org.freedesktop.secrets: keyring credential helper
+    libsecret: libsecret credential helper [installed]
+    less: the default pager for git [pending]
+installing libuv...
+installing luajit...
+installing libluv...
+installing tree-sitter...
+installing unibilium...
+installing libutf8proc...
+installing libvterm...
+installing lua51-lpeg...
+installing msgpack-c...
+installing tree-sitter-c...
+Optional dependencies for tree-sitter-c
+    tree-sitter: core library [installed]
+installing tree-sitter-lua...
+Optional dependencies for tree-sitter-lua
+    tree-sitter: core library [installed]
+installing tree-sitter-markdown...
+Optional dependencies for tree-sitter-markdown
+    tree-sitter: core library [installed]
+installing tree-sitter-query...
+Optional dependencies for tree-sitter-query
+    tree-sitter: core library [installed]
+installing tree-sitter-vim...
+23:38:42 Optional dependencies for tree-sitter-vim
+    tree-sitter: core library [installed]
+installing tree-sitter-vimdoc...
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Optional dependencies for tree-sitter-vimdoc
+    tree-sitter: core library [installed]
+installing neovim...
+Optional dependencies for neovim
+    python-pynvim: for Python plugin support (see :help python)
+    xclip: for clipboard support on X11 (or xsel) (see :help clipboard)
+    xsel: for clipboard support on X11 (or xclip) (see :help clipboard)
+    wl-clipboard: for clipboard support on wayland (see :help clipboard)
+installing libutempter...
+installing tmux...
+installing fzf...
+Optional dependencies for fzf
+    fish: fish keybindings
+    tmux: fzf-tmux script for launching fzf in a tmux pane [installed]
+    vim: plugin [installed]
+    zsh: zsh keybindings
+installing ripgrep...
+installing jemalloc...
+Optional dependencies for jemalloc
+    perl: for jeprof [installed]
+installing fd...
+installing llhttp...
+installing libgit2...
+23:38:43 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+installing oniguruma...
+installing bat...
+installing eza...
+installing jq...
+installing groff...
+Optional dependencies for groff
+    netpbm: for use together with man -H command interaction in browsers
+    psutils: for use together with man -H command interaction in browsers
+    libxaw: for gxditview
+    perl-file-homedir: for use with glilypond
+installing libpipeline...
+installing less...
+installing man-db...
+Optional dependencies for man-db
+    gzip [installed]
+:: Running post-transaction hooks...
+(1/6) Creating system user accounts...
+Creating group 'git' with GID 968.
+Creating user 'git' (git daemon user) with UID 968 and GID 968.
+(2/6) Creating temporary files...
+(3/6) Reloading system manager configuration...
+  Skipped: Running in chroot.
+(4/6) Arming ConditionNeedsUpdate...
+23:38:44 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+(5/6) Checking for old perl modules...
+(6/6) Updating Vim help tags...
+23:38:45 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+alarm-console-pkg-ok
+23:38:46 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:47 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:48 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:49 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:50 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:51 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:52 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:53 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:54 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:55 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:56 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:57 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:58 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:38:59 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:00 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:01 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:02 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:03 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:04 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:05 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:06 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:07 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:08 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:09 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 035: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:10 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:11 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:12 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:13 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:14 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:15 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:16 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:17 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:18 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:19 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:20 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:21 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:22 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:23 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:24 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:25 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:26 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:27 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:28 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:29 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:30 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:31 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:32 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:33 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:34 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:35 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:36 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:37 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:38 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:39 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:40 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:42 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:43 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:44 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:45 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:46 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:47 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:48 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:49 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:50 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:51 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:52 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:53 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:54 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:55 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:56 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+23:39:57 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 037: ID 1949:06b8 Lab126, Inc. KFSNWI
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+=== Fire OS return 2026-09-07T03:40:04Z transport 163 ===

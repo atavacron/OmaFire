@@ -1,0 +1,13 @@
+(bootloader) pl_build_date: 20240328064432
+(bootloader) pl_build_top_commit_id: 0x3281fdc
+(bootloader) sbc_enabled: 0x1
+(bootloader) daa_enabled: 0x1
+(bootloader) rpmb_state: 0x1
+(bootloader) prod_dev: 0x1
+(bootloader) antirback_pl_version: 0x4
+(bootloader) antirback_tee_version: 0x4
+(bootloader) antirback_lk_version: 0x3
+(bootloader) antirback_spm_version: 0x1
+(bootloader) antirback_sspm_version: 0x1
+OKAY [  0.003s]
+Finished. Total time: 0.003s

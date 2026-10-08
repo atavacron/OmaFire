@@ -1,0 +1,259 @@
+=== omarchy-arm --dry-run 2026-09-07T03:24:43Z ===
+==> adb reboot recovery
+==> push ACM-only rebind
+linux/twrp-rebind-acm.sh: 1 file pushed, 0 skipped. 35.8 MB/s (1496 bytes in 0.000s)
+==> wait rebind
+Bus 003 Device 022: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 022: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 022: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 022: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+Bus 003 Device 023: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:154
+
+ACM /dev/ttyACM0
+3128
+UsbFfs tcp:3128 tcp:3128
+
+==> bind mounts
+==> sudo (needed for preflight even on --dry-run)
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (1) sudo-1.9.17.p2-6
+
+Total Download Size:   1.69 MiB
+Total Installed Size:  8.72 MiB
+
+:: Proceed with installation? [Y/n] error: could not determine cachedir mount point /var/cache/pacman/pkg
+error: failed to commit transaction (not enough free disk space)
+
+Errors occurred, no packages were upgraded.
+==> copy omarchy-arm (no .git) → /data/local/alarm/home/alarm/omarchy-arm
+chown: bad user 'alarm'
+==> bind pacman cache as its own mount
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (1) sudo-1.9.17.p2-6
+
+Total Download Size:   1.69 MiB
+Total Installed Size:  8.72 MiB
+
+:: Proceed with installation? [Y/n] 
+:: Retrieving packages...
+ sudo-1.9.17.p2-6-aarch64 downloading...
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+checking available disk space...
+Errors occurred, no packages were upgraded.
+tmpfs on /data/local/alarm/dev type tmpfs (rw,seclabel,nosuid,relatime,mode=755)
+proc on /data/local/alarm/proc type proc (rw,relatime)
+sysfs on /data/local/alarm/sys type sysfs (rw,seclabel,relatime)
+/dev/block/dm-2 on /data/local/alarm/var/cache/pacman/pkg type ext4 (rw,seclabel,nosuid,nodev,noatime,noauto_da_alloc,resuid=10010,resgid=1065,errors=remount-ro,inlinecrypt)
+/dev/block/dm-2 on /data/local/alarm type ext4 (rw,seclabel,nosuid,nodev,noatime,noauto_da_alloc,resuid=10010,resgid=1065,errors=remount-ro,inlinecrypt)
+/dev/block/dm-2 on /data/local/alarm type ext4 (rw,seclabel,nosuid,nodev,noatime,noauto_da_alloc,resuid=10010,resgid=1065,errors=remount-ro,inlinecrypt)
+/dev/block/dm-2 on /data/local/alarm type ext4 (rw,seclabel,nosuid,nodev,noatime,noauto_da_alloc,resuid=10010,resgid=1065,errors=remount-ro,inlinecrypt)
+#CheckSpace
+#DownloadUser = alpm
+DisableSandboxFilesystem
+DisableSandboxSyscalls
+resolving dependencies...
+looking for conflicting packages...
+
+Packages (1) sudo-1.9.17.p2-6
+
+Total Installed Size:  8.72 MiB
+
+:: Proceed with installation? [Y/n] 
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+:: Processing package changes...
+installing sudo...
+:: Running post-transaction hooks...
+(1/3) Creating temporary files...
+/proc/ is not mounted, but required for successful operation of systemd-tmpfiles. Please mount /proc/. Alternatively, consider using the --root= or --image= switches.
+(2/3) Reloading system manager configuration...
+  Skipped: Running in chroot.
+(3/3) Arming ConditionNeedsUpdate...
+uid=1000(alarm) gid=1000(alarm) groups=1000(alarm),998(wheel)
+/sbin/sudo
+-rwxrwxr-x 1 system system 19616 2026-09-05 11:25 /data/local/alarm/home/alarm/omarchy-arm/install.sh
+
+[1m[34m==> Preflight[0m
+    [32mArchitecture: aarch64[0m
+    [32mDistribution: Arch Linux ARM[0m
+    [33mPlatform forced to 'generic-aarch64' (detection said 'generic-aarch64')[0m
+    [32mPlatform: generic aarch64 (virtual machine or unrecognised board)[0m
+    [33mDry run: nothing on this machine will be changed.[0m
+
+[1m[34m==> Package plan[0m
+    From the configured repositories: 123
+    Only in the AUR, needed:          3
+    Only in the AUR, optional:        8 (skipped; --with-aur installs them)
+    No aarch64 source at all:         13
+    
+    These are skipped; the desktop comes up without them:
+      asdcontrol dotnet-runtime hyprland-preview-share-picker obs-studio obsidian omacalc omacut omawrite omarchy-nvim pinta ttfx qemu-user-static-binfmt tobi-try
+    Installed by the ISO on x86_64:   2 (zram-generator pipewire-pulse)
+    
+    [33m[dry-run][0m 'sudo' 'pacman' '-S' '--needed' '--noconfirm' 'alsa-utils' 'avahi' 'bash-completion' 'bat' 'bluez' 'bluez-tools' 'bluez-utils' 'bolt' 'brightnessctl' 'btop' 'chromium' 'clang' 'cups' 'cups-browsed' 'cups-filters' 'cups-pdf' 'ddcutil' 'docker' 'docker-buildx' 'docker-compose' 'dosfstools' 'dua-cli' 'evince' 'exfatprogs' 'expac' 'eza' 'fakeroot' 'fastfetch' 'fcitx5' 'fcitx5-gtk' 'fcitx5-qt' 'fd' 'ffmpegthumbnailer' 'fontconfig' 'foot' 'fzf' 'git' 'gnome-keyring' 'gnome-themes-extra' 'grim' 'gpu-screen-recorder' 'gum' 'gvfs-mtp' 'gvfs-nfs' 'gvfs-smb' 'hyprland' 'hyprland-guiutils' 'hyprpicker' 'hyprsunset' 'imagemagick' 'imv' 'inetutils' 'inotify-tools' 'inxi' 'networkmanager' 'jq' 'kdenlive' 'kernel-modules-hook' 'lazydocker' 'lazygit' 'less' 'libsecret' 'libvips' 'libyaml' 'libreoffice-fresh' 'llvm' 'lua51' 'luarocks' 'man-db' 'mariadb-libs' 'moonlight-qt' 'mpv' 'mpv-mpris' 'nautilus' 'nautilus-python' 'gnome-disk-utility' 'noto-fonts' 'noto-fonts-cjk' 'noto-fonts-emoji' 'nss-mdns' 'neovim' 'pacman-contrib' 'pamixer' 'plocate' 'plymouth' 'postgresql-libs' 'power-profiles-daemon' 'python-gobject' 'python-poetry-core' 'qrencode' 'qt6-imageformats' 'quickshell' 'ripgrep' 'ruby' 'sddm' 'slurp' 'socat' 'starship' 'sushi' 'system-config-printer' 'tesseract' 'tesseract-data-eng' 'tldr' 'tree-sitter-cli' 'tmux' 'ttf-jetbrains-mono-nerd' 'udiskie' 'ufw' 'unzip' 'usage' 'uwsm' 'whois' 'wireless-regdb' 'wireplumber' 'wl-clipboard' 'wtype' 'woff2-font-awesome' 'xdg-desktop-portal-gtk' 'xdg-desktop-portal-hyprland' 'xournalpp' 'yt-dlp' 'zbar' 'zoxide' 'zram-generator' 'pipewire-pulse'
+    [32mRepository packages installed.[0m
+    No AUR helper found; building yay from source first.
+    [33m[dry-run][0m 'sudo' 'pacman' '-S' '--needed' '--noconfirm' 'base-devel' 'git' 'go'
+    [33m[dry-run][0m 'git' 'clone' '--depth' '1' 'https://aur.archlinux.org/yay.git' '/tmp/tmp.oiHoc7iuxe/yay'
+    [33m[dry-run][0m 'bash' '-c' 'cd '\''/tmp/tmp.oiHoc7iuxe/yay'\'' && makepkg -si --noconfirm'
+    [33m[dry-run][0m 'omarchy-pkg-aur-add' 'mise-bin'
+    [33m[dry-run][0m 'omarchy-pkg-aur-add' 'ufw-docker'
+    [33m[dry-run][0m 'omarchy-pkg-aur-add' 'xdg-terminal-exec'
+    [32mNeeded AUR packages installed.[0m
+
+[1m[34m==> Deploy Omarchy to /usr/share/omarchy[0m
+    [33m[dry-run][0m 'sudo' '/home/alarm/omarchy-arm/bin/omarchy-hyprland-reload-guard' 'pause'
+    [33m[dry-run][0m 'sudo' 'rm' '-rf' '/usr/share/omarchy.omarchy-arm.new'
+    [33m[dry-run][0m 'sudo' 'mkdir' '-p' '/usr/share/omarchy.omarchy-arm.new'
+    [33m[dry-run][0m 'sudo' 'cp' '-a' '/home/alarm/omarchy-arm/.' '/usr/share/omarchy.omarchy-arm.new/'
+    [33m[dry-run][0m 'sudo' 'rm' '-rf' '/usr/share/omarchy.omarchy-arm.new/.git'
+    [33m[dry-run][0m 'sudo' 'chown' '-R' 'root:root' '/usr/share/omarchy.omarchy-arm.new'
+    [33m[dry-run][0m 'sudo' 'mv' '/usr/share/omarchy.omarchy-arm.new' '/usr/share/omarchy'
+    [32mCheckout copied to /usr/share/omarchy.[0m
+    [33m[dry-run][0m 'sudo' 'mkdir' '-p' '/etc'
+    [33m[dry-run][0m write /etc/omarchy.conf: export OMARCHY_PATH="/usr/share/omarchy"
+
+[1m[34m==> Install the files the omarchy-settings package would own[0m
+    There is no aarch64 build of omarchy-settings, so its file map is
+    replayed straight from the checkout. See install/arm/settings.sh.
+==> /etc drop-ins
+  would install  /etc/NetworkManager/conf.d/omarchy-wifi-powersave.conf
+  would install  /etc/cups/cups-browsed.conf
+  would install  /etc/docker/daemon.json
+  would install  /etc/fastfetch/config.jsonc
+  would install  /etc/gnupg/dirmngr.conf
+  skip (boot chain, not ours on ARM): /etc/limine-entry-tool.d/omarchy-defaults.conf
+  skip (boot chain, not ours on ARM): /etc/limine-entry-tool.d/omarchy-uki.conf
+  skip (boot chain, not ours on ARM): /etc/mkinitcpio.conf.d/omarchy_hooks.conf
+  skip (boot chain, not ours on ARM): /etc/mkinitcpio.conf.d/thunderbolt_module.conf
+  would install  /etc/modprobe.d/omarchy-usb-autosuspend.conf
+  would replace /etc/nsswitch.conf (backup: /etc/nsswitch.conf.omarchy-arm.bak)
+  would install  /etc/plymouth/plymouthd.conf
+  would install  /etc/profile.d/omarchy.sh
+  would install  /etc/sddm.conf.d/10-theme.conf
+  would install  /etc/sddm.conf.d/10-wayland.conf
+  would replace /etc/security/faillock.conf (backup: /etc/security/faillock.conf.omarchy-arm.bak)
+  would install  /etc/sudoers.d/omarchy-asdcontrol
+  would install  /etc/sudoers.d/omarchy-dns
+  would install  /etc/sudoers.d/omarchy-passwd-tries
+  would install  /etc/sudoers.d/omarchy-tzupdate
+  would install  /etc/sysctl.d/90-omarchy-file-watchers.conf
+  would install  /etc/sysctl.d/99-omarchy-sysctl.conf
+  would install  /etc/systemd/logind.conf.d/10-ignore-power-button.conf
+  would install  /etc/systemd/logind.conf.d/20-inhibit-delay.conf
+  would install  /etc/systemd/oomd.conf.d/10-omarchy.conf
+  would install  /etc/systemd/resolved.conf.d/10-disable-multicast.conf
+  would install  /etc/systemd/resolved.conf.d/20-docker-dns.conf
+  would install  /etc/systemd/system.conf.d/10-faster-shutdown.conf
+  would install  /etc/systemd/system.conf.d/20-omarchy-nofile.conf
+  would install  /etc/systemd/system/docker.service.d/no-block-boot.conf
+  would install  /etc/systemd/system/plocate-updatedb.service.d/ac-only.conf
+  would install  /etc/systemd/system/user@.service.d/10-faster-shutdown.conf
+  would install  /etc/systemd/user.conf.d/20-omarchy-nofile.conf
+  would install  /etc/tmpfiles.d/omarchy-zswap.conf
+==> commands on PATH
+  would link     439 commands into /usr/bin (2 of them not executable in the checkout)
+==> session, units and shared data
+  would install  /usr/local/share/wayland-sessions/omarchy.desktop
+  would install  /usr/share/uwsm/env.d/10-omarchy
+  would install  /usr/share/applications/mimeapps.list
+  would install  /usr/share/fontconfig/conf.avail/50-omarchy.conf
+  would sync     /usr/lib/environment.d/  (1 files)
+  would sync     /usr/lib/systemd/user/  (9 files)
+  would sync     /usr/lib/systemd/system-sleep/  (3 files)
+  would sync     /usr/lib/systemd/zram-generator.conf.d/  (1 files)
+  would sync     /usr/share/xdg-terminal-exec/  (1 files)
+  would sync     /usr/share/fonts/omarchy/  (2 files)
+  would sync     /usr/share/sddm/themes/omarchy/  (9 files)
+  would install  /usr/share/sddm/hyprland.lua
+  would sync     /usr/share/plymouth/themes/omarchy/  (10 files)
+  would install  /usr/share/pixmaps/omarchy.png
+  would install  /usr/share/icons/hicolor/256x256/apps/omarchy.png
+  would install  /usr/share/icons/hicolor/256x256/apps/Basecamp.png
+  would install  /usr/share/icons/hicolor/256x256/apps/Battle.net.png
+  would install  /usr/share/icons/hicolor/256x256/apps/ChatGPT.png
+  would install  /usr/share/icons/hicolor/256x256/apps/Disk Usage.png
+  would install  /usr/share/icons/hicolor/256x256/apps/Docker.png
+  would install  /usr/share/icons/hicolor/256x256/apps/Google Contacts.png
+  would install  /usr/share/icons/hicolor/256x256/apps/Google Maps.png
+  would install  /usr/share/icons/hicolor/256x256/apps/Google Messages.png
+  would install  /usr/share/icons/hicolor/256x256/apps/Google Photos.png
+  would install  /usr/share/icons/hicolor/256x256/apps/HEY.png
+  would install  /usr/share/icons/hicolor/256x256/apps/Retro Gaming.png
+  would install  /usr/share/icons/hicolor/256x256/apps/WhatsApp.png
+  would install  /usr/share/icons/hicolor/256x256/apps/X.png
+  would install  /usr/share/icons/hicolor/256x256/apps/YouTube.png
+  would install  /usr/share/icons/hicolor/256x256/apps/Zoom.png
+  would install  /usr/share/icons/hicolor/256x256/apps/imv.png
+  would install  /usr/share/icons/hicolor/256x256/apps/omarchy-discord.png
+  would install  /usr/share/icons/hicolor/256x256/apps/windows.png
+==> /etc/skel (seeds every new user)
+  would sync     /etc/skel/.config/  (41 files)
+  would sync     /etc/skel/.local/share/applications/  (34 files)
+  would sync     /etc/skel/.local/share/nautilus-python/extensions/  (2 files)
+  would sync     /etc/skel/.local/state/omarchy/toggles/hypr/  (3 files)
+  would install  /etc/skel/.local/state/tensaku/state.toml
+  would replace /etc/skel/.bashrc (backup: /etc/skel/.bashrc.omarchy-arm.bak)
+  would install  /etc/skel/.config/omarchy/branding/about.txt
+  would install  /etc/skel/.config/omarchy/branding/screensaver.txt
+  would mark 84 migrations as already applied in /etc/skel
+==> adjusting the defaults for what this machine can run
+==> settings installed
+
+[1m[34m==> Keyboard layout[0m
+This machine declares no keyboard layout, so the desktop will use us.
+Set one with: sudo localectl set-x11-keymap <layout> [model] [variant]
+
+[1m[34m==> Shipped defaults for alarm[0m
+[dry-run] would copy 0 shipped defaults into /home/alarm (0 replaced and backed up as *.omarchy-arm.bak, 3 already current, 0 left as you edited them)
+
+[1m[34m==> System setup[0m
+    [33m[dry-run][0m 'sudo' '-E' '/usr/share/omarchy/bin/omarchy-apply-system' '--install-user' 'alarm' '--first-install'
+
+[1m[34m==> Remote access[0m
+
+[1m[34m==> User setup[0m
+    [33m[dry-run][0m '/usr/share/omarchy/bin/omarchy-provision-user' '--force'
+
+[1m[34m==> AUR packages[0m
+    Skipped: aether cliamp herdr localsend tensaku ttf-ia-writer tzupdate yaru-icon-theme
+    Install them later with ./install.sh --with-aur --skip-packages,
+    or one at a time with omarchy pkg aur add <name>.
+
+[1m[34m==> Done[0m
+    [33m[dry-run][0m 'sudo' '/home/alarm/omarchy-arm/bin/omarchy-hyprland-reload-guard' 'resume'
+    [33mInstalled without these, which have no aarch64 build:[0m
+    [33m  asdcontrol dotnet-runtime hyprland-preview-share-picker obs-studio obsidian omacalc omacut omawrite omarchy-nvim pinta ttfx qemu-user-static-binfmt tobi-try[0m
+    docs/arm64-port.md records where each of them comes from.
+    [32mDry run complete. Nothing was changed.[0m
+==> Fire OS after dry-run 2026-09-07T03:27:27Z
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:155
+
+DONE

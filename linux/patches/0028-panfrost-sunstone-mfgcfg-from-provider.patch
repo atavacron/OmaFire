@@ -1,0 +1,33 @@
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.c b/drivers/gpu/drm/panfrost/panfrost_device.c
+--- a/drivers/gpu/drm/panfrost/panfrost_device.c
++++ b/drivers/gpu/drm/panfrost/panfrost_device.c
+@@ -5,6 +5,7 @@
+ #include <linux/clk.h>
+ #include <linux/ctype.h>
+ #include <linux/of.h>
++#include <dt-bindings/clock/mediatek,mt8188-clk.h>
+ #include <linux/slab.h>
+ #include <linux/reset.h>
+ #include <linux/platform_device.h>
+@@ -82,7 +83,20 @@
+ 				PTR_ERR(pfdev->clock));
+ 			return PTR_ERR(pfdev->clock);
+ 		}
+-		bg3d = of_clk_get(mfg, 0);
++		/*
++		 * sunstone: of_clk_get() parses the node's clocks= consumer
++		 * property. Amazon mfgcfg has none (it is the provider).
++		 * Look up CLK_MFGCFG_BG3D from that provider instead (§165).
++		 */
++		{
++			struct of_phandle_args clkspec = {
++				.np = mfg,
++				.args_count = 1,
++			};
++
++			clkspec.args[0] = CLK_MFGCFG_BG3D;
++			bg3d = of_clk_get_from_provider(&clkspec);
++		}
+ 		of_node_put(mfg);
+ 		if (IS_ERR(bg3d)) {
+ 			err = PTR_ERR(bg3d);

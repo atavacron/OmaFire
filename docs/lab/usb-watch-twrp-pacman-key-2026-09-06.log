@@ -1,0 +1,217 @@
+=== ALARM pacman-key offline (no flash, no wifi) 2026-09-07T02:58:49Z ===
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 091: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=5s [Bus 003 Device 091: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=6s [Bus 003 Device 091: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+t=21s [Bus 003 Device 092: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=22s [Bus 003 Device 092: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=23s [Bus 003 Device 092: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=24s []
+t=25s []
+t=26s [Bus 003 Device 093: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+adb-wait t=1s st=recovery
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:135
+
+-rwxr-xr-x 1 root root 200080 2026-06-17 06:36 /data/local/alarm/sbin/agetty
+-rwxr-xr-x 1 root root 200080 2026-06-17 06:36 /data/local/alarm/usr/bin/agetty
+-rwxr-xr-x 1 root root  22755 2026-05-07 08:25 /data/local/alarm/usr/bin/pacman-key
+
+/data/local/alarm/usr/share/pacman/keyrings:
+total 1784
+-rw-r--r-- 1 root root    1558 2026-07-28 14:21 archlinux-revoked
+-rw-r--r-- 1 root root     220 2026-07-28 14:21 archlinux-trusted
+-rw-r--r-- 1 root root 1809172 2026-07-28 14:21 archlinux.gpg
+-rw-r--r-- 1 root root       0 2026-04-19 14:12 archlinuxarm-revoked
+-rw-r--r-- 1 root root      44 2026-04-19 14:12 archlinuxarm-trusted
+-rw-r--r-- 1 root root    3098 2026-04-19 14:12 archlinuxarm.gpg
+archlinux-revoked
+archlinux-trusted
+archlinux.gpg
+archlinuxarm-revoked
+archlinuxarm-trusted
+archlinuxarm.gpg
+==> pacman-key --init && pacman-key --populate archlinuxarm (offline)
+gpg: /etc/pacman.d/gnupg/trustdb.gpg: trustdb created
+gpg: no ultimately trusted keys found
+gpg: starting migration from earlier GnuPG versions
+gpg: porting secret keys from '/etc/pacman.d/gnupg/secring.gpg' to gpg-agent
+gpg: migration succeeded
+==> Generating pacman master key. This may take some time.
+gpg: Generating pacman keyring master key...
+gpg: directory '/etc/pacman.d/gnupg/openpgp-revocs.d' created
+gpg: revocation certificate stored as '/etc/pacman.d/gnupg/openpgp-revocs.d/FE00310911CE3A1C27647553AA52E86147D4D16D.rev'
+gpg: Done
+==> Updating trust database...
+gpg: marginals needed: 3  completes needed: 1  trust model: pgp
+gpg: depth: 0  valid:   1  signed:   0  trust: 0-, 0q, 0n, 0m, 0f, 1u
+==> Appending keys from archlinuxarm.gpg...
+/sbin/pacman-key: line 196: /dev/fd/63: No such file or directory
+==> Locally signing trusted keys in keyring...
+  -> Locally signed 1 key.
+==> Importing owner trust values...
+gpg: inserting ownertrust of 4
+==> Updating trust database...
+gpg: marginals needed: 3  completes needed: 1  trust model: pgp
+gpg: depth: 0  valid:   1  signed:   1  trust: 0-, 0q, 0n, 0m, 0f, 1u
+gpg: depth: 1  valid:   1  signed:   0  trust: 0-, 0q, 0n, 1m, 0f, 0u
+pacman-key-ok
+=== ACM getty → ALARM 2026-09-07T02:59:33Z ===
+=== watch ===
+t=0s []
+t=1s []
+t=2s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=3s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=4s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=5s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=6s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=7s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=8s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=9s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=10s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=11s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=12s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=13s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=14s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=15s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=16s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=17s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=18s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=19s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=20s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:136
+
+Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+  idProduct          0x4ee2 Nexus/Pixel Device (MTP + debug)
+    bNumInterfaces          2
+      iInterface              5 MTP
+      iInterface              6 ADB Interface
+no ttyACM0
+__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+start Sun Sep  6 21:48:23 CDT 2026
+UDC was [112b1000.usb]
+UDC after unbind []
+UDC now [112b1000.usb]
+total 0
+-rw-r--r-- 1 root root 4096__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+ 2026-09-06 21:48 MaxPower
+-rw-r--r-- 1 root root 4096 2026-09-06 21:48 bmAttributes
+lrwxrwxrwx 1 root root    0 2026-09-06 21:48 f1 -> ../../../../usb_gadget/g1/functions/ffs.mtp
+lrwxrwxrwx 1 root root    0 2026-09-06 21:48 f2 -> ../../../../usb_gadget/g1/functions/ffs.adb
+lrwxrwxrwx 1 root root    0 2026-09-06 21:48 f3 -> ../../../../usb_gadget/g1/functions/acm.gs0
+drwxr-xr-x 3 root root    0 2026-09-06 21:46 strings
+crw--w---- 1 root root 239,   0 2026-09-06 21:46 /dev/ttyGS0
+getty pid 587
+__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+done Sun Sep  6 21:48:27 CDT 2026
+=== functions now ===
+acm.gs0
+ffs.adb
+ffs.fastboot
+ffs.mtp
+total 0
+-rw-r--r-- 1 root root 4096 2026-09-06 22:00 MaxPower
+-rw-r--r-- 1 root root 4096 2026-09-06 22:00 bmAttributes
+lrwxrwxrwx 1 root root    0 2026-09-06 21:59 f1 -> ../../../../usb_gadget/g1/functions/ffs.mtp
+lrwxrwxrwx 1 root root    0 2026-09-06 21:59 f2 -> ../../../../usb_gadget/g1/functions/ffs.adb
+drwxr-xr-x 3 root root    0 2026-09-06 21:59 strings
+112b1000.usb
+mtp,adb
+=== watch rebind ===
+t=0s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=1s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=2s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=3s [Bus 003 Device 094: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=4s []
+t=5s [Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=6s [Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=7s [Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=8s [Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=9s [Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=10s [Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=11s [Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=12s [Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=13s [Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=14s [Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=15s [Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=16s [Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=17s [Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+t=18s [Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:137
+
+--- ifaces ---
+Bus 003 Device 095: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)
+  idProduct          0x4ee2 Nexus/Pixel Device (MTP + debug)
+    bNumInterfaces          4
+      iInterface              5 MTP
+      iInterface              6 ADB Interface
+      iInterface              7 CDC Abstract Control Model (ACM)
+      CDC ACM:
+      iInterface              8 CDC ACM Data
+crw-rw----+ 1 root dialout 166, 0 Sep  6 23:00 /dev/ttyACM0
+--- log ---
+__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+start Sun Sep  6 22:00:06 CDT 2026
+UDC was [112b1000.usb]
+UDC after unbind []
+UDC now [112b1000.usb]
+total 0
+-rw-r--r-- 1 root root 4096__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+ 2026-09-06 22:00 MaxPower
+-rw-r--r-- 1 root root 4096 2026-09-06 22:00 bmAttributes
+lrwxrwxrwx 1 root root    0 2026-09-06 22:00 f1 -> ../../../../usb_gadget/g1/functions/ffs.mtp
+lrwxrwxrwx 1 root root    0 2026-09-06 22:00 f2 -> ../../../../usb_gadget/g1/functions/ffs.adb
+lrwxrwxrwx 1 root root    0 2026-09-06 22:00 f3 -> ../../../../usb_gadget/g1/functions/acm.gs0
+drwxr-xr-x 3 root root    0 2026-09-06 21:59 strings
+crw------- 1 root root 239,   0 2026-09-06 21:59 /dev/ttyGS0
+alarm agetty pid 612
+__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+done Sun Sep  6 22:00:11 CDT 2026
+=== ALARM ACM proven [root@localhost ~]# ; Fire OS 2026-09-07T03:01:08Z ===
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=
+wait fos t=18s st=device
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:138
+
+DONE

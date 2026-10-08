@@ -1,0 +1,8 @@
+=== pre-reboot ===
+Bus 003 Device 042: ID 1949:06b8 Lab126, Inc. KFSNWI
+adb reboot recovery at 2026-09-05T19:03:54Z
+t=5s  /dev/ttyACM0
+SUCCESS gadget at 5s
+=== continue watch after preloader false-positive 2026-09-05T19:04:23Z ===
+t=0s  usb=[Bus 003 Device 045: ID 1949:06b0 Lab126, Inc. Android ] acm=[]
+KAERU at 0s

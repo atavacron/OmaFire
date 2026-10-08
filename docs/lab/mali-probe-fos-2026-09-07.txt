@@ -1,0 +1,79 @@
+==> kernel
+5.10.43-android12-9-g7ec28efd738a
+0027716721796
+11
+mali
+
+==> /dev/dri
+total 0
+crw-rw---- 1 system system 226,   0 2026-09-07 14:03 card0
+==> /dev/mali* /dev/kbase*
+ls: /dev/kbase*: No such file or directory
+crw-rw-rw- 1 system graphics 10, 115 2026-09-07 14:03 /dev/mali0
+==> /dev/graphics
+ls: /dev/graphics: No such file or directory
+==> drm sys
+total 0
+lrwxrwxrwx 1 root root    0 2026-09-07 14:04 card0 -> ../../devices/platform/1c01d000.vdosys_config/drm/card0
+lrwxrwxrwx 1 root root    0 2026-09-07 14:04 card0-DSI-1 -> ../../devices/platform/1c01d000.vdosys_config/drm/card0/card0-DSI-1
+lrwxrwxrwx 1 root root    0 2026-09-07 14:04 card0-Writeback-1 -> ../../devices/platform/1c01d000.vdosys_config/drm/card0/card0-Writeback-1
+lrwxrwxrwx 1 root root    0 2026-09-07 14:04 ttm -> ../../devices/virtual/drm/ttm
+-r--r--r-- 1 root root 4096 2026-09-07 14:04 version
+drm 1.1.0 20060810
+==> lsmod mali/gpu/ged/gpufreq/kbase
+mali_kbase           1105920  15 
+ged                   196608  1 mali_kbase
+mtk_gpu_qos            20480  1 mali_kbase
+mtk_gpufreq            69632  3 mali_kbase,ged,mtk_gpu_qos
+mtk_gpu_hal            65536  4 mali_kbase,ged,mtk_gpu_qos,mtk_gpufreq
+mtk_qos                32768  1 mtk_gpu_qos
+sspm                   45056  3 mtk_cm_mgr,mali_kbase,mtk_qos
+mtk_tinysys_ipi        28672  6 mtk_cm_mgr,fhctl,mcupm,mali_kbase,mtk_qos,sspm
+==> 13000000.mali
+driver=../../../bus/platform/drivers/mali
+waiting=
+compatible=mediatek,mali arm,mali-valhall
+lrwxrwxrwx 1 root root 0 2026-09-07 14:03 mali0 -> ../../devices/platform/13000000.mali/misc/mali0
+==> ged/gpufreq drivers
+ged=../../../bus/platform/drivers/ged
+gpufreq=../../../bus/platform/drivers/gpufreq
+==> dmesg mali/gpufreq/ged/kbase
+[    0.011065] CPU features: detected: Privileged Access Never
+[    1.355882] [GPU/DVFS] start to initialize gpufreq driver
+[    1.356131] [GPU/DVFS] @__mt_gpufreq_pdrv_probe start
+[    1.356555] [GPU/DVFS] @__mt_gpufreq_init_table: get efuse_len[0]=4,efuse_buf[0]=0x18400000.
+[    1.356570] [GPU/DVFS] @__mt_gpufreq_init_table: get efuse_len[1]=4,efuse_buf[1]=0x800.
+[    1.356578] [GPU/DVFS] @__mt_gpufreq_init_table: get efuse_len[2]=4,efuse_buf[2]=0x89c0600.
+[    1.356833] [GPU/DVFS] @__mt_gpufreq_pdrv_probe done
+[    1.363794] [GPU/GED][INFO]@ged_init: start to initialize ged driver
+[    1.378402] kbase_platform_device_probe start
+[    1.378426] mali 13000000.mali: Kernel DDK version r26p0-01eac0
+[    1.379253] mali 13000000.mali: GPU identified as 0x3 arch 9.0.9 r0p0 status 0
+[    1.380364] mali 13000000.mali: No memory group manager is configured
+[    1.381704] mali 13000000.mali: devfreq init done
+[    1.381929] mali 13000000.mali: Probed as mali0
+[    1.381935] kbase_platform_device_probe finish with 0
+[    1.645921] mtk_battery_external_power_changed retry to get chg_psy
+[    1.645922] mtk_battery_external_power_changed event, name:battery online:0, status:0, EOC:0, cur_chr_type:0 old:0
+[    1.661850] mtk_battery_external_power_changed event, name:battery online:0, status:3, EOC:0, cur_chr_type:0 old:0
+[    1.661872] mtk_charger_external_power_changed event, name:mtk-master-charger online:0 type:0 vbus:0
+[    4.262322] mali 13000000.mali: load WA firmware
+[    4.263133] mali 13000000.mali: Keeping requested GPU VA of 0x100000000
+[    5.210520] liquid_vbus_changed enter
+[    5.274279] mtk_battery_external_power_changed event, name:battery online:1, status:1, EOC:0, cur_chr_type:3 old:0
+[    5.318330] mtk_charger_external_power_changed event, name:mtk-master-charger online:1 type:3 vbus:5000
+[    6.466141] mtk_battery_external_power_changed event, name:battery online:1, status:1, EOC:0, cur_chr_type:3 old:3
+[    6.934845] mtk_battery_external_power_changed event, name:battery online:1, status:4, EOC:1, cur_chr_type:3 old:3
+[    7.014387] mtk_charger_external_power_changed event, name:mtk-master-charger online:1 type:3 vbus:4900
+[    7.606003] mtk_battery_external_power_changed event, name:battery online:1, status:3, EOC:0, cur_chr_type:3 old:3
+[    7.650289] mtk_charger_external_power_changed event, name:mtk-master-charger online:1 type:3 vbus:4900
+[   25.017937] [KERNEL/LCM]]lcm_power_manager:lcm_power_manager requesting LCM_DSB, changed from LCM_ON to LCM_DSB, count=1
+[   25.045350] [KERNEL/LCM]]lcm_power_manager:lcm_power_manager requesting LCM_OFF, changed from LCM_DSB to LCM_OFF, count=0
+==> wifi
+0
+fos-mali-probe-ok
+=== host 2026-09-07T18:04:31Z ===
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-3 product:sunstone model:KFSNWI device:sunstone transport_id:15
+
+Bus 003 Device 039: ID 1949:06b8 Lab126, Inc. KFSNWI

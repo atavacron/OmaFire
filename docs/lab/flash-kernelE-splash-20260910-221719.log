@@ -1,0 +1,20 @@
+[22:17:19] === flash-kernelE-splash start ===
+[22:17:19] image: 15040512 bytes  sha256=8c256ef0545d0561
+[22:17:33] t=15s waiting (usb: 0 match)
+[22:17:48] t=30s waiting (usb: 1 match)
+[22:18:03] t=45s waiting (usb: 0 match)
+[22:18:18] t=60s waiting (usb: 0 match)
+[22:18:33] t=75s waiting (usb: 1 match)
+[22:18:38] FASTBOOT at t=80s :: SUNSTONE-SERIAL	 fastboot 
+[22:18:40] fastboot getvar product: product: sunstone
+[22:18:40] ==> flashing kernel E (splash) to boot partition
+Sending 'boot' (14688 KB)                          OKAY [  0.359s]
+Writing 'boot'                                     OKAY [  0.103s]
+Finished. Total time: 0.483s
+[22:18:41] flash rc=0
+[22:18:41] ==> fastboot reboot (booting kernel E — WATCH THE PANEL for magenta LINUX/KMSG)
+Rebooting                                          OKAY [  0.002s]
+Finished. Total time: 0.052s
+[22:18:45] ACM GADGET UP at t=5s — kernel E BOOTS
+Bus 003 Device 080: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+[22:18:45] DONE rc=0

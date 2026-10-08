@@ -1,0 +1,436 @@
+# CHECKPOINT — 2026-10-08 — LK's own boot log found in RAM (`mdump` @ 0x7d2c0000)
+
+Follows `CHECKPOINT-20261006-2350-own-dtb-night.md` §3 step 1 ("read LK's own log").
+Device: p20 = v2-C (`095b6fea…`, boots to the desktop). Nothing was flashed in this session.
+
+## 1. Where the bootloader logs actually are
+
+| region | what it holds | readable from #19? |
+|---|---|---|
+| `log_store` mblock 0x13ffc0000 (256 KiB) | **not the log.** Uninitialised DRAM pattern | yes, but useless |
+| 0x3ffc0000 (the 32-bit `buf_addr` in the SRAM header) | reads as zeros from the kernel | yes (`/dev/mem`), useless |
+| SRAM 0x11d000 (`DBGC` ram_console, 4 KiB) | ram_console + log_store header at +0xf00 (`abcd1234`, pl log 0xb63c @0x20, lk log 0xb462 @0xb65c) | yes |
+| **`mdump` 0x7d2c0000 (256 KiB)** | **magic `MDBH`, preloader log from +0x8, LK log from +0x1c000, through `[LK]jump to K64 0x40080000`** | **yes** |
+| expdb p18 | zeros, plus a block of DRAM noise at +0x1200000 | — |
+
+The `mdump` region comes from Amazon's p10 dtbo (`mdump-reserved-memory@0x7d2c0000`,
+`amazon,mdump-reserved-memory`). LK writes its log there every boot regardless. Our DT also has a
+static `mdump@7d2c0000` in `/reserved-memory`. It is not an mblock region, so it does not trip
+`reserved_memory_conflict_check`.
+
+Full LK log of a good v2-C boot: `docs/lab/lk-logs/lk-log-v2C-20261008.txt` (772 lines). The DT
+steps in it: `lk_main_dtb` verify, `dtbo idx 3`, `dtb_overlay takes 27 ms`, then late
+fixups (`PASS memory DTS node`, SSPM reserved status, videolfb, PTP, masp atag, `set dsi panel
+index to dtb failed` (non-fatal), mrdump, `mblock_create`), the mblock table, cmdline, then
+`lk finished --> jump to linux kernel 64Bit` at 3.45 s.
+
+Also from that log: **`mrdump_ddr_rsv_fdt: set ddr_rsv = yes`**. DRAM is kept in self-refresh
+across a watchdog reset (DDR reserve mode). On a cold boot the preloader logs `[DDR Reserve] ddr
+reserve mode not be enabled yet`, `[RGU] g_rgu_status: 0`, `log_to_emmc flag 0x0`.
+
+## 2. Tool: `linux/sunstone-mods/sunstone_logdump`
+
+Read-only module, built against `~/AI/_wifi-build2` (#19, vermagic `7.2.3-dirty`).
+On device: `/root/lab/sunstone_logdump.ko` (sha `7d20aac2…`). At load it copies regions into
+vmalloc and exposes `/sys/kernel/debug/sunstone_logdump/{log_store,pstore,extra}`.
+* `x_addr=0x7d2c0000 x_size=0x40000`: the `mdump` LK log.
+* `x_addr=0x11d000 x_size=0x1000`: SRAM ram_console + log_store header.
+* `scan=1 needle=<text>`: search all linear-mapped RAM (skips no-map) and print physical hits.
+  This is how `mdump` was found.
+
+## 3. Next: read the looping boot's traces from the rescue shell
+
+The loop period (~18.7 s) fits either an LK hang until the watchdog bites, or a kernel that
+dies before disarming the watchdog. Plan (needs operator approval for the p20 write and the
+button presses):
+1. `dd /root/lab/boot-v2B.img` (`2d2022ce…`) to p20, readback-verify. Power-cycle.
+2. Let it loop twice (each loop is a watchdog reset with DDR reserve).
+3. Enter the rescue shell. First try **holding only Vol-Down** while it loops, so the next
+   watchdog reset lands in p21 with DRAM retained; fall back to Power+Vol-Down (long-press,
+   likely a cold reset).
+4. In the rescue shell: mount p26 read-only, `insmod sunstone_logdump.ko x_addr=0x7d2c0000
+   x_size=0x40000`. Read the **rescue boot's preloader log** (first 0x1c000): RGU reset
+   source, DDR reserve state, `PL_LOG_STORE: last pl log size / lk log size` (the failing
+   boot's LK log length tells how far LK got; a good boot is 0xb462), and whether it copied
+   the last log to expdb. Then look for leftover failing-boot LK text past the end of the
+   rescue boot's LK log, read expdb, and snapshot SRAM 0x11d000.
+5. Restore v2-C (`/root/lab/boot-v2C.img`, `095b6fea…`), readback-verify, unmount p26.
+
+## 4. SSH over WiFi and Claude Code on the tablet (2026-10-08)
+
+* The tablet is on WiFi at <lan-ip> and `sshd` runs. Host key `~/.ssh/sunstone_ed25519`
+  is in `authorized_keys` for `alarm` and `root`; `~/.ssh/config` has `ssh sunstone` (alarm) and
+  `ssh sunstone-root`. Use SSH/scp instead of the ACM console whenever the desktop boot is up.
+  The ACM console is still the only path in the rescue shell and on looping boots.
+* Claude Code 2.1.294 (native, linux-arm64) installed for `alarm` with the official installer.
+  `~/.local/bin/claude` now links to it; Omarchy's mise shim (mise is not installed) is kept as
+  `claude.omarchy-mise-shim`. An Omarchy update may restore the shim. Guardrails for an
+  on-tablet session: `/home/alarm/.claude/CLAUDE.md`. Not signed in yet.
+
+## 5. RESULT 14:23-14:27: the v2-B loop is a reset **in LK** — the kernel never starts
+
+p20 = v2-B (`2d2022ce…`, readback-verified), root synced and remounted ro (SysRq s,u), operator
+long-press. Preloader every 18.66 s (14:23:49, 14:24:08, 14:24:27, 14:24:45, 14:25:04).
+**Holding Vol-Down alone through a watchdog reset reaches the p21 rescue shell with DRAM kept**
+(gadget at 14:25:26, 22 s after the 14:25:04 preloader, no extra preloader). The operator's
+Power+Vol-Down came after that.
+
+The rescue boot's preloader log (in `mdump` +0x8) says, about the failed boot:
+```
+[RGU] rst from: lk
+[RGU] MODE: 0x25   STA: 0xE0000000   NONRST_REG: 0xA0000000   NONRST_REG2: 0x28002010
+[RGU] parse g_rgu_status: 6 (0x6)
+RAM_CONSOLE wdt status (0x6)=0x6
+[DDR Reserve] ddr reserve mode enabled!
+PL_LOG_STORE:log_to_emmc function flag 0x27!
+PL_LOG_STORE:reboot_count 4, save_to_emmc 15.
+RAM_CONSOLE detect abnormal boot wdt_status:0x6 ...
+```
+On the cold v2-C boot the same lines read `rst from: ?`, `g_rgu_status: 0`, `ddr reserve mode
+not be enabled yet`. So **the watchdog reset happened while LK was the running stage**: LK
+never jumped to the kernel. This settles §2.6 of the 10-06 checkpoint: **LK fails on our DT**
+(a hang until the LK watchdog bites, ~15 s, which with preloader time gives the 18.7 s period),
+not the kernel's head.S.
+
+The failed boot's LK text itself was not recovered: the rescue LK rewrote `mdump` from +0x1c000
+(711 lines to `jump to K64`) and only DRAM noise follows, so the failed LK log was no longer
+than that. SRAM 0x11d000 shows counters (`0x6` wdt, `0x4` reboot count) but no decodable LK
+stage. p20 restored to v2-C (`095b6fea…`, readback-verified), p26 unmounted.
+
+### Next
+1. **Bisect LK on the DT, now with a cheap oracle.** Each test boot either reaches the kernel
+   or shows `rst from: lk`. Since the failure is in LK, `tools/lk-dt-check.py` is missing a
+   rule: compare the good v2-C LK log (`docs/lab/lk-logs/lk-log-v2C-20261008.txt`) step list
+   against LK's code paths that touch DT nodes our tree lacks or shapes differently (after
+   `dtb_overlay`: memory node, SSPM reserved status, videolfb, PTP, masp atag, dsi panel index,
+   dfd, mrdump_key/ddr_rsv, `mblock_create`, cmdline). Every one of those runs after
+   `lk_dtb_init` and could spin on a missing node or property.
+2. Hybrid bisection on hardware (vendor tree with pieces of ours) if the static diff is not
+   conclusive.
+3. Watchdog-reset rescue: hold Vol-Down alone while it loops; no long-press needed, DRAM kept.
+
+## 6. Cause found in LK: no `/apusys_rv` in our DT -> ASSERT -> halt (static, verified)
+
+From the disassembly of `lk-kaeru.img` (background agent, spot-checked against strings and logs):
+`platform_load_apusys_rv` (0x5600e060), called from the load-images worker (0x5602b12c) right
+after "load boot image" (~1.9 s, good log line `[LK_BOOT_APUSYS] platform_load_apusys_rv:
+start`), runs on the **kernel** DT (`get_fdt()` = tags_addr, set in decap 0x560417c4). It
+looks up `/apusys_rv`, then `/soc/apusys_rv`, and reads `status`. Node or status missing ->
+"failed to find apusys_rv in dtb" -> `ASSERT at (platform/mt8188/apusys_rv.c:404)` (0x5600e15c)
+-> panic -> LK halts until the watchdog. status != "okay" -> "apusys_rv is not ready yet",
+return 0. The vendor base has `/apusys_rv@19001000` (disabled, dtbo3 sets okay). Our tree had
+none; the dtbo's `apusys_rv` label resolves into the sink.
+
+Every other DT-touching LK step that differs between the trees was checked and is non-fatal
+(SSPM, /sleep, gauge, emicen/dramc, CCU, mddriver, dsi panel, mrdump, ssmr/zmc, firmware/android,
+idme). Size is fine (merged 207 KB < 512 KiB).
+
+Changes (host):
+* `tools/lk-dt-check.py`: new rule (missing node or status = FAIL). It now refuses v2-B and v2-D
+  and passes v2-C, matching hardware. `tools/test-lk-dt-check.py`: 12/12 still pass.
+* `mt8188-amazon-sunstone.dts`: root `apusys_rv { status = "disabled"; };`, no label (so the
+  dtbo cannot set it okay). Comment on the reservations corrected (v2-B died in LK, not kernel).
+* **v2-G** = v2-D + that node, same kernel/ramdisk/cmdline (only header id and DTB differ):
+  `linux/dtb-out/boot-v2G-apusys-p20.img` `26239cb3cbc84f93…`, checker PASS. Staged on the device
+  as `/root/lab/boot-v2G.img`. **Not flashed.** Expected side effect: LK's VPU loader
+  (0x5600f254) now runs and may add `/soc/vpu_core*` nodes and a vpu_binary mblock.
+
+## 7. RESULT 15:07-15:20: v2-G gets past LK — **our kernel runs on our own DT**
+
+p20 = v2-G (`26239cb3…`, readback-verified), root synced/ro, operator power-cycle. The first
+cold attempt went to recovery (preloader: power-key boot, `RTC 32K mode setting wrong. Enter
+first boot/recovery`, no Vol-Down reported). Next attempts: gadget 15:13:32 (dropped after
+2.5 s, then a preloader 21 s later; pstore empty afterwards), then a stable gadget at 15:14:55.
+
+Live on the console at 15:14:55: `compatible = "amazon,sunstone", "mediatek,mt8188"`,
+`/sunstone-dtbo-sink` present, `androidboot.dtbo_idx=3`, p20's busybox initramfs. So **LK
+accepted our DT and booted kernel #19 on it** (the apusys_rv fix, §6, is confirmed).
+
+What failed: **eMMC** — `mtk-msdc 11230000.mmc: no support for card's volts`, `mmc0: error -22
+whilst initialising MMC card` x4, so no `/dev/mmcblk0*`, and the initramfs dropped to its
+shell after 45 s ("no candidate partition"). With no vmmc/vqmmc in the DT,
+`mmc_regulator_get_supply()` succeeds with no supplies and `ocr_avail` stays 0 (#19's "using
+bootloader rails" fallback only runs when the lookup *fails*). Other errors: the
+power-controller probe fails at `power-domain@0` (MFG0, "failed to get power supply": mainline
+needs `domain-supply`, geralt uses MT6359 vproc2), mtk-socinfo -ENOENT, `g_serial` already
+registered (harmless), `Kernel image misaligned at boot` (firmware bug note).
+
+**v2-H** = v2-G + fixed-regulator stand-ins for the eMMC rails (`regulator-emmc-vmmc` 3.0 V
+"vemc-lk", `regulator-emmc-vqmmc` 1.8 V "vufs-lk", both always-on/boot-on) wired to `&mmc0`.
+`linux/dtb-out/boot-v2H-emmcreg-p20.img` `ca3a329c…`, checker PASS, kernel/ramdisk pages identical
+to v2-G. Pieces for on-device assembly: `v2h.hdr` (`c8602675…`) + p20 pages 1..3822 + `v2h.dtbpad`
+(`38d2f4e7…`). The power-controller supply is left for a later step (nothing in stage 2 uses a
+power domain).
+
+## 8. RESULT 15:32-15:37: **v2-H boots Arch to systemd on our own DT** (milestone)
+
+p20 = v2-H (`ca3a329c…`), assembled in the p21 rescue shell from `v2h.hdr` + p20 pages 1..3822
++ `v2h.dtbpad`, sha-verified before and after the write. Operator power-cycle (Power only).
+Gadget at 15:32:57 (22 s after the preloader), console getty answered at ~2 min uptime:
+* DT `amazon,sunstone mediatek,mt8188`; PID 1 `systemd`; `/` = `/dev/mmcblk0p26`.
+* **eMMC: HS200, 192 MHz actual, vdd 3.0–3.1 V (the fixed stand-in), 1.80 V signalling**;
+  `mmcblk0: mmc0:0001 DA4064 58.2 GiB`, all 26 partitions.
+* `systemctl is-system-running`: `starting` at 134 s. Failed units:
+  - `systemd-modules-load`: `modules-load.d` still loads the vendor-DT modules
+    (`panfrost_sunstone`, `lvts_thermal` load; `sunstone_gpu_fix` fails EINVAL: its overlay
+    targets vendor nodes). The 10-06 `ConditionFirmware` drop-ins gate units only, not
+    `modules-load.d`. Next: gate these modules too (move them to a unit with the same
+    condition, or make each module check the root compatible).
+  - `systemd-networkd-wait-online`: expected (no WiFi in stage 2).
+  - `ufw` ("Problem running /etc/ufw/user.rules"), `cups.socket`/`cups.path` (start-limit-hit):
+    not yet compared with a v2-C boot.
+* No display (not in the stage-2 DT); console only.
+
+Stage 2 of docs/DTB-PORT.md (console + rootfs on our own DT) is reached. Next stages: gate the
+vendor-DT modules; PMIC (MT6359 via pwrap) to replace the fixed eMMC stand-ins and give MFG0 its
+domain-supply; then display, touch, WiFi, GPU on our DT.
+
+## 9. Stage work after v2-H (2026-10-08 afternoon)
+
+* **Module gating:** `sunstone-vendor-dt-modules.service` (source `linux/sunstone-rootfs/`) loads
+  `sunstone_gpu_fix panfrost_sunstone mtk_devinfo_nvmem lvts_thermal` only on the vendor DT;
+  `/etc/modules-load.d/sunstone-gpu.conf` renamed `.disabled`. Verified skipped on our DT.
+* **Deploy loop:** `tools/stage-v2-dtb.sh NAME` (reproduces v2-H byte for byte) and
+  `docs/lab/deploy-v2-p20.sh NAME [--write]` (console: pushes only header + DTB pages). With
+  WiFi up, scp the whole image instead.
+* **v2-I = v2-H + WiFi** (`268e0f02…`): mmc2 + pwrseq (GPIO71) + fixed 3.3/1.8 V stand-ins,
+  vendor pins. Result 16:00: **WiFi up on our DT** — `mmc2: new UHS-I speed SDR104 SDIO card`,
+  mt7921s firmware loads after three initramfs ENOENT retries (the firmware is only under
+  `/usr/lib/firmware/mediatek/` on p26; add it to the initramfs to remove the race), wlan0
+  <lan-ip>, HE-MCS 11 286.7 Mbit/s, -36 dBm. **SSH works again.** SDIO actual clock
+  104 MHz (LK's parent kept; MSDCPLL_D2 = 192 MHz is a follow-up). Failed units: only cups and
+  ufw (both pre-existing). Warnings: `WARNING drivers/base/core.c:1464
+  device_links_driver_bound` while pwrseq-simple binds (devlink area of patch 0036), and the known
+  udevadm `kobject_uevent_env` oops at ~16 s (ROADMAP).
+* **Thermal research:** mainline LVTS calibration is right for this unit. The efuse at 0x1ac
+  reads `cb f1 c7 03 1f 0b 00 13 … 0b 00 b0 88` (checked live), the same stream Amazon reads at
+  devinfo 0x1bc (a different address space: the preloader's atag copy). DTB-PORT §2.6 and the
+  old board comment were wrong. The vendor-DT sunstone LVTS module read ~5 °C low (golden 50
+  instead of 60) and its zone ids were off by one.
+* **PMIC research:** the chip is MT6359P (0x5930). The 09-16 "write-protected VRF18" test used
+  non-P register addresses; the empty-constraint finding stands (vendor container named
+  `mt6359regulator`). Plan: stage A describes only vemc/vufs (always-on, no voltages) and names
+  vproc1/vproc2/vsram_others; stage B pins voltages from the stage-A read-back and switches eMMC
+  and the MFG0/MFG1/CAM_VCORE domain supplies.
+* **v2-J = v2-I + thermal + PMIC stage A** (`ef18a6df…`), critical trips retyped "hot" for the
+  first thermal boot only (no kernel overheat protection that boot; restore after). Staged as
+  `/root/lab/boot-v2J.img`.
+
+## 10. RESULT 16:07: v2-J (thermal + PMIC stage A) works; udevadm oops root-caused
+
+* **Thermal:** 14 zones, 35.6–39.6 °C idle, `golden temp=60` — but only after a manual
+  `modprobe lvts_thermal`: udev coldplug did not autoload it (see the oops below). Log noise:
+  `error -EINVAL: invalid resource (null)` from the sunstone patch's optional second window
+  (`devm_platform_get_and_ioremap_resource(pdev, 1)`; should be the optional variant).
+* **PMIC stage A:** `10024000.pwrap` bound, 50 regulators, no errors (only `mt6359-accdet:
+  Failed to locate of_node`). Read-back: vemc on 3.000 V, vufs on 1.800 V, vproc2 on 0.750 V,
+  vsram_others on 0.850 V, vproc1 off (0.750 V set); VRF18 on 1.8 V, VAUX18 on 1.8 V, VCN18 on
+  1.8 V, VUSB on 3.0 V, VCN33_1/2 "disabled" (WiFi runs on the per-function enables), VGPU11
+  on 0.725 V, VCORE on 1.0 V.
+* **udevadm oops (ROADMAP item) root cause:** fault at `kobject_uevent_env+0x48`
+  (`ldr x22,[x3,#32]` with x3 = kobj = NULL) via `uevent_store` ← `drv_attr_store`: a driver's
+  `uevent` with `drv->p == NULL`. #19's `sunstone_udc_kick()` (sunstone-led.c) calls
+  `sunstone_gserial_reprobe()` → `usb_composite_probe(&gserial_driver)` a second time.
+  `usb_composite_probe` struct-copies the composite template over `gadget_driver`, which wipes
+  the already-registered `driver.p`; `driver_register` then refuses the duplicate (-EBUSY,
+  "Driver 'g_serial' is already registered"). The registered g_serial driver is left with
+  `p == NULL`, and `udevadm trigger` writing its uevent oopses, ending coldplug early — which
+  is why modules such as lvts_thermal never autoload. Mainline's UDC core binds a pending gadget
+  driver itself when the UDC registers, so the reprobe is not needed. Fix = kernel #20 (drop the
+  reprobe, or make it a no-op when `gserial_driver.gadget_driver.driver.p` is set).
+* **v2-K = PMIC stage B + criticals restored** (`9b608dbd…`, 15745024 B, PASS): eMMC on
+  VEMC 3.0 V / VUFS 1.8 V (min == max = read-back), stand-ins removed; mfg0/mfg1/cam_vcore
+  domain supplies; VCN18 always-on; the 14 critical trips are back (critical 14 / hot 14 /
+  passive 14 under /thermal-zones). Staged as `/root/lab/boot-v2K.img`.
+
+## 11. Kernel: #19 reproduced, #20a built (not flashed)
+
+* **#19 is reproducible.** `~/AI/_k20/src` = `_wifi-scratch/verify` + the three
+  `sunstone-{led,splash,kmsg-cache}.c` from `linux/upstream/drivers/firmware/`. Rebuilt with
+  #19's pinned metadata: all 4366 objects byte-identical to `_wifi-build2` except
+  `init/version.o` (#19's was stale with an empty build number in its banner, +0x20 shift of
+  .rodata), `usr/initramfs_data.o` and `vmlinux.o`. Repo: `linux/kernel-19/` (tree patch vs
+  v7.2.3, applies cleanly; `.config`).
+* **sunstone-wdt** (from sunstone-led.c) spins CPU1 at 99.9 % for the whole uptime on every #19
+  boot (vendor DT too): constant battery/thermal cost.
+* **#20a** (`linux/kernel-20/`): sunstone-led dropped, g_serial reprobe guarded. Image
+  `c7a78c10…`, vermagic unchanged. DT: `lcm-enable-hog` (GPIO25 low) replaces the MMIO yank.
+* `tools/mk-boot-v2.py --kernel`, `tools/stage-v2-dtb.sh NAME [Image.gz]`.
+* **v2-L** = v2-K's DT + GPIO25 hog + kernel #20a (`d80b8ae5…`, PASS), staged as
+  `/root/lab/boot-v2L.img`. v2-K (`9b608dbd…`, DT only, #19) also staged; neither flashed.
+
+## 12. RESULT 16:28: v2-L (kernel #20a + PMIC stage B + GPIO25 hog) — new baseline
+
+p20 = v2-L (`d80b8ae5…`). Preloader 16:27:52 → kernel gadget 16:27:59.8 (7.5 s; was 22 s with
+#19's busy-wait). SSH at 1 min uptime.
+* `#20 SMP PREEMPT Thu Oct  8 20:21:20 UTC 2026`. No Oops in dmesg; no `sunstone-wdt` thread;
+  load average 0.30 (was ~1.0); CPUs 98.9 % idle.
+* **udev coldplug completes:** `lvts_thermal` autoloads; 14 zones 35–39 °C. Criticals active.
+* **eMMC on MT6359P VEMC/VUFS:** HS200, vdd 3.0 V.
+* `mtk-wdt` at 0.095 s: "Watchdog enabled (timeout=31 sec)"; the watchdog core pets it.
+* `gpio-25 (lcm-enable) out lo` (hog).
+* Power controller: MFG0/MFG1 supplies resolve; probe now fails at `power-domain@15` (VPPSYS0,
+  -ENOENT: its clock controller is disabled in the board file) — display stage.
+* Failed units: cups, ufw (pre-existing; kernel config / rootfs).
+
+Rollback images on the device: `/root/lab/boot-v2{C,G,J,K,L}.img`.
+
+## 13. Charger bus, display plan, staged images (not flashed)
+
+* User power-cycled at 16:43 (preloader: `rst from: lk`, rgu 2, powerkey 448 ms) — not the
+  watchdog. Seen in the previous boot's journal: `Timed out waiting for device /dev/zram0`.
+* **Charger (step 1):** `&i2c1` (11e00000, vendor pins GPIO57/58, RSEL_011, 400 kHz), alias
+  i2c1, no device nodes (mainline rt9467-charger resets the chip at probe → would drop LK's
+  ICHG/CV; it also toggles BC1.2 on the gadget's D+/D-). `sunstone-usb-power.sh` rewritten
+  (bus by controller address, chip-ID check, reg 0x03 only) and installed; its vendor-DT gate
+  removed (old drop-in in `/root/lab/disabled-dropins/`); logs SKIP on v2-L as expected.
+* **Initramfs:** `linux/initramfs/lib/firmware/mediatek/` symlinks for the MT7902 firmware;
+  `tools/build-initramfs.sh` → `linux/initramfs-20.cpio.gz` (`1b3b0ed1…`).
+* **Display/touch plan** (research): `docs/lab/display-plan/` (D2 DSI+panel+backlight, D2x no-IOMMU
+  fallback, D3 touch, D4 GCE, NOTES.md). D1 = every clock provider the power-domain tree uses +
+  vdo/vpp SMI, larb0/1, vdo/vpp IOMMU (today's power-controller failure is -ENOENT from the
+  disabled vppsys0 clock provider). Key risks: IOMMU SMC never run on this unit; first Linux
+  power-on of VPPSYS1/VDOSYS1/ADSP; LK's non-fatal dsi panel index step.
+* **Staged:** v2-M = v2-L + i2c1 + initramfs-20 (`e64676fb…`); **v2-N = v2-M + D1**
+  (`dda49541…`). Neither flashed.
+
+## 14. RESULT 16:55: v2-N (i2c1 + D1 + initramfs-20) — D1 and charger work; firmware symlinks reverted
+
+* **D1:** power controller probed (all domains registered; four "default off power domain has
+  been ON" notices for domains LK left on). Both IOMMUs bound their larbs. Both mediatek-drm
+  instances stop at "Failed to find disp-mutex node" (expected). No oops.
+* **Charger:** `/dev/i2c-1 IAICR reg 0x03: 0x22 -> 0xea (limit 3000 mA, was 500 mA)`,
+  CHG_STAT 0x60 charging, PWR_RDY=1, ICHG reg 0x10 untouched.
+* **Firmware symlinks were a mistake:** the initramfs `lib/firmware/*MT7902*` are older vendor
+  builds (WM 20240524) than the rootfs `linux-firmware-mediatek 20260622` ones (20251212). With
+  the symlinks mt7921s loaded the old firmware at 0.39 s, timed out at 6.1 s, reset and loaded
+  the packaged one at 7.2 s. Reverted: `linux/initramfs/` matches `linux/initramfs.cpio.gz`
+  again; the three ENOENT retries (ending on the packaged firmware) are the correct behaviour.
+  Next image uses the original ramdisk.
+
+## 15. D2 staged: v2-O (display pipeline + panel + backlight), panel_sunstone module
+
+* **panel_sunstone** (`linux/sunstone-mods/panel_sunstone/`, 779 lines; .ko `3a09c1b3…`):
+  DT-described DSI panel driver for "amazon,sunstone-nt36523n-inx" (variant 0,
+  nt36523n_tg_inx: 339-write init table byte-identical to panel_pwr_nt36523b's; 1200x2000
+  @167.112 MHz, 4 lanes RGB888 burst video, continuous clock). Regulators pp1800/avdd/avee,
+  gpios enable/reset, per-write retry x3 + one full power-cycle retry for the cold-boot -62,
+  clean unprepare (DPMS-capable), rotation 270 → LEFT_UP. Builds W=1 clean, checkpatch strict
+  clean. Installed on p26 in `/lib/modules/7.2.3-dirty/extra/` + depmod (alias present).
+* **Config trap:** BACKLIGHT_CLASS_DEVICE=m with DRM=y makes `drm_panel_of_backlight()` an
+  empty stub; the driver looks up the lp855x device itself. Durable fix: BACKLIGHT_CLASS_DEVICE=y
+  (next kernel config change).
+* **v2-O** = v2-N's DT + D2 (34 display nodes on incl. vdosys1/ethdr/mutex1/larb2/3, DSI0 +
+  mipi_tx, panel node, lcm_avdd/avee GPIO switches, LP8556 on i2c3 via lp855x + disp_pwm0, VRF18
+  always-on; GPIO25 hog removed), kernel #20a, original initramfs: `5c767e8a…`, PASS; statuses
+  match the research build. Staged `/root/lab/boot-v2O.img`.
+* Known gaps: lp855x does not write LP8556 reg 0x16 (vendor 0x0f, LED strings) — first suspect
+  if the backlight misbehaves; the desktop session units are still gated off on our DT, so a
+  working D2 shows the fbcon console on the glass, not Hyprland.
+
+## 16. RESULT 17:12: v2-O lights the panel, picture is noise → IOMMU SMC unsupported; v2-P staged
+
+v2-O (`5c767e8a…`): `card0` with DSI-1 `connected`, `fb0 mediatekdrmfb` (fbcon 150x125),
+panel_sunstone + lp855x + pwm_mtk_disp loaded, `lcd-backlight` registered; the operator saw the
+display come on **with noise**. Cause: `mtk-smi-larb 1c02{2,3}000/1c10{2,3}000.smi: Enable iommu
+fail, ret -1` — Amazon's TF-A does not implement MTK_SIP_KERNEL_IOMMU_CONTROL, so the larbs stay
+in bypass while the DMA engines use IOVAs → scan-out of garbage. Warnings: `mtk_crtc.c:861`
+(`drm_crtc_vblank_get` failed in atomic_begin, at fbcon init) and the known devlink one.
+**v2-P** = v2-O with D2x: vdo/vpp IOMMU disabled, `iommus` deleted from ovl0, rdma0,
+vdo1_rdma0-7, ethdr0 (physical/CMA scan-out as on the vendor DT; cma=64M on the cmdline).
+`845fdc01…`, PASS, staged `/root/lab/boot-v2P.img`.
+
+## 17. RESULT 17:17: **v2-P — text console on the glass from our own DT**
+
+v2-P (`845fdc01…`): operator confirmed text on the screen. No oops, no IOMMU errors, no
+`mtk_crtc.c:861` warning this time; CMA pools 116 + 80 + 64 MiB (266 MB total, 255 MB free
+after fbcon). Display chain on our DT: mainline mediatek-drm (vdosys0 + vdosys1), DSI0 + mipi_tx,
+panel_sunstone, lp855x + pwm-mtk-disp (backlight 128/255), fbcon 150x125, physical scan-out.
+Desktop blocker: no render node (GPU off) → GPU stage next (research running). Hyprland session
+script is DT-agnostic; only its 05-vendor-dt-only drop-in gates it.
+
+**v2-Q** = v2-P + D3 touch (`&i2c0` + `hid-over-i2c` @0x01, IRQ GPIO6 level-low, VRF18, `panel`
+follower; no reset line — GPIO5 belongs to the panel): `47c31d30…`, PASS, staged
+`/root/lab/boot-v2Q.img`.
+
+## 18. RESULT 17:22: v2-Q — **native multitouch on our own DT**
+
+v2-Q (`47c31d30…`): `input: hid-over-i2c 0603:6E0C Touchscreen` at 3.66 s on the first boot
+(panel follower; no rebind service, no gpio-shared-proxy, no reset line), hid-multitouch bound
+(`failed to fetch feature 3/10`, as on the vendor DT — harmless). event0 abs caps include
+ABS_MT_SLOT/TRACKING_ID/POSITION_X/Y/TOUCH_MAJOR/MINOR/ORIENTATION/PRESSURE, INPUT_PROP_DIRECT.
+60 s operator test: slots 0 and 1 (two fingers), 12 tracking ids, X 64–1175, Y 192–1952 (panel
+1200x2000 portrait, ~1:1), BTN_TOUCH 18, IRQ count 3266 ≈ 3265 SYN reports. The 09-27
+"neither protocol A nor B / no Contact Count" conclusion was a decoder-script bug:
+`sunstone_mt_fix`, `sunstone-cursor-sync` and `panel-pwr-rebind` are not needed on our DT.
+Remaining for the desktop: GPU (render node) — research running.
+
+## 19. GPU stage staged (v2-R); desktop prep; notification card
+
+* **GPU research** (`docs/lab/display-plan/GPU-NOTES.md`): describe the GPU as mainline describes
+  MT8370 (same die, one GPU core fused off): `mediatek,mt8370-mali`, power-domains MFG2/MFG3
+  (core0/core1), mali-supply vproc2, `&mfgcfg` on, own OPP table with one point 390 MHz @ 750 mV
+  (the rail's current voltage → no write; -EPERM if it ever differs), speed-bin nvmem dropped.
+  vproc2 and vsram_others get regulator-always-on (a named node still carries on/off permission:
+  of_regulator.c; corrects the PMIC notes). **MFG4 is the fused core**: its -110 was the
+  09-22 "redundant device_link_add" (genpd:2), so the vendor-DT shim always ran two cores.
+  Upstream bug noted: the stock mt8188 OPP table has duplicate 915 MHz entries for speed bins
+  4/5 (-EEXIST). #20a's panfrost hunks still hold the domains on and call
+  sunstone_kmsg_dump_now() (256 KiB to the cache partition per probe) — revert in #21.
+* **v2-R** = v2-Q + GPU (`89483e6b…`, PASS), staged `/root/lab/boot-v2R.img`.
+* `/etc/modprobe.d/sunstone-own-dt.conf` blacklists panfrost_sunstone, sunstone_gpu_fix,
+  sunstone_mt_fix, panel_pwr_nt36523b (alias autoload only; the vendor-DT unit's explicit
+  modprobe still works).
+* `sunstone-session.service` un-gated (drop-in in `/root/lab/disabled-dropins/`): Hyprland as
+  alarm should start on our DT once a render node exists.
+* **Notification card** (`tools/omarchy-arm/shell/plugins/notifications/components/
+  NotificationCard.qml`, uncommitted; installed `2dc3ec84…`, September's version kept as
+  `/root/lab/NotificationCard.qml.sept`): TapHandler (tap = default action, right click = close) +
+  horizontal DragHandler (swipe right > 30 % width or flick > 1200 px/s dismisses, else springs
+  back; Translate + fade; countdown paused while swiping), replacing the full-card MouseArea.
+
+## 20. RESULT 17:36: **v2-R — Omarchy desktop on the GPU on our own DT; swipe-to-dismiss works**
+
+v2-R (`89483e6b…`): panfrost on stock driver data (`mediatek,mt8370-mali`): `mali-g57 id 0x9093`,
+`shader_present=0x5` (2 cores), `clock rate = 390000000`, `[drm] Initialized panfrost 1.6.0`,
+devfreq 390 MHz; genpd mfg0-3 on, mfg4 off. `/dev/dri/{card0,card1,renderD128}`. Hyprland (alarm,
+via sunstone-session) on DSI-1 1200x2000@60, transform 1; touch listed as a Touch Device
+(`hid-over-i2c-0603:6e0c`). (#20a's panfrost hunks still print "sunstone: powered stock PD … /
+kmsg dump" — revert in #21.)
+* **WiFi race:** with #20a (no busy-wait) mt7921s probes at ~1.2 s in the initramfs and can miss the
+  packaged firmware → "hardware init failed", no wlan0, wpa_supplicant@wlan0 gives up. Fixed by hand
+  (unbind/bind + restart wpa_supplicant). Stop-gap `sunstone-wifi-retry.service` installed (skips
+  when wlan0 exists). Durable fix: MT7921S=m in #21.
+* **Touch rotation:** native touch arrives in the panel's portrait frame; Hyprland's
+  `input:touchdevice:transform` was 0 → taps landed on the background (double-tap opened the
+  wallpaper selector). Set transform 1 + output DSI-1 in `/home/alarm/.config/hypr/input.lua`
+  (originals in `/root/lab/hypr-*.lua.orig`); monitors.lua comment updated.
+* **Operator: swiping a notification right now dismisses it** (new NotificationCard.qml).
+
+## 21. Kernel #21 staged (v2-S)
+
+Operator: tapping a notification opens the right window; swipe right dismisses it.
+#21 (`linux/kernel-21/`): panfrost reverted to stock v7.2.3; MT7921S and the mt76 stack as modules
+(installed on p26, modules.builtin replaced, old kept as `.k19`). v2-S = v2-R's DT + #21
+(`dc0460c4…`, PASS), staged `/root/lab/boot-v2S.img`. Expected: wlan0 from the module with the
+packaged firmware (no ENOENT race), no "sunstone: powered stock PD" lines, GPU may power-gate.
+
+## 22. RESULT 17:54: **v2-S (kernel #21) — new baseline**
+
+`#21`: mt7921s loads as a module at 3.3 s with the packaged firmware (WM 20251212), no ENOENT, no
+"hardware init failed"; `sunstone-wifi-retry` skipped (wlan0 present); SSH at 1 min. Stock
+panfrost (no "sunstone:" lines): mali-g57 2 cores, 390 MHz. Hyprland up on renderD128. No oops.
+
+**State of the port on our own DT (p20 = v2-S `dc0460c4…`):** LK boots our DT (apusys_rv),
+kernel #21; eMMC HS200 on MT6359P VEMC/VUFS; WiFi (MT7902 SDIO, SDR104); USB gadget console;
+watchdog (mtk-wdt); LVTS thermal (14 zones, criticals active); PMIC (pwrap + named rails);
+charger input limit 3 A (userspace, reg 0x03 only); multimedia power domains; display (DSI +
+panel_sunstone + lp855x backlight, no IOMMU, physical scan-out); native multitouch (i2c-hid panel
+follower); GPU (panfrost, MT8370 description, 390 MHz fixed); Omarchy/Hyprland desktop with touch
+transform 1; notification tap-to-open and swipe-to-dismiss.
+
+Open items: GPU DVFS (speed bin, 390–880 MHz OPPs, vproc2 range); SDIO 192 MHz clock; battery
+status in the OS (sunstone_battery from the RT9467 ADC); audio, camera, sensors, Bluetooth,
+suspend; LP8556 reg 0x16; DPMS off/on test; nf_tables (ufw) and cups; retire the remaining
+vendor-DT kernel patches (0038/0039/0048/0049, devlink 0036 warning) and out-of-tree modules; remove
+`sunstone-wifi-retry` after a few clean boots; p26 fsck; a shareable image.

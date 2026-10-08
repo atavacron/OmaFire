@@ -1,0 +1,13 @@
+Sep 07 16:47:46 buildhost kernel: usb 3-3: new high-speed USB device number 22 using xhci_hcd
+Sep 07 16:47:47 buildhost kernel: usb 3-3: New USB device found, idVendor=0525, idProduct=a4a7, bcdDevice= 7.02
+Sep 07 16:47:47 buildhost kernel: usb 3-3: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+Sep 07 16:47:47 buildhost kernel: usb 3-3: Product: Gadget Serial v2.4
+Sep 07 16:47:47 buildhost kernel: usb 3-3: Manufacturer: Linux 7.2.3-dirty with mtu3
+Sep 07 16:47:47 buildhost kernel: cdc_acm 3-3:2.0: ttyACM0: USB ACM device
+Sep 07 16:49:07 buildhost kernel: usb 3-3: USB disconnect, device number 22
+Sep 07 16:49:09 buildhost kernel: usb 3-3: new high-speed USB device number 23 using xhci_hcd
+Sep 07 16:49:09 buildhost kernel: usb 3-3: New USB device found, idVendor=0e8d, idProduct=2000, bcdDevice= 1.00
+Sep 07 16:49:09 buildhost kernel: usb 3-3: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+Sep 07 16:49:09 buildhost kernel: usb 3-3: Product: MT65xx Preloader
+Sep 07 16:49:09 buildhost kernel: usb 3-3: Manufacturer: MediaTek
+Sep 07 16:49:09 buildhost kernel: cdc_acm 3-3:1.0: ttyACM0: USB ACM device

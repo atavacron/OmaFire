@@ -1,0 +1,24 @@
+diff --git a/drivers/usb/mtu3/mtu3_plat.c b/drivers/usb/mtu3/mtu3_plat.c
+--- a/drivers/usb/mtu3/mtu3_plat.c
++++ b/drivers/usb/mtu3/mtu3_plat.c
+@@ -295,13 +295,17 @@
+ 	for (i = 0; i < ssusb->num_phys; i++) {
+ 		ssusb->phys[i] = devm_of_phy_get_by_index(dev, node, i);
+ 		if (IS_ERR(ssusb->phys[i])) {
++			int err = PTR_ERR(ssusb->phys[i]);
+ 			/*
+-			 * Missing tphy, disabled child, or a deferred get:
+-			 * do not block the UDC. phy_init(NULL) is a no-op;
++			 * -EPROBE_DEFER: tphy not up yet (0014). NULLing this
++			 * bound mtu3 with no phy (SUNSTONE-KMSG phy-0 -517)
++			 * and still pulled D+; host saw nothing. Other errors:
+ 			 * LK already brought the USB2 PHY up.
+ 			 */
++			if (err == -EPROBE_DEFER)
++				return err;
+ 			dev_warn(dev, "phy-%d unavailable (%d); using bootloader PHY\n",
+-				 i, (int)PTR_ERR(ssusb->phys[i]));
++				 i, err);
+ 			ssusb->phys[i] = NULL;
+ 		}
+ 	}

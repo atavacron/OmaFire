@@ -1,0 +1,55 @@
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.c b/drivers/gpu/drm/panfrost/panfrost_device.c
+--- a/drivers/gpu/drm/panfrost/panfrost_device.c
++++ b/drivers/gpu/drm/panfrost/panfrost_device.c
+@@ -138,11 +138,9 @@
+ 		sunstone_kmsg_dump_now();
+ 		return err;
+ 	}
+-	dev_info(pfdev->base.dev,
+-		 "sunstone: clk_prepare_enable ok, skip ioremap\n");
++	dev_info(pfdev->base.dev, "sunstone: clk_prepare_enable ok\n");
+ 	sunstone_kmsg_dump_now();
+-	clk_disable_unprepare(pfdev->clock);
+-	return -ENODEV;
++	return 0;
+ 
+ 	pfdev->bus_clock = devm_clk_get_optional(pfdev->base.dev, "bus");
+ 	if (IS_ERR(pfdev->bus_clock)) {
+@@ -578,6 +576,24 @@
+ 		goto out_pm_domain;
+ 	}
+ 
++	/*
++	 * sunstone 0046: 0045 clk_prepare_enable OK with cores on.
++	 * 0031 dump never ran (hang in clk/ioremap). Map MMIO, dump,
++	 * bail before gpu_init.
++	 */
++	pfdev->iomem = devm_platform_ioremap_resource(
++		to_platform_device(pfdev->base.dev), 0);
++	if (IS_ERR(pfdev->iomem)) {
++		err = PTR_ERR(pfdev->iomem);
++		dev_err(pfdev->base.dev, "sunstone: ioremap failed %d\n", err);
++		sunstone_kmsg_dump_now();
++		goto out_clk;
++	}
++	dev_info(pfdev->base.dev, "sunstone: ioremap ok, skip gpu_init\n");
++	sunstone_kmsg_dump_now();
++	err = -ENODEV;
++	goto out_clk;
++
+ 	err = panfrost_reset_init(pfdev);
+ 	if (err) {
+ 		dev_err(pfdev->base.dev, "reset init failed %d\n", err);
+@@ -598,12 +614,6 @@
+ 			goto out_devfreq;
+ 	}
+ 
+-	pfdev->iomem = devm_platform_ioremap_resource(to_platform_device(pfdev->base.dev), 0);
+-	if (IS_ERR(pfdev->iomem)) {
+-		err = PTR_ERR(pfdev->iomem);
+-		goto out_regulator;
+-	}
+-
+ 	err = panfrost_gpu_init(pfdev);
+ 	if (err)
+ 		goto out_regulator;

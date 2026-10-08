@@ -1,0 +1,18 @@
+diff --git a/drivers/mmc/host/mtk-sd.c b/drivers/mmc/host/mtk-sd.c
+--- a/drivers/mmc/host/mtk-sd.c
++++ b/drivers/mmc/host/mtk-sd.c
+@@ -727,6 +727,14 @@
+ 	{ .compatible = "mediatek,mt8188-mmc", .data = &mt8183_compat},
+ 	{ .compatible = "mediatek,mt8189-mmc", .data = &mt8189_compat},
+ 	{ .compatible = "mediatek,mt8195-mmc", .data = &mt8183_compat},
++	/* sunstone (Fire Max 11) WiFi SDIO host: Amazon's DT names it
++	 * "mediatek,mt8188-sdio", which no entry matched, so the host never
++	 * probed and the MT7902 was invisible. Same MSDC IP block and the
++	 * same driver_data as the eMMC host (mt8195-mmc above), which is
++	 * already verified on this hardware. The node carries both reg
++	 * regions (needs_top_base), no-mmc/no-sd + non-removable, so
++	 * mmc_of_parse turns it into an SDIO host. */
++	{ .compatible = "mediatek,mt8188-sdio", .data = &mt8183_compat},
+ 	{ .compatible = "mediatek,mt8196-mmc", .data = &mt8196_compat},
+ 	{ .compatible = "mediatek,mt8516-mmc", .data = &mt8516_compat},
+ 

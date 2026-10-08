@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+/*
+ * D4 (optional, after a stable picture) - GCE command queues, so mediatek-drm applies
+ * plane/CRTC updates in vblank through CMDQ instead of CPU register writes.
+ * Caution: the vendor tree has a secure GCE at the same address (gce_mbox_sec@10320000)
+ * and LK reserves "me_cmdq"; mainline cmdq_probe initialises GCE registers. If the boot
+ * hangs or the TEE complains, drop this and stay on CPU writes.
+ */
+&gce0 { status = "okay"; };
+&gce1 { status = "okay"; };

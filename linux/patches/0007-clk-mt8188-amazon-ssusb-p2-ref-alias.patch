@@ -1,0 +1,37 @@
+diff --git a/drivers/clk/mediatek/clk-mt8188-topckgen.c b/drivers/clk/mediatek/clk-mt8188-topckgen.c
+--- a/drivers/clk/mediatek/clk-mt8188-topckgen.c
++++ b/drivers/clk/mediatek/clk-mt8188-topckgen.c
+@@ -1252,6 +1252,24 @@
+ 	return devm_mtk_clk_mux_notifier_register(dev, clk, mfg_mux_nb);
+ }
+ 
++static struct clk_hw *
++clk_mt8188_topck_get(struct of_phandle_args *clkspec, void *data)
++{
++	struct of_phandle_args spec = *clkspec;
++	unsigned int idx = spec.args[0];
++
++	/*
++	 * Amazon sunstone vendor_boot: GATE_TOP0+TOP1 are mainline+12.
++	 * Type-C usb@112b1000 ref_ck is 213; tphy usb2-phy0 ref is 214.
++	 */
++	if (idx == CLK_TOP_SSUSB_TOP_P2_REF + 12)
++		spec.args[0] = CLK_TOP_SSUSB_TOP_P2_REF;
++	else if (idx == CLK_TOP_SSUSB_PHY_P2_REF + 12)
++		spec.args[0] = CLK_TOP_SSUSB_PHY_P2_REF;
++
++	return of_clk_hw_onecell_get(&spec, data);
++}
++
+ static int clk_mt8188_topck_probe(struct platform_device *pdev)
+ {
+ 	struct clk_hw_onecell_data *top_clk_data;
+@@ -1310,7 +1328,7 @@
+ 	if (r)
+ 		goto unregister_composite_divs;
+ 
+-	r = of_clk_add_hw_provider(node, of_clk_hw_onecell_get, top_clk_data);
++	r = of_clk_add_hw_provider(node, clk_mt8188_topck_get, top_clk_data);
+ 	if (r)
+ 		goto unregister_gates;
+ 

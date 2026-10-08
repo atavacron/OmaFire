@@ -1,0 +1,58 @@
+diff --git a/drivers/gpu/drm/mediatek/mtk_dsi.c b/drivers/gpu/drm/mediatek/mtk_dsi.c
+--- a/drivers/gpu/drm/mediatek/mtk_dsi.c
++++ b/drivers/gpu/drm/mediatek/mtk_dsi.c
+@@ -710,10 +710,12 @@
+ 	dsi->data_rate = DIV_ROUND_UP_ULL(dsi->vm.pixelclock * bit_per_pixel,
+ 					  dsi->lanes);
+ 
+-	ret = clk_set_rate(dsi->hs_clk, dsi->data_rate);
+-	if (ret < 0) {
+-		dev_err(dev, "Failed to set data rate: %d\n", ret);
+-		goto err_refcount;
++	if (dsi->hs_clk) {		/* optional on sunstone, see mtk_dsi_probe() */
++		ret = clk_set_rate(dsi->hs_clk, dsi->data_rate);
++		if (ret < 0) {
++			dev_err(dev, "Failed to set data rate: %d\n", ret);
++			goto err_refcount;
++		}
+ 	}
+ 
+ 	phy_power_on(dsi->phy);
+@@ -1224,9 +1226,34 @@
+ 		return dev_err_probe(dev, PTR_ERR(dsi->digital_clk),
+ 				     "Failed to get digital clock\n");
+ 
+-	dsi->hs_clk = devm_clk_get(dev, "hs");
+-	if (IS_ERR(dsi->hs_clk))
+-		return dev_err_probe(dev, PTR_ERR(dsi->hs_clk), "Failed to get hs clock\n");
++	/*
++	 * sunstone (Fire Max 11): treat the DSI "hs" clock as optional.
++	 *
++	 * The node's clocks property is 5 cells against 3 clock-names
++	 * (engine,digital,hs), and its phandles resolve to syscon and cpu nodes, so
++	 * the "hs" entry can never be satisfied on this board. A hard devm_clk_get()
++	 * turns that into a probe failure:
++	 *
++	 *   platform 1c008000.disp_dsi0: deferred probe pending:
++	 *   mtk-dsi: Failed to get hs clock
++	 *
++	 * and once the deferred-probe timeout expires the DSI component is dead for
++	 * the whole boot and cannot be revived (writing 1c008000.disp_dsi0 to the
++	 * mtk-dsi bind store returns 1). No card1-DSI-1, so the panel is backlit and
++	 * dark. Pre-existing: the stock donor kernel fails identically, and it only
++	 * ever got masked by sunstone_drm_gate.ko loading at ~110s to rewrite
++	 * mmsys_dev_num, which loses the race against the ~29s DSI probe.
++	 *
++	 * The only user of this clock is clk_set_rate() in the mode-set path, which
++	 * the panel driver supersedes: it loads with drm=1 vdo_mode=1 and programs the
++	 * DSI itself. An absent "hs" clock must not stop the component from probing.
++	 */
++	dsi->hs_clk = devm_clk_get_optional(dev, "hs");
++	if (IS_ERR(dsi->hs_clk)) {
++		dev_err(dev, "no hs clock (%d); panel driver sets the rate\n",
++			(int)PTR_ERR(dsi->hs_clk));
++		dsi->hs_clk = NULL;
++	}
+ 
+ 	dsi->regs = devm_platform_ioremap_resource(pdev, 0);
+ 	if (IS_ERR(dsi->regs))

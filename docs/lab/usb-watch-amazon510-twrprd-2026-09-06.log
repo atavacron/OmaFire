@@ -1,0 +1,115 @@
+=== WDT disarm isolation 2026-09-06T23:23:41Z ===
+4587c38dc82c9048c2c1848c0af9aaba2eabc830ebadfbac101830670200565d  linux/boot-amazon510-twrprd.img
+WATCH: Fire animation should APPEAR then CUT OUT; USB window should last past 26s
+fb-wait t=1s ids=
+fb-wait t=2s ids=
+fb-wait t=3s ids=
+fb-wait t=4s ids=
+fb-wait t=5s ids=Bus 003 Device 119: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=6s ids=Bus 003 Device 119: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=7s ids=Bus 003 Device 119: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=8s ids=
+fb-wait t=9s ids=
+fb-wait t=10s ids=
+fb-wait t=11s ids=Bus 003 Device 120: ID 1949:06b0 Lab126, Inc. Android
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=device
+Fire OS fallback OK
+==> reboot recovery 2026-09-06T23:24:09Z WATCH ANIMATION THEN CUT; USB past 26s
+t=0s []
+t=1s []
+t=2s []
+t=3s []
+t=4s [Bus 003 Device 123: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=5s [Bus 003 Device 123: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=6s [Bus 003 Device 123: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader]
+t=7s []
+t=8s []
+t=9s []
+t=10s []
+t=11s []
+t=12s []
+t=13s []
+t=14s []
+t=15s []
+t=16s []
+t=17s []
+t=18s []
+t=19s []
+t=20s []
+t=21s []
+t=22s []
+t=23s []
+t=24s []
+t=25s []
+t=26s [Bus 003 Device 124: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=27s [Bus 003 Device 124: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=28s [Bus 003 Device 124: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=29s [Bus 003 Device 124: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=30s [Bus 003 Device 124: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=31s [Bus 003 Device 124: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=32s [Bus 003 Device 124: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=33s [Bus 003 Device 124: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)]
+t=34s []
+t=35s []
+t=36s [Bus 003 Device 125: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)]
+TWRP_USB 18d1:4ee2 at 36s
+==> live recovery USB; dump dmesg/pstore then restore TWRP
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:97
+
+=== manual TWRP dump 2026-09-06T23:32:19Z ===
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-7 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:97
+
+dmesg docs/lab/dmesg-amazon510-twrprd-2026-09-06.txt 542302 bytes
+__bionic_open_tzdata: couldn't find any tzdata when looking for CST6CDT,M3.2.0,M11.1.0!
+__bionic_open_tzdata: couldn't find any tzdata when looking for posixrules!
+pstore docs/lab/pstore-amazon510-twrprd-2026-09-06.txt 123 bytes
+fb-wait t=1s
+fb-wait t=2s
+fb-wait t=3s
+fb-wait t=4s
+fb-wait t=5s
+fb-wait t=6s
+fb-wait t=7s
+fb-wait t=8s
+fb-wait t=9s
+fb-wait t=10s
+fb-wait t=11s
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=device
+List of devices attached
+SUNSTONE-SERIAL       device usb:3-7 product:sunstone model:KFSNWI device:sunstone transport_id:98
+
+DONE

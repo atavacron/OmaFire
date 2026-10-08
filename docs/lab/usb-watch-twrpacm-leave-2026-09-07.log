@@ -1,0 +1,89 @@
+=== twrpacm LEAVE on recovery 2026-09-07T18:16:33Z ===
+8a3f830ad556604b9ed12a1404c2073c8c0eadd97d98a899445d7d1af07b478a  linux/boot-amazon510-twrpacm.img
+Do NOT restore official TWRP after.
+fb-wait t=1s ids=
+fb-wait t=2s ids=
+fb-wait t=3s ids=
+fb-wait t=4s ids=
+fb-wait t=5s ids=Bus 003 Device 052: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=6s ids=Bus 003 Device 052: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=7s ids=Bus 003 Device 052: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader
+fb-wait t=8s ids=
+fb-wait t=9s ids=
+fb-wait t=10s ids=
+fb-wait t=11s ids=Bus 003 Device 053: ID 1949:06b0 Lab126, Inc. Android
+wait fos t=1s st=
+wait fos t=2s st=
+wait fos t=3s st=
+wait fos t=4s st=
+wait fos t=5s st=
+wait fos t=6s st=
+wait fos t=7s st=
+wait fos t=8s st=
+wait fos t=9s st=
+wait fos t=10s st=
+wait fos t=11s st=
+wait fos t=12s st=
+wait fos t=13s st=
+wait fos t=14s st=
+wait fos t=15s st=
+wait fos t=16s st=
+wait fos t=17s st=device
+Fire OS fallback OK
+==> reboot recovery LEAVE 2026-09-07T18:17:01Z
+t=0s [] ttyACM=none
+t=1s [] ttyACM=none
+t=2s [] ttyACM=none
+t=3s [] ttyACM=none
+t=4s [Bus 003 Device 056: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader] ttyACM=none
+t=5s [Bus 003 Device 056: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader] ttyACM=/dev/ttyACM0
+t=6s [Bus 003 Device 056: ID 0e8d:2000 MediaTek Inc. MT65xx Preloader] ttyACM=/dev/ttyACM0
+t=7s [] ttyACM=none
+t=8s [] ttyACM=none
+t=9s [] ttyACM=none
+t=10s [] ttyACM=none
+t=11s [] ttyACM=none
+t=12s [] ttyACM=none
+t=13s [] ttyACM=none
+t=14s [] ttyACM=none
+t=15s [] ttyACM=none
+t=16s [] ttyACM=none
+t=17s [] ttyACM=none
+t=18s [] ttyACM=none
+t=19s [] ttyACM=none
+t=20s [] ttyACM=none
+t=21s [Bus 003 Device 057: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)] ttyACM=none
+t=22s [Bus 003 Device 057: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)] ttyACM=none
+t=23s [Bus 003 Device 057: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)] ttyACM=none
+t=24s [Bus 003 Device 057: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)] ttyACM=none
+t=25s [Bus 003 Device 057: ID 18d1:d001 Google Inc. Nexus 4 (fastboot)] ttyACM=none
+t=26s [] ttyACM=none
+t=27s [Bus 003 Device 058: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)] ttyACM=none
+t=28s [Bus 003 Device 058: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)] ttyACM=none
+t=29s [] ttyACM=none
+t=30s [Bus 003 Device 059: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)] ttyACM=/dev/ttyACM0
+t=31s [Bus 003 Device 059: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)] ttyACM=/dev/ttyACM0
+t=32s [Bus 003 Device 059: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)] ttyACM=/dev/ttyACM0
+t=33s [Bus 003 Device 059: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)] ttyACM=/dev/ttyACM0
+t=34s [Bus 003 Device 059: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)] ttyACM=/dev/ttyACM0
+t=35s [Bus 003 Device 059: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)] ttyACM=/dev/ttyACM0
+t=36s [Bus 003 Device 059: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)] ttyACM=/dev/ttyACM0
+t=37s [Bus 003 Device 059: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)] ttyACM=/dev/ttyACM0
+t=38s [Bus 003 Device 059: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)] ttyACM=/dev/ttyACM0
+t=39s [Bus 003 Device 059: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)] ttyACM=/dev/ttyACM0
+t=40s [Bus 003 Device 059: ID 18d1:4ee2 Google Inc. Nexus/Pixel Device (MTP + debug)] ttyACM=/dev/ttyACM0
+STABLE 4ee2+ACM at 40s — leaving pack on recovery
+List of devices attached
+SUNSTONE-SERIAL       recovery usb:3-3 product:twrp_sunstone model:Fire_Max_11 device:sunstone transport_id:24
+
+crw-rw---- 1 root uucp 166, 0 Sep  7 14:17 /dev/ttyACM0
+# file: /dev/ttyACM0
+# owner: root
+# group: uucp
+user::rw-
+user:user:rw-
+group::rw-
+mask::rw-
+other::---
+
+DONE twrp_usb=1 acm=1 NO_RESTORE

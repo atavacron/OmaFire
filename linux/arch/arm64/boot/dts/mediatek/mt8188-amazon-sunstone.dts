@@ -1,0 +1,1070 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+/*
+ * Amazon Fire Max 11 (2023), codename sunstone, model KFSNWI. MediaTek MT8188.
+ *
+ * Brought up one subsystem per boot (docs/DTB-PORT.md section 4). Enabled so far: eMMC,
+ * the USB gadget, the watchdog, the pin controller, WiFi (mmc2), thermal (LVTS), the
+ * charger I2C bus (i2c1), the MT6359P PMIC with only the rails that need a node, the
+ * multimedia power domains, the DSI display with its backlight, the touchscreen and the
+ * GPU; everything else stays off until it gets its own boot. The PMIC description never
+ * changes a rail LK set up. eMMC runs on the MT6359P's VEMC/VUFS; the WiFi rails are fixed
+ * stand-ins (as in the vendor tree); USB runs on the bootloader's rails.
+ *
+ * The bootloader shapes this file. LK takes the base DT from vendor_boot (p22), applies
+ * dtbo (p10) entry id 3 to it, then adds its own nodes. See docs/DTB-PORT.md section 1:
+ *  - /chosen with a bootargs property must exist (LK ASSERTs otherwise);
+ *  - /reserved-memory must exist with 2+2 cells, and no static child may overlap the
+ *    regions LK reserves itself (ATF, OP-TEE, SSPM, ...). LK adds those as mblock-*
+ *    nodes. A static overlap makes LK spin before handoff;
+ *  - no /bootprof node, no mblock-* node; LK overwrites the root "model";
+ *  - /apusys_rv (or /soc/apusys_rv) must exist with a status property, or LK's APU
+ *    firmware loader ASSERTs and LK halts until the watchdog (v2-B/v2-D loops).
+ * The vendor dtbo's 123 label references are satisfied by a generated sink that
+ * tools/add-dtbo-sink.py adds after compilation; this file is built without -@.
+ */
+
+/dts-v1/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+#include <dt-bindings/pinctrl/mt65xx.h>
+
+#include "mt8188.dtsi"
+
+/ {
+	model = "Amazon Fire Max 11 (sunstone)";
+	compatible = "amazon,sunstone", "mediatek,mt8188";
+	chassis-type = "tablet";
+
+	aliases {
+		mmc0 = &mmc0;
+		/* As the vendor DT; the WiFi card shows up as mmc2:0001:1. */
+		mmc2 = &mmc2;
+		/* As the vendor DT: /dev/i2c-1 is the charger bus on both trees. */
+		i2c1 = &i2c1;
+	};
+
+	chosen {
+		/* LK reads this, appends its own arguments and writes the result back. */
+		bootargs = "";
+	};
+
+	/*
+	 * LK looks this node up as "/memory" and rewrites reg with the real bank
+	 * (one 4 GiB bank at 0x40000000 on this unit).
+	 */
+	/*
+	 * Read by LK only: platform_load_apusys_rv (0x5600e060) looks up /apusys_rv on the
+	 * kernel DT and ASSERTs when the node or its status is missing. "disabled" is the
+	 * vendor base's own value and makes LK skip the APU firmware load. No label, so the
+	 * vendor dtbo's apusys_rv fragment keeps resolving into the sink and cannot set
+	 * "okay" (that path needs the vendor node's *_buf_sz properties).
+	 */
+	apusys_rv {
+		status = "disabled";
+	};
+
+	/*
+	 * The WiFi card rails. The vendor DT itself describes them as fixed, always-on
+	 * regulators ("sdio_card" 3.3 V, "sdio_io" 1.8 V, no enable GPIO), so these are
+	 * the same stand-ins, renamed like the eMMC ones. The PMIC LDOs behind them
+	 * (VCN33_1/2_WIFI, VCN18) and the connsys VCN33 enable (GPIO74) stay as LK left
+	 * them. Caveat: the mt6359 regulator probe moves the VCN33_1/2 WIFI enable bits onto
+	 * the BT bits (BT first, so the rail stays on), as on every vendor-DT boot.
+	 */
+	wifi_vmmc: regulator-wifi-vmmc {
+		compatible = "regulator-fixed";
+		regulator-name = "sdio_card-lk";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-always-on;
+		regulator-boot-on;
+	};
+
+	wifi_vqmmc: regulator-wifi-vqmmc {
+		compatible = "regulator-fixed";
+		regulator-name = "sdio_io-lk";
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		regulator-always-on;
+		regulator-boot-on;
+	};
+
+	/*
+	 * MT7902 enable on GPIO71, active low as "reset". pwrseq-simple holds it low
+	 * from probe until the host powers up, then releases it and waits 200 ms.
+	 * One reset-gpios and no "resets": kernel #19 needs patch 0034 for that.
+	 */
+	wifi_pwrseq: wifi-pwrseq {
+		compatible = "mmc-pwrseq-simple";
+		pinctrl-names = "default";
+		pinctrl-0 = <&wifi_pwrseq_pins>;
+		reset-gpios = <&pio 71 GPIO_ACTIVE_LOW>;
+		post-power-on-delay-ms = <200>;
+	};
+
+	memory {
+		device_type = "memory";
+		reg = <0 0x40000000 1 0x00000000>;
+	};
+
+	reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		/*
+		 * The firmware regions themselves (ATF, OP-TEE, SSPM, ...) are added by LK
+		 * at boot. The nodes below are the vendor DT's own static and dynamic
+		 * reservations, copied exactly. None of them overlaps an LK region. They
+		 * keep the kernel's first top-down memblock allocations off the SSPM shared
+		 * buffer and the secure-memory pools near the top of RAM. (They were added
+		 * for v2-D on the theory that v2-B died in the kernel; v2-B actually halted
+		 * in LK, on the missing /apusys_rv below.)
+		 */
+		aee_debug_kinfo: memory@5fca0000 {
+			compatible = "mediatek,aee_debug_kinfo";
+			reg = <0 0x5fca0000 0 0x10000>;
+			no-map;
+		};
+
+		/* Amazon crash-dump buffer, from the vendor dtbo. */
+		mdump@7d2c0000 {
+			reg = <0 0x7d2c0000 0 0x40000>;
+		};
+
+		/* Shared buffer of the SSPM power-management coprocessor. */
+		sspm_share: memory-sspm-share {
+			compatible = "mediatek,reserve-memory-sspm_share";
+			size = <0 0x110000>;
+			alignment = <0 0x10000>;
+			alloc-ranges = <0x1 0x30000000 0 0x10000000>;
+			no-map;
+		};
+
+		/* Secure video path pools; the TEE may protect these. */
+		secure_svp_reserved_memory: memory@138800000 {
+			compatible = "shared-dma-pool";
+			reg = <0x1 0x38800000 0 0x7400000>;
+			reusable;
+		};
+
+		secure_wfd_reserved_memory: memory@c0000000 {
+			compatible = "shared-dma-pool";
+			reg = <0 0xc0000000 0 0x5000000>;
+			reusable;
+		};
+
+		wifi_mem: memory-wifi {
+			compatible = "mediatek,wifi-reserved-memory";
+			size = <0 0x500000>;
+			alignment = <0 0x1000>;
+			alloc-ranges = <0x1 0x30000000 0 0x10000000>;
+			reusable;
+		};
+	};
+};
+
+/*
+ * No CPU idle states yet. Mainline's PSCI parameters (0x00010000 and 0x01010010) are not
+ * the ones Amazon's TF-A advertises (0x10001 and 0x1010002, plus system-level states).
+ */
+&cpu0 { /delete-property/ cpu-idle-states; };
+&cpu1 { /delete-property/ cpu-idle-states; };
+&cpu2 { /delete-property/ cpu-idle-states; };
+&cpu3 { /delete-property/ cpu-idle-states; };
+&cpu4 { /delete-property/ cpu-idle-states; };
+&cpu5 { /delete-property/ cpu-idle-states; };
+&cpu6 { /delete-property/ cpu-idle-states; };
+&cpu7 { /delete-property/ cpu-idle-states; };
+
+&mmc0 {
+	bus-width = <8>;
+	cap-mmc-highspeed;
+	cap-mmc-hw-reset;
+	max-frequency = <200000000>;
+	/* HS400 needs PAD_DS tuning that has not been done on this unit. */
+	mmc-hs200-1_8v;
+	no-sd;
+	no-sdio;
+	non-removable;
+	pinctrl-names = "default", "state_uhs";
+	pinctrl-0 = <&mmc0_pins_default>;
+	pinctrl-1 = <&mmc0_pins_uhs>;
+	vmmc-supply = <&mt6359_vemc_1_ldo_reg>;
+	vqmmc-supply = <&mt6359_vufs_ldo_reg>;
+	status = "okay";
+};
+
+&mmc2 {
+	/*
+	 * Keep the clock parent LK left. The vendor node asks for topckgen index 168,
+	 * which is not a parent of top_msdc30_2 in mainline numbering, so on the working
+	 * vendor-DT boot the reparent failed (-EINVAL, non-fatal) and the mux stayed where
+	 * LK put it. The dtsi's MSDCPLL_D2 (192 MHz, what Fire OS runs SDR104 at) is the
+	 * next step once this works.
+	 */
+	/delete-property/ assigned-clocks;
+	/delete-property/ assigned-clock-parents;
+	bus-width = <4>;
+	max-frequency = <200000000>;
+	cap-sd-highspeed;
+	sd-uhs-sdr104;
+	cap-sdio-irq;
+	keep-power-in-suspend;
+	no-mmc;
+	no-sd;
+	non-removable;
+	mmc-pwrseq = <&wifi_pwrseq>;
+	pinctrl-names = "default", "state_uhs";
+	pinctrl-0 = <&mmc2_pins_default>;
+	pinctrl-1 = <&mmc2_pins_uhs>;
+	vmmc-supply = <&wifi_vmmc>;
+	vqmmc-supply = <&wifi_vqmmc>;
+	status = "okay";
+};
+
+/*
+ * Charger bus: RT9467 @ 0x5b, plus fusb251 @ 0x28 and max20342 @ 0x35 (vendor
+ * i2c@11e00000, 400 kHz). No device is described, so no kernel driver touches the
+ * chips (the mainline rt9467-charger resets the chip at probe, which would drop LK's
+ * charge settings). Userspace sunstone-usb-power.sh writes only the input limit.
+ */
+&i2c1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c1_pins>;
+	clock-frequency = <400000>;
+	status = "okay";
+};
+
+&pio {
+	/* Drive strengths and pulls are the vendor's, as LK leaves them. */
+	mmc0_pins_default: mmc0-default-pins {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO161__FUNC_B1_MSDC0_DAT0>,
+				 <PINMUX_GPIO160__FUNC_B1_MSDC0_DAT1>,
+				 <PINMUX_GPIO159__FUNC_B1_MSDC0_DAT2>,
+				 <PINMUX_GPIO158__FUNC_B1_MSDC0_DAT3>,
+				 <PINMUX_GPIO154__FUNC_B1_MSDC0_DAT4>,
+				 <PINMUX_GPIO153__FUNC_B1_MSDC0_DAT5>,
+				 <PINMUX_GPIO152__FUNC_B1_MSDC0_DAT6>,
+				 <PINMUX_GPIO151__FUNC_B1_MSDC0_DAT7>,
+				 <PINMUX_GPIO156__FUNC_B1_MSDC0_CMD>;
+			drive-strength = <6>;
+			bias-pull-up = <MTK_PUPD_SET_R1R0_01>;
+			input-enable;
+		};
+
+		pins-clk {
+			pinmux = <PINMUX_GPIO157__FUNC_B1_MSDC0_CLK>;
+			drive-strength = <6>;
+			bias-pull-down = <MTK_PUPD_SET_R1R0_10>;
+		};
+
+		pins-rst {
+			pinmux = <PINMUX_GPIO155__FUNC_O_MSDC0_RSTB>;
+			drive-strength = <6>;
+			bias-pull-up = <MTK_PUPD_SET_R1R0_01>;
+		};
+	};
+
+	mmc0_pins_uhs: mmc0-uhs-pins {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO161__FUNC_B1_MSDC0_DAT0>,
+				 <PINMUX_GPIO160__FUNC_B1_MSDC0_DAT1>,
+				 <PINMUX_GPIO159__FUNC_B1_MSDC0_DAT2>,
+				 <PINMUX_GPIO158__FUNC_B1_MSDC0_DAT3>,
+				 <PINMUX_GPIO154__FUNC_B1_MSDC0_DAT4>,
+				 <PINMUX_GPIO153__FUNC_B1_MSDC0_DAT5>,
+				 <PINMUX_GPIO152__FUNC_B1_MSDC0_DAT6>,
+				 <PINMUX_GPIO151__FUNC_B1_MSDC0_DAT7>,
+				 <PINMUX_GPIO156__FUNC_B1_MSDC0_CMD>;
+			drive-strength = <8>;
+			bias-pull-up = <MTK_PUPD_SET_R1R0_01>;
+			input-enable;
+		};
+
+		pins-clk {
+			pinmux = <PINMUX_GPIO157__FUNC_B1_MSDC0_CLK>;
+			drive-strength = <8>;
+			bias-pull-down = <MTK_PUPD_SET_R1R0_10>;
+		};
+
+		pins-ds {
+			pinmux = <PINMUX_GPIO162__FUNC_B0_MSDC0_DSL>;
+			drive-strength = <8>;
+			bias-pull-down = <MTK_PUPD_SET_R1R0_10>;
+		};
+
+		pins-rst {
+			pinmux = <PINMUX_GPIO155__FUNC_O_MSDC0_RSTB>;
+			drive-strength = <8>;
+			bias-pull-up = <MTK_PUPD_SET_R1R0_01>;
+		};
+	};
+
+	/* Vendor i2c1_pin: same function and pull LK already set up. */
+	i2c1_pins: i2c1-pins {
+		pins-bus {
+			pinmux = <PINMUX_GPIO58__FUNC_B1_SDA1>,
+				 <PINMUX_GPIO57__FUNC_B1_SCL1>;
+			bias-pull-up = <MTK_PULL_SET_RSEL_011>;
+		};
+	};
+
+	watchdog_pins_default: watchdog-pins {
+		pins-wdt-op {
+			pinmux = <PINMUX_GPIO100__FUNC_O_WATCHDOG>;
+		};
+	};
+
+	/* Vendor values; the default and UHS states are identical there. */
+	mmc2_pins_default: mmc2-default-pins {
+		pins-clk {
+			pinmux = <PINMUX_GPIO170__FUNC_B1_MSDC2_CLK>;
+			drive-strength = <6>;
+			bias-pull-down = <MTK_PUPD_SET_R1R0_10>;
+		};
+
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO169__FUNC_B1_MSDC2_CMD>,
+				 <PINMUX_GPIO171__FUNC_B1_MSDC2_DAT0>,
+				 <PINMUX_GPIO172__FUNC_B1_MSDC2_DAT1>,
+				 <PINMUX_GPIO173__FUNC_B1_MSDC2_DAT2>,
+				 <PINMUX_GPIO174__FUNC_B1_MSDC2_DAT3>;
+			drive-strength = <6>;
+			bias-pull-up = <MTK_PUPD_SET_R1R0_01>;
+			input-enable;
+		};
+
+		/* WoW interrupt from the MT7902 (Amazon's wifi_ctrl); unused by mt7921s. */
+		pins-wow {
+			pinmux = <PINMUX_GPIO70__FUNC_B_GPIO70>;
+			bias-disable;
+			input-enable;
+		};
+	};
+
+	mmc2_pins_uhs: mmc2-uhs-pins {
+		pins-clk {
+			pinmux = <PINMUX_GPIO170__FUNC_B1_MSDC2_CLK>;
+			drive-strength = <6>;
+			bias-pull-down = <MTK_PUPD_SET_R1R0_10>;
+		};
+
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO169__FUNC_B1_MSDC2_CMD>,
+				 <PINMUX_GPIO171__FUNC_B1_MSDC2_DAT0>,
+				 <PINMUX_GPIO172__FUNC_B1_MSDC2_DAT1>,
+				 <PINMUX_GPIO173__FUNC_B1_MSDC2_DAT2>,
+				 <PINMUX_GPIO174__FUNC_B1_MSDC2_DAT3>;
+			drive-strength = <6>;
+			bias-pull-up = <MTK_PUPD_SET_R1R0_01>;
+			input-enable;
+		};
+	};
+
+	wifi_pwrseq_pins: wifi-pwrseq-pins {
+		pins-wifi-enable {
+			pinmux = <PINMUX_GPIO71__FUNC_B_GPIO71>;
+			output-low;
+		};
+	};
+};
+
+/* USB-C port as a gadget only; it carries the ACM console. Host mode and the TCPC come later. */
+&ssusb0 {
+	dr_mode = "peripheral";
+	maximum-speed = "high-speed";
+	status = "okay";
+};
+
+&u3phy0 {
+	status = "okay";
+};
+
+/* As the vendor DT: external reset stays enabled, and the WDT output pin is muxed. */
+&watchdog {
+	/delete-property/ mediatek,disable-extrst;
+	pinctrl-names = "default";
+	pinctrl-0 = <&watchdog_pins_default>;
+};
+
+/*
+ * Not brought up yet. Each block below is enabled by its own stage in docs/DTB-PORT.md.
+ */
+
+/* CPU DVFS through the firmware's cpufreq-hw block, and SPMI, which reparents a clock that
+ * firmware may be using for the CPU bucks. Both stay with the bootloader for now. */
+&performance { status = "disabled"; };
+&spmi { status = "disabled"; };
+
+/*
+ * PMIC: MT6359P (HWCID 0x5930; the preloader logs "CHIP Code = 0x5930"), so the regulator
+ * driver uses its mt6359p table: the eMMC LDO is "ldo_vemc_1" and VRF18 is CON0 0x1bac.
+ *
+ * This is deliberately not mt6359.dtsi. That file gives ~40 regulators constraints, and
+ * every one without regulator-always-on becomes switchable, including VGPU11 (the SoC
+ * VCORE on this board) and VCORE (a CPU rail). Only the cmdline's regulator_ignore_unused
+ * would then keep the core from turning them off. A regulator with no node here registers
+ * with empty constraints: Linux can read it but can neither switch it nor change its
+ * voltage. That is how every vendor-DT boot of this kernel has run (the vendor container
+ * is named "mt6359regulator", so the driver found no constraints there either). Node and
+ * label names match mt6359.dtsi, so moving to the include later is a drop-in.
+ *
+ * Rules for the nodes below:
+ *  - no regulator-min/max-microvolt yet: with both set, the core reads the rail at
+ *    registration and moves it into the range if it is outside, and the mmc core picks
+ *    the lowest voltage in the range. Pin each voltage to the value read back in stage A;
+ *  - regulator-always-on only on rails that LK leaves on and that must never drop. On a
+ *    rail that is already on, registration reads the enable bit and writes nothing; it
+ *    also removes the rail's status-change permission, so no consumer and no late
+ *    cleanup can turn it off;
+ *  - no regulator-allowed-modes, initial-mode, ramp or pull-down properties: those are
+ *    writes or permissions that nothing needs yet.
+ *
+ * At probe the mt6397 core masks all PMIC interrupts and the regulator driver merges the
+ * VCN33_1/2 WIFI enable bits into the BT bits (BT is set before WIFI is cleared, so the
+ * rail stays on). Both already happen on every vendor-DT boot of kernel #19.
+ */
+&pwrap {
+	pmic: pmic {
+		compatible = "mediatek,mt6359";
+		interrupt-controller;
+		#interrupt-cells = <2>;
+		/* As the vendor tree: pio line 222, level high. */
+		interrupts-extended = <&pio 222 IRQ_TYPE_LEVEL_HIGH>;
+
+		regulators {
+			compatible = "mediatek,mt6359-regulator";
+
+			/*
+			 * eMMC vmmc. LK leaves it on at 3.0 V (read back on our DT); must never
+			 * drop (rootfs). min == max: the core writes nothing when the rail already
+			 * matches, and the mmc core gets a single-voltage OCR mask (with the vendor
+			 * range 2.5-3.3 V it would pick ~2.8 V).
+			 */
+			mt6359_vemc_1_ldo_reg: ldo_vemc_1 {
+				regulator-name = "vemc";
+				regulator-min-microvolt = <3000000>;
+				regulator-max-microvolt = <3000000>;
+				regulator-always-on;
+			};
+
+			/* eMMC vqmmc (1.8 V signalling, read back on our DT); must never drop. */
+			mt6359_vufs_ldo_reg: ldo_vufs {
+				regulator-name = "vufs";
+				regulator-min-microvolt = <1800000>;
+				regulator-max-microvolt = <1800000>;
+				regulator-always-on;
+			};
+
+			/*
+			 * Power-domain supplies of MFG0 (GPU), MFG1 (GPU SRAM) and CAM_VCORE, as
+			 * in the vendor tree and mt8188-geralt. Named only, so nothing is written
+			 * at registration. Read back on our DT: vproc2 on at 0.75 V, vsram_others
+			 * on at 0.85 V, vproc1 off. A named node still carries on/off permission,
+			 * so the two GPU rails are always-on (a no-op on a rail that is on). The domains are KEEP_DEFAULT_OFF, so scpsys
+			 * only enables a supply when the domain powers on; the GPU stage must give
+			 * vproc2 and vsram_others their voltage ranges first.
+			 */
+			mt6359_vproc2_buck_reg: buck_vproc2 {
+				regulator-name = "vproc2";
+				/* GPU core rail (mali-supply): on at 0.75 V; never switched off. */
+				regulator-always-on;
+			};
+
+			mt6359_vproc1_buck_reg: buck_vproc1 {
+				regulator-name = "vproc1";
+			};
+
+			mt6359_vsram_others_ldo_reg: ldo_vsram_others {
+				regulator-name = "vsram_others";
+				/* GPU SRAM rail (MFG1 domain): on at 0.85 V; never switched off. */
+				regulator-always-on;
+			};
+
+			/* WiFi/BT 1.8 V. On at 1.8 V when Linux starts; frozen as LK left it. */
+			mt6359_vcn18_ldo_reg: ldo_vcn18 {
+				regulator-name = "vcn18";
+				regulator-always-on;
+			};
+		};
+
+		/*
+		 * Functions that stay with the bootloader for now. A disabled node keeps the
+		 * MFD core from creating the device at all. The RTC matters: the preloader
+		 * checks its 32K and power-key state at every boot ("RTC 32K mode setting
+		 * wrong. Enter first boot/recovery"), and an NTP-synced kernel writes the RTC.
+		 */
+		adc {
+			compatible = "mediatek,mt6359-auxadc";
+			#io-channel-cells = <1>;
+			status = "disabled";
+		};
+
+		keys {
+			compatible = "mediatek,mt6359-keys";
+			status = "disabled";
+		};
+
+		rtc {
+			compatible = "mediatek,mt6359-rtc", "mediatek,mt6358-rtc";
+			status = "disabled";
+		};
+	};
+};
+
+/* Power-domain supplies (the power controller's probe fails without MFG0's and MFG1's). */
+&mfg0 {
+	domain-supply = <&mt6359_vproc2_buck_reg>;
+};
+
+&mfg1 {
+	domain-supply = <&mt6359_vsram_others_ldo_reg>;
+};
+
+&cam_vcore {
+	domain-supply = <&mt6359_vproc1_buck_reg>;
+};
+
+/*
+ * Thermal: both LVTS blocks on the mainline nodes and the mainline driver tables. The
+ * dtsi's calibration cell (efuse 0x1ac, 0x40 bytes) is right for this unit. Amazon's
+ * 0x1bc is an offset into the preloader's devinfo copy (/chosen "atag,devinfo", read by
+ * Amazon's nvmem_mtk-devinfo), which runs 0x10 ahead of the efuse MMIO in this range.
+ * Both layouts carry the same stream: golden temperature in word 0 bits 20-27 (60 on
+ * this unit), then 14 three-byte sensor counts from byte 22. That is mainline's
+ * mt8188 layout (gt_calib_bit_offset 20, cal_offsets 22..63), and the sensor order is
+ * the vendor's soc_temp_lvts order with its id 0 (max of all sensors) removed.
+ * No override of lvts_efuse_data1 is needed.
+ */
+&lvts_ap { status = "okay"; };
+&lvts_mcu { status = "okay"; };
+
+/*
+ * Multimedia power (display stage D1). The power controller registers every domain in one
+ * probe and needs every clock any domain lists; a disabled clock provider makes of_clk_get()
+ * return -ENOENT and the whole probe fails (it stopped at VPPSYS0). So all clock providers
+ * the domain tree references are enabled here. None of them has power-domains, so there is
+ * no probe cycle; registering a clock gate does not touch the hardware, and the cmdline's
+ * clk_ignore_unused/pd_ignore_unused keep the late cleanups off. VPPSYS0/VDOSYS0/VPPSYS1/
+ * VDOSYS1 and the ADSP pair are powered on at probe (not KEEP_DEFAULT_OFF).
+ * SMI is needed by the display path (ovl0 on larb0, rdma0 on larb1). The two multimedia
+ * IOMMUs stay off: Amazon's TF-A does not implement the larbs' per-port MMU enable
+ * (MTK_SIP_KERNEL_IOMMU_CONTROL), so with them on every larb logs "Enable iommu fail,
+ * ret -1" and the display scans out garbage (v2-O, 2026-10-08). Without them the larbs stay
+ * in bypass as LK left them and the display DMAs to physical (CMA) addresses, as on every
+ * vendor-DT boot.
+ * Still off: GCE (the vendor tree has a secure GCE at the same address), mutexes and every
+ * display component (no scan-out yet), mfgcfg (GPU stage).
+ */
+&vppsys0 { status = "okay"; };
+&vdosys0 { status = "okay"; };
+&vppsys1 { status = "okay"; };
+&vdosys1 { status = "okay"; };
+&vdecsys_soc { status = "okay"; };
+&vdecsys { status = "okay"; };
+&vencsys { status = "okay"; };
+&wpesys { status = "okay"; };
+&camsys { status = "okay"; };
+&camsys_rawa { status = "okay"; };
+&camsys_rawb { status = "okay"; };
+&camsys_yuva { status = "okay"; };
+&camsys_yuvb { status = "okay"; };
+&adsp_audio26m { status = "okay"; };
+&vdo_smi_common { status = "okay"; };
+&vpp_smi_common { status = "okay"; };
+&larb0 { status = "okay"; };
+&larb1 { status = "okay"; };
+&vdo_iommu { status = "disabled"; };
+&vpp_iommu { status = "disabled"; };
+
+/* Multimedia: GCE, IOMMUs, SMI, display (vdosys0/1, ethdr), MDP3, codecs, camera, ADSP, GPU clocks. */
+&infra_iommu { status = "disabled"; };
+&gce0 { status = "disabled"; };
+&gce1 { status = "disabled"; };
+&adsp_mailbox0 { status = "disabled"; };
+&adsp_mailbox1 { status = "disabled"; };
+&larb4 { status = "disabled"; };
+&wpesys_vpp0 { status = "disabled"; };
+&larb7 { status = "disabled"; };
+&larb5 { status = "disabled"; };
+&larb6 { status = "disabled"; };
+&imgsys { status = "disabled"; };
+&imgsys1_dip_top { status = "disabled"; };
+&imgsys1_dip_nr { status = "disabled"; };
+&imgsys_wpe1 { status = "disabled"; };
+&ipesys { status = "disabled"; };
+&imgsys_wpe2 { status = "disabled"; };
+&imgsys_wpe3 { status = "disabled"; };
+&ccusys { status = "disabled"; };
+&video_decoder { status = "disabled"; };
+&larb23 { status = "disabled"; };
+&larb21 { status = "disabled"; };
+&larb19 { status = "disabled"; };
+&video_encoder { status = "disabled"; };
+&jpeg_encoder { status = "disabled"; };
+&jpeg_decoder { status = "disabled"; };
+&dsc0 { status = "disabled"; };
+&merge0 { status = "disabled"; };
+/* MDP3 blocks without a label in mt8188.dtsi. */
+&{/soc/dma-controller@14001000} { status = "disabled"; };
+&{/soc/display@14002000} { status = "disabled"; };
+&{/soc/display@14004000} { status = "disabled"; };
+&{/soc/display@14005000} { status = "disabled"; };
+&{/soc/display@14006000} { status = "disabled"; };
+&{/soc/display@14007000} { status = "disabled"; };
+&{/soc/display@14008000} { status = "disabled"; };
+&{/soc/display@14009000} { status = "disabled"; };
+&{/soc/display@1400a000} { status = "disabled"; };
+&{/soc/display@1400b000} { status = "disabled"; };
+&{/soc/display@1400c000} { status = "disabled"; };
+&{/soc/mutex@1400f000} { status = "disabled"; };
+&{/soc/dma-controller@14f09000} { status = "disabled"; };
+&{/soc/dma-controller@14f0a000} { status = "disabled"; };
+&{/soc/display@14f0c000} { status = "disabled"; };
+&{/soc/display@14f0d000} { status = "disabled"; };
+&{/soc/display@14f0f000} { status = "disabled"; };
+&{/soc/display@14f10000} { status = "disabled"; };
+&{/soc/display@14f12000} { status = "disabled"; };
+&{/soc/display@14f13000} { status = "disabled"; };
+&{/soc/display@14f15000} { status = "disabled"; };
+&{/soc/display@14f16000} { status = "disabled"; };
+&{/soc/display@14f18000} { status = "disabled"; };
+&{/soc/display@14f19000} { status = "disabled"; };
+&{/soc/display@14f1a000} { status = "disabled"; };
+&{/soc/display@14f1b000} { status = "disabled"; };
+&{/soc/display@14f1d000} { status = "disabled"; };
+&{/soc/display@14f1e000} { status = "disabled"; };
+&{/soc/display@14f21000} { status = "disabled"; };
+&{/soc/display@14f22000} { status = "disabled"; };
+&{/soc/display@14f24000} { status = "disabled"; };
+&{/soc/display@14f25000} { status = "disabled"; };
+&{/soc/mutex@14f01000} { status = "disabled"; };
+
+/*
+ * Display (stage D2): mainline mt8188 DSI0 pipeline, vdosys1 (needed by mediatek-drm),
+ * panel power, backlight. Relies on the multimedia power block above (stage D1).
+ *
+ * Pipeline, as mt8188-geralt.dtsi / mt8390-genio-common.dtsi:
+ *   vdosys0 -> ovl0 -> rdma0 -> color0 -> ccorr0 -> aal0 -> gamma0 -> postmask0 -> dither0
+ *   -> dsi0 -> panel. All nodes keep the dtsi's mainline compatibles (with fallbacks), so
+ *   patches 0038/0039/0048/0049 are not needed for this tree.
+ *
+ * Panel facts (vendor dtbo3 panel@2 "panel,nt36523b_wuxga_dsi_vdo", LK "nt36523n tg inx"):
+ *   enable GPIO25, LED enable GPIO144, AVDD GPIO130, AVEE GPIO129, reset = GPIO5
+ *   ("ctp-rst", the TDDI reset, shared with the touch controller), pp1800 = MT6359P VRF18,
+ *   TE on GPIO26, bias chip @0x3e and LP8556 @0x2c on i2c3 (0x11282000).
+ */
+
+/ {
+	/*
+	 * Bias rails as plain GPIO switches (the geralt pattern). The bias chip at i2c3 0x3e
+	 * ("lcm_bias", TPS65132-like; LK logs "tps65123syffr") is programmed by LK every boot
+	 * (0x00/0x01 = 0x14 -> +/-6.0 V on a TPS65132, plus vendor regs 0x02 = 0x82,
+	 * 0x03 = 0x5b). Its I2C NACKs while ENP/ENN are low, so a ti,tps65132 node would fail its
+	 * voltage read at registration; see NOTES.md for the tps65132 variant.
+	 */
+	lcm_avdd: regulator-lcm-avdd {
+		compatible = "regulator-fixed";
+		regulator-name = "lcm_avdd";
+		gpio = <&pio 130 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <5000>;	/* vendor: avdd, 5 ms, avee */
+	};
+
+	lcm_avee: regulator-lcm-avee {
+		compatible = "regulator-fixed";
+		regulator-name = "lcm_avee";
+		gpio = <&pio 129 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <7000>;	/* vendor: avee, 6-7 ms */
+	};
+
+	/*
+	 * LP8556 EN (vendor "leden-gpios", GPIO144). LK's LP8556 writes NACK while it is low.
+	 * lp855x programs the chip once at probe and never again, and the chip loses its
+	 * registers when EN drops (panel_pwr_nt36523b.c:709), so keep EN on.
+	 */
+	lcm_bl_en: regulator-lcm-bl-en {
+		compatible = "regulator-fixed";
+		regulator-name = "lcm_bl_en";
+		gpio = <&pio 144 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-always-on;
+	};
+};
+
+/* Panel, PWM and backlight-bus pins (vendor values). */
+&pio {
+	panel_pins_default: panel-default-pins {
+		pins-gpio {
+			pinmux = <PINMUX_GPIO25__FUNC_B_GPIO25>,
+				 <PINMUX_GPIO5__FUNC_B_GPIO5>,
+				 <PINMUX_GPIO129__FUNC_B_GPIO129>,
+				 <PINMUX_GPIO130__FUNC_B_GPIO130>,
+				 <PINMUX_GPIO144__FUNC_B_GPIO144>;
+		};
+
+		pins-te {
+			pinmux = <PINMUX_GPIO26__FUNC_I0_DSI_TE>;
+			input-enable;
+		};
+	};
+
+	disp_pwm0_pins: disp-pwm0-pins {
+		pins-disp-pwm0 {
+			pinmux = <PINMUX_GPIO29__FUNC_O_DISP_PWM0>;
+			output-high;
+		};
+	};
+
+	i2c3_pins: i2c3-pins {
+		pins-bus {
+			pinmux = <PINMUX_GPIO62__FUNC_B1_SDA3>,
+				 <PINMUX_GPIO61__FUNC_B1_SCL3>;
+			bias-pull-up = <MTK_PULL_SET_RSEL_011>;	/* vendor i2c3_pin: 0xcb */
+		};
+	};
+};
+
+/*
+ * Panel 1.8 V (VDDI, also the touch controller's vdd). Read back on our DT: on at 1.8 V.
+ * min == max: nothing is written at registration. Always-on for the first display boots
+ * (touch shares it; the vendor never cuts it); relax once panel off/on is proven.
+ */
+&pmic {
+	regulators {
+		mt6359_vrf18_ldo_reg: ldo_vrf18 {
+			regulator-name = "vrf18";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-always-on;
+		};
+	};
+};
+
+/* ---- display pipeline (vdosys0) ---- */
+&ovl0 { status = "okay"; };
+&rdma0 { status = "okay"; };
+&color0 { status = "okay"; };
+&ccorr0 { status = "okay"; };
+&aal0 { status = "okay"; };
+&gamma0 { status = "okay"; };
+&postmask0 { status = "okay"; };
+&dither0 { status = "okay"; };
+&mutex0 { status = "okay"; };
+
+&vdosys0 {
+	port {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		vdosys0_ep_main: endpoint@0 {
+			reg = <0>;
+			remote-endpoint = <&ovl0_in>;
+		};
+	};
+};
+
+&ovl0_in { remote-endpoint = <&vdosys0_ep_main>; };
+&gamma0_out { remote-endpoint = <&postmask0_in>; };
+&postmask0_in { remote-endpoint = <&gamma0_out>; };
+&postmask0_out { remote-endpoint = <&dither0_in>; };
+&dither0_in { remote-endpoint = <&postmask0_out>; };
+&dither0_out { remote-endpoint = <&dsi0_in>; };
+
+/*
+ * ---- vdosys1 ----
+ * mediatek-drm's mt8188 vdosys0 data has mmsys_dev_num = 2 (mtk_drm_drv.c:297): the card
+ * is only created once the vdosys1 instance has bound too (mtk_drm_get_all_drm_priv()).
+ * On the vendor DT this never happened and sunstone_drm_gate.ko patched the count to 1.
+ * Here vdosys1 gets its real power domain (VDOSYS1, from D1), so its blocks are enabled as
+ * in mainline (geralt). Its hard-coded ext path is ovl_adaptor -> merge5 -> dp_intf1;
+ * dp_intf1 stays disabled, so mtk_crtc_create() skips that CRTC ("Not creating crtc ...
+ * because component ... is disabled") and only DSI-1 appears.
+ * Lesson of CHECKPOINT-20260915-disp-dtbo.md: never enable ethdr/vdosys1 without the
+ * VDOSYS1 domain; D1 must have shown spm probing VDOSYS1 before this boot.
+ */
+&mutex1 { status = "okay"; };
+&larb2 { status = "okay"; };
+&larb3 { status = "okay"; };
+&vdo1_rdma0 { status = "okay"; };
+&vdo1_rdma1 { status = "okay"; };
+&vdo1_rdma2 { status = "okay"; };
+&vdo1_rdma3 { status = "okay"; };
+&vdo1_rdma4 { status = "okay"; };
+&vdo1_rdma5 { status = "okay"; };
+&vdo1_rdma6 { status = "okay"; };
+&vdo1_rdma7 { status = "okay"; };
+&merge1 { status = "okay"; };
+&merge2 { status = "okay"; };
+&merge3 { status = "okay"; };
+&merge4 { status = "okay"; };
+&merge5 { status = "okay"; };
+&ethdr0 { status = "okay"; };
+&padding0 { status = "okay"; };
+&padding1 { status = "okay"; };
+&padding2 { status = "okay"; };
+&padding3 { status = "okay"; };
+&padding4 { status = "okay"; };
+&padding5 { status = "okay"; };
+&padding6 { status = "okay"; };
+&padding7 { status = "okay"; };
+
+/* No IOMMU (see the multimedia power block): the display DMA engines use physical addresses. */
+&ovl0 { /delete-property/ iommus; };
+&rdma0 { /delete-property/ iommus; };
+&vdo1_rdma0 { /delete-property/ iommus; };
+&vdo1_rdma1 { /delete-property/ iommus; };
+&vdo1_rdma2 { /delete-property/ iommus; };
+&vdo1_rdma3 { /delete-property/ iommus; };
+&vdo1_rdma4 { /delete-property/ iommus; };
+&vdo1_rdma5 { /delete-property/ iommus; };
+&vdo1_rdma6 { /delete-property/ iommus; };
+&vdo1_rdma7 { /delete-property/ iommus; };
+&ethdr0 { /delete-property/ iommus; };
+
+/* ---- DSI0 + D-PHY + panel ---- */
+&mipi_tx_config0 {
+	status = "okay";
+};
+
+&disp_dsi0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	panel: panel@0 {
+		/*
+		 * No mainline driver matches this panel yet. Placeholder compatible for the
+		 * reworked panel_pwr_nt36523b (NOTES.md "panel driver"); the upstream target is
+		 * a desc in panel-novatek-nt36523.c (or a new driver modelled on
+		 * panel-himax-hx83102.c, which has exactly this supply set).
+		 * Mode (variant 0, nt36523n_tg_inx): 1200x2000 portrait, 167.112 MHz,
+		 * 4 lanes, RGB888, video burst; 143 x 235 mm.
+		 */
+		compatible = "amazon,sunstone-nt36523n-inx";
+		reg = <0>;
+		enable-gpios = <&pio 25 GPIO_ACTIVE_HIGH>;
+		/* TDDI reset (vendor "ctp-rst-gpios", flag 0): high = released. */
+		reset-gpios = <&pio 5 GPIO_ACTIVE_LOW>;
+		pp1800-supply = <&mt6359_vrf18_ldo_reg>;
+		avdd-supply = <&lcm_avdd>;
+		avee-supply = <&lcm_avee>;
+		backlight = <&backlight_lcd0>;
+		/* DRM_MODE_PANEL_ORIENTATION_LEFT_UP, = the working "orientation=2". */
+		rotation = <270>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&panel_pins_default>;
+
+		port {
+			panel_in: endpoint {
+				remote-endpoint = <&dsi0_out>;
+			};
+		};
+	};
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+			dsi0_in: endpoint {
+				remote-endpoint = <&dither0_out>;
+			};
+		};
+
+		port@1 {
+			reg = <1>;
+			dsi0_out: endpoint {
+				remote-endpoint = <&panel_in>;
+			};
+		};
+	};
+};
+
+/* ---- backlight: LP8556 in PWM-input mode, PWM from disp_pwm0 ---- */
+&disp_pwm0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&disp_pwm0_pins>;
+	status = "okay";
+};
+
+&i2c3 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c3_pins>;
+	clock-frequency = <400000>;
+	status = "okay";
+
+	/*
+	 * Values from the vendor backlight_i2c.ko (.data @0x150), as replayed by
+	 * panel_pwr_nt36523b.c:552-555 / sunstone_bl_i2c.c:37-39:
+	 *   0x01 = 0x80 (device control), 0x16 = 0x0f, 0xa0 = 0x13, 0xa1 = 0x5e,
+	 *   0xa2 = 0x28, 0xa9 = 0x80.
+	 * lp855x only writes ROM entries inside 0x98..0xaf for the LP8556
+	 * (lp855x_bl.c:25-26), so 0x16 (LED string enable) is NOT written: see NOTES.md.
+	 */
+	backlight_lcd0: backlight@2c {
+		compatible = "ti,lp8556";
+		reg = <0x2c>;
+		bl-name = "lcd-backlight";
+		dev-ctrl = /bits/ 8 <0x80>;
+		init-brt = /bits/ 8 <0x80>;
+		pwms = <&disp_pwm0 0 500000>;	/* vendor pwmleds: 500000 ns */
+		pwm-names = "lp8556";
+		enable-supply = <&lcm_bl_en>;
+
+		rom-a0h {
+			rom-addr = /bits/ 8 <0xa0>;
+			rom-val = /bits/ 8 <0x13>;
+		};
+
+		rom-a1h {
+			rom-addr = /bits/ 8 <0xa1>;
+			rom-val = /bits/ 8 <0x5e>;
+		};
+
+		rom-a2h {
+			rom-addr = /bits/ 8 <0xa2>;
+			rom-val = /bits/ 8 <0x28>;
+		};
+
+		rom-a9h {
+			rom-addr = /bits/ 8 <0xa9>;
+			rom-val = /bits/ 8 <0x80>;
+		};
+	};
+
+	/*
+	 * Other devices on this bus in the vendor tree, left undescribed: alsps@53,
+	 * gsensor@4c (mc3416), bias_ic@3e, and the other backlight SKUs mp3314@28 / sy7758@2e.
+	 */
+};
+
+/*
+ * Touchscreen (stage D3). Uses &panel and the VRF18 node above.
+ *
+ * Novatek NT36523N TDDI touch, HID over I2C, VID:PID 0603:6E0C, on i2c0 (0x11280000)
+ * at 0x01 with the HID descriptor at register 0x0000 (vendor dtbo3 fragment@110:
+ * "i2c-hid-of-nvt-ts", irq-gpios GPIO6, novatek,reset-gpio GPIO5).
+ *
+ * The controller is part of the display IC: it is powered by the panel's power-up and its
+ * reset is the panel's reset (GPIO5, owned by &panel in D2). So no reset-gpios here, and
+ * i2c-hid follows the panel (drm_panel_follower, i2c-hid-core.c:1257): it powers up and
+ * fetches the descriptor after every panel prepare instead of racing the panel at boot.
+ * That replaces panel-pwr-rebind.service's unbind/rebind and the re-probe loop.
+ * GPIO5 then has a single DT consumer, so gpio-shared-proxy is no longer needed.
+ */
+&pio {
+	touch_pins_default: touch-default-pins {
+		pins-irq {
+			pinmux = <PINMUX_GPIO6__FUNC_B_GPIO6>;
+			input-enable;
+		};
+	};
+
+	i2c0_pins: i2c0-pins {
+		pins-bus {
+			pinmux = <PINMUX_GPIO56__FUNC_B1_SDA0>,
+				 <PINMUX_GPIO55__FUNC_B1_SCL0>;	/* vendor i2c0_pin: no pull */
+		};
+	};
+};
+
+&i2c0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c0_pins>;
+	clock-frequency = <400000>;
+	status = "okay";
+
+	touchscreen@1 {
+		compatible = "hid-over-i2c";
+		reg = <0x01>;
+		hid-descr-addr = <0x0000>;
+		/* Level-low is what the flashed p10-touch3 overlay used: one IRQ per report. */
+		interrupts-extended = <&pio 6 IRQ_TYPE_LEVEL_LOW>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&touch_pins_default>;
+		vdd-supply = <&mt6359_vrf18_ldo_reg>;
+		vddl-supply = <&mt6359_vrf18_ldo_reg>;
+		/* Vendor value; raise it if the descriptor reads back as garbage. */
+		post-power-on-delay-ms = <50>;
+		panel = <&panel>;
+	};
+};
+
+/*
+ * ---- GPU: Mali-G57 MC2 on mainline panfrost, one fixed OPP (no DVFS yet) ----
+ * mfgcfg (bg3d clock) + MFG2/MFG3 core domains (MFG0/MFG1 as parents), mali-supply
+ * vproc2. 390 MHz at the 750 mV the rail already has, so no voltage is written.
+ */
+/*
+ * The GPU's clock gate (CLK_MFGCFG_BG3D). Its registers sit in the MFG power domain;
+ * panfrost enables the clock only after both domains are on. Note: with the MFG domains
+ * off, any read of this block (clk_summary in debugfs, or clk_disable_unused if
+ * clk_ignore_unused ever leaves the cmdline) touches an unpowered block.
+ */
+&mfgcfg {
+	status = "okay";
+};
+
+/ {
+	/*
+	 * One OPP for the first GPU boot: 390 MHz at 750 mV.
+	 *  - 390 MHz is the clock the GPU ran at under the vendor DT, where Hyprland and
+	 *    GLES 3.1 were proven on this unit (vendor-DT runs measured clock rate 390000000).
+	 *  - 750 mV is the voltage vproc2 already has (stage A read-back). Mainline's
+	 *    mt8188 table and the vendor's opp-table0 both run 390 MHz at 575 mV and allow
+	 *    880 MHz at 750 mV (every speed bin), so this is 175 mV of margin at the lowest
+	 *    clock: the safe direction (more heat at idle, no undervolt).
+	 *  - no opp-supported-hw: valid whatever the speed bin reads.
+	 * With one OPP devfreq registers, simple_ondemand has nothing to choose from, and the
+	 * gpu-thermal cooling device has a single state (no throttling; the critical trips
+	 * still apply).
+	 */
+	gpu_opp_table_sunstone: opp-table-gpu-sunstone {
+		compatible = "operating-points-v2";
+		opp-shared;
+
+		opp-390000000 {
+			opp-hz = /bits/ 64 <390000000>;
+			opp-microvolt = <750000>;
+		};
+	};
+};
+
+&gpu {
+	/*
+	 * Two shader cores. Fire OS: "Mali-G57 2 cores r0p0 0x9093"; panfrost on the vendor
+	 * DT: GL_RENDERER "Mali-G57 MC2". MFG4 (the third core's domain) never acknowledges
+	 * power-on on this unit (-110 on 2026-09-07, cache-kmsg 0029, and the
+	 * "genpd:2:13000000.mali: adding device link failed!" of 0025 was the same failure
+	 * seen through DL_FLAG_RPM_ACTIVE). Mainline describes this exact case for MT8370
+	 * (the same die with one GPU core fused off; mt8370.dtsi) with this compatible,
+	 * whose panfrost data wants exactly two domains. "mediatek,mt8188-mali" with two
+	 * domains fails: "Incorrect number of power domains: 2 provided, 3 needed".
+	 */
+	compatible = "mediatek,mt8370-mali", "arm,mali-valhall-jm";
+	power-domains = <&spm MT8188_POWER_DOMAIN_MFG2>,
+			<&spm MT8188_POWER_DOMAIN_MFG3>;
+	power-domain-names = "core0", "core1";
+
+	/* VGPU. The SRAM rail is MFG1's domain-supply, not a GPU supply (single-supply data). */
+	mali-supply = <&mt6359_vproc2_buck_reg>;
+
+	operating-points-v2 = <&gpu_opp_table_sunstone>;
+
+	/*
+	 * The speed bin (efuse 0x581 bits 0-2) only selects among the 915/950 MHz OPPs,
+	 * which stage 1 does not have. Dropping it removes one probe dependency (any nvmem
+	 * error other than -ENOENT fails the probe). Read it from sysfs instead, read-only,
+	 * before the DVFS stage.
+	 */
+	/delete-property/ nvmem-cells;
+	/delete-property/ nvmem-cell-names;
+
+	status = "okay";
+};

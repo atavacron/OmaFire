@@ -1,0 +1,20 @@
+diff --git a/drivers/usb/mtu3/mtu3_plat.c b/drivers/usb/mtu3/mtu3_plat.c
+--- a/drivers/usb/mtu3/mtu3_plat.c
++++ b/drivers/usb/mtu3/mtu3_plat.c
+@@ -122,10 +122,13 @@
+ 	int i;
+ 	int ret;
+ 
+-	if (ssusb->keep_bl_phy)
+-		return 0;
+-
++	/*
++	 * keep_bl still skips analog init (0009) and IP reset.
++	 * power_on only sets VBUSVALID/AVALID so D+ pullup can leave the PHY.
++	 */
+ 	for (i = 0; i < ssusb->num_phys; i++) {
++		if (!ssusb->phys[i])
++			continue;
+ 		ret = phy_power_on(ssusb->phys[i]);
+ 		if (ret)
+ 			goto power_off_phy;

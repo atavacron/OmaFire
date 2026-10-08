@@ -1,0 +1,47 @@
+==== capture Mon Sep 21 01:47:21 UTC 2026 ====
+[ctrlc sent: True]
+]3008;end=<uuid>;exit=failure;status=130;signal=SIGINT\]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=shell;cwd=/root\[root@sunstone ~]#
+==== UPTIME ====
+uptime; cat /proc/uptime; cat /proc/version
+]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=command;cwd=/root\ 15:32:09 up 8 min,  2 users,  load average: 1.00, 0.83, 0.43
+499.67 3386.50
+Linux version 7.2.3-dirty (builder@buildhost) (aarch64-linux-gnu-gcc (GCC) 16.1.0, GNU ld (GNU Binutils) 2.47) #7 SMP PREEMPT Thu Sep 10 01:25:19 UTC 2026
+]3008;end=<uuid>;exit=success\]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=shell;cwd=/root\[root@sunstone ~]#
+==== MOUNT ====
+mount | grep mmcblk; echo MOUNT_DONE
+]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=command;cwd=/root\/dev/mmcblk0p26 on / type ext4 (rw,relatime)
+MOUNT_DONE
+]3008;end=<uuid>;exit=success\]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=shell;cwd=/root\[root@sunstone ~]#
+==== EXT4 ====
+dmesg | grep ext4 | head -30; echo EXT4_DONE
+]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=command;cwd=/root\[   18.206239] EXT4-fs error (device mmcblk0p26): ext4_mb_generate_buddy:1314: group 261, block bitmap and bg descriptor inconsistent: 6994 vs 8006 free clusters
+[   18.208209] EXT4-fs error (device mmcblk0p26): ext4_mb_generate_buddy:1314: group 260, block bitmap and bg descriptor inconsistent: 6336 vs 6347 free clusters
+[   18.222710] EXT4-fs error (device mmcblk0p26): ext4_mb_generate_buddy:1314: group 373, block bitmap and bg descriptor inconsistent: 16903 vs 16904 free clusters
+[  316.401805] EXT4-fs (mmcblk0p26): initial error at time 1785333188: __ext4_new_inode:1288
+[  316.402843] EXT4-fs (mmcblk0p26): last error at time 1785684247: ext4_mb_generate_buddy:1314
+EXT4_DONE
+]3008;end=<uuid>;exit=success\]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=shell;cwd=/root\[root@sunstone ~]#
+==== POWER ====
+ls /sys/class/power_supply/; echo PS_DONE
+]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=command;cwd=/root\PS_DONE
+]3008;end=<uuid>;exit=success\]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=shell;cwd=/root\[root@sunstone ~]#
+==== MODULES ====
+<pio_shared\|i2c_hid\|hid_multitouch; echo MODS_DONE
+]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=command;cwd=/root\panel_pwr_nt36523b     20480  0
+hid_multitouch         28672  0
+i2c_hid_of             12288  0
+i2c_hid                20480  1 i2c_hid_of
+gpio_shared_proxy      12288  0
+MODS_DONE
+]3008;end=<uuid>;exit=success\]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=shell;cwd=/root\[root@sunstone ~]#
+==== DRM INPUT ====
+ls /dev/dri /dev/input 2>/dev/null; echo DRM_DONE
+]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=command;cwd=/root\DRM_DONE
+]3008;end=<uuid>;exit=success\]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=shell;cwd=/root\[root@sunstone ~]#
+==== MODULE PARAMS / CMA ====
+<proc/meminfo; grep cma /proc/cmdline; echo CMA_DONE
+]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=command;cwd=/root\CmaTotal:         266240 kB
+CmaFree:          265136 kB
+console=tty0 root=/dev/ram androidboot.hardware=mt8188 vmalloc=496M swiotlb=noforce firmware_class.path=/vendor/firmware cgroup.memory=nosocket,nokmem maxcpus=8 loop.max_part=7 sysrq_always_enabled=1 no_console_suspend=1 clk_ignore_unused pd_ignore_unused has_battery_removed=1 androidboot.boot_devices=bootdevice,soc/11230000.mmc,11230000.mmc androidboot.fstab_suffix=emmc bootopt=64S3,32N2,64N2 buildvariant=user bootopt=64S3,32N2,64N2 console=tty0 console=ttyGS0,115200n8 root=/dev/block/mmcblk0p24 rootdelay=5 init=/init loglevel=8 ignore_loglevel clk_ignore_unused panic=10 printk.devkmsg=on androidboot.hardware=sunstone cma=64M root=/dev/ram vbmeta_rollback_index=6 boot_rollback_index=7 androidboot.verifiedbootstate=orange androidboot.pl_build_desc=3281fdc-20240328_064432 androidboot.lk_build_desc=bc5d1af-20240328_070319 androidboot.secure_cpu=1 androidboot.prod=1 androidboot.rpmb_state=1 androidboot.unlocked_kernel=true androidboot.pl_version=0x0004 androidboot.tee_version=0x0004 androidboot.lk_version=0x0003 androidboot.mcupm_version=0x0001 androidboot.spm_version=0x0001 androidboot.sspm_version=0x0001 androidboot.apu_version=0x0001 androidboot.dpm_version=0x0001 androidboot.vpu_version=0x0001 androidboot.meta_log_disable=0 console=ttyS0,921600n1 printk.disable_uart=1 lcm=0-nt36523b_wuxga_dsi_vdo_drv fps=6000 LCM_VENDOR_ID=0 mtkhwsoc=ec1c863d2f06a94da11d89f30c717001
+CMA_DONE
+]3008;end=<uuid>;exit=success\]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000647;type=shell;cwd=/root\[root@sunstone ~]#

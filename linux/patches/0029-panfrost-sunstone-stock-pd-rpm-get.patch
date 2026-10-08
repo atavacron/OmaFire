@@ -1,0 +1,35 @@
+diff --git a/drivers/gpu/drm/panfrost/panfrost_device.c b/drivers/gpu/drm/panfrost/panfrost_device.c
+--- a/drivers/gpu/drm/panfrost/panfrost_device.c
++++ b/drivers/gpu/drm/panfrost/panfrost_device.c
+@@ -228,6 +228,8 @@
+ 
+ 		if (pfdev->pm_domain_links[i])
+ 			device_link_del(pfdev->pm_domain_links[i]);
++
++		pm_runtime_put(pfdev->pm_domain_devs[i]);
+ 
+ 		dev_pm_domain_detach(pfdev->pm_domain_devs[i], true);
+ 		pfdev->pm_domain_devs[i] = NULL;
+@@ -461,6 +463,22 @@
+ 				pfdev->comp->pm_domain_names[i], i, err);
+ 			goto err;
+ 		}
++
++		/*
++		 * sunstone: 0026 dropped RPM_ACTIVE so the link no longer
++		 * resumes the PD. GPU reset then times out (-110) because
++		 * MFG2/3/4 (parents MFG0/MFG1) stay off (§167).
++		 */
++		err = pm_runtime_get_sync(pfdev->pm_domain_devs[i]);
++		if (err < 0) {
++			dev_err(pfdev->base.dev,
++				"sunstone: pm_runtime_get_sync on stock PD %s failed: %d\n",
++				pfdev->comp->pm_domain_names[i], err);
++			goto err;
++		}
++		dev_info(pfdev->base.dev,
++			 "sunstone: powered stock PD %s via pm_runtime_get_sync\n",
++			 pfdev->comp->pm_domain_names[i]);
+ 
+ 		pfdev->pm_domain_links[i] =
+ 			/*

@@ -1,0 +1,40 @@
+[02:12:15] === flash-A-hybrid start ===
+[02:12:15] image: 2097152 bytes  sha256=414dbdebc3453236
+[02:12:15] FASTBOOT at t=1s :: SUNSTONE-SERIAL	 fastboot 
+[02:12:17] fastboot getvar product: product: sunstone
+[02:12:17] ==> flashing p10-touch3.img to dtbo partition
+Sending 'dtbo' (2048 KB)                           OKAY [  0.060s]
+Writing 'dtbo'                                     OKAY [  0.018s]
+Finished. Total time: 0.096s
+[02:12:17] flash rc=0
+[02:12:17] ==> fastboot reboot (booting A-hybrid; init now waits up to 45s for eMMC p24)
+Rebooting                                          OKAY [  0.002s]
+Finished. Total time: 0.053s
+[02:12:43] ACM GADGET UP at t=27s
+[02:16:54] HANDOFF NOT SEEN in 20 reads — capture at docs/lab/acm-handoff-20260915-021249.txt
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8[!p]104\[0m[?7h[1G[0J7[32766;32766H[6n8]3008;start=c0a355caeda44063864de2963784b45b;user=root;hostname=sunstone;machineid=<id>;bootid=<id>;pid=565;pidfdid=8231;comm=(agetty);servicename=serial-getty@ttyGS0.service;invocationid=<id>;type=service\P+q6E616D65\
+
+Fire Max 11 sunstone console
+Arch Linux ARM aarch64 — host-built, not flashed
+Omarchy overlay later (omarchy-arm install.sh). Console first.
+sunstone login: root (automatic login)
+
+]3008;start=c7885c03b382445cad662aca515f5d2e;user=root;hostname=sunstone;machineid=<id>;bootid=<id>;pid=565;pidfdid=8231;comm=login;targetuser=root;sessionid=3;type=session\]3008;start=<uuid>;machineid=<id>;user=root;hostname=sunstone;bootid=<id>;pid=00000000000000000648;type=shell;cwd=/root\[root@sunstone ~]#
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+(no output)
+[02:16:54] DONE rc=3

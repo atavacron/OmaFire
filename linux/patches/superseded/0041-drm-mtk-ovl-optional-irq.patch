@@ -1,0 +1,54 @@
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_ovl.c b/drivers/gpu/drm/mediatek/mtk_disp_ovl.c
+--- a/drivers/gpu/drm/mediatek/mtk_disp_ovl.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_ovl.c
+@@ -618,8 +618,32 @@
+ 	if (!priv)
+ 		return -ENOMEM;
+ 
++	/*
++	 * sunstone (Fire Max 11): the DTB's display OVL node carries no interrupts
++	 * property at all - only clock-names, clocks, compatible, name, phandle,
++	 * power-domains and reg - so platform_get_irq() returns a permanent
++	 * -ENXIO, not a transient one, and the OVL probe used to bail out on it:
++	 *
++	 *   mediatek-disp-ovl 14009000.mdp_ovl0: error -ENXIO: IRQ index 0 not found
++	 *
++	 * That leaves the OVL component unbound, and since the OVL is where the
++	 * CRTC gets its DMA-capable device, mtk_drm then refuses to assemble:
++	 * "Need at least one OVL device" / "adev bind failed: -19" / "failed to add
++	 * dsi_host component: -19", no cardN, and the panel logs "mipi_dsi_attach
++	 * failed: -19 ... no card this attempt".
++	 *
++	 * The interrupt is the OVL's underflow/frame interrupt, which nothing in
++	 * this display path uses: the panel driver programs the DSI itself. So
++	 * treat a missing IRQ as "no interrupt" and keep probing, rather than
++	 * requiring a property the vendor DTB does not have. Note that
++	 * platform_get_irq_optional() is not enough on its own - it maps a
++	 * missing property to 0, which would make devm_request_irq() request
++	 * IRQ 0.
++	 */
+ 	irq = platform_get_irq(pdev, 0);
+-	if (irq < 0)
++	if (irq == -ENXIO)
++		irq = -1;
++	else if (irq < 0)
+ 		return irq;
+ 
+ 	priv->clk = devm_clk_get(dev, NULL);
+@@ -640,10 +664,12 @@
+ 	priv->data = of_device_get_match_data(dev);
+ 	platform_set_drvdata(pdev, priv);
+ 
+-	ret = devm_request_irq(dev, irq, mtk_disp_ovl_irq_handler,
+-			       IRQF_TRIGGER_NONE, dev_name(dev), priv);
+-	if (ret < 0)
+-		return dev_err_probe(dev, ret, "Failed to request irq %d\n", irq);
++	if (irq >= 0) {
++		ret = devm_request_irq(dev, irq, mtk_disp_ovl_irq_handler,
++				       IRQF_TRIGGER_NONE, dev_name(dev), priv);
++		if (ret < 0)
++			return dev_err_probe(dev, ret, "Failed to request irq %d\n", irq);
++	}
+ 
+ 	pm_runtime_enable(dev);
+ 

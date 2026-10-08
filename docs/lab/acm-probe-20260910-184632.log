@@ -1,0 +1,3 @@
+=== acm-getty-capture 2026-09-10T22:46:32Z id=user docker uucp wheel ===
+crw-rw-rw- 1 root uucp 166, 0 Sep 10 16:00 /dev/ttyACM0
+OPEN_FAIL: [Errno 16] Device or resource busy: '/dev/ttyACM0'
