@@ -7,9 +7,9 @@
 > **NEWEST / RESUME HERE (2026-10-08): `docs/CHECKPOINT-20261008-lk-log-found.md`**: LK's own
 > boot log is in RAM at `mdump` 0x7d2c0000 (not log_store); read-only `sunstone_logdump` module
 > reads it. **v2-B result: `[RGU] rst from: lk` — LK hangs on our DT; the kernel never starts.**
-> **Baseline v2-S: kernel #21 on our own DT — Omarchy/Hyprland desktop on the GPU with native
-> multitouch, WiFi/SSH, thermal, PMIC, charger 3 A; notification tap/swipe work.** State and
-> open items: §22 of that file.
+> **Baseline v2-T: kernel #21 on our own DT — Omarchy/Hyprland desktop on the GPU with native
+> multitouch, WiFi/SSH, thermal, PMIC, charger 3 A, battery status in the bar (sunstone_battery);
+> notification tap/swipe work.** State and open items: §22-§24 of that file.
 >
 > **Previous (2026-10-06 23:50): `docs/CHECKPOINT-20261006-2350-own-dtb-night.md`**
 > Own-DTB work: delivery via a boot header v2 image in p20 is proven (p22 stays stock). Our

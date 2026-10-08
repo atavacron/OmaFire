@@ -226,15 +226,25 @@
 
 /*
  * Charger bus: RT9467 @ 0x5b, plus fusb251 @ 0x28 and max20342 @ 0x35 (vendor
- * i2c@11e00000, 400 kHz). No device is described, so no kernel driver touches the
- * chips (the mainline rt9467-charger resets the chip at probe, which would drop LK's
- * charge settings). Userspace sunstone-usb-power.sh writes only the input limit.
+ * i2c@11e00000, 400 kHz; those two stay undescribed).
  */
 &i2c1 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&i2c1_pins>;
 	clock-frequency = <400000>;
 	status = "okay";
+
+	/*
+	 * The RT9467 charger, read by sunstone_battery (battery and USB power supplies
+	 * from its ADC; it owns only the input current limit). Deliberately not
+	 * "richtek,rt9467": the mainline driver resets the chip at probe, which drops
+	 * LK's charge current and voltage. sunstone-usb-power.sh sets the 3 A input
+	 * limit through this driver's input_current_limit.
+	 */
+	charger-monitor@5b {
+		compatible = "amazon,sunstone-rt9467-monitor";
+		reg = <0x5b>;
+	};
 };
 
 &pio {

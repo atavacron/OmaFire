@@ -434,3 +434,63 @@ status in the OS (sunstone_battery from the RT9467 ADC); audio, camera, sensors,
 suspend; LP8556 reg 0x16; DPMS off/on test; nf_tables (ufw) and cups; retire the remaining
 vendor-DT kernel patches (0038/0039/0048/0049, devlink 0036 warning) and out-of-tree modules; remove
 `sunstone-wifi-retry` after a few clean boots; p26 fsck; a shareable image.
+
+## 23. Battery status in the OS: sunstone_battery
+
+`linux/sunstone-mods/sunstone_battery/` (W=1 clean, checkpatch strict 0/0/0): i2c driver for
+"amazon,sunstone-rt9467-monitor" (and i2c id "sunstone-battery") at the RT9467 (i2c1 0x5b).
+Polls every 10 s: CHG_STAT (0x42), PWR_RDY (0x50), ADC VBAT/VSYS/VBUS/IBUS/IBAT (0x11 start,
+0x44/0x45 data; scales as rt9467-charger.c). Registers `usb` (online, voltage, current, writable
+input_current_limit = IAICR only, re-applied if the chip loses it) and `battery` (status, voltage,
+charge current, capacity estimate from a 4.35 V OCV table with charge-current correction,
+smoothing and direction clamp, capacity level). Never resets the chip, never writes ICHG/CV/BC1.2.
+Live test 21:59 (bound with new_device, no reboot): VBAT 4.335 V, Charging, IBAT 31.5 mA (CV
+taper), capacity 100 %; usb online 4.875 V 900 mA, limit 3.0 A. upower: battery_battery 100 %
+charging, line_power_usb; DisplayDevice icon battery-full-charging-symbolic.
+Persisting: DT node `charger-monitor@5b` in &i2c1 → **v2-T** = v2-S + node (`fd4e1edc…`, PASS),
+staged `/root/lab/boot-v2T.img`; module installed in `/lib/modules/7.2.3-dirty/extra/` + depmod.
+With the driver bound, `sunstone-usb-power.sh` sets the limit through input_current_limit.
+Limits: capacity is a voltage estimate (no discharge current measured); a real gauge (MT6359P) is
+the follow-up.
+
+## 24. RESULT 18:08: v2-T — battery status persists (new baseline)
+
+v2-T (`fd4e1edc…`): `sunstone-battery 1-005b: RT9467 (id 0x94): VBAT 4290 mV, USB present,
+capacity ~97%` at 3.4 s (bound from the DT node); `sunstone-usb-power` at ~93 s: "input_current_limit
+via driver: 500000 -> 3000000 uA"; upower DisplayDevice 98 % charging. Desktop, WiFi, no oops.
+Note: the 3 A limit lands only when multi-user.target is reached (~90 s); the unit could be ordered
+earlier (it only needs the driver or the bus).
+
+## 25. Usability: scale, on-screen keyboard with tablet keys
+
+Operator: the battery icon was there but everything was tiny (bar ~16 px at scale 1.25 on the
+~216 ppi panel). Monitor scale → 1.6 (logical 1250x750). squeekboard (already installed) runs in
+the session; it cannot hold Super, so a top row of tablet keys sends F13-F19, bound in
+`sunstone-tablet.lua` to Omarchy's actions; landscape uses the `_wide` layout (squeekboard looks
+for `us_wide.yaml`). Bar gets a keyboard toggle (command module). Details and files:
+`linux/sunstone-rootfs/README.md`. Seen in the screenshot: the network widget shows WiFi as
+disconnected although wlan0 is up (quickshell "Network will not work. Could not find an available
+backend" — it wants NetworkManager; this rootfs uses systemd-networkd + wpa_supplicant).
+* Follow-up: the on-screen tablet row (F13-F19) did nothing — Hyprland skips keybinds from the
+  input method's virtual keyboard (squeekboard is the IME; wtype -k F14 did not fire either).
+  Replaced by bar buttons (Apps / Full screen / Close / Keyboard) via `sunstone-tablet` and
+  `sunstone-osk`; dispatchers through `hyprctl eval 'hl.dispatch(...)'`. Operator: works.
+  Size: scale 2 + `omarchy-display-text-size 16`; command-module `fontSize` 20.
+
+## 26. NetworkManager; idle trap
+
+* WiFi icon showed "disconnected": the Omarchy network widget (Quickshell.Networking) only has a
+  NetworkManager backend. Switched wlan0 to NetworkManager 1.58.1 (`sunstone-nm-switch`, first
+  attempt rolled back automatically because `/etc/NetworkManager/system-connections` did not
+  exist; second OK, same address <lan-ip>). Stopping the leftover systemd-networkd later
+  removed the IPv4 address → restored with `nmcli connection up home-wifi` over the console. The bar
+  now shows WiFi connected. WiFi power save was already off (omarchy-wifi-powersave.conf).
+* Operator: "session logged out then went dark, power button no go". Hyprland was alive: Omarchy's
+  idle cycle (screensaver 150 s, lock 300 s, DPMS) ran. Nothing on the device can wake it yet —
+  the PMIC power key is not described, and DPMS-off fully powers the panel down, taking the
+  touch controller (same TDDI chip and reset) with it. Display re-enabled via hyprctl dpms;
+  the session was locked (no IPC unlock), so the session was restarted. "Stay awake" is on
+  until the power key (mt6359-keys) and a touch/power wake path exist — next roadmap items.
+* Operator asked about an "update system" notification: told not to run it (matched Hyprland
+  stack, files installed into /usr/share/omarchy, custom kernel); a previewed update is a
+  separate task.

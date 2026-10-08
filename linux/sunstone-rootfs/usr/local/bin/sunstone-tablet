@@ -1,0 +1,25 @@
+#!/bin/sh
+# sunstone-tablet - touch actions for the Omarchy bar on the Fire Max 11 (no hardware keyboard).
+#   sunstone-tablet apps|close|full|ws-prev|ws-next
+#   sunstone-tablet icon NAME      (JSON for the bar's command modules)
+# Hyprland ignores keybinds from the input method's virtual keyboard (squeekboard), so these run
+# from bar buttons instead of on-screen keys. Hyprland here uses the Lua config: dispatchers go
+# through "hyprctl eval".
+set -u
+disp() { exec hyprctl eval "hl.dispatch($1)"; }
+case "${1:-}" in
+apps) exec omarchy-menu toggle apps ;;
+close) disp 'hl.dsp.window.close()' ;;
+full) disp 'hl.dsp.window.fullscreen({ mode = "fullscreen" })' ;;
+ws-prev) disp 'hl.dsp.focus({ workspace = "e-1" })' ;;
+ws-next) disp 'hl.dsp.focus({ workspace = "e+1" })' ;;
+icon)
+	case "${2:-}" in
+	apps) printf '{"text":"󰀻","tooltip":"Apps"}\n' ;;
+	close) printf '{"text":"󰅖","tooltip":"Close window"}\n' ;;
+	full) printf '{"text":"󰊓","tooltip":"Full screen"}\n' ;;
+	*) exit 2 ;;
+	esac
+	;;
+*) echo "usage: sunstone-tablet apps|close|full|ws-prev|ws-next|icon NAME" >&2; exit 2 ;;
+esac

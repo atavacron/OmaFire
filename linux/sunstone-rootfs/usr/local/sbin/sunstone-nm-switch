@@ -1,0 +1,53 @@
+#!/bin/sh
+# Move WiFi from systemd-networkd + wpa_supplicant@wlan0 to NetworkManager (what the Omarchy
+# shell network widget uses). Falls back to the old stack if the gateway does not answer.
+LOG=/root/lab/nm-switch.log
+exec >>"$LOG" 2>&1
+echo "=== $(date -Is) start"
+W=/etc/wpa_supplicant/wpa_supplicant-wlan0.conf
+SSID=$(sed -n "s/^[[:space:]]*ssid=\"\(.*\)\"/\1/p" "$W" | head -1)
+PSK=$(sed -n "s/^[[:space:]]*psk=//p" "$W" | head -1 | sed "s/^\"\(.*\)\"$/\1/")
+[ -n "$SSID" ] && [ -n "$PSK" ] || { echo "no ssid/psk in $W"; exit 1; }
+install -d -m 700 /etc/NetworkManager/system-connections
+F=/etc/NetworkManager/system-connections/$SSID.nmconnection
+umask 077
+cat >"$F" <<EOC
+[connection]
+id=$SSID
+type=wifi
+interface-name=wlan0
+autoconnect=true
+
+[wifi]
+mode=infrastructure
+ssid=$SSID
+
+[wifi-security]
+key-mgmt=wpa-psk
+psk=$PSK
+
+[ipv4]
+method=auto
+
+[ipv6]
+method=auto
+EOC
+chmod 600 "$F"; [ -s "$F" ] || { echo "profile $F NOT written"; exit 1; }; echo "profile $F written"
+GW=$(ip route | sed -n "s/^default via \([0-9.]*\).*/\1/p" | head -1); GW=${GW:-<lan-ip>}
+systemctl stop wpa_supplicant@wlan0.service systemd-networkd.service systemd-networkd.socket
+systemctl start NetworkManager.service
+ok=0
+for i in $(seq 30); do sleep 2; ping -c1 -W2 "$GW" >/dev/null 2>&1 && { ok=1; break; }; done
+if [ $ok = 1 ]; then
+	systemctl disable wpa_supplicant@wlan0.service systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service
+	systemctl enable NetworkManager.service
+	echo "OK via NetworkManager: $(ip -br addr show wlan0)"
+	nmcli -t -f NAME,DEVICE,STATE connection show --active
+else
+	echo "FAILED: gateway $GW unreachable; rolling back"
+	nmcli -t device status
+	systemctl stop NetworkManager.service
+	systemctl start systemd-networkd.service wpa_supplicant@wlan0.service
+	echo "rolled back: $(ip -br addr show wlan0)"
+fi
+echo "=== $(date -Is) end"
