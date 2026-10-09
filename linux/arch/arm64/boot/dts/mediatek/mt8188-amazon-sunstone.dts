@@ -26,6 +26,7 @@
 /dts-v1/;
 
 #include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
 #include <dt-bindings/interrupt-controller/irq.h>
 #include <dt-bindings/pinctrl/mt65xx.h>
 
@@ -513,9 +514,28 @@
 			status = "disabled";
 		};
 
+		/*
+		 * Power key and the PMIC's second key, which Amazon wires to volume-down.
+		 * The driver always rewrites the long-press reset bits in TOP_RST_MISC
+		 * (without these properties it DISABLES the long-press reset, taking away the
+		 * forced power-cycle), so these are Fire OS's own values: one-key mode (a long
+		 * press on the power key resets the device) and power-off-time-sec 2. The
+		 * preloader leaves 0x225 (home-key reset bit, DU = 2) before this driver runs.
+		 * Children are matched in order: power key first, then the home key.
+		 */
 		keys {
 			compatible = "mediatek,mt6359-keys";
-			status = "disabled";
+			mediatek,long-press-mode = <1>;
+			power-off-time-sec = <2>;
+
+			power-key {
+				linux,keycodes = <KEY_POWER>;
+				wakeup-source;
+			};
+
+			home-key {
+				linux,keycodes = <KEY_VOLUMEDOWN>;
+			};
 		};
 
 		rtc {

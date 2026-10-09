@@ -10,14 +10,16 @@ disp() { exec hyprctl eval "hl.dispatch($1)"; }
 case "${1:-}" in
 apps) exec omarchy-menu toggle apps ;;
 close) disp 'hl.dsp.window.close()' ;;
-full) disp 'hl.dsp.window.fullscreen({ mode = "fullscreen" })' ;;
+# Maximize, not fullscreen: fullscreen covers the bar, and with no Esc key there is no way
+# back; maximized keeps the bar visible so the same button toggles it off.
+full) disp 'hl.dsp.window.fullscreen({ mode = "maximized" })' ;;
 ws-prev) disp 'hl.dsp.focus({ workspace = "e-1" })' ;;
 ws-next) disp 'hl.dsp.focus({ workspace = "e+1" })' ;;
 icon)
 	case "${2:-}" in
 	apps) printf '{"text":"󰀻","tooltip":"Apps"}\n' ;;
 	close) printf '{"text":"󰅖","tooltip":"Close window"}\n' ;;
-	full) printf '{"text":"󰊓","tooltip":"Full screen"}\n' ;;
+	full) printf '{"text":"󰊓","tooltip":"Maximize window"}\n' ;;
 	*) exit 2 ;;
 	esac
 	;;

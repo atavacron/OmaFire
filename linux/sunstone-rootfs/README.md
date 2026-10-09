@@ -43,3 +43,30 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   and touch can wake the panel, the screensaver/lock/DPMS cycle leaves the tablet dark with no way
   back on the device; recovery is `hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })'` and,
   if locked, restarting `sunstone-session` (the lock has no IPC unlock by design).
+* Desktop session (2026-10-09): the standard Omarchy path instead of seatd + sunstone-session.
+  - systemd-logind unmasked (it was masked in September so seatd could take the seat; that left
+    no logind session, so no `user@1000.service`, so `uwsm-app` - the Apps menu launcher -
+    failed with "Failed to connect to user scope bus").
+  - `etc/systemd/system/getty@tty1.service.d/autologin.conf`: autologin `alarm` on tty1.
+  - `home/alarm/.bash_profile`: on tty1, `exec uwsm start -g -1 -e -D Hyprland hyprland.desktop`
+    (Omarchy's own session command), logging to `$XDG_RUNTIME_DIR/uwsm-*.log`.
+  - `sunstone-session.service` disabled (kept). `usr/local/sbin/sunstone-session-switch` did
+    the move with rollback.
+  - `python-pyxdg` was missing (uwsm depends on it; `ModuleNotFoundError: No module named 'xdg'`).
+* Missing dependencies: the rootfs had ~140 packages' dependencies missing (earlier `-dd`
+  installs). Installed the subset that needs no upgrade of installed packages and is still on the
+  mirror (172 packages; Chromium, xdg-terminal-exec, mpv, nvim, ...). Held back for a full system
+  update: pipewire-pulse, frei0r-plugins, gst-plugin-gtk, and the dependents of 8 packages no
+  longer on the mirror (hunspell, libcupsfilters, libheif, python-cairo, python-urllib3, rsync,
+  cifs-utils, xorg-server). The sync db dates from 2026-09-27.
+* Chromium: `home/alarm/.config/chromium-flags.conf` adds `--enable-wayland-ime
+  --wayland-text-input-version=3` (on-screen keyboard) and `--no-first-run` (the first-run window
+  is taller than the 600 px logical screen; its button was off-screen).
+* On-screen keyboard auto-show: gsettings `org.gnome.desktop.a11y.applications
+  screen-keyboard-enabled true`, and `omarchy-fcitx5.service` (user) disabled - fcitx5 held the
+  single input-method slot, so squeekboard never saw text fields.
+* Windows: Omarchy's single-window square aspect toggle switched off
+  (`omarchy-hyprland-window-single-square-aspect-toggle`); the bar's corners button maximizes
+  (keeps the bar) instead of fullscreen (covered the bar; no Esc key to leave it).
+* `usr/local/bin/sunstone-hx`: run a command inside alarm's session (Wayland, Hyprland IPC,
+  session bus, OMARCHY_PATH) from root, for maintenance over SSH.

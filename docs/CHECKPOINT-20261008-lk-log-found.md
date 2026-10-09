@@ -494,3 +494,28 @@ backend" — it wants NetworkManager; this rootfs uses systemd-networkd + wpa_su
 * Operator asked about an "update system" notification: told not to run it (matched Hyprland
   stack, files installed into /usr/share/omarchy, custom kernel); a previewed update is a
   separate task.
+
+## 27. Power key (v2-U staged)
+
+`keys` under the PMIC: `mediatek,mt6359-keys` with Fire OS's own values (vendor `pmic_key`:
+long-press-mode 1, power-off-time-sec 2; power_key KEY_POWER wakeup-source, home_key 114
+KEY_VOLUMEDOWN). Why the properties matter: mtk-pmic-keys always rewrites TOP_RST_MISC's
+long-press bits; with no `mediatek,long-press-mode` it uses LP_DISABLE and clears the reset
+enables, which would remove the forced long-press power-cycle. Preloader value 0x225 (bit 5
+HOMEKEY_RST, DU = 2); after the driver: PWRKEY_RST set, HOMEKEY_RST clear, DU = 2 (Fire OS's
+production setting). Children in DTB order: power-key first (index 0). Userspace: logind ignores
+the power key (10-ignore-power-button.conf, and the session script stops logind); Hyprland wakes
+DPMS on key press and Omarchy binds XF86PowerOff to the system menu (also when locked).
+v2-U = v2-T + keys (`d3f23713…`, PASS), staged `/root/lab/boot-v2U.img`.
+
+## 27b. Apps: session, dependencies, Chromium, on-screen keyboard (2026-10-09)
+
+Apps menu launches did nothing: `uwsm-app` needs alarm's user manager, which never ran because
+logind was masked (September seatd workaround). Moved the desktop to logind + tty1 autologin +
+`uwsm start` (Omarchy's own path), after installing the missing `python-pyxdg` (uwsm crashed on
+import). Then most apps still failed: ~140 packages had missing dependencies; installed the
+upgrade-free, still-downloadable subset (172 packages). Chromium: first-run window off-screen
+(`--no-first-run`), IME flags; squeekboard auto-show needed `screen-keyboard-enabled` and fcitx5
+out of the input-method slot. Square single-window layout off; bar "full" button = maximize.
+Operator: Chromium works, keyboard pops up in text fields. Details: linux/sunstone-rootfs/README.md.
+Still pending: v2-U (power key) flash; a full, previewed system update for the held-back packages.

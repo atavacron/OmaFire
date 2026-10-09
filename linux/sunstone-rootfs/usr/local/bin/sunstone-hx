@@ -1,0 +1,11 @@
+#!/bin/sh
+# Run a command inside alarm's Hyprland session (Wayland, Hyprland IPC, session D-Bus).
+export XDG_RUNTIME_DIR=/run/user/1000
+export OMARCHY_PATH=/usr/share/omarchy
+export WAYLAND_DISPLAY=$(ls /run/user/1000 | grep -m1 "^wayland-[0-9]*$")
+export HYPRLAND_INSTANCE_SIGNATURE=$(ls -t /run/user/1000/hypr | head -1)
+P=$(pgrep -u alarm -x Hyprland | head -1)
+A=$(tr "\0" "\n" < /proc/$P/environ | grep ^DBUS_SESSION_BUS_ADDRESS= | cut -d= -f2-)
+[ -n "$A" ] && export DBUS_SESSION_BUS_ADDRESS="$A"
+cd "$HOME" 2>/dev/null || cd /
+exec "$@"

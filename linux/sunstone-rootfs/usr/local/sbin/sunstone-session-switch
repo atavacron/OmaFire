@@ -1,0 +1,52 @@
+#!/bin/sh
+# Move the desktop from seatd + sunstone-session (logind masked) to the standard Omarchy path:
+# logind + getty autologin on tty1 + "uwsm start" from the login shell. Rolls back if Hyprland is
+# not running in a logind seat0 session with the user manager up within 60 s.
+LOG=/root/lab/session-switch.log
+exec >>"$LOG" 2>&1
+echo "=== $(date -Is) start"
+D=/etc/systemd/system/getty@tty1.service.d
+P=/home/alarm/.bash_profile
+rollback() {
+	echo "ROLLBACK: $1"
+	rm -f "$D/autologin.conf"; rmdir "$D" 2>/dev/null
+	cp /root/lab/alarm-bash_profile.orig "$P"; chown alarm:alarm "$P"
+	pkill -u alarm -x Hyprland; sleep 2
+	systemctl daemon-reload
+	systemctl restart getty@tty1.service
+	systemctl stop user@1000.service systemd-logind.service
+	systemctl mask systemd-logind.service
+	systemctl enable sunstone-session.service
+	systemctl start sunstone-session.service
+	echo "rolled back; Hyprland: $(pidof Hyprland)"
+	echo "=== $(date -Is) end"
+	exit 1
+}
+systemctl stop sunstone-session.service
+pkill -u alarm -x Hyprland; sleep 2; pkill -x seatd; sleep 1
+systemctl unmask systemd-logind.service
+systemctl start systemd-logind.service || rollback "logind did not start"
+mkdir -p "$D"
+install -m 644 /root/lab/getty-autologin.conf "$D/autologin.conf"
+grep -q "uwsm start" "$P" || cat >>"$P" <<"EOP"
+
+# Fire Max 11: start the Omarchy session (Hyprland under uwsm) on the tty1 autologin.
+if [ -z "${WAYLAND_DISPLAY:-}" ] && [ "$(tty)" = /dev/tty1 ]; then
+	uwsm check may-start -v >"$XDG_RUNTIME_DIR/uwsm-may-start.log" 2>&1
+	exec uwsm start -g -1 -e -D Hyprland hyprland.desktop >"$XDG_RUNTIME_DIR/uwsm-start.log" 2>&1
+fi
+EOP
+chown alarm:alarm "$P"
+systemctl disable sunstone-session.service
+systemctl daemon-reload
+systemctl restart getty@tty1.service
+ok=0
+for i in $(seq 30); do
+	sleep 2
+	if pidof Hyprland >/dev/null && systemctl is-active -q user@1000.service; then ok=1; break; fi
+done
+[ $ok = 1 ] || { cp /run/user/1000/uwsm-*.log /root/lab/ 2>/dev/null; rollback "no Hyprland + user@1000 within 60 s"; }
+loginctl list-sessions --no-legend
+loginctl show-user alarm -p State -p Sessions
+echo "OK: Hyprland $(pidof Hyprland), user@1000 $(systemctl is-active user@1000.service)"
+echo "=== $(date -Is) end"
