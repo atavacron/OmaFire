@@ -540,3 +540,24 @@ test suite (45 tests incl. goldens) passes on the tablet. Omarchy screensaver: f
 `displayOff` (DPMS) timeout, "never", live re-arm; `omarchy-idle-set` + Setup → Screen timeouts.
 Verified a 15 s/30 s cycle (screensaver → DPMS off, no lock) and Power-key wake. Settings:
 screensaver 2 min, display off 5 min, no lock. Details: linux/sunstone-rootfs/README.md.
+
+## 30. System update; root filesystem check in the initramfs (v2-V, v2-W) (2026-10-09)
+
+Full `pacman -Syu` after a rootfs backup (backup/sunstone-20261009/, 4.27 GB zstd, `zstd -t` OK):
+206 upgrades, EXIT=0, then the 8 previously 404'd deps (`pacman -Dk` clean). Fixed on the way:
+pacman keyring had no master key (`pacman-key --init` + populate), /usr/lib/systemd/user,
+/usr/lib/environment.d, /usr/lib/systemd/system-sleep were 775 (now 755). Our 7.2.3-dirty
+modules untouched; the stock linux 7.2.9 package installed but unused (we boot p20).
+
+p26 had never been checked (systemd-fsck-root needs a ro root; our initramfs mounts rw): "not
+clean with errors", 526 errors, ext4 bitmap complaints in dmesg. The initramfs now carries the
+rootfs's e2fsck (+ libs in /usr/lib, ld.so in /lib; etc/e2fsck.conf broken_system_clock, the
+initramfs date is 1970) and runs `e2fsck -p` before mounting; report -> /var/log/sunstone-fsck.log;
+exit >= 4 is logged and the boot continues. One-shot full repair: create /etc/sunstone-fsck-repair
+on the rootfs, reboot -> `e2fsck -fy`, marker removed if exit < 4.
+- v2-V (`0250aa19…`): preen fixed orphans, stopped on 8 inodes with multiply-claimed blocks
+  (7 old journal~ files + wtmp): exit 4, booted normally.
+- v2-W (`fdc9015d…`, = v2-V + repair marker): marker set, reboot: blocks cloned, bitmaps and
+  counts fixed, one orphan to /lost+found (#2893249, 13.9 MB data from Sep 28), exit 1, marker
+  removed, no EXT4 errors on the next boot. p20 = v2-W.
+Bar: workspace numbers white (empty 0.75, occupied 0.9, focused 1.0), omarchy-arm Workspaces.qml.

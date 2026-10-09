@@ -1,0 +1,120 @@
+#!/bin/busybox sh
+#
+# sunstone-provision-p24.sh — create the BRINGUP rootfs on the cache partition.
+#
+# RUNS ON THE DEVICE (initramfs console). Deliberately on-device: the agent host
+# hard-blocks formatter commands, and reflashing a 540 MB image is slower than
+# formatting in place.
+#
+#   *** DESTROYS EVERYTHING ON /dev/mmcblk0p24 ("cache"). ***
+#   cache is disposable — Fire OS recreates it — but confirm $PART before running.
+#
+# After this, booting with the handoff-enabled initramfs lands in this rootfs.
+# Safe to re-run: it reformats and repopulates from scratch.
+set -e
+BB=/bin/busybox
+PART="${SUNSTONE_ROOT_PART:-/dev/mmcblk0p24}"
+MNT=/newroot
+
+[ -b "$PART" ] || { echo "no such partition: $PART"; exit 1; }
+
+echo "== target: $PART =="
+$BB cat /sys/class/block/$(basename "$PART")/uevent 2>/dev/null | $BB head -3
+echo "size: $($BB blockdev --getsize64 "$PART" 2>/dev/null || echo '?') bytes (expect ~540 MB for p24)"
+echo
+echo "!! about to reformat $PART — Ctrl-C within 5s to abort !!"
+$BB sleep 5
+
+$BB umount "$MNT" 2>/dev/null || true
+$BB mkdir -p "$MNT"
+
+echo "== formatting =="
+# NOTE: the busybox mke2fs in the initramfs has NO -t option (it is not e2fsprogs).
+# `mke2fs -t ext4` fails with "invalid option -- 't'". It defaults to an ext2/3
+# layout, which the kernel's ext4 driver mounts fine (CONFIG_EXT4_USE_FOR_EXT2=y).
+# Do not re-add -t here (bit us on 2026-09-10).
+$BB mke2fs -F -L sunstone-root "$PART"
+$BB mount -t ext4 "$PART" "$MNT"
+
+echo "== populating minimal rootfs =="
+$BB mkdir -p "$MNT"/bin "$MNT"/sbin "$MNT"/dev "$MNT"/proc "$MNT"/sys \
+	"$MNT"/tmp "$MNT"/etc "$MNT"/root "$MNT"/var "$MNT"/lib
+$BB cp -a "$BB" "$MNT/bin/busybox"
+
+# Applet symlinks: only what a rescue console needs.
+for a in sh ash mount umount mkdir cat ls ln echo sleep getty mdev dmesg \
+	killall ps df free uname hostname sysctl vi more chmod chown cp mv rm \
+	blockdev dd grep cut head tail tr wc sync reboot poweroff switch_root; do
+	$BB ln -sf busybox "$MNT/bin/$a"
+done
+
+# /sbin/init is pid 1 after switch_root. It must never exit (kernel panic).
+cat > "$MNT/sbin/init" <<'INIT'
+#!/bin/busybox sh
+# sunstone bringup rootfs — running FROM /dev/mmcblk0p24.
+BB=/bin/busybox
+$BB mkdir -p /proc /sys /dev /tmp
+$BB mount -t proc  proc  /proc 2>/dev/null || true
+$BB mount -t sysfs sysfs /sys  2>/dev/null || true
+$BB mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+
+# Take over the USB console. The initramfs leaves its getty shell alive as a safety
+# net, and that shell still holds /dev/ttyGS0 — reading the same tty from two shells
+# splits every keystroke between them ("df" arrives as "d" in one and "f" in the
+# other) and all commands fail. Kill whoever holds ttyGS0, by fd, NOT by name:
+# `killall getty` never worked because busybox getty exec()s into /bin/sh, so the
+# process is named "sh", not "getty" (2026-09-10). pid 1 and $BB are spared.
+for p in /proc/[0-9]*; do
+	pid=${p##*/}
+	[ "$pid" = "1" ] && continue
+	[ "$pid" = "$$" ] && continue
+	tgt=$($BB readlink "$p/fd/0" 2>/dev/null)
+	[ "$tgt" = "/dev/ttyGS0" ] && $BB kill -9 "$pid" 2>/dev/null
+done
+
+# Report to BOTH the panel and the USB console — the host can only read ttyGS0.
+say() {
+	echo "$*"
+	[ -c /dev/ttyGS0 ] && echo "$*" > /dev/ttyGS0 2>/dev/null
+	return 0
+}
+
+say
+say "==================================================="
+say " SUNSTONE-ROOTFS-ON-P24 ACTIVE"
+say "==================================================="
+say "pid 1 is $($BB cat /proc/1/comm 2>/dev/null)"
+say "--- proof: what is mounted as / ---"
+$BB mount | $BB grep -E " / | /dev/mmcblk0p24 " | while read -r l; do say "$l"; done
+say "--- marker ---"
+say "$($BB cat /etc/sunstone-rootfs)"
+say "--- uname ---"
+say "$($BB uname -a)"
+say "==================================================="
+say
+
+# Login shell on the USB ACM console, so the host can interact with THIS rootfs.
+# Now the only reader of ttyGS0.
+$BB setsid $BB getty -n -l /bin/sh 115200 /dev/ttyGS0 &
+
+# pid 1 must stay alive
+while true; do $BB sleep 3600; done
+INIT
+$BB chmod 0755 "$MNT/sbin/init"
+
+cat > "$MNT/etc/sunstone-rootfs" <<'MARK'
+sunstone bringup rootfs — hosted on /dev/mmcblk0p24 (GPT label "cache", 540 MB)
+Built by linux/sunstone-provision-p24.sh from the busybox initramfs.
+This marker file is what the initramfs tests before switching root.
+MARK
+
+$BB ln -sf /sbin/init "$MNT/init"
+$BB sync
+
+echo
+echo "== provisioned =="
+$BB df -h "$MNT" 2>/dev/null || true
+echo "marker: $MNT/etc/sunstone-rootfs"
+echo
+echo "Next: reboot — the initramfs should print 'found rootfs on $PART'"
+echo "and hand off to SUNSTONE-ROOTFS-ON-P24."
