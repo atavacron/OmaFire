@@ -1,9 +1,19 @@
 #!/bin/sh
 # sunstone-osk - show, hide or toggle the squeekboard on-screen keyboard.
 #   sunstone-osk [show|hide|toggle]      (default: toggle)
+#   sunstone-osk autoshow on|off         pop up in focused text fields, or not (e.g. while the
+#                                        screensaver's terminal has focus)
 # Also prints a bar icon with "sunstone-osk icon" (the bar's command module).
 set -u
 case "${1:-toggle}" in
+autoshow)
+	case "${2:-}" in
+	on) v=true ;; off) v=false ;; *) echo "usage: sunstone-osk autoshow on|off" >&2; exit 2 ;;
+	esac
+	gsettings set org.gnome.desktop.a11y.applications screen-keyboard-enabled "$v"
+	[ "$v" = false ] && busctl --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 SetVisible b false 2>/dev/null
+	exit 0
+	;;
 icon)
 	printf '{"text":"󰌌","tooltip":"On-screen keyboard"}\n'
 	exit 0
@@ -14,7 +24,7 @@ toggle)
 	cur=$(busctl --user get-property sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 Visible 2>/dev/null)
 	[ "$cur" = "b true" ] && want=false || want=true
 	;;
-*) echo "usage: sunstone-osk [show|hide|toggle|icon]" >&2; exit 2 ;;
+*) echo "usage: sunstone-osk [show|hide|toggle|icon|autoshow on|off]" >&2; exit 2 ;;
 esac
 pgrep -u "$(id -u)" -x squeekboard >/dev/null || { squeekboard >/dev/null 2>&1 & sleep 1; }
 exec busctl --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 SetVisible b "$want"

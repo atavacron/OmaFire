@@ -1,0 +1,24 @@
+# Fire Max 11 port: ttfx for aarch64.
+# ttfx is a first-party Omarchy package (terminal text effects; draws the Omarchy screensaver)
+# that is only published for x86_64. Upstream builds a static musl binary for Linux; this package
+# carries the same static build for aarch64-unknown-linux-musl, cross-compiled by
+# tools/build-ttfx-aarch64.sh (upstream's test suite passes on the tablet). makepkg compiles
+# nothing here: run it with CARCH=aarch64 on any host.
+pkgname=ttfx
+pkgver=0.5.0
+pkgrel=1
+pkgdesc='Terminal text effects as a single static binary (Rust port of terminaltexteffects)'
+arch=('aarch64')
+url='https://github.com/omacom/ttfx'
+license=('MIT')
+options=('!strip' '!debug')
+source=("ttfx-$pkgver-aarch64-musl::file://$PWD/../../tools/ttfx/target/aarch64-unknown-linux-musl/release/ttfx"
+        "LICENSE::file://$PWD/../../tools/ttfx/LICENSE"
+        "NOTICE::file://$PWD/../../tools/ttfx/NOTICE")
+sha256sums=('SKIP' 'SKIP' 'SKIP')
+
+package() {
+  install -Dm755 "ttfx-$pkgver-aarch64-musl" "$pkgdir/usr/bin/ttfx"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 NOTICE "$pkgdir/usr/share/licenses/$pkgname/NOTICE"
+}

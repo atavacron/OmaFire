@@ -48,6 +48,8 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
     no logind session, so no `user@1000.service`, so `uwsm-app` - the Apps menu launcher -
     failed with "Failed to connect to user scope bus").
   - `etc/systemd/system/getty@tty1.service.d/autologin.conf`: autologin `alarm` on tty1.
+    `getty@tty1.service` must also be enabled (`systemctl enable getty@tty1`): it was disabled
+    on this rootfs, so the first boot after the switch came up with no desktop.
   - `home/alarm/.bash_profile`: on tty1, `exec uwsm start -g -1 -e -D Hyprland hyprland.desktop`
     (Omarchy's own session command), logging to `$XDG_RUNTIME_DIR/uwsm-*.log`.
   - `sunstone-session.service` disabled (kept). `usr/local/sbin/sunstone-session-switch` did
@@ -70,3 +72,18 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   (keeps the bar) instead of fullscreen (covered the bar; no Esc key to leave it).
 * `usr/local/bin/sunstone-hx`: run a command inside alarm's session (Wayland, Hyprland IPC,
   session bus, OMARCHY_PATH) from root, for maintenance over SSH.
+* Screensaver and screen timeouts (2026-10-09):
+  - `ttfx` (Omarchy's screensaver renderer, upstream x86_64-only) packaged for aarch64:
+    `packaging/ttfx/PKGBUILD`, `tools/build-ttfx-aarch64.sh` (static musl cross-build of
+    omacom/ttfx; upstream's 45 tests pass on the tablet). Installed as `ttfx 0.5.0-1`.
+  - omarchy-arm (branch sunstone-touch-notifications), installed into /usr/share/omarchy (originals
+    in `/root/lab/omarchy-orig/` and `/root/lab/omarchy-*.orig`):
+    `omarchy-launch-screensaver` fits the font to the monitor (6pt here, 18pt cap) and turns
+    on-screen keyboard auto-show off while it runs; `omarchy-screensaver` exits on a click/tap
+    (mouse reporting) and restores auto-show once its terminal is gone; the idle service gains an
+    optional `displayOff` timeout (DPMS off, via `omarchy-brightness-display off`), `"never"` for
+    any step, and re-arms on timeout changes; `omarchy-idle-set` (+ `/usr/bin` symlink) and the
+    menu page Setup -> Screen timeouts.
+  - Settings here: screensaver 120 s, display off 300 s, lock never; stay-awake off. Wake the
+    display with the Power key (the touchscreen is powered down with the panel).
+  - `usr/local/bin/sunstone-osk autoshow on|off` toggles squeekboard's auto-show (gsettings).

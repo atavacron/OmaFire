@@ -76,8 +76,13 @@ tools/amonet-dist/
 tools/GhostLock-5.10/
 tools/ufdt-build/
 tools/platform-tools/
+tools/ttfx/
 
 # ---- Tool caches ----
 .codegraph/
 __pycache__/
 *.pyc
+packaging/*/src/
+packaging/*/pkg/
+packaging/*/*.pkg.tar.*
+packaging/*/ttfx-*-aarch64-musl

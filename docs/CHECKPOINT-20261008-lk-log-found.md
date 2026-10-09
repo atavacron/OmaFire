@@ -519,3 +519,24 @@ upgrade-free, still-downloadable subset (172 packages). Chromium: first-run wind
 out of the input-method slot. Square single-window layout off; bar "full" button = maximize.
 Operator: Chromium works, keyboard pops up in text fields. Details: linux/sunstone-rootfs/README.md.
 Still pending: v2-U (power key) flash; a full, previewed system update for the held-back packages.
+
+## 28. RESULT: v2-U power key — power menu, clean reboot, unattended return to the desktop
+
+v2-U (`d3f23713…`): `input: mtk-pmic-keys` (input0). First boot came up without a desktop:
+`getty@tty1.service` was disabled on this rootfs (the switch script had started it by hand) -
+enabled it. Operator: a short press on Power opens Omarchy's power menu; choosing Reboot did a
+clean systemd reboot ("Reached target System Reboot", systemd-shutdown synced, mtk-wdt armed with a
+10 min timeout) and the tablet came back to the desktop unattended (tty1 autologin → uwsm →
+Hyprland). Preloader on that boot: `rst from: lk`, rgu 2, `powerkey:0` (not a long-press reset),
+`[PMIC]TOP_RST_MISC[0x14A]=0x204`. Reboot from the menu now works; Suspend is untested (no resume
+path yet). "Stay awake" is still on: the Omarchy lock screen needs the on-screen keyboard to take
+the password, which is not verified yet.
+
+## 29. ttfx ported; screensaver and screen timeouts (2026-10-09)
+
+ttfx (omacom/ttfx v0.5.0, MIT) cross-built as a static aarch64 musl binary and packaged; its full
+test suite (45 tests incl. goldens) passes on the tablet. Omarchy screensaver: font sized to fit
+(197-column art → 6pt on 1000x600 logical), tap to exit, no on-screen keyboard flash. Idle service:
+`displayOff` (DPMS) timeout, "never", live re-arm; `omarchy-idle-set` + Setup → Screen timeouts.
+Verified a 15 s/30 s cycle (screensaver → DPMS off, no lock) and Power-key wake. Settings:
+screensaver 2 min, display off 5 min, no lock. Details: linux/sunstone-rootfs/README.md.
