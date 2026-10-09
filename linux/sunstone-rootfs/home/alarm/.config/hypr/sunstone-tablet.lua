@@ -5,3 +5,5 @@
 -- "sunstone-osk start" applies the saved look (see-through level, dark/light; Setup > Keyboard)
 -- and runs squeekboard with its own theme.
 o.launch_on_start("sunstone-osk start")
+-- Hides the keyboard when focus leaves every window (closed window, empty workspace).
+o.launch_on_start("sunstone-osk watch")

@@ -1,0 +1,113 @@
+panel: in overlay mode, still reserve screen space for terminals (Fire Max 11 port)
+
+A terminal's prompt is its bottom line, which a floating keyboard covers. When the
+layout is chosen for a text field whose purpose is Terminal, the panel reserves its
+height as upstream does, and switches back to overlay for any other field; the zone is
+re-applied immediately if the keyboard is already up. Applies on top of 0100.
+
+diff --git i/src/main.rs w/src/main.rs
+index d410c18..1b3f4e1 100644
+--- i/src/main.rs
++++ w/src/main.rs
+@@ -92,6 +92,8 @@ mod c {
+         // This should probably only get called from the gtk main loop,
+         // given that dbus handler is using glib.
+         fn dbus_handler_set_visible(dbus: *const DBusHandler, visible: u8);
++        // panel.c: reserve screen space for terminals even in overlay mode
++        fn squeek_panel_set_terminal(terminal: u8);
+     }
+     
+     // INITIALIZATION
+@@ -197,6 +199,11 @@ mod c {
+                 purpose,
+             } = description;
+             popover.send(popover::Event::Overlay(overlay_name.clone()));
++            unsafe {
++                squeek_panel_set_terminal(
++                    (purpose == crate::imservice::ContentPurpose::Terminal) as u8
++                );
++            }
+             let layout = loading::load_layout(&name, kind, purpose, &overlay_name);
+             let layout = Box::into_raw(Box::new(layout));
+             // CSS can't express "+" in the class
+diff --git i/src/panel.c w/src/panel.c
+index 8c5157f..6219aaf 100644
+--- i/src/panel.c
++++ w/src/panel.c
+@@ -21,19 +21,45 @@ on_destroy (struct panel_manager *self, GtkWidget *widget)
+ }
+ 
+ 
++/// True while the active text field is a terminal (set from Rust on layout selection).
++static gboolean panel_for_terminal = FALSE;
++/// The panel and its last requested height, to re-apply the zone when that changes.
++static struct panel_manager *panel_current = NULL;
++static uint32_t panel_height = 0;
++
+ /// Space the keyboard reserves at the bottom of the screen (layer-shell exclusive zone).
+ /// SQUEEKBOARD_OVERLAY=1 reserves none: the keyboard then floats over windows instead of
+-/// pushing them up (they stay full height and show through a translucent keyboard style).
++/// pushing them up. Terminals are the exception: their prompt is the bottom line, which a
++/// floating keyboard would cover, so for a terminal text field the space is reserved anyway.
+ static int
+ panel_exclusive_zone (uint32_t height)
+ {
+     const char *overlay = g_getenv ("SQUEEKBOARD_OVERLAY");
+-    if (overlay && *overlay && g_strcmp0 (overlay, "0") != 0) {
++    if (overlay && *overlay && g_strcmp0 (overlay, "0") != 0 && !panel_for_terminal) {
+         return 0;
+     }
+     return (int) height;
+ }
+ 
++// Called from rust
++/// Tells the panel whether the active text field is a terminal; re-applies the
++/// exclusive zone right away if the panel is up.
++void
++squeek_panel_set_terminal (uint8_t terminal)
++{
++    gboolean value = terminal != 0;
++    if (value == panel_for_terminal) {
++        return;
++    }
++    panel_for_terminal = value;
++    if (panel_current && panel_current->window && panel_height > 0
++            && gtk_widget_get_visible (GTK_WIDGET (panel_current->window))) {
++        phosh_layer_surface_set_exclusive_zone (panel_current->window,
++                                                panel_exclusive_zone (panel_height));
++        phosh_layer_surface_wl_surface_commit (panel_current->window);
++    }
++}
++
+ /// panel::Manager. Only needed for this callback
+ struct squeek_panel_manager;
+ 
+@@ -73,6 +99,8 @@ make_widget (struct panel_manager *self)
+ void
+ panel_manager_resize (struct panel_manager *self, uint32_t height)
+ {
++    panel_current = self;
++    panel_height = height;
+     phosh_layer_surface_set_size(self->window, 0, height);
+     phosh_layer_surface_set_exclusive_zone(self->window, panel_exclusive_zone(height));
+     phosh_layer_surface_wl_surface_commit(self->window);
+@@ -83,6 +111,8 @@ panel_manager_resize (struct panel_manager *self, uint32_t height)
+ void
+ panel_manager_request_widget (struct panel_manager *self, struct wl_output *output, uint32_t height, struct squeek_panel_manager *mgr)
+ {
++    panel_current = self;
++    panel_height = height;
+     if (!self->window) {
+         self->window = g_object_new (
+             PHOSH_TYPE_LAYER_SURFACE,
+diff --git i/src/panel.h w/src/panel.h
+index 0ee2553..8adf5b2 100644
+--- i/src/panel.h
++++ w/src/panel.h
+@@ -23,3 +23,6 @@ struct panel_manager {
+ };
+ 
+ struct panel_manager panel_manager_new(EekboardContextService *state, struct submission *submission, struct squeek_state_manager *state_manager, struct squeek_popover *popover);
++
++/// Overlay mode: reserve screen space anyway while the active text field is a terminal.
++void squeek_panel_set_terminal (uint8_t terminal);

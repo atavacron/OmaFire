@@ -592,3 +592,19 @@ GTK_THEME=Sunstone-OSK:dark and SQUEEKBOARD_OVERLAY from the saved mode. Setup >
 Mode (Float over apps = overlay, default / Push apps up = reserve) and Style (Dark / Light).
 Look settled on: solid panel, keys unfilled with a thin outline, Enter solid blue (translucent
 variants tried first; a fully transparent window background rendered solid dark).
+
+## 33. Touch test of the desktop; fixes (2026-10-09)
+
+Touch-driven walkthrough with a synthetic touchscreen (tools/tablet-test/sunstone-touch.py:
+uinput device with the panel's axes, so taps go through libinput and Hyprland's touch transform;
+kernel #22 gained CONFIG_INPUT_UINPUT=m as a module only, python-evdev installed). Working:
+workspaces, Omarchy menu (Apps list scroll, submenus, Setup > Keyboard checks), Console,
+Chromium (page fields + typing, swipe scroll), Disk Usage, Files, bar Full/Close/keyboard,
+WiFi/Audio/Battery/Display panels (volume, brightness, power profile change the real values),
+notifications (swipe, tap), clock calendar, long-press context menu.
+Fixed: keyboard stayed up after closing the focused window (`sunstone-osk watch`, socket2
+"activewindow>>,"); Files needed double-tap (Nautilus click-policy single); the floating
+keyboard covered terminal prompts (squeekboard-sunstone 1.43.1-6.1, patch 0101: reserve space
+for ContentPurpose::Terminal fields, overlay otherwise; re-applied live on layout change).
+Open: Chromium's new-tab omnibox is pre-focused, so tapping it shows no keyboard (bar button
+works); battery panel has no time estimate (driver reports no current); no audio driver.

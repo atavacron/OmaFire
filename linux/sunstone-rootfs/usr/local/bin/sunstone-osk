@@ -4,6 +4,10 @@
 #   sunstone-osk autoshow on|off         pop up in focused text fields, or not (e.g. while the
 #                                        screensaver's terminal has focus)
 #   sunstone-osk start                   run squeekboard with its theme (session start-up)
+#   sunstone-osk watch                   hide the keyboard when focus leaves every window (session
+#                                        start-up): closing the window being typed in, or
+#                                        switching to an empty workspace, sends squeekboard no
+#                                        "text field left" signal, so it would otherwise stay up
 #   sunstone-osk style [dark|light]      keyboard style (Setup > Keyboard); no argument prints
 #                                        the current one. Saved in ~/.config/sunstone/osk-style,
 #                                        applied by regenerating the CSS and restarting squeekboard.
@@ -122,6 +126,19 @@ EOF
 }
 
 case "${1:-toggle}" in
+watch)
+	sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
+	# "activewindow>>," = focus went to no window. Same socket-reading pattern as Omarchy's
+	# omarchy-hyprland-monitor-watch.
+	socat -U - "UNIX-CONNECT:$sock" | while read -r event; do
+		case "$event" in
+		"activewindow>>,")
+			busctl --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 SetVisible b false 2>/dev/null
+			;;
+		esac
+	done
+	exit 0
+	;;
 start)
 	style_write $(style_get) || exit 1
 	start_keyboard
@@ -158,7 +175,7 @@ toggle)
 	cur=$(busctl --user get-property sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 Visible 2>/dev/null)
 	[ "$cur" = "b true" ] && want=false || want=true
 	;;
-*) echo "usage: sunstone-osk [show|hide|toggle|icon|start|style [dark|light]|mode [overlay|reserve]|autoshow on|off]" >&2; exit 2 ;;
+*) echo "usage: sunstone-osk [show|hide|toggle|icon|start|watch|style [dark|light]|mode [overlay|reserve]|autoshow on|off]" >&2; exit 2 ;;
 esac
 pgrep -u "$(id -u)" -x squeekboard >/dev/null || { setsid -f sunstone-osk start </dev/null >/dev/null 2>&1; sleep 1; }
 exec busctl --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 SetVisible b "$want"

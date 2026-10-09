@@ -10,7 +10,9 @@ where `CONFIG_NETFILTER` was off and ufw.service failed every boot).
   prerequisites are off): NETFILTER_BPF_LINK, NF_CONNTRACK_OVS, NF_NAT_OVS, NFT_XFRM,
   NETFILTER_XT_MATCH_IPVS, NETFILTER_XT_MATCH_POLICY. Other side effects of olddefconfig:
   IP_ROUTE_CLASSID, NET_CRC32C, SOCK_CGROUP_DATA, SYN_COOKIES, TEXTSEARCH(+BM/FSM/KMP).
-- `k22.config` = k21.config + the fragment, olddefconfig.
+- `k22.config` = k21.config + the fragment, olddefconfig, + `CONFIG_INPUT_UINPUT=m` (2026-10-09,
+  added after the first build as a module only: virtual input devices for touch testing, ydotool;
+  install `drivers/input/misc/uinput.ko` + depmod, the Image is unchanged).
 
 `CONFIG_NETFILTER` changes core networking structs, so #22's modules cannot share #19/#21's
 `/lib/modules/7.2.3-dirty`: the release is `7.2.3-sunstone22-dirty`, its own module tree, and
