@@ -22,10 +22,18 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
     dropped (2026-10-09) because the Omarchy menu at the far left is the app launcher.
   - squeekboard (stock layouts) runs for the session: `home/alarm/.config/hypr/sunstone-tablet.lua`
     (required from hyprland.lua after hypr.bindings) launches it.
-  - See-through keyboard: `home/alarm/.config/gtk-3.0/gtk.css` (rgba colours for squeekboard's
-    `sq_view`/`sq_button`/`#Return`; no other GTK3 app has those nodes) and a squeekboard-only
-    theme, `home/alarm/.local/share/themes/Sunstone-OSK` (Adwaita-dark + transparent window),
-    selected with `GTK_THEME=Sunstone-OSK:dark` in the launch line.
+  - Keyboard look: `sunstone-osk start` (the session launch line) regenerates
+    `home/alarm/.config/gtk-3.0/gtk.css` (colours for squeekboard's `sq_view`/`sq_button`/`#Return`;
+    no other GTK3 app has those nodes) and a squeekboard-only theme,
+    `home/alarm/.local/share/themes/Sunstone-OSK` (Adwaita-dark + the solid panel colour), then runs
+    squeekboard with `GTK_THEME=Sunstone-OSK:dark`. `sunstone-osk style dark|light` (Setup >
+    Keyboard > Style) saves the choice in `~/.config/sunstone/osk-style` and restarts it.
+  - Keyboard placement: `sunstone-osk mode overlay|reserve` (Setup > Keyboard > Mode, saved in
+    `~/.config/sunstone/osk-mode`, default overlay). Overlay floats the translucent keyboard over
+    apps; reserve is stock behaviour (apps end above it). Stock squeekboard hard-codes the reserved
+    space, so overlay needs `squeekboard-sunstone` (`packaging/squeekboard-sunstone/`, built
+    natively on the tablet with makepkg; provides/conflicts squeekboard, rebuild when the repo
+    version moves), which reserves none when `SQUEEKBOARD_OVERLAY=1`.
   - A row of tablet keys on squeekboard sending F13-F19 was tried and dropped: Hyprland ignores
     keybinds from the input method's virtual keyboard (squeekboard is the IME), so window actions
     must not depend on on-screen keys. The layouts are kept in `/root/lab/squeekboard-tablet-row/`.

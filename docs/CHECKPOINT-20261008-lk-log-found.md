@@ -578,3 +578,17 @@ tablet). Bar `transparent: true` was set on the tablet by the operator, kept.
 Keyboard: see-through squeekboard (GTK user CSS + a squeekboard-only theme via GTK_THEME, see
 linux/sunstone-rootfs/README.md). A fully transparent window background rendered solid dark; a
 20% tint works.
+
+## 32. On-screen keyboard: overlay mode (squeekboard-sunstone), style setting (2026-10-09)
+
+Stock squeekboard hard-codes its layer-shell exclusive zone (= keyboard height, src/panel.c), so
+apps always end above it. `packaging/squeekboard-sunstone/`: Arch's 1.43.1-6 PKGBUILD for aarch64
++ 0100-panel-SQUEEKBOARD_OVERLAY.patch (zone 0 when SQUEEKBOARD_OVERLAY is set and not "0"),
+packaged as squeekboard-sunstone (provides/conflicts squeekboard, so repo updates do not replace
+it; rebuild when the repo version moves). Built natively on the tablet (makepkg, no LTO, 2 jobs:
+3.6 GB RAM, no swap; makedeps glib2-devel/meson/rust kept as deps for rebuilds) and installed.
+`sunstone-osk start` (the session launch line) generates the CSS and runs squeekboard with
+GTK_THEME=Sunstone-OSK:dark and SQUEEKBOARD_OVERLAY from the saved mode. Setup > Keyboard:
+Mode (Float over apps = overlay, default / Push apps up = reserve) and Style (Dark / Light).
+Look settled on: solid panel, keys unfilled with a thin outline, Enter solid blue (translucent
+variants tried first; a fully transparent window background rendered solid dark).

@@ -1,0 +1,48 @@
+panel: SQUEEKBOARD_OVERLAY=1 reserves no screen space (Fire Max 11 port)
+
+Squeekboard hard-codes its layer-shell exclusive zone to the keyboard height, so the
+compositor shrinks every window to end above it. With SQUEEKBOARD_OVERLAY set (and not
+"0") the zone is 0 and the keyboard floats over windows; unset keeps upstream behaviour.
+
+diff --git i/src/panel.c w/src/panel.c
+index a9942c8..8c5157f 100644
+--- i/src/panel.c
++++ w/src/panel.c
+@@ -21,6 +21,19 @@ on_destroy (struct panel_manager *self, GtkWidget *widget)
+ }
+ 
+ 
++/// Space the keyboard reserves at the bottom of the screen (layer-shell exclusive zone).
++/// SQUEEKBOARD_OVERLAY=1 reserves none: the keyboard then floats over windows instead of
++/// pushing them up (they stay full height and show through a translucent keyboard style).
++static int
++panel_exclusive_zone (uint32_t height)
++{
++    const char *overlay = g_getenv ("SQUEEKBOARD_OVERLAY");
++    if (overlay && *overlay && g_strcmp0 (overlay, "0") != 0) {
++        return 0;
++    }
++    return (int) height;
++}
++
+ /// panel::Manager. Only needed for this callback
+ struct squeek_panel_manager;
+ 
+@@ -61,7 +74,7 @@ void
+ panel_manager_resize (struct panel_manager *self, uint32_t height)
+ {
+     phosh_layer_surface_set_size(self->window, 0, height);
+-    phosh_layer_surface_set_exclusive_zone(self->window, height);
++    phosh_layer_surface_set_exclusive_zone(self->window, panel_exclusive_zone(height));
+     phosh_layer_surface_wl_surface_commit(self->window);
+ }
+ 
+@@ -81,7 +94,7 @@ panel_manager_request_widget (struct panel_manager *self, struct wl_output *outp
+             | ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT,
+             "layer", ZWLR_LAYER_SHELL_V1_LAYER_TOP,
+             "kbd-interactivity", FALSE,
+-            "exclusive-zone", height,
++            "exclusive-zone", panel_exclusive_zone(height),
+             "namespace", "osk",
+             NULL
+         );
