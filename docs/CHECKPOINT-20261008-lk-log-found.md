@@ -561,3 +561,20 @@ on the rootfs, reboot -> `e2fsck -fy`, marker removed if exit < 4.
   counts fixed, one orphan to /lost+found (#2893249, 13.9 MB data from Sep 28), exit 1, marker
   removed, no EXT4 errors on the next boot. p20 = v2-W.
 Bar: workspace numbers white (empty 0.75, occupied 0.9, focused 1.0), omarchy-arm Workspaces.qml.
+
+## 31. Kernel #22 (netfilter) = v2-X; firewall on; bar and keyboard tweaks (2026-10-09)
+
+ufw.service failed every boot: #21 had `CONFIG_NETFILTER` off ("iptables: Failed to initialize
+nft: Protocol not supported"). Kernel #22 = #21 + Arch Linux ARM's netfilter selection
+(linux/kernel-22/), release `7.2.3-sunstone22-dirty` with its own module tree (netfilter changes
+core net structs, so #19/#21's shared 7.2.3-dirty tree is left alone); panel_sunstone and
+sunstone_battery rebuilt into extra/. Before the flash ufw had DROP input and no rules, which
+would have cut SSH: added allow tcp/22 from 192.168/16, 10/8, 172.16/12, fe80::/10, fd00::/8
+(user.rules / user6.rules, originals in /root/lab/ufw-user*.rules.orig). v2-X (`8df2d47b…`) =
+v2-W with kernel #22: desktop, WiFi, GPU, panel, battery OK; ufw active with the SSH rules.
+Fallback /root/lab/boot-v2W.img (#21).
+Bar: Apps button removed (the Omarchy menu at the far left is the launcher; shell.json on the
+tablet). Bar `transparent: true` was set on the tablet by the operator, kept.
+Keyboard: see-through squeekboard (GTK user CSS + a squeekboard-only theme via GTK_THEME, see
+linux/sunstone-rootfs/README.md). A fully transparent window background rendered solid dark; a
+20% tint works.

@@ -16,11 +16,16 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
 * `etc/systemd/system/sunstone-wifi-retry.service`: stop-gap re-probe of mt7921s when it missed its firmware (remove once #21 builds mt7921s as a module).
 * Tablet controls (no hardware keyboard), user `alarm`:
   - Bar buttons (command modules first in `bar.layout.right` of `~/.config/omarchy/shell.json`):
-    Apps, Full screen, Close window (`usr/local/bin/sunstone-tablet apps|full|close`, which also
-    has ws-prev/ws-next), and the on-screen keyboard toggle (`usr/local/bin/sunstone-osk`).
-    Workspaces and the Omarchy menu are already tappable bar widgets.
+    Full screen, Close window (`usr/local/bin/sunstone-tablet full|close`, which also has
+    apps/ws-prev/ws-next), and the on-screen keyboard toggle (`usr/local/bin/sunstone-osk`).
+    Workspaces and the Omarchy menu are already tappable bar widgets; the Apps button was
+    dropped (2026-10-09) because the Omarchy menu at the far left is the app launcher.
   - squeekboard (stock layouts) runs for the session: `home/alarm/.config/hypr/sunstone-tablet.lua`
     (required from hyprland.lua after hypr.bindings) launches it.
+  - See-through keyboard: `home/alarm/.config/gtk-3.0/gtk.css` (rgba colours for squeekboard's
+    `sq_view`/`sq_button`/`#Return`; no other GTK3 app has those nodes) and a squeekboard-only
+    theme, `home/alarm/.local/share/themes/Sunstone-OSK` (Adwaita-dark + transparent window),
+    selected with `GTK_THEME=Sunstone-OSK:dark` in the launch line.
   - A row of tablet keys on squeekboard sending F13-F19 was tried and dropped: Hyprland ignores
     keybinds from the input method's virtual keyboard (squeekboard is the IME), so window actions
     must not depend on on-screen keys. The layouts are kept in `/root/lab/squeekboard-tablet-row/`.

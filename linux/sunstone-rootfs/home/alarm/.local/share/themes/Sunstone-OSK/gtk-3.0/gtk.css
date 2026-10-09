@@ -1,0 +1,10 @@
+/* Theme for squeekboard only (GTK_THEME=Sunstone-OSK:dark, set in hypr/sunstone-tablet.lua):
+ * Adwaita-dark with a lightly tinted, mostly transparent window, so the see-through keyboard
+ * colours in ~/.config/gtk-3.0/gtk.css show the desktop behind it. Other apps keep
+ * Adwaita-dark. (A fully transparent window background rendered solid dark here.) */
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+window,
+window.background {
+  background-color: rgba(16, 16, 20, 0.20);
+}

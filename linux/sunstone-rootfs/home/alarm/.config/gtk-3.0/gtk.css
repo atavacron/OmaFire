@@ -1,0 +1,35 @@
+/* Sunstone: see-through on-screen keyboard (squeekboard). sq_view and sq_button only exist
+ * in squeekboard, so these rules do not touch other GTK3 apps. User CSS outranks
+ * squeekboard's built-in style (USER > APPLICATION priority). */
+/* The tint is the window's (themes/Sunstone-OSK); the view itself stays clear. */
+sq_view {
+  background-color: transparent;
+}
+
+sq_view sq_button {
+  background-color: rgba(70, 68, 72, 0.40);
+  border-color: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+}
+
+sq_view sq_button.wide,
+sq_view sq_button.altline {
+  background-color: rgba(43, 41, 47, 0.45);
+}
+
+sq_view sq_button:active,
+sq_view sq_button.latched,
+sq_view sq_button.locked {
+  background-color: rgba(255, 255, 255, 0.85);
+  color: #000000;
+}
+
+/* Enter key (squeekboard styles it by id; the rule above would otherwise override it). */
+sq_view #Return {
+  background-color: rgba(53, 132, 228, 0.70);
+  color: #ffffff;
+}
+
+sq_view #Return:active {
+  background-color: rgba(42, 106, 182, 0.90);
+}
