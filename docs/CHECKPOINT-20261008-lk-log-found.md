@@ -646,3 +646,21 @@ measurement (`batt_i`, FGADC_R_CON0 0x0d88) and the battery NTC (`batt_temp`). O
   Staged `/root/lab/boot-v2Y.img`. **Not flashed** (p20 = v2-X `8df2d47b…`, fallback
   /root/lab/boot-v2X.img). Expect at boot: mt6359-auxadc autoloads, sunstone_battery may defer
   once, then "PMIC gauge: IBAT … mA, temperature measured".
+
+## 35. RESULT: v2-Y flashed; boot stall removed (2026-10-11)
+
+v2-Y written to p20 (v2-X verified before, readback `27a233cf…`), operator rebooted from the
+power menu. Boot: `sunstone-battery 1-005b: PMIC gauge: IBAT -219 mA, temperature measured` at
+1.6 s (no defer visible); battery temp 29.5 C; desktop, WiFi, SSH OK. p20 = v2-Y.
+* Operator: the boot sits on "A start job is running for /dev/ttyS0" — pre-existing (v2-X's boot
+  had it too): three 90 s device waits, `/dev/ttyS0` and `/dev/console` (serial-getty@ttyS0 and
+  serial-getty@console from the getty generator; LK appends `console=ttyS0,921600n1`, and the
+  placeholder 8250 port never becomes a systemd device) and `/dev/zram0` (Omarchy's
+  zram-generator config, but #22 has no zram). Side effect: the 3 A input limit landed only at
+  ~93 s. Fixed in the rootfs (masks, `linux/sunstone-rootfs/README.md`), not yet boot-tested.
+* zram for #23: `CONFIG_ZRAM=m` (+ ZSMALLOC=m, backends zstd/lzo, default zstd) is NOT
+  module-only: with the same pinned build env the System.map symbol set is identical but
+  `__free_frozen_pages`, `action_result`, `identify_page_state` change size (page-type code
+  under CONFIG_ZSMALLOC). So it needs a kernel #23 + flash. Also: the shipped k22 Image
+  (`d13c9131…`) does not reproduce from build22 with KBUILD_BUILD_VERSION=1 and its timestamp
+  (`0115f924…`); build22 was restored to k22.config.

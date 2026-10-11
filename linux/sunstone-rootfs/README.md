@@ -12,6 +12,12 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
 * `sunstone-session.service` (Hyprland as alarm on the DSI panel) now runs on both DTs: its
   `05-vendor-dt-only.conf` drop-in is removed (kept in `/root/lab/disabled-dropins/`). The
   unit's own drop-ins (SUNSTONE_SESSION_USER=alarm etc.) stay.
+* Boot stall fix (2026-10-11), symlinks to /dev/null (copy with `cp -P`, not `install`):
+  `etc/systemd/system/serial-getty@ttyS0.service` and `serial-getty@console.service` (LK appends
+  `console=ttyS0,921600n1`; the getty generator then waits 90 s for a UART that never becomes a
+  udev device, and for /dev/console), and `etc/systemd/zram-generator.conf.d/90-omarchy.conf`
+  (masks Omarchy's zram swap: kernel #22 has no zram, and CONFIG_ZSMALLOC changes built-in mm
+  code, so it cannot be added as a module; unmask with a kernel that has CONFIG_ZRAM).
 * `etc/modprobe.d/sunstone-own-dt.conf`: blacklists the vendor-DT modules (alias autoload only).
 * `etc/systemd/system/sunstone-wifi-retry.service`: stop-gap re-probe of mt7921s when it missed its firmware (remove once #21 builds mt7921s as a module).
 * Tablet controls (no hardware keyboard), user `alarm`:
