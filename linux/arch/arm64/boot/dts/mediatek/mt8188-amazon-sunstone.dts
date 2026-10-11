@@ -26,6 +26,7 @@
 /dts-v1/;
 
 #include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/iio/adc/mediatek,mt6359-auxadc.h>
 #include <dt-bindings/input/input.h>
 #include <dt-bindings/interrupt-controller/irq.h>
 #include <dt-bindings/pinctrl/mt65xx.h>
@@ -240,11 +241,15 @@
 	 * from its ADC; it owns only the input current limit). Deliberately not
 	 * "richtek,rt9467": the mainline driver resets the chip at probe, which drops
 	 * LK's charge current and voltage. sunstone-usb-power.sh sets the 3 A input
-	 * limit through this driver's input_current_limit.
+	 * limit through this driver's input_current_limit. The battery current (the
+	 * PMIC fuel gauge, both directions) and the battery NTC come from the PMIC ADC.
 	 */
 	charger-monitor@5b {
 		compatible = "amazon,sunstone-rt9467-monitor";
 		reg = <0x5b>;
+		io-channels = <&pmic_adc MT6359_AUXADC_IBAT>,
+			      <&pmic_adc MT6359_AUXADC_BAT_TEMP>;
+		io-channel-names = "ibat", "temp";
 	};
 };
 
@@ -503,15 +508,13 @@
 		};
 
 		/*
-		 * Functions that stay with the bootloader for now. A disabled node keeps the
-		 * MFD core from creating the device at all. The RTC matters: the preloader
-		 * checks its 32K and power-key state at every boot ("RTC 32K mode setting
-		 * wrong. Enter first boot/recovery"), and an NTP-synced kernel writes the RTC.
+		 * AUXADC: battery voltage, NTC temperature, and the fuel gauge's current through
+		 * impedance (IMP) measurements. The driver resets the AUXADC block at probe; the
+		 * fuel gauge itself (FGADC, set running by LK) is not touched.
 		 */
-		adc {
+		pmic_adc: adc {
 			compatible = "mediatek,mt6359-auxadc";
 			#io-channel-cells = <1>;
-			status = "disabled";
 		};
 
 		/*
@@ -538,6 +541,12 @@
 			};
 		};
 
+		/*
+		 * Stays with the bootloader for now; a disabled node keeps the MFD core from
+		 * creating the device at all. The preloader checks the RTC's 32K and power-key
+		 * state at every boot ("RTC 32K mode setting wrong. Enter first
+		 * boot/recovery"), and an NTP-synced kernel writes the RTC.
+		 */
 		rtc {
 			compatible = "mediatek,mt6359-rtc", "mediatek,mt6358-rtc";
 			status = "disabled";

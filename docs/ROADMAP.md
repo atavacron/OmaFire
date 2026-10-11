@@ -8,7 +8,10 @@ checkpoint).
 
 **Status: stage 1 done (2026-10-08):** `sunstone_battery` (RT9467 ADC → `usb` + `battery` power
 supplies, voltage-estimated capacity); upower and the bar see it (CHECKPOINT-20261008-lk-log-found.md
-§23). Stages 3-4 (real gauge, charge policy) remain. Original plan:
+§23). Stage 3 partly done (2026-10-11): measured battery current (PMIC fuel gauge via IMP,
+both directions), battery temperature and the vendor OCV curve, so upower shows time to empty
+(§34, v2-Y). Still open: coulomb counting (FGADC CAR) instead of the voltage estimate, the
+battery-ID cell selection, and stage 4 (charge policy). Original plan:
 
 **Status (was): planned.** The hardware already works: on USB power the tablet runs from USB and charges
 (verified 2026-09-28: IBUS ~2.05 A at 4.55 V, ~470 mA into the cell, VSYS 4.30 V > VBAT 4.275 V,

@@ -608,3 +608,41 @@ keyboard covered terminal prompts (squeekboard-sunstone 1.43.1-6.1, patch 0101: 
 for ContentPurpose::Terminal fields, overlay otherwise; re-applied live on layout change).
 Open: Chromium's new-tab omnibox is pre-focused, so tapping it shows no keyboard (bar button
 works); battery panel has no time estimate (driver reports no current); no audio driver.
+
+## 34. Battery current and temperature from the PMIC (v2-Y staged) (2026-10-11)
+
+Open item from §33: no time estimate, because only the RT9467's charge current was known. Mainline
+`mt6359-auxadc` already reads the MT6359P fuel gauge's current through an impedance (IMP)
+measurement (`batt_i`, FGADC_R_CON0 0x0d88) and the battery NTC (`batt_temp`). Our DT had the PMIC
+`adc` node disabled ("stays with the bootloader"), so the MFD core never created the device.
+* Live test without a flash: `linux/sunstone-mods/sunstone_adc_live` (lab only) sets the node okay
+  with an OF changeset, creates the device under the PMIC, and wires charger-monitor@5b the way the
+  DT now does. `bat_adc` 22545 x 6300/32768 = 4335 mV vs RT9467 4.340 V.
+* Gauge current: signed 16-bit, 610.352 uA/LSB (vendor gauge: R_FG_VALUE 5 mOhm, CAR_TUNE_VALUE
+  100, so no correction). Checked against the power balance with the input limit lowered: ~+100
+  LSB charging, -540..-1310 LSB (about -0.33..-0.8 A) with a 500 mA limit and the screen on.
+  Note: mainline returns it unsign-extended (raw 64490 = -1046) and its IIO scales are not
+  usable as-is (bat_adc needs /2^15, batt_v has bit 15 set); sunstone_battery does its own math.
+* NTC: 47 kOhm, pull-up 61.9 kOhm to 2.8 V (RBAT_PULL_UP_R/VOLT); the vendor table (-40..60 C)
+  was extracted from `mt6359p_battery.ko` (.data). 1034 mV -> 30.4 C, plausible on charge.
+* Vendor battery profile (DT `mtk_gauge`): two cells, ATL_4V3 and LWN_4V3 (selected by a battery-ID
+  ADC we do not read), OCV curves within 2 mV at 25 C; Q_MAX 6500 mAh at 25 C. Its 25 C OCV curve
+  replaces the generic table (3.82 V was 50 %, is ~37 %). Cell ~77 mOhm + FG_METER_RESISTANCE
+  75 mOhm agrees with the 150 mOhm correction already in the driver.
+* `sunstone_battery` (W=1, checkpatch strict 0/0/0): optional IIO channels "ibat"/"temp";
+  current_now (4 IMP samples per 10 s poll, + = charging), current_avg (1/4 per poll),
+  charge_full(_design) 6.5 Ah, charge_now, temp (TEMP listed only with the NTC channel, so no
+  failing thermal zone without it); status Discharging when current_avg < -50 mA even on USB
+  (input limit below the load); OCV correction uses the measured current in both directions.
+  Without the channels it behaves as before (tested on v2-X's DT).
+* Measured live (lab wiring): idle, screen off, 100 mA input limit: -235 mA, 1.05 W; upower
+  "discharging, time to empty 25-27 h", temperature 30.4 C; status flips to Discharging ~20 s
+  after the limit drops and back to Charging ~30 s after 3 A is restored. A `battery` thermal zone
+  appears (29.8 C).
+* Installed: `extra/sunstone_battery.ko` `0a5d149c…` (old one in /root/lab/sunstone_battery-v2T.ko).
+* **v2-Y** = v2-X with the DT change only (`adc` enabled, label `pmic_adc`; charger-monitor
+  io-channels IBAT + BAT_TEMP): `27a233cf…`, LK checker PASS; restaging v2-X from its own kernel and
+  ramdisk reproduced `8df2d47b…` byte for byte first. Kernel-view diff = exactly those properties.
+  Staged `/root/lab/boot-v2Y.img`. **Not flashed** (p20 = v2-X `8df2d47b…`, fallback
+  /root/lab/boot-v2X.img). Expect at boot: mt6359-auxadc autoloads, sunstone_battery may defer
+  once, then "PMIC gauge: IBAT … mA, temperature measured".

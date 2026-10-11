@@ -9,10 +9,15 @@
  * only starts ADC conversions and owns the USB input current limit (CHG_CTRL3, IAICR),
  * which it keeps at the value userspace set even if the chip loses it.
  *
- * There is no fuel gauge yet (the MT6359P gauge is not described), so the battery
- * capacity is an estimate from the cell voltage: a 4.35 V Li-ion open-circuit voltage
- * table, corrected for the charge current, smoothed, and never moving against the
- * current's direction. Treat it as approximate, especially under load and near full.
+ * Battery current and temperature come from the MT6359P PMIC through the mainline
+ * mt6359-auxadc driver (optional "ibat" and "temp" IIO channels): the current is the
+ * fuel gauge's reading taken by an impedance (IMP) measurement, a signed 16-bit value
+ * at 610.352 uA per LSB with Amazon's 5 mOhm sense resistor (vendor R_FG_VALUE 5,
+ * CAR_TUNE_VALUE 100), so it is measured in both directions. The coulomb counter is
+ * not used, so the capacity is still an estimate from the cell voltage: Amazon's own
+ * 25 C open-circuit voltage curve (vendor battery profile, Q_MAX 6500 mAh), corrected
+ * for the measured current, smoothed, and never moving against the current's
+ * direction. Without the IIO channels only the charge current (RT9467 IBAT) is known.
  *
  * Bound by its own compatible, "amazon,sunstone-rt9467-monitor", at the charger's
  * address, so the mainline driver ("richtek,rt9467") can never bind to the chip.
@@ -21,6 +26,7 @@
 #include <linux/bitfield.h>
 #include <linux/delay.h>
 #include <linux/i2c.h>
+#include <linux/iio/consumer.h>
 #include <linux/module.h>
 #include <linux/mutex.h>
 #include <linux/of.h>
@@ -62,25 +68,56 @@
 
 #define POLL_MS			10000
 #define VOLTAGE_MAX_UV		4350000	/* CV target LK sets (CHG_CTRL4 = 0x5a) */
-#define VOLTAGE_MIN_UV		3400000
-/* Cell plus path resistance for the charge-current correction (estimate). */
+#define VOLTAGE_MIN_UV		3400000	/* vendor SHUTDOWN_GAUGE0_VOLTAGE */
+#define CHARGE_FULL_UAH		6500000	/* vendor Q_MAX at 25 C, both cell vendors */
+/*
+ * Cell plus path resistance for the current correction: the vendor profile gives the
+ * cell ~77 mOhm at 25 C, plus FG_METER_RESISTANCE 75 mOhm.
+ */
 #define CELL_MOHM		150
-/* Assumed sag while discharging (no discharge current is measured). */
+/* Assumed sag while discharging when no discharge current is measured. */
 #define DISCHARGE_SAG_UV	40000
+
+/* MT6359P fuel gauge current (FGADC_R_CON0) and battery NTC, from the vendor gauge. */
+#define FG_NA_PER_LSB		610352
+#define FG_SAMPLES		4
+/* Net discharge on USB power: the input limit does not cover the load. */
+#define FG_DISCHARGE_UA		(-50000)
+#define NTC_PULLUP_OHM		61900	/* RBAT_PULL_UP_R */
+#define NTC_PULLUP_MV		2800	/* RBAT_PULL_UP_VOLT */
+#define BAT_TEMP_MV_FS		4500	/* 12-bit BAT_TEMP channel, ratio 5/2 of 1.8 V */
 
 struct ocv_point {
 	int uv;
 	int pct;
 };
 
-/* Typical 4.35 V (LiHV) graphite cell, open-circuit voltage at room temperature. */
+/*
+ * Open-circuit voltage at 25 C from the vendor battery profile (battery0_profile_1_t1,
+ * "ATL_4V3"; the "LWN_4V3" cell is within 2 mV), with 0 % at Q_MAX = 6500 mAh.
+ */
 static const struct ocv_point ocv_table[] = {
-	{ 4330000, 100 }, { 4260000, 95 }, { 4190000, 90 }, { 4130000, 85 },
-	{ 4075000, 80 }, { 4020000, 75 }, { 3970000, 70 }, { 3925000, 65 },
-	{ 3885000, 60 }, { 3850000, 55 }, { 3820000, 50 }, { 3795000, 45 },
-	{ 3775000, 40 }, { 3755000, 35 }, { 3740000, 30 }, { 3725000, 25 },
-	{ 3705000, 20 }, { 3685000, 15 }, { 3660000, 10 }, { 3625000, 5 },
-	{ 3550000, 2 }, { 3400000, 0 },
+	{ 4315000, 100 }, { 4266000, 95 }, { 4215000, 90 }, { 4166000, 85 },
+	{ 4118000, 80 }, { 4073000, 75 }, { 4032000, 70 }, { 3992000, 65 },
+	{ 3942000, 60 }, { 3899000, 55 }, { 3872000, 50 }, { 3849000, 45 },
+	{ 3831000, 40 }, { 3815000, 35 }, { 3801000, 30 }, { 3781000, 25 },
+	{ 3761000, 20 }, { 3742000, 15 }, { 3715000, 10 }, { 3697000, 5 },
+	{ 3677000, 0 },
+};
+
+struct ntc_point {
+	int dc;		/* 0.1 C */
+	int ohm;
+};
+
+/* The vendor gauge's 47 kOhm NTC table. */
+static const struct ntc_point ntc_table[] = {
+	{ -400, 1747920 }, { -350, 1245428 }, { -300, 898485 }, { -250, 655802 },
+	{ -200, 483954 }, { -150, 360850 }, { -100, 271697 }, { -50, 206463 },
+	{ 0, 158214 }, { 50, 122259 }, { 100, 95227 }, { 150, 74730 },
+	{ 200, 59065 }, { 250, 47000 }, { 300, 37643 }, { 350, 30334 },
+	{ 400, 24591 }, { 450, 20048 }, { 500, 16433 }, { 550, 13539 },
+	{ 600, 11210 },
 };
 
 struct sunstone_bat {
@@ -88,8 +125,11 @@ struct sunstone_bat {
 	struct device *dev;
 	struct power_supply *usb;
 	struct power_supply *bat;
+	struct power_supply_desc bat_desc;
 	struct delayed_work work;
 	struct mutex lock;		/* ADC sequence and cached values */
+	struct iio_channel *fg_chan;	/* PMIC fuel gauge current, optional */
+	struct iio_channel *temp_chan;	/* PMIC battery NTC, optional */
 
 	/* Cached by the poll. */
 	bool pwr_rdy;
@@ -98,7 +138,10 @@ struct sunstone_bat {
 	int ibus_ua;
 	int vsys_uv;
 	int vbat_uv;
-	int ibat_ua;
+	int ibat_ua;			/* RT9467 charge current */
+	int fg_ua;			/* PMIC battery current, + = charging */
+	int fg_avg_ua;
+	int temp_dc;			/* 0.1 C, INT_MIN if unknown */
 	int capacity;			/* -1 until the first estimate */
 	int limit_ua;			/* the input limit userspace asked for, 0 = none */
 };
@@ -162,12 +205,58 @@ static int ocv_to_pct(int uv)
 	return 0;
 }
 
+static int read_fg(struct sunstone_bat *sb, int *ua)
+{
+	int i, raw, ret;
+	s64 sum = 0;
+
+	for (i = 0; i < FG_SAMPLES; i++) {
+		ret = iio_read_channel_raw(sb->fg_chan, &raw);
+		if (ret < 0)
+			return ret;
+		sum += (s16)raw;
+	}
+	*ua = div_s64(sum * FG_NA_PER_LSB, FG_SAMPLES * 1000);
+	return 0;
+}
+
+static int ntc_to_dc(int ohm)
+{
+	int i;
+
+	if (ohm >= ntc_table[0].ohm)
+		return ntc_table[0].dc;
+	for (i = 1; i < ARRAY_SIZE(ntc_table); i++) {
+		const struct ntc_point *c = &ntc_table[i - 1], *h = &ntc_table[i];
+
+		if (ohm >= h->ohm)
+			return c->dc + (c->ohm - ohm) * (h->dc - c->dc) / (c->ohm - h->ohm);
+	}
+	return ntc_table[ARRAY_SIZE(ntc_table) - 1].dc;
+}
+
+static int read_temp(struct sunstone_bat *sb, int *dc)
+{
+	int raw, mv, ret;
+
+	ret = iio_read_channel_raw(sb->temp_chan, &raw);
+	if (ret < 0)
+		return ret;
+	mv = raw * BAT_TEMP_MV_FS / 4096;
+	if (mv <= 0 || mv >= NTC_PULLUP_MV)
+		return -ERANGE;		/* NTC open or shorted */
+	*dc = ntc_to_dc(NTC_PULLUP_OHM * mv / (NTC_PULLUP_MV - mv));
+	return 0;
+}
+
 static void update_capacity(struct sunstone_bat *sb)
 {
 	bool charging = sb->pwr_rdy && sb->chg_stat == CHG_STAT_CHARGING;
 	int ocv, est, cap;
 
-	if (charging)
+	if (sb->fg_chan)
+		ocv = sb->vbat_uv - sb->fg_avg_ua / 1000 * CELL_MOHM;
+	else if (charging)
 		ocv = sb->vbat_uv - sb->ibat_ua / 1000 * CELL_MOHM;
 	else if (sb->pwr_rdy)
 		ocv = sb->vbat_uv;
@@ -208,11 +297,30 @@ static int set_limit(struct sunstone_bat *sb, int ua)
 	return i2c_smbus_write_byte_data(sb->client, RT9467_REG_CHG_CTRL3, new);
 }
 
+static int bat_status(struct sunstone_bat *sb)
+{
+	if (!sb->pwr_rdy)
+		return POWER_SUPPLY_STATUS_DISCHARGING;
+	if (sb->fg_chan && sb->fg_avg_ua < FG_DISCHARGE_UA)
+		return POWER_SUPPLY_STATUS_DISCHARGING;
+	switch (sb->chg_stat) {
+	case CHG_STAT_CHARGING:
+		return POWER_SUPPLY_STATUS_CHARGING;
+	case CHG_STAT_DONE:
+		return POWER_SUPPLY_STATUS_FULL;
+	case CHG_STAT_READY:
+		return sb->capacity >= 99 ? POWER_SUPPLY_STATUS_FULL :
+					    POWER_SUPPLY_STATUS_NOT_CHARGING;
+	default:
+		return POWER_SUPPLY_STATUS_NOT_CHARGING;	/* charger fault */
+	}
+}
+
 static void poll(struct sunstone_bat *sb)
 {
 	bool was_rdy = sb->pwr_rdy, first = sb->capacity < 0;
-	int old_stat = sb->chg_stat, old_cap = sb->capacity;
-	int statc, stat, ctrl3, ctrl7, raw, ichg;
+	int old_stat = bat_status(sb), old_cap = sb->capacity;
+	int statc, stat, ctrl3, ctrl7, raw, ichg, ua, dc;
 
 	mutex_lock(&sb->lock);
 	statc = rd(sb, RT9467_REG_CHG_STATC);
@@ -249,11 +357,18 @@ static void poll(struct sunstone_bat *sb)
 		sb->ibus_ua = 0;
 		sb->ibat_ua = 0;
 	}
+	if (sb->fg_chan && !read_fg(sb, &ua)) {
+		/* The IMP reading is a snapshot: average it over about a minute. */
+		sb->fg_avg_ua = first ? ua : sb->fg_avg_ua + (ua - sb->fg_avg_ua) / 4;
+		sb->fg_ua = ua;
+	}
+	if (sb->temp_chan && !read_temp(sb, &dc))
+		sb->temp_dc = dc;
 	update_capacity(sb);
 out:
 	mutex_unlock(&sb->lock);
 
-	if (first || was_rdy != sb->pwr_rdy || old_stat != sb->chg_stat ||
+	if (first || was_rdy != sb->pwr_rdy || old_stat != bat_status(sb) ||
 	    old_cap != sb->capacity) {
 		power_supply_changed(sb->usb);
 		power_supply_changed(sb->bat);
@@ -267,23 +382,6 @@ static void poll_work(struct work_struct *work)
 
 	poll(sb);
 	schedule_delayed_work(&sb->work, msecs_to_jiffies(POLL_MS));
-}
-
-static int bat_status(struct sunstone_bat *sb)
-{
-	if (!sb->pwr_rdy)
-		return POWER_SUPPLY_STATUS_DISCHARGING;
-	switch (sb->chg_stat) {
-	case CHG_STAT_CHARGING:
-		return POWER_SUPPLY_STATUS_CHARGING;
-	case CHG_STAT_DONE:
-		return POWER_SUPPLY_STATUS_FULL;
-	case CHG_STAT_READY:
-		return sb->capacity >= 99 ? POWER_SUPPLY_STATUS_FULL :
-					    POWER_SUPPLY_STATUS_NOT_CHARGING;
-	default:
-		return POWER_SUPPLY_STATUS_NOT_CHARGING;	/* charger fault */
-	}
 }
 
 static int bat_level(int cap)
@@ -306,8 +404,13 @@ static const enum power_supply_property bat_props[] = {
 	POWER_SUPPLY_PROP_VOLTAGE_MAX_DESIGN,
 	POWER_SUPPLY_PROP_VOLTAGE_MIN_DESIGN,
 	POWER_SUPPLY_PROP_CURRENT_NOW,
+	POWER_SUPPLY_PROP_CURRENT_AVG,
+	POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN,
+	POWER_SUPPLY_PROP_CHARGE_FULL,
+	POWER_SUPPLY_PROP_CHARGE_NOW,
 	POWER_SUPPLY_PROP_CAPACITY,
 	POWER_SUPPLY_PROP_CAPACITY_LEVEL,
+	POWER_SUPPLY_PROP_TEMP,		/* last: listed only with the NTC channel */
 };
 
 static int bat_get(struct power_supply *psy, enum power_supply_property psp,
@@ -340,9 +443,29 @@ static int bat_get(struct power_supply *psy, enum power_supply_property psp,
 		val->intval = VOLTAGE_MIN_UV;
 		break;
 	case POWER_SUPPLY_PROP_CURRENT_NOW:
-		/* Only the charge current is measured; 0 while discharging. */
-		val->intval = sb->pwr_rdy && sb->chg_stat == CHG_STAT_CHARGING ?
-			      sb->ibat_ua : 0;
+	case POWER_SUPPLY_PROP_CURRENT_AVG:
+		if (sb->fg_chan)
+			val->intval = psp == POWER_SUPPLY_PROP_CURRENT_NOW ?
+				      sb->fg_ua : sb->fg_avg_ua;
+		else	/* only the charge current is known; 0 while discharging */
+			val->intval = sb->pwr_rdy && sb->chg_stat == CHG_STAT_CHARGING ?
+				      sb->ibat_ua : 0;
+		break;
+	case POWER_SUPPLY_PROP_CHARGE_FULL_DESIGN:
+	case POWER_SUPPLY_PROP_CHARGE_FULL:
+		val->intval = CHARGE_FULL_UAH;
+		break;
+	case POWER_SUPPLY_PROP_CHARGE_NOW:
+		if (sb->capacity < 0)
+			ret = -ENODATA;
+		else
+			val->intval = CHARGE_FULL_UAH / 100 * sb->capacity;
+		break;
+	case POWER_SUPPLY_PROP_TEMP:
+		if (sb->temp_dc == INT_MIN)
+			ret = -ENODATA;
+		else
+			val->intval = sb->temp_dc;
 		break;
 	case POWER_SUPPLY_PROP_CAPACITY:
 		if (sb->capacity < 0)
@@ -434,7 +557,7 @@ static const struct power_supply_desc usb_desc = {
 	.property_is_writeable = usb_writeable,
 };
 
-static const struct power_supply_desc bat_desc = {
+static const struct power_supply_desc bat_desc_tmpl = {
 	.name = "battery",
 	.type = POWER_SUPPLY_TYPE_BATTERY,
 	.properties = bat_props,
@@ -469,6 +592,21 @@ static int sunstone_bat_probe(struct i2c_client *client)
 	sb->dev = dev;
 	sb->capacity = -1;
 	sb->chg_stat = -1;
+	sb->temp_dc = INT_MIN;
+
+	/* PMIC channels are optional: without them only the charge current is known. */
+	sb->fg_chan = devm_iio_channel_get(dev, "ibat");
+	if (IS_ERR(sb->fg_chan)) {
+		if (PTR_ERR(sb->fg_chan) == -EPROBE_DEFER)
+			return -EPROBE_DEFER;
+		sb->fg_chan = NULL;
+	}
+	sb->temp_chan = devm_iio_channel_get(dev, "temp");
+	if (IS_ERR(sb->temp_chan)) {
+		if (PTR_ERR(sb->temp_chan) == -EPROBE_DEFER)
+			return -EPROBE_DEFER;
+		sb->temp_chan = NULL;
+	}
 	ret = devm_mutex_init(dev, &sb->lock);
 	if (ret)
 		return ret;
@@ -484,7 +622,11 @@ static int sunstone_bat_probe(struct i2c_client *client)
 
 	cfg.supplied_to = NULL;
 	cfg.num_supplicants = 0;
-	sb->bat = devm_power_supply_register(dev, &bat_desc, &cfg);
+	/* Without TEMP the core registers no thermal zone that could only fail. */
+	sb->bat_desc = bat_desc_tmpl;
+	if (!sb->temp_chan)
+		sb->bat_desc.num_properties--;
+	sb->bat = devm_power_supply_register(dev, &sb->bat_desc, &cfg);
 	if (IS_ERR(sb->bat))
 		return dev_err_probe(dev, PTR_ERR(sb->bat), "battery supply\n");
 
@@ -497,6 +639,9 @@ static int sunstone_bat_probe(struct i2c_client *client)
 	dev_info(dev, "RT9467 (id 0x%02x): VBAT %d mV, %s, capacity ~%d%% (voltage estimate)\n",
 		 id, sb->vbat_uv / 1000, sb->pwr_rdy ? "USB present" : "on battery",
 		 sb->capacity);
+	if (sb->fg_chan)
+		dev_info(dev, "PMIC gauge: IBAT %d mA, temperature %s\n", sb->fg_ua / 1000,
+			 sb->temp_dc == INT_MIN ? "unknown" : "measured");
 	return 0;
 }
 
@@ -523,5 +668,5 @@ static struct i2c_driver sunstone_bat_driver = {
 };
 module_i2c_driver(sunstone_bat_driver);
 
-MODULE_DESCRIPTION("Fire Max 11: battery/USB status from the RT9467 charger ADC");
+MODULE_DESCRIPTION("Fire Max 11: battery/USB status from the RT9467 charger and the MT6359P PMIC");
 MODULE_LICENSE("GPL");
