@@ -664,3 +664,6 @@ power menu. Boot: `sunstone-battery 1-005b: PMIC gauge: IBAT -219 mA, temperatur
   under CONFIG_ZSMALLOC). So it needs a kernel #23 + flash. Also: the shipped k22 Image
   (`d13c9131…`) does not reproduce from build22 with KBUILD_BUILD_VERSION=1 and its timestamp
   (`0115f924…`); build22 was restored to k22.config.
+* Boot-tested 23:54: no device timeouts; `systemd-analyze` 0.8 s kernel + 8.0 s userspace,
+  graphical.target at 8.0 s (was ~90 s+); 3 A input limit at ~7 s (was ~93 s); no failed units;
+  upower charging, 30 C.
