@@ -148,6 +148,8 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   pkgrel 6 with kernel-24 patch 0003, DT node `light-sensor@53` compatible liteon,ltr578 in v2-AF;
   lux = 0.8 x data / (gain x int) from the datasheet, no window factor applied). iio-sensor-proxy
   exposes it; `usr/local/bin/sunstone-autobrightness` (launched by sunstone-tablet.lua) maps lux
-  to the backlight through a log curve (0 lux 8 % … 1500 lux 100 %), ignores < 4-point changes,
-  ramps in 5 steps, and leaves a manual brightness change alone for 10 min. `lock|unlock|toggle|
-  status` as autorotate (lock file ~/.config/sunstone/brightness-lock).
+  to the backlight through a log curve (0 lux 20 % … 700 lux 100 %), ignores < 4-point changes,
+  ramps in 5 steps, re-evaluates every 10 s, and leaves a manual brightness change alone for
+  10 min. `lock|unlock|toggle|status` as autorotate (lock file ~/.config/sunstone/brightness-lock);
+  `set N` (lock + omarchy-brightness-display N%) and `auto` (unlock, cancel the hold) back the menu
+  page Setup > Brightness (tools/omarchy-arm commit after 792fa34).

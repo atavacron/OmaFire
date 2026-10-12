@@ -966,3 +966,11 @@ on the next boot (§30 mechanism).
   source edit's assertion failed — rebuilt). Live: name ltrf216a, 1 count at gain 3/400 ms =
   0.0667 lux (formula applied). DT compatible → liteon,ltr578; **v2-AF** `4793a1ec…` (kernel #24
   + initramfs-24 + DT), LK PASS, staged /root/lab/boot-v2AF.img; v2-AE discarded. Not flashed.
+* v2-AF flashed (operator: "go ahead and flash v2-AF"; p20 before `14daae0c…`, readback
+  `4793a1ec…`) and rebooted: preen clean (exit 0), light-sensor@53 probed from the DT
+  (iio:device0), autobrightness up with the session. Operator: a torch raised the brightness
+  only a little and the dark-room level was too dark → curve 0:20 2:28 8:38 25:50 80:65 250:82
+  700:100 (was 0:8 … 1500:100; the tinted glass keeps readings low). Added `set N` / `auto`, a
+  10 s tick (re-evaluate without a sensor event, resume file cancels the hold) and the menu page
+  Setup > Brightness (Auto, 25/50/75/100 %). Tested in-session: set 75 → 191/255 locked, auto →
+  51/255 (20 %) within a tick. brightnessctl set is session-only (SSH: Operation not permitted).
