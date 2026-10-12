@@ -974,3 +974,6 @@ on the next boot (§30 mechanism).
   10 s tick (re-evaluate without a sensor event, resume file cancels the hold) and the menu page
   Setup > Brightness (Auto, 25/50/75/100 %). Tested in-session: set 75 → 191/255 locked, auto →
   51/255 (20 %) within a tick. brightnessctl set is session-only (SSH: Operation not permitted).
+* Operator: the Brightness page closed too fast after a pick. Each action now ends with
+  `omarchy menu summon setup.brightness` (omarchy-arm commit after 75069e5), so the page comes
+  back with the new ✓ and stays until dismissed by a tap outside.
