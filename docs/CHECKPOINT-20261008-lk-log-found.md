@@ -1011,3 +1011,26 @@ on the next boot (§30 mechanism).
 * Open: pair a real device (audio sink → PipeWire a2dp, keyboard); watch the WiFi stall under
   load (§42) with BT active; Omarchy's bluetooth.sh leaves AutoEnable stock, power state via
   rfkill (omarchy-bluetooth-power).
+
+## 47. RTC (v2-AG staged) (2026-10-12)
+
+* The MT6359 RTC node was in our DT but `status = "disabled"` (the MFD core then never creates
+  the cell); rtc-mt6397 is built =m. No /dev/rtc, so every boot starts in 1970 until NTP.
+* Live test: `sunstone_dt_live` cannot do it (a bare platform device has no MEM/IRQ resources,
+  probe -22). New lab module `linux/sunstone-mods/sunstone_rtc_live` flips the node to okay and
+  calls mfd_add_devices with the mt6359-rtc cell (MEM 0x588/0x3c, IRQ MT6358_IRQ_RTC 64 in the
+  PMIC's domain). Result: `mt6397-rtc mt6359-rtc: registered as rtc0`, IRQ 266 (hwirq 64), the
+  clock ticks (since_epoch +3 in 3 s). The uninitialised RTC read 2070-01-03, hctosys jumped the
+  system clock there for ~0.4 s (resolved flushed caches, journald rotated), then
+  systemd-timesyncd re-synced and wrote the NTP time back: `hwclock -r` = `date -u`.
+  One-time: the RTC now holds the right time.
+* Preloader concern (DT comment): the mainline driver only writes TC/AL/IRQ_EN + WRTGR and reads
+  BBPU for CBUSY; it never touches OSC32CON/BBPU/spare (the vendor's fg_init state lives in the
+  spare registers). So the "RTC 32K mode setting wrong" check should not be affected; verify on
+  the first reboot (preloader log via sunstone_logdump if it goes to recovery).
+* DT: rtc node enabled (comment rewritten). **v2-AG** = kernel #24 + initramfs-24 + this DT:
+  `d2052a3d…`, LK check PASS, kernel-view diff vs AF = the removed status line only,
+  kernel+ramdisk pages identical to v2-AF. Staged `/root/lab/boot-v2AG.img` (sha verified on the
+  device); p20 = v2-AF `4793a1ec…` (readback checked). **Not flashed.**
+* After the flash: rtc0 at boot, `timedatectl` RTC time, system clock right before WiFi; the
+  initramfs fsck still runs with date 1970 (module loads later; broken_system_clock stays).

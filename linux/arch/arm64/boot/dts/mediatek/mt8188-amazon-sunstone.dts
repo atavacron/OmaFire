@@ -617,14 +617,15 @@
 		};
 
 		/*
-		 * Stays with the bootloader for now; a disabled node keeps the MFD core from
-		 * creating the device at all. The preloader checks the RTC's 32K and power-key
-		 * state at every boot ("RTC 32K mode setting wrong. Enter first
-		 * boot/recovery"), and an NTP-synced kernel writes the RTC.
+		 * Hardware clock (rtc-mt6397). The driver only writes the time, alarm and
+		 * interrupt-enable registers behind the write trigger, never OSC32CON or BBPU, so
+		 * the preloader's 32K/power-key checks ("RTC 32K mode setting wrong") are not
+		 * affected; the vendor's fuel-gauge state in the spare registers is left alone.
+		 * Verified live first (sunstone_rtc_live, 2026-10-12): registers as rtc0,
+		 * ticks, systemd-timesyncd writes the NTP time back.
 		 */
 		rtc {
 			compatible = "mediatek,mt6359-rtc", "mediatek,mt6358-rtc";
-			status = "disabled";
 		};
 	};
 };
