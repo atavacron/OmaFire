@@ -1046,3 +1046,39 @@ on the next boot (§30 mechanism).
   raw and maps the hardware range with start_secs 1968 in the RTC core, while the preloader and
   the vendor kernel read the field as years since 1968. Linux reads it back correctly; only
   Fire OS would see 2094 if it were ever booted on this RTC. Harmless for the boot checks.
+
+## 48. GPU DVFS (v2-AH staged) (2026-10-12)
+
+* State before: one-OPP table, 390 MHz at the 750 mV LK left on vproc2; vproc2 and
+  vsram_others named only (no ranges), so no voltage could ever be written. Speed bin from the
+  efuse (nvmem0 = mt8188-efuse, byte 0x581 = 0x06, bits 0-2) = **6**. Clock tree live:
+  mfgpll → mfg_ck_fast_ref → mfgcfg_bg3d, all 390 MHz; top_mfg_core_tmp off.
+* Live clock test, no flash: `linux/sunstone-mods/sunstone_gpu_clk` (clk_set_rate on the gpu
+  node's clock; the mtk gate carries CLK_SET_RATE_PARENT, the fast_ref mux too, so the PLL
+  moves with the mux notifier parking on core_tmp). `rate=950000000` → mfgpll/fast_ref/bg3d
+  949999756 Hz, vproc2 untouched at 750 mV (the 0x70 entries run 915/950 MHz at 750 mV).
+  glmark2-es2-wayland --off-screen, 7 scenes x 5 s, in-session: **311 → 518** (build 348→530,
+  bump 551→874, effect2d 386→1149, refract 32→118 fps); GPU zone 40.4 → 41.4 °C; no panfrost
+  faults; Hyprland unaffected. rmmod restored 390 MHz. glmark2 2023.01 installed on the tablet.
+* DT (v2-AH): `&gpu` uses the stock `gpu_opp_table` (390 @ 575 mV … 950 MHz) and keeps the
+  inherited speed-bin nvmem cell (the /delete-property/ lines are gone); the one-OPP table is
+  removed. Rails as mt8188-geralt: vproc2 → name "vgpu", 550-800 mV, coupled with
+  vsram_others → name "vsram_gpu", 750-800 mV, coupled-max-spread 6250 (the built-in
+  mtk-regulator-coupler matches "vgpu"/"sram" by name and keeps SRAM ≥ core). Labels unchanged,
+  so the MFG0/MFG1 domain-supplies still resolve. Nothing on the rootfs or in the lab modules
+  uses the old names (grepped /etc, /usr/local, systemd, ~/.config).
+* Mask note: panfrost passes the raw efuse value (6) to opp_set_supported_hw and the OPP core
+  ANDs it with opp-supported-hw. 6 = 0b110 matches 0xff and 0x8f, not 0x30/0x70, so this unit
+  gets 915 MHz @ 775 mV and 950 MHz @ 800 mV (the vendor table0's own top entry) rather than
+  the 750 mV variants: conservative voltage, same clocks, no duplicate-frequency -EEXIST.
+  Converting bin → 1 << bin in panfrost would pick the 750 mV entries; kernel change, later.
+* Expected at boot: the regulator core clamps vsram_others 850 → 800 mV (max) at registration;
+  panfrost_devfreq_init sets the 390 MHz OPP → vgpu 575 mV, SRAM 750 mV (coupler): the first
+  voltage writes on this hardware. simple_ondemand then scales 390-950. gpu-thermal /
+  gpu1-thermal cooling maps (mt8188.dtsi) get real states.
+* **v2-AH** = kernel #24 + initramfs-24 + this DT: `2f795b33…`, LK check PASS, kernel+ramdisk
+  pages identical to v2-AG, staged `/root/lab/boot-v2AH.img` (sha verified). p20 = v2-AG
+  `d2052a3d…`. **Not flashed.** Fallback: /root/lab/boot-v2AG.img.
+* Verify after the flash: `cat /sys/class/devfreq/13000000.gpu/available_frequencies` (13
+  entries), vgpu/vsram_gpu microvolts at idle (575/750) and under glmark2 (800/800 at 950 MHz),
+  score ≥ 518, `dmesg | grep -iE "panfrost|coupl|regulator"` clean, GPU zones under load.

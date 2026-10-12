@@ -545,12 +545,21 @@
 			 * at registration. Read back on our DT: vproc2 on at 0.75 V, vsram_others
 			 * on at 0.85 V, vproc1 off. A named node still carries on/off permission,
 			 * so the two GPU rails are always-on (a no-op on a rail that is on). The domains are KEEP_DEFAULT_OFF, so scpsys
-			 * only enables a supply when the domain powers on; the GPU stage must give
-			 * vproc2 and vsram_others their voltage ranges first.
+			 * only enables a supply when the domain powers on.
+			 *
+			 * GPU DVFS (v2-AH): the two rails get the ranges and the coupling of
+			 * mt8188-geralt. The MediaTek regulator coupler (built in) finds them by
+			 * name ("vgpu", "sram") and keeps the SRAM rail at max(750 mV, core + spread)
+			 * whenever panfrost moves the core rail, so the SRAM is never below the
+			 * core. Names changed from vproc2 / vsram_others for the coupler only; the
+			 * labels (and so the MFG0/MFG1 domain-supplies) are unchanged.
 			 */
 			mt6359_vproc2_buck_reg: buck_vproc2 {
-				regulator-name = "vproc2";
-				/* GPU core rail (mali-supply): on at 0.75 V; never switched off. */
+				/* vproc2: GPU core rail (mali-supply), 575-750 mV over the OPP table. */
+				regulator-name = "vgpu";
+				regulator-min-microvolt = <550000>;
+				regulator-max-microvolt = <800000>;
+				regulator-coupled-with = <&mt6359_vsram_others_ldo_reg>;
 				regulator-always-on;
 			};
 
@@ -559,8 +568,12 @@
 			};
 
 			mt6359_vsram_others_ldo_reg: ldo_vsram_others {
-				regulator-name = "vsram_others";
-				/* GPU SRAM rail (MFG1 domain): on at 0.85 V; never switched off. */
+				/* vsram_others: GPU SRAM rail (MFG1 domain). Was left at 0.85 V by LK. */
+				regulator-name = "vsram_gpu";
+				regulator-min-microvolt = <750000>;
+				regulator-max-microvolt = <800000>;
+				regulator-coupled-with = <&mt6359_vproc2_buck_reg>;
+				regulator-coupled-max-spread = <6250>;
 				regulator-always-on;
 			};
 
@@ -1134,9 +1147,9 @@
 };
 
 /*
- * ---- GPU: Mali-G57 MC2 on mainline panfrost, one fixed OPP (no DVFS yet) ----
+ * ---- GPU: Mali-G57 MC2 on mainline panfrost, with DVFS (v2-AH) ----
  * mfgcfg (bg3d clock) + MFG2/MFG3 core domains (MFG0/MFG1 as parents), mali-supply
- * vproc2. 390 MHz at the 750 mV the rail already has, so no voltage is written.
+ * vproc2, the stock mt8188 OPP table (390-950 MHz) filtered by the efuse speed bin.
  */
 /*
  * The GPU's clock gate (CLK_MFGCFG_BG3D). Its registers sit in the MFG power domain;
@@ -1146,31 +1159,6 @@
  */
 &mfgcfg {
 	status = "okay";
-};
-
-/ {
-	/*
-	 * One OPP for the first GPU boot: 390 MHz at 750 mV.
-	 *  - 390 MHz is the clock the GPU ran at under the vendor DT, where Hyprland and
-	 *    GLES 3.1 were proven on this unit (vendor-DT runs measured clock rate 390000000).
-	 *  - 750 mV is the voltage vproc2 already has (stage A read-back). Mainline's
-	 *    mt8188 table and the vendor's opp-table0 both run 390 MHz at 575 mV and allow
-	 *    880 MHz at 750 mV (every speed bin), so this is 175 mV of margin at the lowest
-	 *    clock: the safe direction (more heat at idle, no undervolt).
-	 *  - no opp-supported-hw: valid whatever the speed bin reads.
-	 * With one OPP devfreq registers, simple_ondemand has nothing to choose from, and the
-	 * gpu-thermal cooling device has a single state (no throttling; the critical trips
-	 * still apply).
-	 */
-	gpu_opp_table_sunstone: opp-table-gpu-sunstone {
-		compatible = "operating-points-v2";
-		opp-shared;
-
-		opp-390000000 {
-			opp-hz = /bits/ 64 <390000000>;
-			opp-microvolt = <750000>;
-		};
-	};
 };
 
 &gpu {
@@ -1192,16 +1180,17 @@
 	/* VGPU. The SRAM rail is MFG1's domain-supply, not a GPU supply (single-supply data). */
 	mali-supply = <&mt6359_vproc2_buck_reg>;
 
-	operating-points-v2 = <&gpu_opp_table_sunstone>;
-
 	/*
-	 * The speed bin (efuse 0x581 bits 0-2) only selects among the 915/950 MHz OPPs,
-	 * which stage 1 does not have. Dropping it removes one probe dependency (any nvmem
-	 * error other than -ENOENT fails the probe). Read it from sysfs instead, read-only,
-	 * before the DVFS stage.
+	 * DVFS: the stock mt8188 OPP table (mt8188.dtsi, 390 MHz @ 575 mV ... 950 MHz) with
+	 * the speed bin from the efuse (0x581 bits 0-2, inherited nvmem-cells). This unit
+	 * reads bin 6: every 0xff OPP plus 915 and 950 MHz at 750 mV (mask 0x70). Verified
+	 * before the flash with sunstone_gpu_clk: 950 MHz on the 750 mV the rail already had,
+	 * glmark2-es2 311 -> 518, no faults (checkpoint 48). The first boot of v2-AG ran at
+	 * 390 MHz @ 750 mV from a one-OPP table; the clock path mfgcfg_bg3d -> mfg_ck_fast_ref
+	 * -> mfgpll propagates set_rate (the mux notifier parks on top_mfg_core_tmp while the
+	 * PLL moves). simple_ondemand governor; gpu-thermal cooling maps now have states.
 	 */
-	/delete-property/ nvmem-cells;
-	/delete-property/ nvmem-cell-names;
+	operating-points-v2 = <&gpu_opp_table>;
 
 	status = "okay";
 };
