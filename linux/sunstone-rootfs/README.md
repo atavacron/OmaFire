@@ -29,8 +29,12 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   lets the active session claim the sensor; from SSH: "Sensor claim not allowed"). Per-orientation
   bar profiles in `~/.config/sunstone/bar-{landscape,portrait}.json` (+ `bar-current`), applied with
   Omarchy's `omarchy-shell-config` commit: portrait is 600 logical px wide, so its first profile
-  drops weather, agents and monitor and shortens the clock to HH:mm. A screensaver that is up when
-  the tablet turns is closed (it was sized for the old width).
+  drops agents and monitor and shortens the clock to HH:mm (weather fits after the clock). A
+  screensaver that is up when the tablet turns is closed (it was sized for the old width).
+  Floating windows (Omarchy's TUI.float apps etc.) keep their size and position through a
+  rotation, so they are shrunk to the usable area (monitor minus reserved edges: bar, on-screen
+  keyboard; 10 px margin) and re-centred; they do not grow back. Tiled windows re-layout by
+  themselves.
 * Kernel modules come from pacman packages, never by hand: `packaging/linux-sunstone-modules`
   (`linux-sunstone23-modules`, `linux-sunstone22-modules`). kernel-modules-hook's
   linux-modules-cleanup.service deletes every unowned /usr/lib/modules tree but the running

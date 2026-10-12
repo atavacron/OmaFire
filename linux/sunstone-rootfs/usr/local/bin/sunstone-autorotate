@@ -16,8 +16,10 @@
 # bar (shell.json's .bar, with any edits made in that orientation) is saved as
 # ~/.config/sunstone/bar-<class>.json and the other class's profile is applied through
 # Omarchy's own shell.json helper. The first portrait profile is derived from the landscape
-# bar: clock "HH:mm", without weather, agents and monitor. A screensaver that is up when the
-# tablet turns is closed: it was sized for the old width, and turning the tablet is activity.
+# bar: clock "HH:mm", without agents and monitor. A screensaver that is up when the tablet
+# turns is closed: it was sized for the old width, and turning the tablet is activity.
+# Tiled windows re-layout on their own; floating ones keep their old size and position, so
+# after a rotation each is shrunk to fit the usable area (minus the bar) and re-centred.
 set -uo pipefail
 
 STATE="${XDG_CONFIG_HOME:-$HOME/.config}/sunstone"
@@ -27,8 +29,7 @@ OUTPUT=DSI-1
 
 # Derive the first portrait bar from the landscape one (input and output: shell.json's .bar).
 PORTRAIT_FROM_LANDSCAPE='
-  .layout.center |= map(select(.id != "omarchy.weather"))
-  | .layout.right |= map(select(.id != "omarchy.agents" and .id != "omarchy.monitor"))
+  .layout.right |= map(select(.id != "omarchy.agents" and .id != "omarchy.monitor"))
   | .layout.center |= map(if .id == "omarchy.clock" then .format = "HH:mm" else . end)
 '
 
@@ -73,6 +74,25 @@ bar_profile() {
 	) && echo "$want" >"$BAR_CURRENT"
 }
 
+# Shrink floating windows on the panel to its usable area and centre them.
+refit_floating() {
+	local mon id aw ah addr w h
+	mon=$(hyprctl monitors -j | jq -c ".[] | select(.name == \"$OUTPUT\")") || return
+	id=$(jq -r .id <<<"$mon")
+	# Logical size after the transform, minus the reserved edges (bar) and a 10 px margin.
+	read -r aw ah < <(jq -r '(if .transform % 2 == 1 then [.height, .width] else [.width, .height] end)
+		| map(. / $m.scale | floor) as [$w, $h]
+		| "\($w - $m.reserved[0] - $m.reserved[2] - 20) \($h - $m.reserved[1] - $m.reserved[3] - 20)"' \
+		--argjson m "$mon" <<<"$mon")
+	hyprctl clients -j | jq -r --argjson id "$id" \
+		'.[] | select(.floating and .monitor == $id and .mapped) | "\(.address) \(.size[0]) \(.size[1])"' |
+		while read -r addr w h; do
+			((w > aw || h > ah)) &&
+				hyprctl dispatch "hl.dsp.window.resize({ window = \"address:$addr\", x = $((w < aw ? w : aw)), y = $((h < ah ? h : ah)) })" >/dev/null
+			hyprctl dispatch "hl.dsp.window.center({ window = \"address:$addr\" })" >/dev/null
+		done
+}
+
 close_screensaver() {
 	local pid
 	for pid in $(hyprctl clients -j | jq -r '.[] | select(.class == "org.omarchy.screensaver") | .pid'); do
@@ -94,6 +114,7 @@ rotate() {
 	hyprctl eval "hl.monitor({ output = \"$OUTPUT\", mode = \"${w}x${h}\", position = \"${x}x${y}\", scale = $scale, transform = $t })
 		hl.config({ input = { touchdevice = { transform = $t } } })" >/dev/null
 	close_screensaver
+	refit_floating
 }
 
 if [[ ${1-} == set ]]; then

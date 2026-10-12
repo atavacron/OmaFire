@@ -775,3 +775,10 @@ v2-AB flashed (v2-AA verified before, readback `4b32813c…`), reboot to the des
 identity matrix), readings OK; sunstone-autorotate + monitor-sensor running from the session,
 landscape (transform 1), bar profile landscape. The sensor stays runtime-active while
 iio-sensor-proxy holds a claim (it polls); it drops to standby only without a client.
+* Follow-up (operator): weather was missing in portrait (by design of the first profile) and
+  apps did not adjust. Weather restored to the portrait profile (fits after the HH:mm clock:
+  screenshot clock | weather | full close osk wifi audio battery, no overlap). "Apps" = floating
+  windows: the only open window, TUI.float (Disk Usage), sat at x = -138, 876x600 after the
+  rotations. sunstone-autorotate now refits floating windows on the panel after each rotation
+  (shrink to the usable area from `reserved`, then hl.dsp.window.center): portrait 580x600 at
+  (10,118); landscape back at (210,45), 580x345 above the on-screen keyboard. Shrink only.
