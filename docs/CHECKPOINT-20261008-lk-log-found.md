@@ -1149,3 +1149,38 @@ on the next boot (§30 mechanism).
   firmware programs are off by a constant.
 * Lab modules added: sunstone_smc_probe, sunstone_iommu_peek (bank 1-4 reads overflow the
   0x1000 map: fix before reuse), sunstone_ptwalk.
+* **Solved (2026-10-12 afternoon).** The LAT overran the *error-map* buffer whatever its
+  size (17 KB → 20 KB run, 64 KB, 2 MB: faults always started exactly at its end), and the
+  bitstream itself sat elsewhere: the firmware was reading the bitstream address from the
+  slot where the kernel wrote err_map. Root cause: the geralt SCP firmware
+  (`geralt_scp_v2.0.27748`, linux-firmware's only MT8188 image) speaks the **extended VSI**
+  but reports `dec_capability 0x41f20` without MTK_VDEC_IS_SUPPORT_EXT (0x80000), so upstream
+  used the plain `vdec_h264_slice_vsi`. Forcing the extended path alone was not enough: the
+  firmware's `vdec_h264_slice_info_ext` (ChromeOS 6.6 `vdec_h264_slice_info_ex`) has `reserved`
+  *after* `crc[8]` (64 B) while upstream puts it before `vdec_fb_va` (56 B), shifting
+  `h264_slice_params` by 8 B. `linux/kernel-25/0002-…extended-VSI…patch` does both (OR the
+  bit in for `mediatek,mt8188-vcodec-dec`, move `reserved`). vcodec is =m, so only the module
+  tree changed: linux-sunstone25-modules **7.2.3-2** (tar `936f801b…`), installed; Image
+  unchanged. Compared every firmware-shared struct of h264/hevc/vp9/vp8/av1 between ChromeOS
+  6.6 and upstream: identical except the h264 ext pair and the AV1 VSI tail (ChromeOS adds
+  `tile_group` + `reservd[4]`; the driver logs "remote vsi size 0x1d68 mismatch! expected
+  0xd50" and carries on; AV1 still decodes correctly).
+* **Results** (gst-launch, v4l2sl*dec, 1 s-ish for 300 frames of 1080p H.264 to fakesink, no
+  IOMMU faults, GPU/desktop unaffected): H.264 1080p/720p, HEVC 1080p/736p/720p, VP9 720p,
+  AV1 720p all produce full-length output. Raw MM21 frames dumped
+  (`video/x-raw,format=NV12_16L32S ! filesink`) and detiled on the PC with
+  `tools/detile-mm21.py` are **bit-exact (PSNR inf) against ffmpeg's software decode** for
+  H.264 1080p, HEVC 720p, VP9 720p and AV1 720p. GStreamer 1.28.8's `videoconvert` from
+  NV12_16L32S is wrong (16-29 dB, vertically squeezed picture with a band at the bottom, even
+  for padding-free 720p H.264), so the picture must leave the decoder as DMABUF to something
+  that understands the tiles (or a fixed converter); that is the next presentation step.
+  Test clips: /tmp/test*.mp4|webm on the tablet (testsrc2, x264/x265/libvpx/svt-av1 from
+  the PC); references in the PC scratchpad.
+* Build gotcha: `make O=../build25 M=drivers/…` puts the .ko files in the *source* tree
+  (`_k20/src/drivers/media/…`), not in build25; the first two "experiments" pushed stale
+  modules from build25. The packaged tree comes from a full `make Image modules` +
+  modules_install (stage25b).
+* Lab modules kept: sunstone_smc_probe, sunstone_iommu_peek, sunstone_ptwalk (scan=1 reports
+  the mapped run below a fault). Decoder debug knobs: /sys/kernel/debug/vcodec-dec/
+  (mtk_vcodec_dbg, mtk_v4l2_dbg_level) but the prints are dev_dbg and need DEBUG; the
+  dev_info experiment prints are not in the shipped modules.

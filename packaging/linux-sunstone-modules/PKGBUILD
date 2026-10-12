@@ -29,7 +29,7 @@ source=("modules-${_kver}.tar")
 case $_build in
   22) pkgrel=1; sha256sums=('3ccf92077c0794fbb7fef374eec5a26ad4554da728386ab24c30e00ad1c9f9ae') ;;
   23) pkgrel=2; sha256sums=('048a34a82c535f2c1ca1b5f9221b539821be6280699182e81c5e626ef8e68c4a') ;;  # 2: + extra/mc3416.ko (accelerometer)
-  25) pkgrel=1; sha256sums=('c18a7bf1c288a450c627eff91b6996494d675b173d4a4bcd5ea0a87ed987adfc') ;;  # #24 + mtk-smi legacy TF-A IOMMU SMC layout (video decode stage)
+  25) pkgrel=2; sha256sums=('936f801b01437d369075c95a7843961247335433b815b57431f6aa2fd6992f4e') ;;  # #24 + mtk-smi legacy TF-A IOMMU SMC layout (video decode stage); 2: vcodec extended VSI for the geralt SCP firmware (patch 0002)
   24) pkgrel=7; sha256sums=('6a11aad709f03a7282244541a060dde01e3e61da9f3497afc88528572b4dd1a1') ;;  # + sound (ALSA/ASoC); 2: drop AFE_SOF links without an ADSP (3: the module actually relinked; 4: SND_DYNAMIC_MINORS,  16 FE PCMs; 5: + ltrf216a light sensor; 6: ltr578 entry, lux 0.8; 7: + btmtksdio Bluetooth)
 esac
 

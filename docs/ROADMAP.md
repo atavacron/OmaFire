@@ -65,7 +65,7 @@ Survey of 2026-10-11: Fire OS's modules (vendor_boot ramdisk + vendor partition,
 and its DT against what runs on our kernel (checkpoint §38). Chips are from the vendor DT/dtbo.
 
 **Working:** display/panel/backlight, GPU (DVFS 390-950 MHz), touch + pen digitizer, WiFi and Bluetooth (MT7902
-SDIO), USB gadget console, eMMC, RTC, PMIC rails, power key + volume down, LVTS thermal, watchdog,
+SDIO), USB gadget console, eMMC, RTC, hardware video decode (H.264/HEVC/VP9/AV1), PMIC rails, power key + volume down, LVTS thermal, watchdog,
 charger input limit, battery voltage/current/temperature (§34), zram (#23).
 
 **v2-AA (§38, DT only, on p20 and verified):** CPU DVFS (cpufreq-hw, MCUPM firmware; little 0.5-2.0 GHz, big
@@ -85,7 +85,7 @@ Remaining, in planned order:
 | 6 | ~~GPU DVFS~~ | **done (§48, v2-AJ):** stock mt8188 OPP table + efuse speed bin (6), vgpu/vsram_gpu ranges and coupling as geralt (SRAM rail not always-on: the MediaTek coupler refuses enable-time balancing otherwise); 390-950 MHz, 575-750 mV, glmark2 311 → 521 | panfrost devfreq | GPU thermal throttling untested |
 | 7 | Suspend / resume | — (s2idle and deep advertised) | — | wake sources (power key, cover), resume of panel/touch/WiFi; then cover close → suspend |
 | 8 | ~~RTC~~ | **done (§47, v2-AG):** MT6359 RTC node enabled, `rtc-mt6397`; rtc0 at 3.7 s, system clock right before WiFi, timesyncd writes NTP time back; preloader checks unaffected (year shown as 2094 there: mainline stores years since 1900, the preloader reads since 1968) | rtc-mt6397 | — |
-| 9 | Hardware video decode/encode | MT8188 vcodec + VCU/SCP | yes, needs SCP firmware | SCP node, firmware, V4L2 stateless decode in browsers/mpv |
+| 9 | ~~Hardware video decode~~ / encode | **decode done (§49, v2-AK, kernel #25, modules pkgrel 2):** VDO/VPP IOMMUs on (mtk-smi legacy TF-A SMC layout), SCP with the geralt firmware, mtk-vcodec-dec: H.264/HEVC/VP9/AV1 bit-exact (own detiler). Open: presentation (GStreamer's NV12_16L32S converter is wrong; needs DMABUF import or a fixed converter), browser/mpv integration, encoder (video_encoder + larb19 still disabled) | mtk-vcodec | zero-copy playback path; venc |
 | 10 | Real fuel gauge, charge policy | MT6359P gauge (CAR), battery ID ADC | no | battery stages 3-4 above |
 | 11 | Keyboard cover | `hid-sanidine`, pogo-pin extcon, keyboard hall (GPIO30) | no | needs the accessory to test |
 | 12 | Fingerprint (power key) | Goodix `gf_spi_tee` (TEE-based) | no | very hard: TEE/TA protocol |

@@ -10,6 +10,10 @@
   larb except 21 → -2 with VDEC off). The patch retries with the legacy layout on -1 and only
   warns if that fails too (falls through to LARB_NONSEC_CON). This is what lets the multimedia
   IOMMUs run on this firmware (checkpoint §49).
+- `0002-media-mediatek-vcodec-mt8188-extended-VSI-for-the-geralt-SCP-firmware.patch`: the
+  decoder uses the extended VSI with the geralt SCP firmware (which does not advertise it) and
+  the firmware's `vdec_h264_slice_info_ext` layout (reserved after crc). Module-only change:
+  linux-sunstone25-modules pkgrel 2 (tar `936f801b…`), Image unchanged. Checkpoint §49.
 - `k25.config` = k24.config with `CONFIG_LOCALVERSION="-sunstone25"`; olddefconfig changed
   nothing else.
 
