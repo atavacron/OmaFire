@@ -17,6 +17,10 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   `console=ttyS0,921600n1`; the getty generator then waits 90 s for a UART that never becomes a
   udev device, and for /dev/console). Omarchy's zram swap works since kernel #23 (CONFIG_ZRAM);
   its config is no longer masked.
+* Case cover (v2-AA, gpio-keys SW_LID): `etc/systemd/logind.conf.d/15-sunstone-lid.conf`
+  (logind ignores the lid: suspend has no resume path yet) and two binds at the end of
+  `home/alarm/.config/hypr/sunstone-tablet.lua` (closed → `omarchy-brightness-display off`,
+  opened → `on`). Omarchy's own lid binds stay; their lock/clamshell steps need ACPI's lid state.
 * Kernel modules come from pacman packages, never by hand: `packaging/linux-sunstone-modules`
   (`linux-sunstone23-modules`, `linux-sunstone22-modules`). kernel-modules-hook's
   linux-modules-cleanup.service deletes every unowned /usr/lib/modules tree but the running

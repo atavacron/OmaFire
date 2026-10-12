@@ -59,6 +59,38 @@ Acceptance: on a cold boot the bar shows a battery percentage within about 10% o
 correct charging/discharging state within a few seconds of plugging or unplugging, and a
 low-battery notification before the cell reaches the undervoltage cutoff.
 
+## Hardware support
+
+Survey of 2026-10-11: Fire OS's modules (vendor_boot ramdisk + vendor partition, `work-super/mods`)
+and its DT against what runs on our kernel (checkpoint §38). Chips are from the vendor DT/dtbo.
+
+**Working:** display/panel/backlight, GPU (fixed 390 MHz), touch + pen digitizer, WiFi (MT7902
+SDIO), USB gadget console, eMMC, PMIC rails, power key + volume down, LVTS thermal, watchdog,
+charger input limit, battery voltage/current/temperature (§34), zram (#23).
+
+**v2-AA (§38, DT only):** CPU DVFS (cpufreq-hw, MCUPM firmware; little 0.5-2.0 GHz, big
+0.65-2.2 GHz, schedutil), volume up (gpio-keys, GPIO42), case cover (SW_LID, GPIO1; display
+off/on, logind ignores the lid).
+
+Remaining, in planned order:
+
+| # | Hardware | Vendor chip / driver | Mainline | Work |
+|---|----------|----------------------|----------|------|
+| 1 | Accelerometer (auto-rotate) | `mediatek,stk8ba58` or `mediatek,mc3416` (two SKUs) | `stk8ba50` (check STK8BA58 ID), MC3416 unclear | find the bus/address, IIO driver, iio-sensor-proxy + Hyprland rotation hook |
+| 2 | Audio (speakers, mics, headset) | MT8188 AFE, MT6359 codec + accdet, `mt8188-sunstone` machine, DSP Group `dbmdx` voice chip, `amic-codec`; speaker amp not yet identified (`tfa_debug` hint) | AFE, MT6359 codec and accdet yes; machine driver is board-specific | identify the amp, DT sound node, ALSA UCM for PipeWire |
+| 3 | Ambient light / proximity | `ltr578` (`mediatek,alsps`) | none found (`ltr501` family?) | port or write an IIO driver; auto-brightness |
+| 4 | Bluetooth | MT7902 over SDIO (`btmtk_sdio_unify`) | `btmtksdio`; MT7902 IDs to check | firmware, driver, BlueZ |
+| 5 | USB-C | `hynetek,husb311` TCPC, `fusb251`, `was4780` switch, `max20342` | husb311 in `tcpci_rt1711h` | TCPM: role switch (host mode), orientation, PD |
+| 6 | GPU DVFS | `mtk_gpufreq` (speed bin, 390-880 MHz OPPs, vproc2 range) | panfrost devfreq | OPP table + regulator, speed-bin nvmem |
+| 7 | Suspend / resume | — (s2idle and deep advertised) | — | wake sources (power key, cover), resume of panel/touch/WiFi; then cover close → suspend |
+| 8 | RTC | MT6359 RTC | yes (`rtc-mt6397`) | enable without upsetting the preloader's 32K/power-key checks |
+| 9 | Hardware video decode/encode | MT8188 vcodec + VCU/SCP | yes, needs SCP firmware | SCP node, firmware, V4L2 stateless decode in browsers/mpv |
+| 10 | Real fuel gauge, charge policy | MT6359P gauge (CAR), battery ID ADC | no | battery stages 3-4 above |
+| 11 | Keyboard cover | `hid-sanidine`, pogo-pin extcon, keyboard hall (GPIO30) | no | needs the accessory to test |
+| 12 | Fingerprint (power key) | Goodix `gf_spi_tee` (TEE-based) | no | very hard: TEE/TA protocol |
+| 13 | Cameras | `imgsensor`, MTK cam ISP, CCU, lens actuators `gt9769`/`gt9772s` | no MT8188 camsys upstream | very hard; maybe raw sensor via a minimal path |
+| — | AI accelerator (`apusys`) | vendor only | no | out of scope |
+
 ## Other items for the shareable image (from the checkpoints)
 
 * **Own device tree (stage 2 reached 2026-10-08).** p20 = v2-H boots Arch to systemd on our DT

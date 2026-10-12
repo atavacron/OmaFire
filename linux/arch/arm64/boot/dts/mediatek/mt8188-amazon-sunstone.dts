@@ -386,6 +386,54 @@
 			output-low;
 		};
 	};
+
+	/*
+	 * Volume up is a switch to ground on GPIO42, which the vendor kernel scans as keypad
+	 * column KPCOL0 (keypad map entry 0 = KEY_VOLUMEUP); here it is a plain GPIO. The
+	 * screen-cover hall sensor (vendor "will,hall-wh2509f", screen-int-gpio) is GPIO1, low
+	 * while the cover is closed. Pulls as LK leaves them.
+	 */
+	gpio_keys_pins: gpio-keys-pins {
+		pins-volume-up {
+			pinmux = <PINMUX_GPIO42__FUNC_B_GPIO42>;
+			input-enable;
+			bias-pull-up = <MTK_PUPD_SET_R1R0_01>;
+		};
+
+		pins-cover {
+			pinmux = <PINMUX_GPIO1__FUNC_B_GPIO1>;
+			input-enable;
+			bias-pull-up;
+		};
+	};
+};
+
+/*
+ * Volume down is the PMIC's second key (keys under the PMIC below). The vendor's keyboard
+ * hall sensor (GPIO30) is not described: it did not change without the keyboard attached.
+ */
+/ {
+	gpio-keys {
+		compatible = "gpio-keys";
+		pinctrl-names = "default";
+		pinctrl-0 = <&gpio_keys_pins>;
+
+		key-volume-up {
+			label = "Volume Up";
+			gpios = <&pio 42 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_VOLUMEUP>;
+			debounce-interval = <16>;
+		};
+
+		switch-cover {
+			label = "Cover";
+			gpios = <&pio 1 GPIO_ACTIVE_LOW>;
+			linux,input-type = <EV_SW>;
+			linux,code = <SW_LID>;
+			debounce-interval = <50>;
+			wakeup-source;
+		};
+	};
 };
 
 /* USB-C port as a gadget only; it carries the ACM console. Host mode and the TCPC come later. */
@@ -410,9 +458,12 @@
  * Not brought up yet. Each block below is enabled by its own stage in docs/DTB-PORT.md.
  */
 
-/* CPU DVFS through the firmware's cpufreq-hw block, and SPMI, which reparents a clock that
- * firmware may be using for the CPU bucks. Both stay with the bootloader for now. */
-&performance { status = "disabled"; };
+/*
+ * CPU DVFS goes through the firmware's cpufreq-hw block (mt8188.dtsi's performance-controller,
+ * enabled): MCUPM firmware runs it and drives the CPU bucks itself, so Linux only picks the
+ * index. Measured live: little 500-2000 MHz, big 650-2200 MHz, 16 OPPs each, schedutil.
+ * SPMI stays with the bootloader: it reparents a clock that firmware may use for those bucks.
+ */
 &spmi { status = "disabled"; };
 
 /*

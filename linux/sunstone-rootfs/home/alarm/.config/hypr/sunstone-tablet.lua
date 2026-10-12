@@ -7,3 +7,8 @@
 o.launch_on_start("sunstone-osk start")
 -- Hides the keyboard when focus leaves every window (closed window, empty workspace).
 o.launch_on_start("sunstone-osk watch")
+-- Case cover (hall sensor, SW_LID): display off while closed, on when opened. Omarchy's own
+-- lid binds stay (its lock and clamshell steps need ACPI's lid state, absent here); logind
+-- ignores the lid (15-sunstone-lid.conf) because suspend has no resume path yet.
+o.bind("switch:on:Lid Switch", nil, "omarchy-brightness-display --no-osd off", { locked = true })
+o.bind("switch:off:Lid Switch", nil, "omarchy-brightness-display --no-osd on", { locked = true })

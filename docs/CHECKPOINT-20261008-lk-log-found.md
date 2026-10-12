@@ -699,3 +699,29 @@ without modules.
   linux-sunstone22-modules 7.2.3-1 built on the tablet and installed (pacman owns both trees,
   60-depmod.hook regenerates indexes). Cleanup service unmasked and run by hand: both trees kept
   ("owned by linux-sunstone2N-modules"). Rule from now on: module trees only via packages.
+
+## 38. Hardware survey; CPU DVFS, volume up, case cover (v2-AA staged) (2026-10-11)
+
+Survey (Fire OS vendor_boot + vendor modules and DT vs. what binds here): the remaining hardware
+is listed with chips, mainline status and order in `docs/ROADMAP.md` § Hardware support.
+* **CPU DVFS:** `&performance` was disabled in our DT ("stays with the bootloader"); mainline
+  mt8188.dtsi already has the cpufreq-hw node and the CPUs' performance-domains, and
+  `mediatek-cpufreq-hw` is a module. Live test (`linux/sunstone-mods/sunstone_dt_live`, a lab
+  module that sets a node okay with an OF changeset; under /soc the reconfig notifier creates the
+  device): MCUPM answers, policy0 cpu0-5 500-2000 MHz and policy6 cpu6-7 650-2200 MHz (16 OPPs
+  each), schedutil. Idle 650/650 MHz; big core under load 2.2 GHz; a fixed shell loop: big 1314 →
+  1037 ms, little 5086 → 5023 ms (LK had left the little cluster near its top OPP).
+* **Volume up / cover:** vendor keypad map entry 0 = KEY_VOLUMEUP on KPCOL0 (GPIO42, single key,
+  pull-up); hall sensors "will,hall-wh2509f" screen GPIO1, keyboard GPIO30. Read via the paris
+  pinctrl debugfs `pins` (field 6, 4th digit = input level) while the operator pressed keys:
+  GPIO42 0 on each of 3 vol-up presses, GPIO1 0 while the cover was closed (8 s), GPIO30
+  unchanged (no keyboard), vol-down no effect. → gpio-keys: KEY_VOLUMEUP (GPIO42 as GPIO,
+  active low, R1R0_01 pull) and EV_SW SW_LID (GPIO1, active low, wakeup-source).
+  `CONFIG_KEYBOARD_MT6779` stays off (not needed).
+* Cover behaviour: logind `HandleLidSwitch*=ignore` (no resume path yet) and Hyprland binds
+  `switch:on/off:Lid Switch` → `omarchy-brightness-display --no-osd off/on` (installed, reload
+  clean, 4 lid binds incl. Omarchy's, whose lock/clamshell need ACPI lid state and do nothing here).
+* **v2-AA** = v2-Z (kernel #23, ramdisk, cmdline) + DT: performance-controller enabled,
+  gpio-keys + pins. `566990df…`, LK checker PASS, kernel-view diff = exactly those. Staged
+  `/root/lab/boot-v2AA.img`, **not flashed** (p20 = v2-Z `b9a4da3e…`).
+* Note: the first GPIO log was lost to a parsing bug (awk field 5 instead of 6); re-run.
