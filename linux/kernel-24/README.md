@@ -12,6 +12,8 @@ speaker amplifier, MT6359 accdet and USB audio.
 - `0003-iio-light-ltrf216a-add-LTR-578ALS.patch`: ltr578 entry (clear data, lux 0.8 x data /
   (gain x int) per the datasheet, references/LTR_578ALS_01_FINAL_DS_V1_4-1903823.pdf §10.1);
   modules pkgrel 6, DT compatible liteon,ltr578 (v2-AF).
+- `bluetooth.fragment`: CONFIG_BT_MTKSDIO=m (MT7902 Bluetooth over SDIO function 2; modules pkgrel 7,
+  Image unchanged `3ec52c29…`, build log `_k20/build24f.log`).
 - `k24.config` = k23.config + the fragments (`merge_config.sh -m`, then olddefconfig).
 - `0001-ASoC-mediatek-common-parse-aux-devs.patch`: the MediaTek sound card parses an optional
   `aux-devs` property (snd_soc_of_parse_aux_devs), so a simple-audio-amplifier can be wired in

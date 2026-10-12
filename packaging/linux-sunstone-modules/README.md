@@ -13,6 +13,7 @@ extra/sunstone_battery.ko, strip --strip-debug). Host copies: ~/AI/_k20/.
 
 | tar | sha256 | from |
 |-----|--------|------|
+| modules-7.2.3-sunstone24-dirty.tar | `6a11aad709f0…` (pkgrel 7; 6 was `02aa0cfb4545…`) | build24 + bluetooth.fragment (btmtksdio), extra/ as before |
 | modules-7.2.3-sunstone23-dirty.tar | `048a34a82c53…` (pkgrel 2; pkgrel 1 was `5da3975de1212…`) | build23, reproducible (kernel-23/README.md), + extra/mc3416.ko |
 | modules-7.2.3-sunstone22-dirty.tar | `3ccf92077c07…` | build22 rebuilt from k22.config on 2026-10-11 (the original #22 staging was lost; same source and config, vermagic matches, Image not byte-identical to the shipped `d13c9131…`) |
 

@@ -1,0 +1,2 @@
+# Bluetooth over the MT7902's second SDIO function (037a:790a), firmware BT_RAM_CODE_MT7902_1_1_hdr.bin.
+CONFIG_BT_MTKSDIO=m

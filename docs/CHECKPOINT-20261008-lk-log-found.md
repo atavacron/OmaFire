@@ -988,3 +988,26 @@ on the next boot (§30 mechanism).
   second, slider → `lock` + brightnessctl, Auto → `resume` (new subcommand, auto without the OSD).
   Setup > Brightness now summons it (the submenu is gone). Screenshot (grim in-session) shows the
   card; the operator dragged it to 47 % during the test (log "120 255 locked").
+
+## 46. Bluetooth (modules pkgrel 7, no flash) (2026-10-12)
+
+* Chip: the MT7902's second SDIO function, `mmc2:0001:2` = 037a:790a, was present and unbound
+  (WiFi is function 1, 037a:7902, `mt7921s`). The vendor driver is `btmtk_sdio_unify.ko`
+  (alias v037Ad7961). Mainline `btmtksdio` already lists MT7902 (0x790a) and its firmware
+  `mediatek/BT_RAM_CODE_MT7902_1_1_hdr.bin`, which linux-firmware had installed; bluez 5.87 was
+  installed. Only `CONFIG_BT_MTKSDIO` was unset in kernel #24 (CONFIG_BT/BT_MTK already =m).
+* `linux/kernel-24/bluetooth.fragment` (CONFIG_BT_MTKSDIO=m) merged into k24.config: diff is the
+  one line; reproducible build, Image unchanged `3ec52c29…`; the only new module is
+  kernel/drivers/bluetooth/btmtksdio.ko (every other .ko byte-identical to pkgrel 6). Staged
+  with extra/ from the pkgrel-6 tar → modules-7.2.3-sunstone24-dirty.tar `6a11aad7…`
+  (host copy `_k20/`, old tar kept as `-r6.tar`), linux-sunstone24-modules 7.2.3-7 built on the
+  tablet and installed.
+* `modprobe btmtksdio`: `Bluetooth: hci0: HW/SW Version: 0x008a008a, Build Time: 20250826211444`,
+  `Device setup in 3102111 usecs`; hci0 bound to function 2. udev autoloads it from now on
+  (modules.alias `sdio:c*v037Ad790A*`). `systemctl enable --now bluetooth`: controller
+  <mac> "sunstone", Powered yes; a 12 s `scan on` found three devices; WiFi stayed
+  associated (5.2 GHz, ping 6 ms) with both SDIO functions active. rfkill: no blocks. The bar
+  already lists `omarchy.bluetooth` (shell.json), not screenshotted (display was DPMS-off).
+* Open: pair a real device (audio sink → PipeWire a2dp, keyboard); watch the WiFi stall under
+  load (§42) with BT active; Omarchy's bluetooth.sh leaves AutoEnable stock, power state via
+  rfkill (omarchy-bluetooth-power).

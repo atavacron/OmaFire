@@ -64,7 +64,7 @@ low-battery notification before the cell reaches the undervoltage cutoff.
 Survey of 2026-10-11: Fire OS's modules (vendor_boot ramdisk + vendor partition, `work-super/mods`)
 and its DT against what runs on our kernel (checkpoint §38). Chips are from the vendor DT/dtbo.
 
-**Working:** display/panel/backlight, GPU (fixed 390 MHz), touch + pen digitizer, WiFi (MT7902
+**Working:** display/panel/backlight, GPU (fixed 390 MHz), touch + pen digitizer, WiFi and Bluetooth (MT7902
 SDIO), USB gadget console, eMMC, PMIC rails, power key + volume down, LVTS thermal, watchdog,
 charger input limit, battery voltage/current/temperature (§34), zram (#23).
 
@@ -80,7 +80,7 @@ Remaining, in planned order:
 | 2 | Audio | **speakers done (§41-43, kernel #24, UCM, PipeWire sink).** Mics **parked (§44)**: analog on the MT6359, but the AFE uplink returns zeros even from internal sources. Headset (USB-C, was4780/accdet) blocked on the same uplink | AFE, MT6359 codec and accdet yes | find the AFE uplink enable (diff vs. stock registers); then headset + accdet |
 | 2b | Voice pipeline (software, after the mics) | — | openWakeWord / sherpa-onnx (wake word), whisper.cpp or sherpa-onnx streaming (speech to text), Piper (text to speech); all CPU, NEON | depends on the AFE uplink (row 2). Then: PipeWire capture → wake word → recognizer; "ask your agent" by voice; TTS for replies and notifications; a menu entry and bar state. The MT8188 APU (apusys, ~2 TOPS INT8) would only buy always-on listening at low power, and needs suspend/resume plus a remoteproc driver, vendor firmware and a reverse-engineered MDLA interface: out of scope |
 | 3 | Ambient light / proximity | **light done (§45):** LTR-578ALS at i2c3 0x53 = LTR-308 register map → `ltrf216a` driver (+ ltr578 entry, patch 0003; `liteon,ltr578`, v2-AF DT), iio-sensor-proxy, `sunstone-autobrightness` | ltrf216a | window factor for the tinted glass (vendor cal_factoy); proximity half unused; menu entry for the lock |
-| 4 | Bluetooth | MT7902 over SDIO (`btmtk_sdio_unify`) | `btmtksdio`; MT7902 IDs to check | firmware, driver, BlueZ |
+| 4 | ~~Bluetooth~~ | **done (§46, modules pkgrel 7):** MT7902 BT function 037a:790a → mainline `btmtksdio` (CONFIG_BT_MTKSDIO=m), firmware BT_RAM_CODE_MT7902_1_1_hdr.bin from linux-firmware, BlueZ enabled; scan finds devices, WiFi unaffected | btmtksdio | pair a real device (audio sink, keyboard); bar panel check |
 | 5 | USB-C | `hynetek,husb311` TCPC, `fusb251`, `was4780` switch, `max20342` | husb311 in `tcpci_rt1711h` | TCPM: role switch (host mode), orientation, PD |
 | 6 | GPU DVFS | `mtk_gpufreq` (speed bin, 390-880 MHz OPPs, vproc2 range) | panfrost devfreq | OPP table + regulator, speed-bin nvmem |
 | 7 | Suspend / resume | — (s2idle and deep advertised) | — | wake sources (power key, cover), resume of panel/touch/WiFi; then cover close → suspend |
