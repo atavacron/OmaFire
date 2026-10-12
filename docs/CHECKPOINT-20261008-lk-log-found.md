@@ -1184,3 +1184,37 @@ on the next boot (§30 mechanism).
   the mapped run below a fault). Decoder debug knobs: /sys/kernel/debug/vcodec-dec/
   (mtk_vcodec_dbg, mtk_v4l2_dbg_level) but the prints are dev_dbg and need DEBUG; the
   dev_info experiment prints are not in the shipped modules.
+
+## 50. Video playback: GStreamer's padded-size bug fixed, 1080p on the glass (2026-10-12)
+
+* The converter is innocent: GStreamer on the PC *and* on the tablet converts the dumped raw
+  MM21 frame bit-exactly (`rawvideoparse format=nv12-16l32s`, height 720 or 736). A pad
+  probe (python-gobject, `/tmp/probe.py`) on videoconvert's sink showed the real cause: the
+  decoder's buffers carry a GstVideoMeta of **1280x768** (the driver's padded V4L2 format,
+  2 planes 983040 + 491520, tile stride 0x180050 = 80 x 24 tiles) while the caps say 1280x720.
+  `videoconvert` is videoconvertscale since 1.24 and treats the larger meta as a picture to
+  *scale* to the caps: hence the squeeze (768→720 = 6.7 %, 1088→1080 = 0.7 % for the 29 dB
+  H.264 case) and the padding rows as a band at the bottom. Not a stride/detile problem.
+* Fix (`packaging/gst-v4l2codecs-sunstone/0001-…patch`, gst-plugins-bad 1.28.8
+  sys/v4l2codecs): the pool gets the display size from each codec element
+  (`gst_v4l2_codec_pool_set_display_size`, called after `gst_v4l2_codec_pool_new` in h264,
+  h265, vp8, vp9, av1, mpeg2) and sets the meta width/height from it; strides/offsets stay the
+  padded layout. The pool has no config caps (the elements never set one), so a set_config
+  hook alone did nothing. Built only the v4l2codecs plugin natively (meson
+  `-Dauto_features=disabled -Dv4l2codecs=enabled`, ~3 min), installed over
+  `/usr/lib/gstreamer-1.0/libgstv4l2codecs.so` (`.pacman` backup). Gotcha: a stale
+  incremental build produced a plugin that segfaulted in dlopen and got blacklisted; a
+  `ninja -t clean` rebuild loads fine (RUNPATH to the in-tree libgstcodecs falls back to the
+  system one).
+* Verified: HEVC 720p, H.264 1080p and VP9 720p through `v4l2sl*dec ! videoconvert` are now
+  **bit-exact** (PSNR inf) against ffmpeg. Meta reads 1280x720.
+* On the glass (in-session, `playbin3 … waylandsink`): playbin3 autoplugs `v4l2slh264dec`
+  (rank primary+1); the 1080p30 test clip plays at full rate (rendered 196 / dropped 2 over
+  ~7 s), gst-launch at ~95-100 % of one core (software detile in videoconvert + shm upload;
+  the decoder itself is idle-cheap), Hyprland ~14 %. Screenshot checked: correct picture.
+* Players: GStreamer-based ones work out of the box (gst-play-1.0, playbin). mpv/ffmpeg have
+  no V4L2 stateless (request API) path in the Arch ARM builds; Chromium/Firefox have no V4L2
+  route on desktop Linux. Zero-copy (DMABUF with the MediaTek tile modifier into the
+  compositor or GL) would need Panfrost/Hyprland support for that modifier, or the MDP3
+  hardware converter (DT: GCE mailboxes still disabled because the vendor tree has a secure
+  GCE at the same address) — both are later work.

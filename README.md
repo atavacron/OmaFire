@@ -22,7 +22,7 @@ packages, on a mainline Linux kernel with our own device tree. No Fire OS undern
 - CPU frequency scaling, thermal sensors and the hardware watchdog
 - Internal storage (eMMC), with a journaled root filesystem checked at every boot
 - Hardware clock, so the time is right from the first seconds of boot
-- Hardware video decoder (H.264, HEVC, VP9, AV1) through the SCP co-processor and the multimedia IOMMUs, verified bit-exact; player integration still to come
+- Hardware video decoder (H.264, HEVC, VP9, AV1) through the SCP co-processor and the multimedia IOMMUs, verified bit-exact, playing 1080p on screen through GStreamer
 - USB serial console and zram swap
 
 ### Software working
@@ -42,8 +42,8 @@ packages, on a mainline Linux kernel with our own device tree. No Fire OS undern
 ### Next up
 
 Microphones and headset audio, suspend and resume, USB-C host mode and PD, a real
-coulomb-counting fuel gauge, video playback on the hardware decoder, then a shareable flashable
-image.
+coulomb-counting fuel gauge, zero-copy video and a hardware path for mpv and the browsers, then a
+shareable flashable image.
 
 ## Where to look
 

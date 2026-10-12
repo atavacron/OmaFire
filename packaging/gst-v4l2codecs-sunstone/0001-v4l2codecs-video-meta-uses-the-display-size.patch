@@ -1,0 +1,152 @@
+diff -ru a/sys/v4l2codecs/gstv4l2codecav1dec.c b/sys/v4l2codecs/gstv4l2codecav1dec.c
+--- a/sys/v4l2codecs/gstv4l2codecav1dec.c	2026-10-08 15:20:32.000000000 +0000
++++ b/sys/v4l2codecs/gstv4l2codecav1dec.c	2026-10-12 11:23:14.429460314 +0000
+@@ -482,6 +482,7 @@
+ 
+   self->src_pool =
+       gst_v4l2_codec_pool_new (self->src_allocator, &self->vinfo_drm);
++  gst_v4l2_codec_pool_set_display_size (self->src_pool, self->render_width, self->render_height);
+ 
+   /* Our buffer pool is internal, we will let the base class create a video
+    * pool, and use it if we are running out of buffers or if downstream does
+diff -ru a/sys/v4l2codecs/gstv4l2codech264dec.c b/sys/v4l2codecs/gstv4l2codech264dec.c
+--- a/sys/v4l2codecs/gstv4l2codech264dec.c	2026-10-08 15:20:32.000000000 +0000
++++ b/sys/v4l2codecs/gstv4l2codech264dec.c	2026-10-12 11:23:14.427963993 +0000
+@@ -528,6 +528,7 @@
+ 
+   self->src_pool =
+       gst_v4l2_codec_pool_new (self->src_allocator, &self->vinfo_drm);
++  gst_v4l2_codec_pool_set_display_size (self->src_pool, self->display_width, self->display_height);
+ 
+ no_internal_changes:
+   /* Our buffer pool is internal, we will let the base class create a video
+diff -ru a/sys/v4l2codecs/gstv4l2codech265dec.c b/sys/v4l2codecs/gstv4l2codech265dec.c
+--- a/sys/v4l2codecs/gstv4l2codech265dec.c	2026-10-08 15:20:32.000000000 +0000
++++ b/sys/v4l2codecs/gstv4l2codech265dec.c	2026-10-12 11:23:14.428423843 +0000
+@@ -591,6 +591,7 @@
+ 
+   self->src_pool =
+       gst_v4l2_codec_pool_new (self->src_allocator, &self->vinfo_drm);
++  gst_v4l2_codec_pool_set_display_size (self->src_pool, self->display_width, self->display_height);
+ 
+ no_internal_changes:
+   /* Our buffer pool is internal, we will let the base class create a video
+diff -ru a/sys/v4l2codecs/gstv4l2codecmpeg2dec.c b/sys/v4l2codecs/gstv4l2codecmpeg2dec.c
+--- a/sys/v4l2codecs/gstv4l2codecmpeg2dec.c	2026-10-08 15:20:32.000000000 +0000
++++ b/sys/v4l2codecs/gstv4l2codecmpeg2dec.c	2026-10-12 11:23:14.429787394 +0000
+@@ -437,6 +437,7 @@
+       GST_PAD_SRC, self->min_pool_size + min + 4);
+   self->src_pool =
+       gst_v4l2_codec_pool_new (self->src_allocator, &self->vinfo_drm);
++  gst_v4l2_codec_pool_set_display_size (self->src_pool, self->width, self->height);
+ 
+ no_internal_changes:
+   /* Our buffer pool is internal, we will let the base class create a video
+diff -ru a/sys/v4l2codecs/gstv4l2codecpool.c b/sys/v4l2codecs/gstv4l2codecpool.c
+--- a/sys/v4l2codecs/gstv4l2codecpool.c	2026-10-08 15:20:32.000000000 +0000
++++ b/sys/v4l2codecs/gstv4l2codecpool.c	2026-10-12 11:23:14.426872061 +0000
+@@ -30,6 +30,9 @@
+   GstV4l2CodecAllocator *allocator;
+   /* Used to set GstVideoMeta */
+   GstVideoInfoDmaDrm *vinfo_drm;
++  /* Image size from the pool caps; the V4L2 format is the padded size */
++  gint display_width;
++  gint display_height;
+ };
+ 
+ G_DEFINE_TYPE (GstV4l2CodecPool, gst_v4l2_codec_pool, GST_TYPE_BUFFER_POOL);
+@@ -87,8 +90,10 @@
+ 
+   vmeta = gst_buffer_get_video_meta (buf);
+   vmeta->format = GST_VIDEO_INFO_FORMAT (&self->vinfo_drm->vinfo);
+-  vmeta->width = GST_VIDEO_INFO_WIDTH (&self->vinfo_drm->vinfo);
+-  vmeta->height = GST_VIDEO_INFO_HEIGHT (&self->vinfo_drm->vinfo);
++  vmeta->width = self->display_width ? self->display_width :
++      GST_VIDEO_INFO_WIDTH (&self->vinfo_drm->vinfo);
++  vmeta->height = self->display_height ? self->display_height :
++      GST_VIDEO_INFO_HEIGHT (&self->vinfo_drm->vinfo);
+   vmeta->n_planes = gst_v4l2_format_get_n_planes (self->vinfo_drm);
+   memcpy (vmeta->offset, self->vinfo_drm->vinfo.offset, sizeof (vmeta->offset));
+   memcpy (vmeta->stride, self->vinfo_drm->vinfo.stride, sizeof (vmeta->stride));
+@@ -116,6 +121,39 @@
+   gst_atomic_queue_push (self->queue, buffer);
+ }
+ 
++/*
++ * The V4L2 format (and so vinfo_drm) carries the padded size, e.g. 1280x768 for a
++ * 1280x720 MM21 stream; the tile strides already describe that layout. The
++ * GstVideoMeta must carry the image size from the negotiated caps, otherwise
++ * videoconvertscale scales the padded picture down to the caps size.
++ */
++void
++gst_v4l2_codec_pool_set_display_size (GstV4l2CodecPool * self, gint width,
++    gint height)
++{
++  self->display_width = width;
++  self->display_height = height;
++}
++
++static gboolean
++gst_v4l2_codec_pool_set_config (GstBufferPool * pool, GstStructure * config)
++{
++  GstV4l2CodecPool *self = GST_V4L2_CODEC_POOL (pool);
++  GstCaps *caps = NULL;
++  GstVideoInfo info;
++
++  self->display_width = 0;
++  self->display_height = 0;
++  if (gst_buffer_pool_config_get_params (config, &caps, NULL, NULL, NULL) &&
++      caps && gst_video_info_from_caps (&info, caps)) {
++    self->display_width = GST_VIDEO_INFO_WIDTH (&info);
++    self->display_height = GST_VIDEO_INFO_HEIGHT (&info);
++  }
++
++  return GST_BUFFER_POOL_CLASS (gst_v4l2_codec_pool_parent_class)->set_config
++      (pool, config);
++}
++
+ static void
+ gst_v4l2_codec_pool_init (GstV4l2CodecPool * self)
+ {
+@@ -151,6 +189,7 @@
+   pool_class->acquire_buffer = gst_v4l2_codec_pool_acquire_buffer;
+   pool_class->reset_buffer = gst_v4l2_codec_pool_reset_buffer;
+   pool_class->release_buffer = gst_v4l2_codec_pool_release_buffer;
++  pool_class->set_config = gst_v4l2_codec_pool_set_config;
+ }
+ 
+ GstV4l2CodecPool *
+diff -ru a/sys/v4l2codecs/gstv4l2codecpool.h b/sys/v4l2codecs/gstv4l2codecpool.h
+--- a/sys/v4l2codecs/gstv4l2codecpool.h	2026-10-08 15:20:32.000000000 +0000
++++ b/sys/v4l2codecs/gstv4l2codecpool.h	2026-10-12 11:23:14.427197987 +0000
+@@ -28,6 +28,8 @@
+ G_DECLARE_FINAL_TYPE(GstV4l2CodecPool, gst_v4l2_codec_pool, GST,
+     V4L2_CODEC_POOL, GstBufferPool)
+ 
++void gst_v4l2_codec_pool_set_display_size (GstV4l2CodecPool * pool, gint width, gint height);
++
+ GstV4l2CodecPool *gst_v4l2_codec_pool_new  (GstV4l2CodecAllocator *allocator,
+                                             const GstVideoInfoDmaDrm * vinfo_drm);
+ 
+diff -ru a/sys/v4l2codecs/gstv4l2codecvp8dec.c b/sys/v4l2codecs/gstv4l2codecvp8dec.c
+--- a/sys/v4l2codecs/gstv4l2codecvp8dec.c	2026-10-08 15:20:32.000000000 +0000
++++ b/sys/v4l2codecs/gstv4l2codecvp8dec.c	2026-10-12 11:23:14.428790539 +0000
+@@ -411,6 +411,7 @@
+ 
+   self->src_pool =
+       gst_v4l2_codec_pool_new (self->src_allocator, &self->vinfo_drm);
++  gst_v4l2_codec_pool_set_display_size (self->src_pool, self->width, self->height);
+ 
+ no_internal_changes:
+   /* Our buffer pool is internal, we will let the base class create a video
+diff -ru a/sys/v4l2codecs/gstv4l2codecvp9dec.c b/sys/v4l2codecs/gstv4l2codecvp9dec.c
+--- a/sys/v4l2codecs/gstv4l2codecvp9dec.c	2026-10-08 15:20:32.000000000 +0000
++++ b/sys/v4l2codecs/gstv4l2codecvp9dec.c	2026-10-12 11:23:14.429118619 +0000
+@@ -679,6 +679,7 @@
+ 
+   self->src_pool =
+       gst_v4l2_codec_pool_new (self->src_allocator, &self->vinfo_drm);
++  gst_v4l2_codec_pool_set_display_size (self->src_pool, self->width, self->height);
+ 
+   /* Our buffer pool is internal, we will let the base class create a video
+    * pool, and use it if we are running out of buffers or if downstream does
