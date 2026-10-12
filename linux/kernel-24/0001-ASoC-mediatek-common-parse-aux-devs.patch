@@ -1,0 +1,16 @@
+diff --git i/sound/soc/mediatek/common/mtk-soundcard-driver.c w/sound/soc/mediatek/common/mtk-soundcard-driver.c
+index 2d39ff23f..95f09e274 100644
+--- i/sound/soc/mediatek/common/mtk-soundcard-driver.c
++++ w/sound/soc/mediatek/common/mtk-soundcard-driver.c
+@@ -229,6 +229,11 @@ int mtk_soundcard_common_probe(struct platform_device *pdev)
+ 			return ret;
+ 	}
+ 
++	/* Optional auxiliary devices, e.g. a GPIO-controlled speaker amplifier. */
++	ret = snd_soc_of_parse_aux_devs(card, "aux-devs");
++	if (ret)
++		return ret;
++
+ 	soc_card_data = devm_kzalloc(&pdev->dev, sizeof(*soc_card_data), GFP_KERNEL);
+ 	if (!soc_card_data)
+ 		return -ENOMEM;

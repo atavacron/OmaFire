@@ -393,6 +393,18 @@
 	 * screen-cover hall sensor (vendor "will,hall-wh2509f", screen-int-gpio) is GPIO1, low
 	 * while the cover is closed. Pulls as LK leaves them.
 	 */
+	/* SoC <-> MT6359 audio interface, as LK leaves it (vendor "audiodefault"). */
+	audio_default_pins: audio-default-pins {
+		pins-cmd-dat {
+			pinmux = <PINMUX_GPIO101__FUNC_O_AUD_CLK_MOSI>,
+				 <PINMUX_GPIO102__FUNC_O_AUD_SYNC_MOSI>,
+				 <PINMUX_GPIO103__FUNC_O_AUD_DAT_MOSI0>,
+				 <PINMUX_GPIO104__FUNC_O_AUD_DAT_MOSI1>,
+				 <PINMUX_GPIO105__FUNC_I0_AUD_DAT_MISO0>,
+				 <PINMUX_GPIO106__FUNC_I0_AUD_DAT_MISO1>;
+		};
+	};
+
 	gpio_keys_pins: gpio-keys-pins {
 		pins-volume-up {
 			pinmux = <PINMUX_GPIO42__FUNC_B_GPIO42>;
@@ -499,6 +511,7 @@
 		compatible = "mediatek,mt6359";
 		interrupt-controller;
 		#interrupt-cells = <2>;
+		#sound-dai-cells = <1>;
 		/* As the vendor tree: pio line 222, level high. */
 		interrupts-extended = <&pio 222 IRQ_TYPE_LEVEL_HIGH>;
 
@@ -566,6 +579,17 @@
 		pmic_adc: adc {
 			compatible = "mediatek,mt6359-auxadc";
 			#io-channel-cells = <1>;
+		};
+
+		/*
+		 * Audio codec (mt6359-sound). Values from the vendor tree's mt6359codec node; the
+		 * microphones are not brought up yet (all mic types idle).
+		 */
+		mt6359codec: audio-codec {
+			mediatek,dmic-mode = <0>;
+			mediatek,mic-type-0 = <0>;
+			mediatek,mic-type-1 = <0>;
+			mediatek,mic-type-2 = <0>;
 		};
 
 		/*
@@ -1168,4 +1192,63 @@
 	/delete-property/ nvmem-cell-names;
 
 	status = "okay";
+};
+
+/*
+ * Audio: MT8188 AFE + MT6359 codec. The speakers are driven from the codec's headphone
+ * outputs ("Headphone L/R Ext Spk Amp", as the vendor's audio-routing) through an external
+ * amplifier: vendor pin states "extamp_on/off" switch GPIO138 and GPIO139 together, and
+ * spk-pa-5v-en (GPIO137) is its 5 V supply, on ext-spk-amp-vdd-on-time-us = 5000 before the
+ * amplifier. Described as two GPIO amplifiers (left, right) behind a switched supply; the
+ * machine driver takes them as aux devices (kernel #24 patch: aux-devs in the MediaTek
+ * sound card). Headset (USB-C analog via was4780 + accdet) and microphones come later.
+ */
+&afe {
+	status = "okay";
+};
+
+/ {
+	spk_5v: regulator-spk-5v {
+		compatible = "regulator-fixed";
+		regulator-name = "spk_5v";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+		gpio = <&pio 137 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <5000>;
+	};
+
+	spk_amp_l: audio-amplifier-left {
+		compatible = "simple-audio-amplifier";
+		enable-gpios = <&pio 138 GPIO_ACTIVE_HIGH>;
+		VCC-supply = <&spk_5v>;
+		sound-name-prefix = "Spk L";
+	};
+
+	spk_amp_r: audio-amplifier-right {
+		compatible = "simple-audio-amplifier";
+		enable-gpios = <&pio 139 GPIO_ACTIVE_HIGH>;
+		VCC-supply = <&spk_5v>;
+		sound-name-prefix = "Spk R";
+	};
+};
+
+&sound {
+	compatible = "mediatek,mt8188-mt6359-evb";
+	model = "sunstone";
+	pinctrl-names = "default";
+	pinctrl-0 = <&audio_default_pins>;
+	aux-devs = <&spk_amp_l>, <&spk_amp_r>;
+	audio-routing =
+		"Spk L INL", "Headphone L Ext Spk Amp",
+		"Spk R INL", "Headphone R Ext Spk Amp";
+	status = "okay";
+
+	dai-link-0 {
+		link-name = "DL_SRC_BE";
+
+		codec {
+			sound-dai = <&pmic 0>;
+		};
+	};
 };

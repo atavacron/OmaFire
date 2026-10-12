@@ -799,3 +799,25 @@ keyboard as an overlay at the bottom.
   its bottom, reserved bottom 0.
 * Note: the OSK watcher and the autorotate daemon must be (re)started inside the session; from
   SSH, a pkill pattern that also appears in the SSH command line kills the SSH shell itself.
+
+## 41. Audio stage 1: speakers (kernel #24, v2-AC staged) (2026-10-12)
+
+Vendor audio (vendor DT + dtbo fragments @7 afe, @8 accdet, @71 sound, @2/@3 dbmdx):
+* Speakers: MT6359 "Headphone L/R Ext Spk Amp" → external amplifier; pin states extamp_on/off
+  drive GPIO138+139 together; spk-pa-5v-en GPIO137 with ext-spk-amp-vdd-on-time-us 5000.
+  `mediatek,tfa_debug` (on the roadmap as an amp hint) is the ATF logger, not an amplifier.
+* Headset: no 3.5 mm jack; USB-C analog via a was4780 switch (i2c3 0x42) + MT6359 accdet,
+  hp_extamp GPIO134. Microphones: "amic-codec", 2 channels. dbmd4 (SPI2) = Alexa wake-word DSP
+  with its own firmware (dsp_sunstone.bin), not needed for audio. PCM pins 121-124 (DSP/BT) left.
+* Mainline: mt6359.c has the "Headphone L/R Ext Spk Amp" outputs; mt8188-mt6359 machine driver
+  (Genio-style card: DL_SRC_BE → &pmic 0, audio-routing). It has no GPIO amplifier hook, so
+  kernel #24 adds `aux-devs` parsing to the MediaTek card (linux/kernel-24) and the DT uses two
+  simple-audio-amplifier nodes (enable GPIO138 / GPIO139, VCC = regulator-fixed on GPIO137,
+  5 ms startup), routed from Headphone L/R Ext Spk Amp. AFE prerequisites were already there
+  (adsp_audio26m enabled, AUDIO power domain, watchdog resets); codec child `audio-codec` with
+  the vendor's mt6359codec values; #sound-dai-cells on the PMIC; audio pins 101-106.
+* Kernel #24: reproducible (Image `3ec52c29…` twice), linux-sunstone24-modules 7.2.3-1
+  installed next to 22/23. Tablet has pipewire 1.6.9, wireplumber 0.5.18, alsa-utils,
+  alsa-ucm-conf (no pipewire-alsa).
+* **v2-AC** = v2-AB DT + audio, kernel #24: `e383bd00…`, LK checker PASS, kernel-view diff =
+  the audio nodes only. Staged `/root/lab/boot-v2AC.img`, **not flashed** (p20 = v2-AB).
