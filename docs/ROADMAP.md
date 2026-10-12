@@ -91,6 +91,25 @@ Remaining, in planned order:
 | 13 | Cameras | `imgsensor`, MTK cam ISP, CCU, lens actuators `gt9769`/`gt9772s` | no MT8188 camsys upstream | very hard; maybe raw sensor via a minimal path |
 | — | AI accelerator (`apusys`) | vendor only | no | out of scope |
 
+## Test rig: cold-room replica of the tablet (future)
+
+Proposed 2026-10-12. A full MT8188 emulator is not realistic (no QEMU model; dozens of
+undocumented blocks). Instead:
+1. **Userspace replica:** QEMU `virt` (aarch64, TCG on the x86 host) booting a copy of the
+   tablet's rootfs (from a fresh backup) with virtio disk/net/GPU: rehearse `pacman -Syu`,
+   test PKGBUILDs (linux-sunstone-modules, squeekboard-sunstone), session scripts, bar/menu
+   changes, systemd units and recovery steps without touching p26. No tablet hardware.
+2. **Recorded hardware:** the tablet records devices with umockdev (sysfs, udev, evdev,
+   ioctls: accelerometer, touch, battery, keys) plus DT/sysfs snapshots and logs per kernel/
+   boot image; the replica replays them (uinput / IIO dummy where umockdev does not fit).
+3. **Agent pipeline:** the tablet's harness (Claude Code there, guardrails in
+   /home/alarm/.claude/CLAUDE.md) and the PC's exchange tasks and reports (shared branch or
+   capture directory): the PC side iterates in the replica and asks the tablet side only for
+   hardware-specific checks. Flashing, filesystem and package-stack changes stay with the
+   operator.
+Existing pieces: tools/lk-dt-check.py (LK's DT handling), tools/qemu-dt-diff.py,
+tools/tablet-test (uinput touch, screenshots).
+
 ## Other items for the shareable image (from the checkpoints)
 
 * **Own device tree (stage 2 reached 2026-10-08).** p20 = v2-H boots Arch to systemd on our DT

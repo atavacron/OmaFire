@@ -29,7 +29,7 @@ source=("modules-${_kver}.tar")
 case $_build in
   22) pkgrel=1; sha256sums=('3ccf92077c0794fbb7fef374eec5a26ad4554da728386ab24c30e00ad1c9f9ae') ;;
   23) pkgrel=2; sha256sums=('048a34a82c535f2c1ca1b5f9221b539821be6280699182e81c5e626ef8e68c4a') ;;  # 2: + extra/mc3416.ko (accelerometer)
-  24) pkgrel=2; sha256sums=('59790b2a56360e1a82057b94c1610e6498f1997e7dd40afd81ef8d5c08b0fbfe') ;;  # + sound (ALSA/ASoC); 2: drop AFE_SOF links without an ADSP
+  24) pkgrel=3; sha256sums=('26321f5fedeed038b76302f0542c432a792f6545d6ae5a96618b59fb6611ee7a') ;;  # + sound (ALSA/ASoC); 2: drop AFE_SOF links without an ADSP (3: the module actually relinked)
 esac
 
 package() {
