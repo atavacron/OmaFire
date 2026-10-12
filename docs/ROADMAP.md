@@ -68,7 +68,7 @@ and its DT against what runs on our kernel (checkpoint §38). Chips are from the
 SDIO), USB gadget console, eMMC, PMIC rails, power key + volume down, LVTS thermal, watchdog,
 charger input limit, battery voltage/current/temperature (§34), zram (#23).
 
-**v2-AA (§38, DT only):** CPU DVFS (cpufreq-hw, MCUPM firmware; little 0.5-2.0 GHz, big
+**v2-AA (§38, DT only, on p20 and verified):** CPU DVFS (cpufreq-hw, MCUPM firmware; little 0.5-2.0 GHz, big
 0.65-2.2 GHz, schedutil), volume up (gpio-keys, GPIO42), case cover (SW_LID, GPIO1; display
 off/on, logind ignores the lid).
 
