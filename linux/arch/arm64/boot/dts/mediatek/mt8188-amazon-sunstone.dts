@@ -130,6 +130,17 @@
 			no-map;
 		};
 
+		/*
+		 * DRAM of the SCP (the video codec's firmware runs there). Same window as
+		 * mt8188-geralt; free RAM here (LK's regions start at 0x52200000), and the
+		 * checker verifies that against LK's list.
+		 */
+		scp_mem_reserved: memory@50000000 {
+			compatible = "shared-dma-pool";
+			reg = <0 0x50000000 0 0x800000>;
+			no-map;
+		};
+
 		/* Amazon crash-dump buffer, from the vendor dtbo. */
 		mdump@7d2c0000 {
 			reg = <0 0x7d2c0000 0 0x40000>;
@@ -722,8 +733,17 @@
 &vpp_smi_common { status = "okay"; };
 &larb0 { status = "okay"; };
 &larb1 { status = "okay"; };
-&vdo_iommu { status = "disabled"; };
-&vpp_iommu { status = "disabled"; };
+/*
+ * The two multimedia IOMMUs are on since v2-AK, for the video decoder (its LAT stage
+ * is behind the VPP IOMMU via larb23, its core stage behind the VDO IOMMU via larb21).
+ * The per-port MMU enable goes through MTK_SIP_KERNEL_IOMMU_CONTROL, which Amazon's
+ * TF-A implements with the vendor kernel's argument layout only; kernel #25's mtk-smi
+ * (linux/kernel-25/0001) falls back to that layout when the mainline one returns
+ * SMCCC_RET_NOT_SUPPORTED. The display engines keep no iommus (below), so scan-out stays
+ * on physical addresses, as before.
+ */
+&vdo_iommu { status = "okay"; };
+&vpp_iommu { status = "okay"; };
 
 /* Multimedia: GCE, IOMMUs, SMI, display (vdosys0/1, ethdr), MDP3, codecs, camera, ADSP, GPU clocks. */
 &infra_iommu { status = "disabled"; };
@@ -744,9 +764,9 @@
 &imgsys_wpe2 { status = "disabled"; };
 &imgsys_wpe3 { status = "disabled"; };
 &ccusys { status = "disabled"; };
-&video_decoder { status = "disabled"; };
-&larb23 { status = "disabled"; };
-&larb21 { status = "disabled"; };
+&video_decoder { status = "okay"; };
+&larb23 { status = "okay"; };
+&larb21 { status = "okay"; };
 &larb19 { status = "disabled"; };
 &video_encoder { status = "disabled"; };
 &jpeg_encoder { status = "disabled"; };
@@ -1267,6 +1287,29 @@
 
 		codec {
 			sound-dai = <&pmic 0>;
+		};
+	};
+};
+
+/*
+ * SCP: the system control processor runs the video codec firmware (linux-firmware
+ * mediatek/mt8188/scp_c0.img, the Geralt build; Fire OS's own SCP image serves its
+ * vendor stack and is not used). Core 0 only, as on geralt.
+ */
+&scp_cluster { status = "okay"; };
+&scp_c0 {
+	/* GPIO98 = SCP_VREQ_VAO, as the vendor's scp_default pin group and geralt. */
+	pinctrl-names = "default";
+	pinctrl-0 = <&scp_pins>;
+	memory-region = <&scp_mem_reserved>;
+	status = "okay";
+};
+
+&pio {
+	scp_pins: scp-pins {
+		pins-scp-vreq {
+			pinmux = <PINMUX_GPIO98__FUNC_O_SCP_VREQ_VAO>;
+			bias-disable;
 		};
 	};
 };
