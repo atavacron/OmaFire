@@ -959,3 +959,10 @@ on the next boot (§30 mechanism).
 * DT: `light-sensor@53 { compatible = "liteon,ltr308"; }` under &i2c3. **v2-AE** = kernel #24 +
   initramfs-24 + this DT: `162cddbd…`, LK check PASS, staged /root/lab/boot-v2AE.img (p20 = v2-AD
   `14daae0c…`). Not flashed. Until flashed the sensor exists only via the manual new_device.
+* Datasheet (references/LTR_578ALS_01_FINAL_DS_V1_4-1903823.pdf, §10.1, p.26 of 41): Lux =
+  0.8 × ALS_DATA / (GAIN × INT), GAIN 1/3/6/9/18, INT 0.25/0.5/1/2/4 for 25…400 ms; 0x0a-0x0c =
+  CLEAR_DATA. → kernel-24 patch 0003: `ltr578` chip_info (clear data, multiplier 80) + binding;
+  modules pkgrel 6 (tar `02aa0cfb…`; a first pkgrel-6 build had shipped unchanged because the
+  source edit's assertion failed — rebuilt). Live: name ltrf216a, 1 count at gain 3/400 ms =
+  0.0667 lux (formula applied). DT compatible → liteon,ltr578; **v2-AF** `4793a1ec…` (kernel #24
+  + initramfs-24 + DT), LK PASS, staged /root/lab/boot-v2AF.img; v2-AE discarded. Not flashed.

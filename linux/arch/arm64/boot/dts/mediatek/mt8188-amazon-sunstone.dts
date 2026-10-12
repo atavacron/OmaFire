@@ -1065,11 +1065,12 @@
 
 	/*
 	 * Ambient light sensor: Lite-On LTR-578ALS (vendor "mediatek,alsps", ltr578.ko; part ID
-	 * 0xb1). Its ALS registers are the LTR-308's, which the ltrf216a driver handles; the
+	 * 0xb1). Its ALS registers are the LTR-308's, which the ltrf216a driver handles (kernel #24 patch 0003 adds the
+	 * ltr578 entry, lux = 0.8 x data / (gain x int)); the
 	 * proximity half and the INT line (GPIO11) are unused. Polled by iio-sensor-proxy.
 	 */
 	light-sensor@53 {
-		compatible = "liteon,ltr308";
+		compatible = "liteon,ltr578";
 		reg = <0x53>;
 	};
 

@@ -9,6 +9,9 @@ speaker amplifier, MT6359 accdet and USB audio.
   PCMs per card; the MT8188 card has 16 FEs), `CONFIG_LOCALVERSION="-sunstone24"`. olddefconfig changed nothing
   outside SND_*/SOUND (44 options in all).
 - `light.fragment`: CONFIG_LTRF216A=m (LTR-578ALS ambient light sensor; modules pkgrel 5).
+- `0003-iio-light-ltrf216a-add-LTR-578ALS.patch`: ltr578 entry (clear data, lux 0.8 x data /
+  (gain x int) per the datasheet, references/LTR_578ALS_01_FINAL_DS_V1_4-1903823.pdf §10.1);
+  modules pkgrel 6, DT compatible liteon,ltr578 (v2-AF).
 - `k24.config` = k23.config + the fragments (`merge_config.sh -m`, then olddefconfig).
 - `0001-ASoC-mediatek-common-parse-aux-devs.patch`: the MediaTek sound card parses an optional
   `aux-devs` property (snd_soc_of_parse_aux_devs), so a simple-audio-amplifier can be wired in

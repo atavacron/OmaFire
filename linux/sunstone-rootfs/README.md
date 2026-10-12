@@ -145,8 +145,8 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   WirePlumber: profile HiFi, sink "Built-in Audio Speakers" (default). The ACP pro-audio probe logs
   harmless UL8_FE/ETDM1_IN hw_params -22 errors at WirePlumber start (capture not set up yet).
 * Ambient light / auto-brightness (2026-10-12): LTR-578ALS at i2c3 0x53 via ltrf216a.ko (modules
-  pkgrel 5, DT node `light-sensor@53` compatible liteon,ltr308 in v2-AE; lux factor is the
-  LTR-308's 0.6, the 578's own factor is unconfirmed, so lux is relative). iio-sensor-proxy
+  pkgrel 6 with kernel-24 patch 0003, DT node `light-sensor@53` compatible liteon,ltr578 in v2-AF;
+  lux = 0.8 x data / (gain x int) from the datasheet, no window factor applied). iio-sensor-proxy
   exposes it; `usr/local/bin/sunstone-autobrightness` (launched by sunstone-tablet.lua) maps lux
   to the backlight through a log curve (0 lux 8 % … 1500 lux 100 %), ignores < 4-point changes,
   ramps in 5 steps, and leaves a manual brightness change alone for 10 min. `lock|unlock|toggle|

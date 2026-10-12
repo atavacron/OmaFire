@@ -1,0 +1,41 @@
+iio: light: ltrf216a: add the Lite-On LTR-578ALS
+
+Same ALS register map as the LTR-308 with clear data; datasheet lux formula
+0.8 x ALS_DATA / (GAIN x INT) (LTR-578ALS-01 DS V1.4, 10.1).
+
+--- a/drivers/iio/light/ltrf216a.c
++++ b/drivers/iio/light/ltrf216a.c
+@@ -549,8 +549,15 @@
+ 	.lux_multiplier		= 45,
+ };
+ 
++/* LTR-578ALS: the LTR-308 register map plus clear data and a proximity sensor (unused). */
++static const struct ltr_chip_info ltr578_chip_info = {
++	.has_clear_data		= true,
++	.lux_multiplier		= 80,
++};
++
+ static const struct i2c_device_id ltrf216a_id[] = {
+ 	{ .name = "ltr308", .driver_data = (kernel_ulong_t)&ltr308_chip_info },
++	{ .name = "ltr578", .driver_data = (kernel_ulong_t)&ltr578_chip_info },
+ 	{ .name = "ltrf216a", .driver_data = (kernel_ulong_t)&ltrf216a_chip_info },
+ 	{ }
+ };
+@@ -558,6 +565,7 @@
+ 
+ static const struct of_device_id ltrf216a_of_match[] = {
+ 	{ .compatible = "liteon,ltr308", .data = &ltr308_chip_info },
++	{ .compatible = "liteon,ltr578", .data = &ltr578_chip_info },
+ 	{ .compatible = "liteon,ltrf216a", .data = &ltrf216a_chip_info },
+ 	/* For Valve's Steamdeck device, an ACPI platform using PRP0001 */
+ 	{ .compatible = "ltr,ltrf216a", .data = &ltrf216a_chip_info },
+--- a/Documentation/devicetree/bindings/iio/light/liteon,ltrf216a.yaml
++++ b/Documentation/devicetree/bindings/iio/light/liteon,ltrf216a.yaml
+@@ -16,6 +16,7 @@
+   compatible:
+     enum:
+       - liteon,ltr308
++      - liteon,ltr578
+       - liteon,ltrf216a
+ 
+   reg:

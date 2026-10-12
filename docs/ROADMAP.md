@@ -78,7 +78,7 @@ Remaining, in planned order:
 |---|----------|----------------------|----------|------|
 | 1 | ~~Accelerometer (auto-rotate)~~ | **done (§39, v2-AB on p20):** MC3416 at i2c3 0x4c on this unit (new `mc3416` IIO driver); STK8BA58 SKUs still undescribed | — | — |
 | 2 | Audio | **speakers done (§41-43, kernel #24, UCM, PipeWire sink).** Mics **parked (§44)**: analog on the MT6359, but the AFE uplink returns zeros even from internal sources. Headset (USB-C, was4780/accdet) blocked on the same uplink | AFE, MT6359 codec and accdet yes | find the AFE uplink enable (diff vs. stock registers); then headset + accdet |
-| 3 | Ambient light / proximity | **light done (§45):** LTR-578ALS at i2c3 0x53 = LTR-308 register map → `ltrf216a` driver (`liteon,ltr308`, v2-AE DT), iio-sensor-proxy, `sunstone-autobrightness` | ltrf216a | lux factor of the 578 (datasheet unreachable; 0.6 used); proximity half unused; menu entry for the lock |
+| 3 | Ambient light / proximity | **light done (§45):** LTR-578ALS at i2c3 0x53 = LTR-308 register map → `ltrf216a` driver (+ ltr578 entry, patch 0003; `liteon,ltr578`, v2-AF DT), iio-sensor-proxy, `sunstone-autobrightness` | ltrf216a | window factor for the tinted glass (vendor cal_factoy); proximity half unused; menu entry for the lock |
 | 4 | Bluetooth | MT7902 over SDIO (`btmtk_sdio_unify`) | `btmtksdio`; MT7902 IDs to check | firmware, driver, BlueZ |
 | 5 | USB-C | `hynetek,husb311` TCPC, `fusb251`, `was4780` switch, `max20342` | husb311 in `tcpci_rt1711h` | TCPM: role switch (host mode), orientation, PD |
 | 6 | GPU DVFS | `mtk_gpufreq` (speed bin, 390-880 MHz OPPs, vproc2 range) | panfrost devfreq | OPP table + regulator, speed-bin nvmem |
