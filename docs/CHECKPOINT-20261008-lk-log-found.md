@@ -937,3 +937,25 @@ on the next boot (§30 mechanism).
   diff it with the stock Android kernel during a recording (needs Fire OS boot, or the vendor
   module's init tables); check the 'ADDA_HOSTLESS_LPBK' vendor path; audsys clock parents
   (top_a1sys_hp / audio_h) and the infra/peri audio bus clocks.
+
+## 45. Ambient light sensor and auto-brightness (v2-AE staged)
+
+* Chip: LTR-578ALS at i2c3 0x53 (vendor `mediatek,alsps` + ltr578.ko, INT GPIO11 unused). PART_ID
+  0xb1; registers MAIN_CTRL 0x00 / ALS_MEAS_RATE 0x04 / ALS_GAIN 0x05 / ALS_DATA 0x0d-0x0f are
+  the LTR-308's, so mainline `ltrf216a` (no part-ID check) drives it as `ltr308`.
+  CONFIG_LTRF216A=m (linux/kernel-24/light.fragment; Image unchanged `3ec52c29…`) →
+  linux-sunstone24-modules 7.2.3-5 (tar `cf210cdc…`), installed.
+* Live test (`echo ltr308 0x53 > i2c-3/new_device`): iio:device2, 0 counts at gain 3/100 ms, 9
+  counts (0.45 lux) at gain 18/400 ms — dark room at 05:00, sensor alive. iio-sensor-proxy shows
+  "Has ambient light sensor" from inside the session (SSH is polkit-denied, as with the
+  accelerometer).
+* Lux factor: the vendor ltr578_als_read reads ALS (0x0d, 3 bytes) and 0x0a (3 bytes), scales by
+  100 and divides by 1800 with cal_factoy from the DT (0x1b5 0x1db 0x1db 0x248); the LTR-578
+  datasheet could not be fetched (Mouser/Farnell hang up, alldatasheet 403). ltr308's 0.6 is used;
+  auto-brightness only needs a monotonic value.
+* `sunstone-autobrightness` (rootfs, launched from sunstone-tablet.lua after autorotate): log
+  curve 0→8 %, 5→14, 20→25, 80→40, 250→60, 600→80, 1500→100; STEP 4, HOLD 600 s after a manual
+  change, lock file. Started in the session: backlight 128 → 20 of 255 within 5 s.
+* DT: `light-sensor@53 { compatible = "liteon,ltr308"; }` under &i2c3. **v2-AE** = kernel #24 +
+  initramfs-24 + this DT: `162cddbd…`, LK check PASS, staged /root/lab/boot-v2AE.img (p20 = v2-AD
+  `14daae0c…`). Not flashed. Until flashed the sensor exists only via the manual new_device.

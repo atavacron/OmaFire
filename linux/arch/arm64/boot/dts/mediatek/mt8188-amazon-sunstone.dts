@@ -1064,8 +1064,18 @@
 	};
 
 	/*
-	 * Other devices on this bus in the vendor tree, left undescribed: alsps@53 (light and
-	 * proximity), bias_ic@3e, and the other backlight SKUs mp3314@28 / sy7758@2e.
+	 * Ambient light sensor: Lite-On LTR-578ALS (vendor "mediatek,alsps", ltr578.ko; part ID
+	 * 0xb1). Its ALS registers are the LTR-308's, which the ltrf216a driver handles; the
+	 * proximity half and the INT line (GPIO11) are unused. Polled by iio-sensor-proxy.
+	 */
+	light-sensor@53 {
+		compatible = "liteon,ltr308";
+		reg = <0x53>;
+	};
+
+	/*
+	 * Other devices on this bus in the vendor tree, left undescribed: bias_ic@3e and the
+	 * other backlight SKUs mp3314@28 / sy7758@2e.
 	 */
 };
 

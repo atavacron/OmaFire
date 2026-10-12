@@ -1,0 +1,2 @@
+# Ambient light sensor LTR-578ALS at i2c3 0x53 (register map of the LTR-308; proximity unused).
+CONFIG_LTRF216A=m

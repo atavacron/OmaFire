@@ -8,7 +8,8 @@ speaker amplifier, MT6359 accdet and USB audio.
   SND_HRTIMER/SEQUENCER=m, SND_DYNAMIC_MINORS=y + SND_MAX_CARDS=32 (static minors allow only 8
   PCMs per card; the MT8188 card has 16 FEs), `CONFIG_LOCALVERSION="-sunstone24"`. olddefconfig changed nothing
   outside SND_*/SOUND (44 options in all).
-- `k24.config` = k23.config + the fragment (`merge_config.sh -m`, then olddefconfig).
+- `light.fragment`: CONFIG_LTRF216A=m (LTR-578ALS ambient light sensor; modules pkgrel 5).
+- `k24.config` = k23.config + the fragments (`merge_config.sh -m`, then olddefconfig).
 - `0001-ASoC-mediatek-common-parse-aux-devs.patch`: the MediaTek sound card parses an optional
   `aux-devs` property (snd_soc_of_parse_aux_devs), so a simple-audio-amplifier can be wired in
   from the DT. Returns 0 without the property, so other boards are unaffected.

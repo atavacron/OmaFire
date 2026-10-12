@@ -29,7 +29,7 @@ source=("modules-${_kver}.tar")
 case $_build in
   22) pkgrel=1; sha256sums=('3ccf92077c0794fbb7fef374eec5a26ad4554da728386ab24c30e00ad1c9f9ae') ;;
   23) pkgrel=2; sha256sums=('048a34a82c535f2c1ca1b5f9221b539821be6280699182e81c5e626ef8e68c4a') ;;  # 2: + extra/mc3416.ko (accelerometer)
-  24) pkgrel=4; sha256sums=('87647f1aaea3f1a7a401aa038830ea3e071e446fbcfdcce89b7684dc49cfd06c') ;;  # + sound (ALSA/ASoC); 2: drop AFE_SOF links without an ADSP (3: the module actually relinked; 4: SND_DYNAMIC_MINORS, 16 FE PCMs)
+  24) pkgrel=5; sha256sums=('cf210cdcb5670288d9a4799ff9d4e20a948b2cc000cc20e7b9dda9250cd93424') ;;  # + sound (ALSA/ASoC); 2: drop AFE_SOF links without an ADSP (3: the module actually relinked; 4: SND_DYNAMIC_MINORS,  16 FE PCMs; 5: + ltrf216a light sensor)
 esac
 
 package() {

@@ -1,0 +1,86 @@
+#!/bin/bash
+# sunstone-autobrightness - set the backlight from the ambient light sensor.
+#
+#   sunstone-autobrightness              follow iio-sensor-proxy (session launch, sunstone-tablet.lua)
+#   sunstone-autobrightness lock|unlock|toggle|status
+#
+# The LTR-578ALS (ltrf216a.ko as ltr308, i2c3 0x53) feeds iio-sensor-proxy; monitor-sensor
+# prints lux. Lux maps onto a backlight percentage through CURVE (log interpolation between the
+# points), the change is applied in a short ramp, and small changes (< STEP points) are ignored
+# so the panel does not flicker around a threshold. A manual brightness change (keys, OSD) is
+# respected: when the backlight is not where this script left it, it holds off for HOLD seconds.
+# While the lock file exists nothing is applied (the current brightness stays).
+set -uo pipefail
+
+STATE="${XDG_CONFIG_HOME:-$HOME/.config}/sunstone"
+LOCK="$STATE/brightness-lock"
+DEV=lcd-backlight
+CURVE="0:8 5:14 20:25 80:40 250:60 600:80 1500:100"
+STEP=4      # minimum change in percent points
+HOLD=600    # seconds to leave a manual setting alone
+MIN=3       # never below this percent
+
+mkdir -p "$STATE"
+
+case "${1:-follow}" in
+lock) : >"$LOCK"; exit ;;
+unlock) rm -f "$LOCK"; exit ;;
+toggle) if [[ -e $LOCK ]]; then rm -f "$LOCK"; else : >"$LOCK"; fi; exit ;;
+status) [[ -e $LOCK ]] && echo locked || echo unlocked; exit ;;
+follow) ;;
+*) echo "usage: sunstone-autobrightness [lock|unlock|toggle|status]" >&2; exit 2 ;;
+esac
+
+# target_percent LUX: interpolate CURVE on a log lux axis.
+target_percent() {
+	awk -v lux="$1" -v curve="$CURVE" -v min="$MIN" 'BEGIN {
+		n = split(curve, pts, " ")
+		for (i = 1; i <= n; i++) { split(pts[i], p, ":"); L[i] = p[1]; P[i] = p[2] }
+		if (lux <= L[1]) t = P[1]
+		else if (lux >= L[n]) t = P[n]
+		else for (i = 1; i < n; i++) if (lux < L[i + 1]) {
+			a = log(L[i] + 1); b = log(L[i + 1] + 1); x = log(lux + 1)
+			t = P[i] + (P[i + 1] - P[i]) * (x - a) / (b - a); break
+		}
+		if (t < min) t = min
+		printf "%d\n", t + 0.5
+	}'
+}
+
+max=$(brightnessctl -d $DEV max) || exit 1
+current_percent() { echo $(( $(brightnessctl -d $DEV get) * 100 / max )); }
+
+last_set=-1     # percent this script last applied (-1: nothing yet)
+hold_until=0
+
+apply() {
+	local lux=$1 now target cur from step i
+	now=$(date +%s)
+	[[ -e $LOCK ]] && return
+	cur=$(current_percent)
+	# A manual change moved the backlight away from where it was left: keep hands off a while.
+	if ((last_set >= 0 && (cur - last_set > 2 || last_set - cur > 2))); then
+		hold_until=$((now + HOLD)); last_set=$cur
+	fi
+	((now < hold_until)) && return
+	target=$(target_percent "$lux")
+	((target - cur < STEP && cur - target < STEP)) && return
+	from=$cur
+	for i in 1 2 3 4 5; do
+		step=$((from + (target - from) * i / 5))
+		brightnessctl -q -d $DEV set "$step%"
+		sleep 0.05
+	done
+	last_set=$target
+}
+
+# monitor-sensor: "=== Has ambient light sensor (value: 12.3, unit: lux)" then "Light changed:
+# 12.3 (lux)". iio-sensor-proxy polls the sensor only while a client has it claimed.
+monitor-sensor --light 2>/dev/null | while read -r line; do
+	case "$line" in
+	*"ambient light sensor (value: "*) lux=${line#*value: }; lux=${lux%%,*} ;;
+	"Light changed: "*) lux=${line#Light changed: }; lux=${lux%% *} ;;
+	*) continue ;;
+	esac
+	apply "$lux"
+done
