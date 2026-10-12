@@ -77,7 +77,7 @@ Remaining, in planned order:
 | # | Hardware | Vendor chip / driver | Mainline | Work |
 |---|----------|----------------------|----------|------|
 | 1 | ~~Accelerometer (auto-rotate)~~ | **done (§39, v2-AB on p20):** MC3416 at i2c3 0x4c on this unit (new `mc3416` IIO driver); STK8BA58 SKUs still undescribed | — | — |
-| 2 | Audio (speakers, mics, headset) | MT8188 AFE, MT6359 codec + accdet, `mt8188-sunstone` machine, DSP Group `dbmdx` voice chip, `amic-codec`; speaker amp not yet identified (`tfa_debug` hint) | AFE, MT6359 codec and accdet yes; machine driver is board-specific | identify the amp, DT sound node, ALSA UCM for PipeWire |
+| 2 | Audio | **speakers done (§41-43, kernel #24, UCM, PipeWire sink).** Mics **parked (§44)**: analog on the MT6359, but the AFE uplink returns zeros even from internal sources. Headset (USB-C, was4780/accdet) blocked on the same uplink | AFE, MT6359 codec and accdet yes | find the AFE uplink enable (diff vs. stock registers); then headset + accdet |
 | 3 | Ambient light / proximity | `ltr578` (`mediatek,alsps`, i2c3 0x53) | none found (`ltr501` family?) | port or write an IIO driver; auto-brightness |
 | 4 | Bluetooth | MT7902 over SDIO (`btmtk_sdio_unify`) | `btmtksdio`; MT7902 IDs to check | firmware, driver, BlueZ |
 | 5 | USB-C | `hynetek,husb311` TCPC, `fusb251`, `was4780` switch, `max20342` | husb311 in `tcpci_rt1711h` | TCPM: role switch (host mode), orientation, PD |
