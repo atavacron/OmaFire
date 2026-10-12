@@ -1,0 +1,72 @@
+diff --git i/sound/soc/mediatek/common/mtk-soundcard-driver.c w/sound/soc/mediatek/common/mtk-soundcard-driver.c
+index 2d39ff23f..4a106d749 100644
+--- i/sound/soc/mediatek/common/mtk-soundcard-driver.c
++++ w/sound/soc/mediatek/common/mtk-soundcard-driver.c
+@@ -180,6 +180,54 @@ const struct snd_soc_ops mtk_soundcard_common_capture_ops = {
+ };
+ EXPORT_SYMBOL_GPL(mtk_soundcard_common_capture_ops);
+ 
++struct mtk_card_links {
++	struct snd_soc_card *card;
++	struct snd_soc_dai_link *dai_link;
++	int num_links;
++};
++
++static void mtk_restore_card_links(void *data)
++{
++	struct mtk_card_links *orig = data;
++
++	orig->card->dai_link = orig->dai_link;
++	orig->card->num_links = orig->num_links;
++}
++
++/*
++ * Without an Audio DSP the AFE_SOF links can never bind (their CPU DAIs come from SOF), and
++ * a single unbound link fails the whole card: leave them out. The card's own table is put
++ * back on unbind.
++ */
++static int mtk_drop_sof_links(struct device *dev, struct snd_soc_card *card)
++{
++	struct snd_soc_dai_link *dai_link, *links;
++	struct mtk_card_links *orig;
++	int i, n = 0, ret;
++
++	orig = devm_kzalloc(dev, sizeof(*orig), GFP_KERNEL);
++	if (!orig)
++		return -ENOMEM;
++	orig->card = card;
++	orig->dai_link = card->dai_link;
++	orig->num_links = card->num_links;
++	ret = devm_add_action_or_reset(dev, mtk_restore_card_links, orig);
++	if (ret)
++		return ret;
++
++	links = devm_kcalloc(dev, card->num_links, sizeof(*links), GFP_KERNEL);
++	if (!links)
++		return -ENOMEM;
++
++	for_each_card_prelinks(card, i, dai_link)
++		if (strncmp(dai_link->name, "AFE_SOF", strlen("AFE_SOF")))
++			links[n++] = *dai_link;
++
++	card->dai_link = links;
++	card->num_links = n;
++	return 0;
++}
++
+ int mtk_soundcard_common_probe(struct platform_device *pdev)
+ {
+ 	struct device_node *platform_node, *adsp_node, *accdet_node;
+@@ -288,6 +341,12 @@ int mtk_soundcard_common_probe(struct platform_device *pdev)
+ 		card->late_probe = mtk_sof_card_late_probe;
+ 
+ 		snd_soc_card_set_topology_name(card, "sof");
++	} else {
++		ret = mtk_drop_sof_links(&pdev->dev, card);
++		if (ret) {
++			of_node_put(platform_node);
++			return ret;
++		}
+ 	}
+ 
+ 	/*

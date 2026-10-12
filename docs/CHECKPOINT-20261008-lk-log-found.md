@@ -821,3 +821,18 @@ Vendor audio (vendor DT + dtbo fragments @7 afe, @8 accdet, @71 sound, @2/@3 dbm
   alsa-ucm-conf (no pipewire-alsa).
 * **v2-AC** = v2-AB DT + audio, kernel #24: `e383bd00…`, LK checker PASS, kernel-view diff =
   the audio nodes only. Staged `/root/lab/boot-v2AC.img`, **not flashed** (p20 = v2-AB).
+
+### 41a. v2-AC on p20: card blocked by the SOF links; p26 needs repair (2026-10-12)
+
+v2-AC flashed (v2-AB verified before, readback `e383bd00…`); boots to the desktop on #24.
+`mt8188-audio 10b10000.audio-controller: mtk_afe_combine_sub_dai(), num of dai 26`, then
+`mt8188_mt6359 sound: ASoC: CPU DAI SOF_DL2 not registered`, no card. The MT8188 card always
+carries the four AFE_SOF_* links, whose CPU DAIs exist only with an ADSP running SOF (every
+upstream MT8188 board has `mediatek,adsp`). Patch 0002 (linux/kernel-24): without an ADSP the
+common card probe drops the AFE_SOF links (devm copy of the link table, original restored on
+unbind; nothing else indexes the table). Sound is all modules, so only snd-soc-mtk-common.ko
+changes (Image unchanged): linux-sunstone24-modules 7.2.3-2 installed (pacman -Qkk clean). The
+AFE could not be unloaded (in use), so the fix takes effect at the next boot.
+Also: `EXT4-fs error … group 46, block bitmap and bg descriptor inconsistent`; the initramfs
+preen logged exit 4 ("RUN fsck MANUALLY"). `/etc/sunstone-fsck-repair` set for an `e2fsck -fy`
+on the next boot (§30 mechanism).
