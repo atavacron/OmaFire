@@ -4,7 +4,7 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE (2026-10-12, §46 Bluetooth, §47 RTC; p20 = v2-AG `d2052a3d…`): `docs/CHECKPOINT-20261008-lk-log-found.md`**: LK's own
+> **NEWEST / RESUME HERE (2026-10-12, §46 Bluetooth, §47 RTC, §48 GPU DVFS; p20 = v2-AJ `7670212f…`): `docs/CHECKPOINT-20261008-lk-log-found.md`**: LK's own
 > boot log is in RAM at `mdump` 0x7d2c0000 (not log_store); read-only `sunstone_logdump` module
 > reads it. **v2-B result: `[RGU] rst from: lk` — LK hangs on our DT; the kernel never starts.**
 > **Baseline v2-T: kernel #21 on our own DT — Omarchy/Hyprland desktop on the GPU with native

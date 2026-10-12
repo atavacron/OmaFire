@@ -555,11 +555,21 @@
 			 * labels (and so the MFG0/MFG1 domain-supplies) are unchanged.
 			 */
 			mt6359_vproc2_buck_reg: buck_vproc2 {
-				/* vproc2: GPU core rail (mali-supply), 575-750 mV over the OPP table. */
+				/*
+				 * vproc2: GPU core rail (mali-supply), 575-800 mV over the OPP table.
+				 * The minimum is the table's lowest voltage (geralt: 550 mV): the
+				 * coupling balance at registration parks the rail at the minimum.
+				 */
 				regulator-name = "vgpu";
-				regulator-min-microvolt = <550000>;
+				regulator-min-microvolt = <575000>;
 				regulator-max-microvolt = <800000>;
 				regulator-coupled-with = <&mt6359_vsram_others_ldo_reg>;
+				/*
+				 * Both coupled nodes need the same max-spread: the regulator core
+				 * refuses a coupled rail without it ("max_spread value invalid"),
+				 * and that failed the whole mt6359 regulator probe on v2-AH.
+				 */
+				regulator-coupled-max-spread = <6250>;
 				regulator-always-on;
 			};
 
@@ -568,13 +578,20 @@
 			};
 
 			mt6359_vsram_others_ldo_reg: ldo_vsram_others {
-				/* vsram_others: GPU SRAM rail (MFG1 domain). Was left at 0.85 V by LK. */
+				/*
+				 * vsram_others: GPU SRAM rail (MFG1 domain). Was left at 0.85 V by LK.
+				 * NOT always-on (v2-AI lesson): every enable of a coupled rail runs the
+				 * balance, and the MediaTek coupler only allows balancing the SRAM rail
+				 * while its use count is 0, otherwise -EPERM. With always-on the use
+				 * count starts at 1, so MFG1's power-on (regulator_enable) failed and
+				 * the GPU domains never came up ("adding device link failed"). As on
+				 * geralt, MFG1 owns it: on while the GPU SRAM domain is on.
+				 */
 				regulator-name = "vsram_gpu";
 				regulator-min-microvolt = <750000>;
 				regulator-max-microvolt = <800000>;
 				regulator-coupled-with = <&mt6359_vproc2_buck_reg>;
 				regulator-coupled-max-spread = <6250>;
-				regulator-always-on;
 			};
 
 			/* WiFi/BT 1.8 V. On at 1.8 V when Linux starts; frozen as LK left it. */

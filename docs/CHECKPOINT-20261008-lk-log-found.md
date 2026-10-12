@@ -1067,11 +1067,9 @@ on the next boot (§30 mechanism).
   mtk-regulator-coupler matches "vgpu"/"sram" by name and keeps SRAM ≥ core). Labels unchanged,
   so the MFG0/MFG1 domain-supplies still resolve. Nothing on the rootfs or in the lab modules
   uses the old names (grepped /etc, /usr/local, systemd, ~/.config).
-* Mask note: panfrost passes the raw efuse value (6) to opp_set_supported_hw and the OPP core
-  ANDs it with opp-supported-hw. 6 = 0b110 matches 0xff and 0x8f, not 0x30/0x70, so this unit
-  gets 915 MHz @ 775 mV and 950 MHz @ 800 mV (the vendor table0's own top entry) rather than
-  the 750 mV variants: conservative voltage, same clocks, no duplicate-frequency -EEXIST.
-  Converting bin → 1 << bin in panfrost would pick the 750 mV entries; kernel change, later.
+* Mask note (corrected after the flash): the 950 MHz OPP runs at **750 mV** on this unit, i.e.
+  the 0x70 entry for bin 6 is the one selected, so the speed bin does select the vendor's own
+  voltage for this segment. (My pre-flash reading of a raw AND against the mask was wrong.)
 * Expected at boot: the regulator core clamps vsram_others 850 → 800 mV (max) at registration;
   panfrost_devfreq_init sets the 390 MHz OPP → vgpu 575 mV, SRAM 750 mV (coupler): the first
   voltage writes on this hardware. simple_ondemand then scales 390-950. gpu-thermal /
@@ -1082,3 +1080,27 @@ on the next boot (§30 mechanism).
 * Verify after the flash: `cat /sys/class/devfreq/13000000.gpu/available_frequencies` (13
   entries), vgpu/vsram_gpu microvolts at idle (575/750) and under glmark2 (800/800 at 950 MHz),
   score ≥ 518, `dmesg | grep -iE "panfrost|coupl|regulator"` clean, GPU zones under load.
+* **v2-AH flashed: no desktop.** `regulator regulator.14: max_spread value invalid` →
+  `failed to register VPROC2` → the whole mt6359-regulator probe failed (-EPERM), no GPU.
+  Cause: `regulator-coupled-max-spread` must be on BOTH coupled nodes (geralt has it on both;
+  my grep had cut the vgpu node short). v2-AI = AH + max-spread on vgpu (`a757b69f…`), flashed.
+* **v2-AI: regulators OK, GPU not.** vgpu 550 mV / vsram_gpu 750 mV after registration (the
+  coupling balance parks a rail with no consumer at its constraint minimum);
+  `genpd genpd:0:13000000.gpu: adding device link failed!` → `Fatal error during GPU init`,
+  all mfg domains off-0, rebind fails even with vgpu held at 750 mV (`sunstone_vgpu_live`,
+  new lab module). Root cause from the code: `_regulator_enable()` runs
+  `regulator_balance_voltage()` for a coupled rail, and the MediaTek coupler returns **-EPERM
+  for the SRAM rail unless its use_count is 0**; with `regulator-always-on` the use count is
+  already 1, so MFG1's `scpsys_power_on` → `regulator_enable(vsram_gpu)` failed silently and
+  MFG2 (core0) could not come up. geralt has no always-on on either rail.
+* **v2-AJ** = AI minus always-on on vsram_gpu, vgpu min 575 mV (table minimum, so the
+  registration balance parks it at a table voltage): `7670212f…`, LK PASS, flashed (readback
+  OK), reboot 36 s to SSH, desktop up. panfrost: `clock rate = 390000000`, mali-g57 0x9093,
+  renderD128; 16 OPPs 390…950 MHz, simple_ondemand; idle vgpu **575 mV**, vsram_gpu 750 mV,
+  mfg0-3 off when idle (runtime PM). Under glmark2 (1 s trace): 670 MHz @ 662 mV, then
+  **950 MHz @ 750 mV, vsram 756 mV** (coupler spread), mfg2 on, GPU zone 41.7 °C max.
+  Scores: 7-scene set **521** (fixed 950 MHz: 518; fixed 390 MHz: 311). No panfrost faults.
+  p20 = v2-AJ. Fallbacks on the tablet: boot-v2AG.img (no DVFS).
+* Follow-ups: vsram_gpu now switches off with MFG1 (as on geralt); watch for anything else
+  that silently needed vsram_others. Thermal throttling of the GPU is now possible (cooling
+  states) but untested. `sunstone_gpu_clk` / `sunstone_vgpu_live` stay as lab tools.

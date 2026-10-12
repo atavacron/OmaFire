@@ -10,7 +10,7 @@ packages, on a mainline Linux kernel with our own device tree. No Fire OS undern
 - Boots our own mainline kernel (7.2) from the boot slot through Amazon's stock bootloader, with Fire OS fully backed up and restorable
 - Our own device tree, built from scratch, replaces Amazon's vendor one
 - Display (2000×1200 LCD) with backlight control
-- GPU: Mali-G57 MC2 with OpenGL ES 3.1 through Mesa's Panfrost driver, and Hyprland renders on it
+- GPU: Mali-G57 MC2 with OpenGL ES 3.1 through Mesa's Panfrost driver, scaling 390 to 950 MHz on demand, and Hyprland renders on it
 - Touchscreen with native multi-touch, plus the pen digitizer
 - Wi-Fi and Bluetooth (MT7902 over SDIO), with SSH over the network
 - Speakers through PipeWire
@@ -40,9 +40,8 @@ packages, on a mainline Linux kernel with our own device tree. No Fire OS undern
 
 ### Next up
 
-Microphones and headset audio, suspend and resume, USB-C host mode and PD, GPU frequency
-scaling, a real coulomb-counting fuel gauge, hardware video decode, then a shareable flashable
-image.
+Microphones and headset audio, suspend and resume, USB-C host mode and PD, a real
+coulomb-counting fuel gauge, hardware video decode, then a shareable flashable image.
 
 ## Where to look
 

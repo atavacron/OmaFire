@@ -64,7 +64,7 @@ low-battery notification before the cell reaches the undervoltage cutoff.
 Survey of 2026-10-11: Fire OS's modules (vendor_boot ramdisk + vendor partition, `work-super/mods`)
 and its DT against what runs on our kernel (checkpoint §38). Chips are from the vendor DT/dtbo.
 
-**Working:** display/panel/backlight, GPU (fixed 390 MHz), touch + pen digitizer, WiFi and Bluetooth (MT7902
+**Working:** display/panel/backlight, GPU (DVFS 390-950 MHz), touch + pen digitizer, WiFi and Bluetooth (MT7902
 SDIO), USB gadget console, eMMC, RTC, PMIC rails, power key + volume down, LVTS thermal, watchdog,
 charger input limit, battery voltage/current/temperature (§34), zram (#23).
 
@@ -82,7 +82,7 @@ Remaining, in planned order:
 | 3 | Ambient light / proximity | **light done (§45):** LTR-578ALS at i2c3 0x53 = LTR-308 register map → `ltrf216a` driver (+ ltr578 entry, patch 0003; `liteon,ltr578`, v2-AF DT), iio-sensor-proxy, `sunstone-autobrightness` | ltrf216a | window factor for the tinted glass (vendor cal_factoy); proximity half unused; menu entry for the lock |
 | 4 | ~~Bluetooth~~ | **done (§46, modules pkgrel 7):** MT7902 BT function 037a:790a → mainline `btmtksdio` (CONFIG_BT_MTKSDIO=m), firmware BT_RAM_CODE_MT7902_1_1_hdr.bin from linux-firmware, BlueZ enabled; scan finds devices, WiFi unaffected | btmtksdio | pair a real device (audio sink, keyboard); bar panel check |
 | 5 | USB-C | `hynetek,husb311` TCPC, `fusb251`, `was4780` switch, `max20342` | husb311 in `tcpci_rt1711h` | TCPM: role switch (host mode), orientation, PD |
-| 6 | GPU DVFS | `mtk_gpufreq` (speed bin, 390-880 MHz OPPs, vproc2 range) | panfrost devfreq | OPP table + regulator, speed-bin nvmem |
+| 6 | ~~GPU DVFS~~ | **done (§48, v2-AJ):** stock mt8188 OPP table + efuse speed bin (6), vgpu/vsram_gpu ranges and coupling as geralt (SRAM rail not always-on: the MediaTek coupler refuses enable-time balancing otherwise); 390-950 MHz, 575-750 mV, glmark2 311 → 521 | panfrost devfreq | GPU thermal throttling untested |
 | 7 | Suspend / resume | — (s2idle and deep advertised) | — | wake sources (power key, cover), resume of panel/touch/WiFi; then cover close → suspend |
 | 8 | ~~RTC~~ | **done (§47, v2-AG):** MT6359 RTC node enabled, `rtc-mt6397`; rtc0 at 3.7 s, system clock right before WiFi, timesyncd writes NTP time back; preloader checks unaffected (year shown as 2094 there: mainline stores years since 1900, the preloader reads since 1968) | rtc-mt6397 | — |
 | 9 | Hardware video decode/encode | MT8188 vcodec + VCU/SCP | yes, needs SCP firmware | SCP node, firmware, V4L2 stateless decode in browsers/mpv |
