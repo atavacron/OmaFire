@@ -982,3 +982,9 @@ on the next boot (§30 mechanism).
   SIGUSR1 did not work: bash 5.3 resumes the timed read after a trapped signal, the host's bash
   returns 142) and shows `omarchy-osd -i brightness -p N -d 3000`. In-session: set 50 → 128/255
   locked, auto → 51/255 unlocked at once. Level picks still reopen the page.
+* Operator: the OSD bar cannot be dragged. New shell panel plugin `omarchy.brightness`
+  (omarchy-arm, kind panel; PanelWindow on a light scrim, PanelSlider 1-100 % with a tall touch
+  area, ToggleSwitch Auto; reads `brightnessctl get/max` + `sunstone-autobrightness status` every
+  second, slider → `lock` + brightnessctl, Auto → `resume` (new subcommand, auto without the OSD).
+  Setup > Brightness now summons it (the submenu is gone). Screenshot (grim in-session) shows the
+  card; the operator dragged it to 47 % during the test (log "120 255 locked").

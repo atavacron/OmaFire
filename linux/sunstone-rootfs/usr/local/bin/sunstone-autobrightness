@@ -5,6 +5,7 @@
 #   sunstone-autobrightness lock|unlock|toggle|status
 #   sunstone-autobrightness set N        hold the backlight at N % (locks)       } Setup > Brightness
 #   sunstone-autobrightness auto         follow the sensor again (unlocks), shows the level  }
+#   sunstone-autobrightness resume       `auto` without the OSD (the Brightness panel)
 #
 # The LTR-578ALS (ltrf216a.ko as ltr308, i2c3 0x53) feeds iio-sensor-proxy; monitor-sensor
 # prints lux. Lux maps onto a backlight percentage through CURVE (log interpolation between the
@@ -36,12 +37,13 @@ unlock) rm -f "$LOCK"; exit ;;
 toggle) if [[ -e $LOCK ]]; then rm -f "$LOCK"; else : >"$LOCK"; fi; exit ;;
 status) [[ -e $LOCK ]] && echo locked || echo unlocked; exit ;;
 set) : >"$LOCK"; exec omarchy-brightness-display "${2:?percent}%" ;;
+resume) rm -f "$LOCK"; [[ -p $FIFO ]] && echo resume >"$FIFO"; exit ;;
 auto)
 	rm -f "$LOCK"
 	if [[ -p $FIFO ]]; then echo resume >"$FIFO"; sleep 0.8; fi
 	exec omarchy-osd -i brightness -p "$(omarchy-brightness-display)" -d 3000 ;;
 follow) ;;
-*) echo "usage: sunstone-autobrightness [lock|unlock|toggle|status|set N|auto]" >&2; exit 2 ;;
+*) echo "usage: sunstone-autobrightness [lock|unlock|toggle|status|set N|auto|resume]" >&2; exit 2 ;;
 esac
 
 # target_percent LUX: interpolate CURVE on a log lux axis.
