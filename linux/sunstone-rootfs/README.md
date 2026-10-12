@@ -20,7 +20,8 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
 * Case cover (v2-AA, gpio-keys SW_LID): `etc/systemd/logind.conf.d/15-sunstone-lid.conf`
   (logind ignores the lid: suspend has no resume path yet) and two binds at the end of
   `home/alarm/.config/hypr/sunstone-tablet.lua` (closed → `omarchy-brightness-display off`,
-  opened → `on`). Omarchy's own lid binds stay; their lock/clamshell steps need ACPI's lid state.
+  opened → `on`), keyed on the input device name `switch:on/off:gpio-keys`: Hyprland matches
+  switch binds by device name, and Omarchy's "Lid Switch" (the ACPI laptop name) never fires here.
 * Kernel modules come from pacman packages, never by hand: `packaging/linux-sunstone-modules`
   (`linux-sunstone23-modules`, `linux-sunstone22-modules`). kernel-modules-hook's
   linux-modules-cleanup.service deletes every unowned /usr/lib/modules tree but the running

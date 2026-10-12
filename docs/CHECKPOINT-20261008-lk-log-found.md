@@ -725,3 +725,17 @@ is listed with chips, mainline status and order in `docs/ROADMAP.md` § Hardware
   gpio-keys + pins. `566990df…`, LK checker PASS, kernel-view diff = exactly those. Staged
   `/root/lab/boot-v2AA.img`, **not flashed** (p20 = v2-Z `b9a4da3e…`).
 * Note: the first GPIO log was lost to a parsing bug (awk field 5 instead of 6); re-run.
+
+### 38a. RESULT: v2-AA on p20 (2026-10-11)
+
+v2-AA flashed (v2-Z verified before, readback `566990df…`), reboot to the desktop: `running`,
+18.5 s; cpufreq-hw autoloads from the DT (policy0 500-2000, policy6 650-2200 MHz, schedutil);
+`input: gpio-keys` at 0.22 s; zram, battery OK.
+* Volume up: evdev KEY_VOLUMEUP 1/0 per press; operator: the volume popup appears and the level
+  goes up.
+* Cover: SW_LID 1/0, logind "Lid closed./Lid opened." and no suspend. First binds on
+  `switch:on:Lid Switch` did nothing (operator: screen stayed on): Hyprland matches switch binds
+  by device name, ours is "gpio-keys". Rebound as `switch:on/off:gpio-keys` (live reload, no
+  flash). Operator: screen off when closed, on when opened; DPMS log matched logind's lid events
+  one for one (three 1-3 s close/open cycles in that test, the cover moving near the sensor; the
+  first test was one clean 26 s close).
