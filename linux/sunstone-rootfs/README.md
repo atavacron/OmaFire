@@ -15,9 +15,12 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
 * Boot stall fix (2026-10-11), symlinks to /dev/null (copy with `cp -P`, not `install`):
   `etc/systemd/system/serial-getty@ttyS0.service` and `serial-getty@console.service` (LK appends
   `console=ttyS0,921600n1`; the getty generator then waits 90 s for a UART that never becomes a
-  udev device, and for /dev/console), and `etc/systemd/zram-generator.conf.d/90-omarchy.conf`
-  (masks Omarchy's zram swap: kernel #22 has no zram, and CONFIG_ZSMALLOC changes built-in mm
-  code, so it cannot be added as a module; unmask with a kernel that has CONFIG_ZRAM).
+  udev device, and for /dev/console). Omarchy's zram swap works since kernel #23 (CONFIG_ZRAM);
+  its config is no longer masked.
+* Kernel modules come from pacman packages, never by hand: `packaging/linux-sunstone-modules`
+  (`linux-sunstone23-modules`, `linux-sunstone22-modules`). kernel-modules-hook's
+  linux-modules-cleanup.service deletes every unowned /usr/lib/modules tree but the running
+  kernel's after each boot; it stays enabled (stock) because the trees are owned.
 * `etc/modprobe.d/sunstone-own-dt.conf`: blacklists the vendor-DT modules (alias autoload only).
 * `etc/systemd/system/sunstone-wifi-retry.service`: stop-gap re-probe of mt7921s when it missed its firmware (remove once #21 builds mt7921s as a module).
 * Tablet controls (no hardware keyboard), user `alarm`:

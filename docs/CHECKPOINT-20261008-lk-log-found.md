@@ -679,3 +679,23 @@ v2-Z = v2-Y with kernel #23: `b9a4da3e…`, DT identical to v2-Y, LK checker PAS
 v2-Z: remove the zram-generator mask (§35). Fallbacks: boot-v2Y.img / boot-v2X.img (#22).
 Note: `/lib/modules/7.2.3-dirty` (#19/#21) is gone from the rootfs, so v2-W and older would boot
 without modules.
+
+## 37. RESULT: v2-Z (kernel #23) on p20; module trees lost to linux-modules-cleanup; packaged (2026-10-11)
+
+* p20 = v2-Z (`b9a4da3e…`, v2-Y verified before, readback OK). The zram-generator mask (§35) was
+  moved to /root/lab/disabled-masks/ before the write. First boot into v2-Z looked hung: kernel
+  #23 was up (USB console alive) but **/lib/modules/7.2.3-sunstone23-dirty did not exist**, so no
+  WiFi/panel/touch modules, ufw failed, and dev-zram0 waited 90 s.
+* Cause: kernel-modules-hook 0.1.7's `linux-modules-cleanup.service` (enabled, runs after each
+  boot) deletes every /usr/lib/modules/<kver> that no package owns except the running kernel's.
+  The intermediate v2-Y boot (#22) deleted the hand-installed #23 tree; the #23 boot deleted
+  #22's; earlier it had taken 7.2.3-dirty (#19/#21), so v2-W and older boot without modules.
+* Recovery: cleanup masked over the ACM console; mt7921s chain (6 modules, 108 KB tar.xz) pushed
+  with docs/lab/push-fast.sh (sha verified), WiFi up, full #23 tree over SSH; #22 tree rebuilt
+  from build22 (original staging lost) and installed. Operator reboot: v2-Z boots to the
+  desktop, `running`, 18.2 s (kernel 9.8 s vs 0.8 s on v2-Y: not yet looked at), zram0 3.5 G
+  prio 100, ufw active, battery measured, Hyprland.
+* Durable fix: `packaging/linux-sunstone-modules` → linux-sunstone23-modules and
+  linux-sunstone22-modules 7.2.3-1 built on the tablet and installed (pacman owns both trees,
+  60-depmod.hook regenerates indexes). Cleanup service unmasked and run by hand: both trees kept
+  ("owned by linux-sunstone2N-modules"). Rule from now on: module trees only via packages.
