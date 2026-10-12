@@ -1104,3 +1104,48 @@ on the next boot (§30 mechanism).
 * Follow-ups: vsram_gpu now switches off with MFG1 (as on geralt); watch for anything else
   that silently needed vsram_others. Thermal throttling of the GPU is now possible (cooling
   states) but untested. `sunstone_gpu_clk` / `sunstone_vgpu_live` stay as lab tools.
+
+## 49. Hardware video decode: IOMMU SMC solved, decoder probes, LAT faults (2026-10-12, open)
+
+* Why the IOMMUs were off: MTK_SIP_KERNEL_IOMMU_CONTROL (0xC2000514). Vendor mtk-smi.ko
+  (`mtk_smi_larb_config_port_mt8188`, objdump) calls it with a1 = (3 << 8) | larb, a2 = mmu
+  mask; mainline passes (cmd 0, larb, mask). Live probe (`sunstone_smc_probe`): mainline layout
+  → -1 (not supported); vendor layout → 0 for larbs 0-4, 19, 23, 25; larb 21 → -2 (VDEC1 off
+  at the time). Vendor mtk_iommu_mt8xxx.ko also uses cmds 1/2 (secure bank backup/restore) and 4.
+* Kernel #25 = #24 + `linux/kernel-25/0001` (mtk-smi: retry with the legacy layout on -1, warn
+  and fall through on failure). Modules packaged (linux-sunstone25-modules 7.2.3-1).
+* v2-AK (`e2308c92…`, flashed): VDO + VPP IOMMUs on, larb21/23, video_decoder, SCP cluster +
+  core 0 (reserved DRAM 0x50000000/8 MB, GPIO98 VREQ pin as the vendor's scp_default). Display
+  engines still without iommus. Boot: both IOMMUs bind their larbs (no "Enable iommu fail"),
+  SCP boots `mediatek/mt8188/scp_c0.img` ("geralt_scp_v2.0.27748"), `/dev/video0` =
+  mtk-vcodec-dec "MT8188 video decoder": S264/S265/VP8F/VP9F/AV1F → MM21; /dev/media0; desktop
+  and everything else unchanged. GStreamer upgraded as a matched set to 1.28.8 (gst-plugins-bad
+  for v4l2codecs: v4l2slh264dec etc.). Test clips in /tmp on the tablet (test1080.mp4 H.264,
+  test720_hevc.mp4), references on the PC scratchpad.
+* **Decode fails**: `v4l2slh264dec`: "Not enough memory to decode H264 stream"; kernel:
+  `core decode timeout: pic_0/1` (cmd=1 type=0, 1000 ms) and a burst of
+  `mtk-iommu 14018000.iommu: fault type=0x280 iova=0x1fb7xxxxx pa=0x0 master=…(larb=23 …)
+  layer=1/0 read` — the LAT stage (larb 23, VPP IOMMU, region 1 = 4-8 GB IOVA) reads pages that
+  are not mapped. `sunstone_ptwalk` (CPU-side walk of the page table at PT_BASE 0x34b0001 =
+  PA 0x1_034b_0000, read back with `sunstone_iommu_peek`: PT_BASE/CTRL/INT regs as written) shows
+  for the faulting IOVAs an L1 descriptor present (L2 table at 0x1_029b_a800) and the L2 PTE = 0:
+  the kernel mapped the neighbouring pages but not these, i.e. the LAT reads just past (or
+  beside) a mapped buffer, then the core stage waits forever. The hardware walk itself is
+  faithful (layer=1 faults prove the L1 read above 4 GB worked), so the "page tables above
+  4 GB" theory is dead; the kernel #26 experiment (mtk_iommu without PGTABLE_PA_35_EN,
+  `_k20/build26`, v2-AL `c4e94cea…` staged on the tablet, modules package installed) was
+  **not flashed** and the source change is reverted.
+* Open leads, in order: (1) which buffer ends at the fault IOVA (bitstream vb2 buffer vs the
+  LAT working buffers: wdma/ube, err_map, slice_bc, mv) — the vcodec debug knobs are not in
+  this build (no /sys/kernel/debug/vcodec, no module params), so add a dev_info in
+  mtk_vcodec_mem_alloc or build with the debug option; (2) the fault master ids
+  (0x21000800, 0x02000800, 0x05000800, 0x11000800, 0x55000800) all decode to larb 23 port 0,
+  which looks wrong for mt8188's 3-bit sub-common ids — check the decode against the vendor
+  fault format; (3) larb 21 (core) with VDEC1 on: does the legacy SMC still return -2, and is
+  the core stage even starting (a core-side fault would show on 1c028000.iommu — none seen);
+  (4) compare with the vendor DT: the decoder there has `dma-ranges = <1 0 0 0x40000000 1 0>`
+  and iommus port 0x102E6 (region bit), and the vendor DT runs the LAT's larb 23 on the
+  VPP IOMMU as well; (5) SCP firmware ↔ driver ABI (VSI struct layout) if the addresses the
+  firmware programs are off by a constant.
+* Lab modules added: sunstone_smc_probe, sunstone_iommu_peek (bank 1-4 reads overflow the
+  0x1000 map: fix before reuse), sunstone_ptwalk.
