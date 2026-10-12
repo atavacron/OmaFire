@@ -1218,3 +1218,13 @@ on the next boot (§30 mechanism).
   compositor or GL) would need Panfrost/Hyprland support for that modifier, or the MDP3
   hardware converter (DT: GCE mailboxes still disabled because the vendor tree has a secure
   GCE at the same address) — both are later work.
+* **1080p60 and the GL path (later that day).** A real clip (Big Buck Bunny 1080p60, 5 MB
+  sample, /tmp on the tablet) through `videoconvert ! waylandsink` drops most frames
+  (rendered 11 / dropped 199; `n-threads=4` gets 301/24 at 260 % CPU): the software detile is
+  the bottleneck, not the decoder. GStreamer's **glcolorconvert detiles NV12_16L32S in a
+  shader**, so `v4l2slh264dec ! glupload ! glcolorconvert ! glimagesink` plays 1080p60 with
+  **580 rendered / 0 dropped at 13 % CPU** (Panfrost does the work), and playbin3's default
+  sink choice on this desktop is already glimagesink (18 %). gst-play-1.0 therefore just
+  works. Clapper 0.10 (GTK4, gst-plugin-gtk4) installed: plays the clip at ~19 % CPU,
+  full-screen picture correct (screenshots play-gl.png, clapper.png in the PC scratchpad).
+  Hardware decode is now the default for every GStreamer-based app on the tablet.

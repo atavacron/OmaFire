@@ -22,7 +22,7 @@ packages, on a mainline Linux kernel with our own device tree. No Fire OS undern
 - CPU frequency scaling, thermal sensors and the hardware watchdog
 - Internal storage (eMMC), with a journaled root filesystem checked at every boot
 - Hardware clock, so the time is right from the first seconds of boot
-- Hardware video decoder (H.264, HEVC, VP9, AV1) through the SCP co-processor and the multimedia IOMMUs, verified bit-exact, playing 1080p on screen through GStreamer
+- Hardware video decoder (H.264, HEVC, VP9, AV1) through the SCP co-processor and the multimedia IOMMUs, verified bit-exact; 1080p60 plays without drops in GStreamer players such as Clapper, with the GPU untiling the frames
 - USB serial console and zram swap
 
 ### Software working
@@ -30,6 +30,7 @@ packages, on a mainline Linux kernel with our own device tree. No Fire OS undern
 - Omarchy themes, menu, notification shade, bar, lock screen and screensaver
 - Standard Omarchy session: tty autologin into Hyprland through uwsm, apps launch from the menu
 - Chromium and the desktop app set, with the system fully updated through pacman
+- Clapper video player using the hardware decoder
 - On-screen keyboard that floats over apps and appears only in text fields, with a Setup page for mode and style
 - Tablet bar buttons: full screen, close, keyboard
 - Power key opens the power menu; reboot is clean and returns to the desktop unattended
@@ -42,8 +43,8 @@ packages, on a mainline Linux kernel with our own device tree. No Fire OS undern
 ### Next up
 
 Microphones and headset audio, suspend and resume, USB-C host mode and PD, a real
-coulomb-counting fuel gauge, zero-copy video and a hardware path for mpv and the browsers, then a
-shareable flashable image.
+coulomb-counting fuel gauge, hardware video for mpv and the browsers, then a shareable flashable
+image.
 
 ## Where to look
 
