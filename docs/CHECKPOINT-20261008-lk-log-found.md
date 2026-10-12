@@ -879,3 +879,24 @@ on the next boot (§30 mechanism).
 * **v2-AD** = v2-AC (kernel #24, same DT) + the new initramfs: `14daae0c…`, LK checker PASS.
   Staged /root/lab/boot-v2AD.img, not flashed. Markers set on the tablet: repair, journal, and
   debugfs = `clri <1182343>`, `clri <1182342>`.
+
+## 43. v2-AD flashed: p26 repaired and journaled; sound card -EBUSY = static ALSA minors
+
+* v2-AD flashed to p20 (operator: "go ahead and run the flash"): p20 before `e383bd00…` (v2-AC),
+  readback `14daae0c…`. Menu reboot.
+* /var/log/sunstone-fsck.log: debugfs `clri <1182343>`, `clri <1182342>` exit 0; e2fsck cleared
+  the two dangling entries (/lost+found/#1182343 and **/home/alarm/pkg** — inode 1182342 was ~/pkg
+  itself, not its subdirectory), fixed bitmaps/counts, exit 1; `tune2fs -j` exit 0 (256 MB
+  journal). Markers removed. p26 now `has_journal`, state clean, mounted ext4. ~/pkg held nothing
+  else (empty in the backup; the corrupt child was unreadable): recreated empty, alarm:alarm.
+  /lost+found keeps #2893249.
+* Sound: patch 0002 works (no SOF_DL2 error); the card now fails at snd_card_register with
+  -EBUSY, no other message. Cause: CONFIG_SND_DYNAMIC_MINORS was off; static minors give each
+  card 8 PCM devices (playback minors 16–23, capture 24–31), the MT8188 card has 16 FE PCMs, so
+  PCM 8's playback minor = PCM 0's capture minor → snd_register_device -EBUSY.
+* Fix: sound.fragment + `CONFIG_SND_DYNAMIC_MINORS=y`, `CONFIG_SND_MAX_CARDS=32` (config diff:
+  only those two). Reproducible rebuild: Image unchanged `3ec52c29…` (no reflash); changed
+  modules: ALSA core only (snd, snd-pcm, snd-timer, snd-hwdep, snd-rawmidi, snd-ctl-led,
+  snd-seq-midi, snd-usb-audio). linux-sunstone24-modules 7.2.3-4 (tar `87647f1a…`), installed;
+  snd.ko on disk = build (`16748bef…`). Live reload impossible (snd_soc_mt8188_afe in use) → takes
+  effect next boot; that reboot is also the clean-shutdown test.

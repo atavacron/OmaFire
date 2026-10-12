@@ -15,3 +15,6 @@ CONFIG_SND_USB_AUDIO=m
 CONFIG_SND_HRTIMER=m
 CONFIG_SND_SEQUENCER=m
 CONFIG_LOCALVERSION="-sunstone24"
+# Static minors allow only 8 PCMs per card; the MT8188 card has 16 FEs (else snd_card_register -EBUSY).
+CONFIG_SND_DYNAMIC_MINORS=y
+CONFIG_SND_MAX_CARDS=32
