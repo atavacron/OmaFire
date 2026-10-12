@@ -4,7 +4,11 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE (2026-10-12, §46 Bluetooth, §47 RTC, §48 GPU DVFS, §49-§50 video decode and playback work; p20 = v2-AK `e2308c92…`, kernel #25, modules pkgrel 2): `docs/CHECKPOINT-20261008-lk-log-found.md`**: LK's own
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261012-video-day.md`** (end of 2026-10-12: p20 = v2-AK
+> `e2308c92…`, kernel #25, modules pkgrel 2; Bluetooth, RTC, GPU DVFS, hardware video decode and
+> playback done; open items and guardrails). Detail: §46-§50 of the file below.
+>
+> **Previous (2026-10-08 … 2026-10-12): `docs/CHECKPOINT-20261008-lk-log-found.md`**: LK's own
 > boot log is in RAM at `mdump` 0x7d2c0000 (not log_store); read-only `sunstone_logdump` module
 > reads it. **v2-B result: `[RGU] rst from: lk` — LK hangs on our DT; the kernel never starts.**
 > **Baseline v2-T: kernel #21 on our own DT — Omarchy/Hyprland desktop on the GPU with native
