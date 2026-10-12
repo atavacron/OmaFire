@@ -1029,8 +1029,19 @@
 	};
 
 	/*
-	 * Other devices on this bus in the vendor tree, left undescribed: alsps@53,
-	 * gsensor@4c (mc3416), bias_ic@3e, and the other backlight SKUs mp3314@28 / sy7758@2e.
+	 * Accelerometer: mCube MC3416 (CHIP_ID 0x18 = 0xa0), driver mc3416 (sunstone-mods). The
+	 * sensor axes match the panel's native portrait frame (x right, y up, z out of the glass),
+	 * so the mount matrix is the identity. The vendor tree also lists an STK8BA58 at 0x18 for
+	 * other units; this one has none (no ACK), and it stays undescribed until one is seen.
+	 */
+	accelerometer@4c {
+		compatible = "mcube,mc3416";
+		reg = <0x4c>;
+	};
+
+	/*
+	 * Other devices on this bus in the vendor tree, left undescribed: alsps@53 (light and
+	 * proximity), bias_ic@3e, and the other backlight SKUs mp3314@28 / sy7758@2e.
 	 */
 };
 

@@ -739,3 +739,31 @@ v2-AA flashed (v2-Z verified before, readback `566990df…`), reboot to the desk
   flash). Operator: screen off when closed, on when opened; DPMS log matched logind's lid events
   one for one (three 1-3 s close/open cycles in that test, the cover moving near the sensor; the
   first test was one clean 26 s close).
+
+## 39. Accelerometer (MC3416) and auto-rotate (v2-AB staged) (2026-10-11)
+
+* Vendor dtbo fragment@34 (vendor i2c3 = /i2c@11282000 = our i2c-3, the backlight bus) lists
+  gsensor@4c "mediatek,mc3416" and gsensor@18 "mediatek,stk8ba58" (two SKUs). Read-only probes:
+  0x18 no ACK; 0x4c CHIP_ID (0x18) = 0xa0, reg 0x3b = 0x26 → **MC3416**. Mainline has no driver
+  (mc3230.c is the older 8-bit MC3230/MC3510C with another register map).
+* Register map from the vendor mc34xx.ko (objdump): MODE 0x07 (0x43 standby / 0x41 wake),
+  INTR_CTRL 0x06 = 0, RATE 0x08, X/Y/Z 0x0d-0x12 LE s16, RANGE 0x20. Live (unclaimed chip):
+  wake with RATE 0x09 and RANGE 0 → |g| 16068-16203 raw = ±2 g at 16384 LSB/g; back to standby.
+* `linux/sunstone-mods/mc3416` (W=1, checkpatch strict 0/0/0): IIO, raw x/y/z + scale
+  (0.000598550 m/s²/LSB) + mount matrix (iio_read_mount_matrix), polled, runtime PM (wake on read,
+  standby 1 s after). Live via new_device: readings, scale, standby after idle all as expected.
+* Orientation: iio-sensor-proxy 3.9 (already installed) picked it up ("left-up" in the usual
+  landscape = Hyprland transform 1). With x up in that pose and z out of the glass, the only
+  right-handed matrix is the identity. Operator: all four orientations rotate correctly and touch
+  matches (USB unplugged for the test).
+* `sunstone-autorotate` (rootfs README): monitor-sensor → monitor + touch transform; lock/unlock/
+  set; per-orientation bar profiles (portrait bar: the right group ran into the centred clock at
+  600 px — clock HH:mm, no weather/agents/monitor; screenshots before/after); closes a
+  screensaver when the tablet turns. Screensaver note: the launcher already fits the art to the
+  rotated width (9 pt in portrait; my first fractional-size fix was based on a byte-vs-character
+  miscount over SSH and was reverted); the cut-off art was a 15 pt screensaver started in
+  landscape before the rotation.
+* Persistent: DT `accelerometer@4c` "mcube,mc3416" on &i2c3 (identity matrix by default);
+  linux-sunstone23-modules 7.2.3-2 with extra/mc3416.ko (installed). **v2-AB** = v2-AA + that node:
+  `4b32813c…`, LK checker PASS, diff = the node. Staged `/root/lab/boot-v2AB.img`, **not flashed**
+  (p20 = v2-AA `566990df…`).

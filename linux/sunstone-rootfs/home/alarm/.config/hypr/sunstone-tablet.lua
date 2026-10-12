@@ -7,6 +7,9 @@
 o.launch_on_start("sunstone-osk start")
 -- Hides the keyboard when focus leaves every window (closed window, empty workspace).
 o.launch_on_start("sunstone-osk watch")
+-- Auto-rotate the panel and touch with the accelerometer (mc3416 → iio-sensor-proxy);
+-- `sunstone-autorotate lock|unlock|toggle` holds the current rotation.
+o.launch_on_start("sunstone-autorotate")
 -- Case cover (hall sensor, SW_LID): display off while closed, on when opened. Hyprland matches
 -- switch binds by input device name: ours is "gpio-keys" (the DT node), not the "Lid Switch" of
 -- ACPI laptops, so Omarchy's own lid binds never fire here. logind ignores the lid

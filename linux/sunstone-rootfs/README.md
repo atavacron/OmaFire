@@ -22,6 +22,15 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   `home/alarm/.config/hypr/sunstone-tablet.lua` (closed → `omarchy-brightness-display off`,
   opened → `on`), keyed on the input device name `switch:on/off:gpio-keys`: Hyprland matches
   switch binds by device name, and Omarchy's "Lid Switch" (the ACPI laptop name) never fires here.
+* Auto-rotate (v2-AB, MC3416 accelerometer → iio-sensor-proxy): `usr/local/bin/sunstone-autorotate`,
+  launched from `sunstone-tablet.lua`. Follows `monitor-sensor --accel` and sets DSI-1's and the
+  touchscreen's transform together (normal 0, left-up 1, bottom-up 2, right-up 3); `lock|unlock|
+  toggle|status`, `set 0-3`. It must run inside the session (iio-sensor-proxy's polkit rule only
+  lets the active session claim the sensor; from SSH: "Sensor claim not allowed"). Per-orientation
+  bar profiles in `~/.config/sunstone/bar-{landscape,portrait}.json` (+ `bar-current`), applied with
+  Omarchy's `omarchy-shell-config` commit: portrait is 600 logical px wide, so its first profile
+  drops weather, agents and monitor and shortens the clock to HH:mm. A screensaver that is up when
+  the tablet turns is closed (it was sized for the old width).
 * Kernel modules come from pacman packages, never by hand: `packaging/linux-sunstone-modules`
   (`linux-sunstone23-modules`, `linux-sunstone22-modules`). kernel-modules-hook's
   linux-modules-cleanup.service deletes every unowned /usr/lib/modules tree but the running

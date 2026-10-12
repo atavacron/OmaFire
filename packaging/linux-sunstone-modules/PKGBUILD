@@ -6,7 +6,7 @@
 #
 # The kernel itself is in the boot image on p20 (not in this package); this only carries
 # its modules: the in-tree ones from `make modules_install INSTALL_MOD_STRIP=1` and our
-# out-of-tree drivers in extra/ (panel_sunstone, sunstone_battery). The source is a tar of
+# out-of-tree drivers in extra/ (panel_sunstone, sunstone_battery; #23 also mc3416). The source is a tar of
 # that staged tree, made by the host build in linux/kernel-<N>/README.md. depmod's outputs
 # are not shipped: Arch's 60-depmod.hook regenerates them (modules.order is the trigger)
 # and removes them on uninstall.
@@ -18,7 +18,6 @@ _build=${_build:-23}
 _kver=7.2.3-sunstone${_build}-dirty
 pkgname=linux-sunstone${_build}-modules
 pkgver=7.2.3
-pkgrel=1
 pkgdesc="Kernel modules for the Fire Max 11 (sunstone) port, kernel #${_build} (${_kver})"
 arch=(aarch64)
 url='https://github.com/torvalds/linux'
@@ -26,9 +25,10 @@ license=(GPL-2.0-only)
 depends=(kmod)
 options=(!strip !debug)
 source=("modules-${_kver}.tar")
+# pkgrel and the tar's sha256 per kernel.
 case $_build in
-  22) sha256sums=('3ccf92077c0794fbb7fef374eec5a26ad4554da728386ab24c30e00ad1c9f9ae') ;;
-  23) sha256sums=('5da3975de121254f632425d16dd20e40a6e5200b004da5abb8281c8a1c2498aa') ;;
+  22) pkgrel=1; sha256sums=('3ccf92077c0794fbb7fef374eec5a26ad4554da728386ab24c30e00ad1c9f9ae') ;;
+  23) pkgrel=2; sha256sums=('048a34a82c535f2c1ca1b5f9221b539821be6280699182e81c5e626ef8e68c4a') ;;  # 2: + extra/mc3416.ko (accelerometer)
 esac
 
 package() {

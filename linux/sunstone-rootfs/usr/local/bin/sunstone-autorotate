@@ -1,0 +1,113 @@
+#!/bin/bash
+# sunstone-autorotate - rotate the panel (DSI-1) and the touchscreen with the accelerometer.
+#
+#   sunstone-autorotate              follow iio-sensor-proxy (session launch, sunstone-tablet.lua)
+#   sunstone-autorotate lock|unlock|toggle|status
+#   sunstone-autorotate set 0|1|2|3  rotate now (transform; ignores the lock)
+#
+# The MC3416 (mc3416.ko, identity mount matrix) feeds iio-sensor-proxy; monitor-sensor prints
+# its orientation. Orientation -> wl_output transform as mutter maps them; the panel is
+# 1200x2000 portrait-native, so normal = 0 (portrait) and left-up = 1 (the usual landscape).
+# The touchscreen reports the panel's native frame and gets the same transform. While the
+# lock file exists, changes are ignored (the current rotation stays).
+#
+# The bar has a profile per orientation class: portrait is only 600 logical px wide, so the
+# landscape bar's right-hand icons run into the centred clock. On a class change the current
+# bar (shell.json's .bar, with any edits made in that orientation) is saved as
+# ~/.config/sunstone/bar-<class>.json and the other class's profile is applied through
+# Omarchy's own shell.json helper. The first portrait profile is derived from the landscape
+# bar: clock "HH:mm", without weather, agents and monitor. A screensaver that is up when the
+# tablet turns is closed: it was sized for the old width, and turning the tablet is activity.
+set -uo pipefail
+
+STATE="${XDG_CONFIG_HOME:-$HOME/.config}/sunstone"
+LOCK="$STATE/rotation-lock"
+BAR_CURRENT="$STATE/bar-current"
+OUTPUT=DSI-1
+
+# Derive the first portrait bar from the landscape one (input and output: shell.json's .bar).
+PORTRAIT_FROM_LANDSCAPE='
+  .layout.center |= map(select(.id != "omarchy.weather"))
+  | .layout.right |= map(select(.id != "omarchy.agents" and .id != "omarchy.monitor"))
+  | .layout.center |= map(if .id == "omarchy.clock" then .format = "HH:mm" else . end)
+'
+
+mkdir -p "$STATE"
+
+case "${1:-follow}" in
+lock) mkdir -p "${LOCK%/*}" && : >"$LOCK"; exit ;;
+unlock) rm -f "$LOCK"; exit ;;
+toggle) if [[ -e $LOCK ]]; then rm -f "$LOCK"; else mkdir -p "${LOCK%/*}" && : >"$LOCK"; fi; exit ;;
+status) [[ -e $LOCK ]] && echo locked || echo unlocked; exit ;;
+set | follow) ;;
+*) echo "usage: sunstone-autorotate [lock|unlock|toggle|status|set 0-3]" >&2; exit 2 ;;
+esac
+
+transform_of() {
+	case "$1" in
+	normal) echo 0 ;;
+	left-up) echo 1 ;;
+	bottom-up) echo 2 ;;
+	right-up) echo 3 ;;
+	*) return 1 ;;
+	esac
+}
+
+# bar_profile portrait|landscape: make shell.json's bar the profile for that class.
+bar_profile() {
+	local want=$1 have
+	have=$(cat "$BAR_CURRENT" 2>/dev/null || echo landscape)
+	[[ $have == "$want" ]] && return
+	(
+		# shellcheck source=/dev/null
+		source omarchy-shell-config
+		local bar
+		bar=$(jq -c '.bar // {}' "$(source_file)") || exit 1
+		printf '%s\n' "$bar" >"$STATE/bar-$have.json"
+		if [[ -s $STATE/bar-$want.json ]]; then
+			bar=$(cat "$STATE/bar-$want.json")
+		elif [[ $want == portrait ]]; then
+			bar=$(jq -c "$PORTRAIT_FROM_LANDSCAPE" <<<"$bar")
+		fi
+		commit '.bar = $bar' --argjson bar "$bar"
+	) && echo "$want" >"$BAR_CURRENT"
+}
+
+close_screensaver() {
+	local pid
+	for pid in $(hyprctl clients -j | jq -r '.[] | select(.class == "org.omarchy.screensaver") | .pid'); do
+		kill "$pid" 2>/dev/null
+	done
+}
+
+apply() {
+	[[ -e $LOCK ]] || rotate "$1"
+}
+
+rotate() {
+	local t=$1 mon w h x y scale
+	if ((t % 2)); then bar_profile landscape; else bar_profile portrait; fi
+	mon=$(hyprctl monitors -j | jq -c ".[] | select(.name == \"$OUTPUT\")") || return
+	[[ -n $mon ]] || return
+	[[ $(jq -r .transform <<<"$mon") == "$t" ]] && return
+	read -r w h x y scale < <(jq -r '"\(.width) \(.height) \(.x) \(.y) \(.scale)"' <<<"$mon")
+	hyprctl eval "hl.monitor({ output = \"$OUTPUT\", mode = \"${w}x${h}\", position = \"${x}x${y}\", scale = $scale, transform = $t })
+		hl.config({ input = { touchdevice = { transform = $t } } })" >/dev/null
+	close_screensaver
+}
+
+if [[ ${1-} == set ]]; then
+	[[ ${2-} =~ ^[0-3]$ ]] || { echo "usage: sunstone-autorotate set 0|1|2|3" >&2; exit 2; }
+	rotate "$2"
+	exit
+fi
+
+# "=== Has accelerometer (orientation: left-up, ...)" first, then "... orientation changed: X".
+monitor-sensor --accel | while read -r line; do
+	case "$line" in
+	*"orientation changed: "*) o=${line##*: } ;;
+	*"(orientation: "*) o=${line#*(orientation: }; o=${o%%,*} ;;
+	*) continue ;;
+	esac
+	t=$(transform_of "$o") && apply "$t"
+done
