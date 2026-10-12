@@ -667,3 +667,15 @@ power menu. Boot: `sunstone-battery 1-005b: PMIC gauge: IBAT -219 mA, temperatur
 * Boot-tested 23:54: no device timeouts; `systemd-analyze` 0.8 s kernel + 8.0 s userspace,
   graphical.target at 8.0 s (was ~90 s+); 3 A input limit at ~7 s (was ~93 s); no failed units;
   upower charging, 30 C.
+
+## 36. Kernel #23 (zram) = v2-Z staged (2026-10-11)
+
+`linux/kernel-23/`: #22 + CONFIG_ZRAM/ZSMALLOC=m (zstd default), release
+`7.2.3-sunstone23-dirty`. Reproducible: two clean builds with pinned KBUILD_BUILD_* gave Image
+`9deb0efa…` both times (zram.ko, zsmalloc.ko identical). Module tree (54 MB, with panel_sunstone
+and sunstone_battery in extra/) installed on the tablet + depmod; #22's tree untouched.
+v2-Z = v2-Y with kernel #23: `b9a4da3e…`, DT identical to v2-Y, LK checker PASS, staged
+`/root/lab/boot-v2Z.img`. **Not flashed** (p20 = v2-Y `27a233cf…`). Before the reboot into
+v2-Z: remove the zram-generator mask (§35). Fallbacks: boot-v2Y.img / boot-v2X.img (#22).
+Note: `/lib/modules/7.2.3-dirty` (#19/#21) is gone from the rootfs, so v2-W and older would boot
+without modules.

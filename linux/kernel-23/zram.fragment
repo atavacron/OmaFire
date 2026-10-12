@@ -1,0 +1,8 @@
+# Compressed swap in RAM for Omarchy's zram-generator (zram-size = ram, zstd).
+CONFIG_ZRAM=m
+CONFIG_ZSMALLOC=m
+CONFIG_ZRAM_BACKEND_ZSTD=y
+CONFIG_ZRAM_BACKEND_LZO=y
+CONFIG_ZRAM_DEF_COMP_ZSTD=y
+CONFIG_ZRAM_DEF_COMP="zstd"
+CONFIG_LOCALVERSION="-sunstone23"
