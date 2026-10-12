@@ -76,7 +76,7 @@ Remaining, in planned order:
 
 | # | Hardware | Vendor chip / driver | Mainline | Work |
 |---|----------|----------------------|----------|------|
-| 1 | ~~Accelerometer (auto-rotate)~~ | **done (§39, v2-AB):** MC3416 at i2c3 0x4c on this unit (new `mc3416` IIO driver); STK8BA58 SKUs still undescribed | — | — |
+| 1 | ~~Accelerometer (auto-rotate)~~ | **done (§39, v2-AB on p20):** MC3416 at i2c3 0x4c on this unit (new `mc3416` IIO driver); STK8BA58 SKUs still undescribed | — | — |
 | 2 | Audio (speakers, mics, headset) | MT8188 AFE, MT6359 codec + accdet, `mt8188-sunstone` machine, DSP Group `dbmdx` voice chip, `amic-codec`; speaker amp not yet identified (`tfa_debug` hint) | AFE, MT6359 codec and accdet yes; machine driver is board-specific | identify the amp, DT sound node, ALSA UCM for PipeWire |
 | 3 | Ambient light / proximity | `ltr578` (`mediatek,alsps`, i2c3 0x53) | none found (`ltr501` family?) | port or write an IIO driver; auto-brightness |
 | 4 | Bluetooth | MT7902 over SDIO (`btmtk_sdio_unify`) | `btmtksdio`; MT7902 IDs to check | firmware, driver, BlueZ |

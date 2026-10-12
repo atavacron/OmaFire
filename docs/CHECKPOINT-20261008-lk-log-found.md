@@ -767,3 +767,11 @@ v2-AA flashed (v2-Z verified before, readback `566990df…`), reboot to the desk
   linux-sunstone23-modules 7.2.3-2 with extra/mc3416.ko (installed). **v2-AB** = v2-AA + that node:
   `4b32813c…`, LK checker PASS, diff = the node. Staged `/root/lab/boot-v2AB.img`, **not flashed**
   (p20 = v2-AA `566990df…`).
+
+### 39a. RESULT: v2-AB on p20 (2026-10-11)
+
+v2-AB flashed (v2-AA verified before, readback `4b32813c…`), reboot to the desktop: `running`,
+18.2 s; `mc3416 3-004c` bound from the DT at 12.3 s (module autoloaded from the package,
+identity matrix), readings OK; sunstone-autorotate + monitor-sensor running from the session,
+landscape (transform 1), bar profile landscape. The sensor stays runtime-active while
+iio-sensor-proxy holds a claim (it polls); it drops to standby only without a client.
