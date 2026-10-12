@@ -151,5 +151,6 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   to the backlight through a log curve (0 lux 20 % … 700 lux 100 %), ignores < 4-point changes,
   ramps in 5 steps, re-evaluates every 10 s, and leaves a manual brightness change alone for
   10 min. `lock|unlock|toggle|status` as autorotate (lock file ~/.config/sunstone/brightness-lock);
-  `set N` (lock + omarchy-brightness-display N%) and `auto` (unlock, cancel the hold) back the menu
-  page Setup > Brightness (tools/omarchy-arm commit after 792fa34).
+  `set N` (lock + omarchy-brightness-display N%, the page reopens) and `auto` (unlock, "resume"
+  line into the follower's FIFO → immediate re-apply, then the level in the OSD for 3 s; the menu
+  closes) back the menu page Setup > Brightness (tools/omarchy-arm commit after 792fa34).

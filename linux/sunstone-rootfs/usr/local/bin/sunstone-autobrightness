@@ -4,7 +4,7 @@
 #   sunstone-autobrightness              follow iio-sensor-proxy (session launch, sunstone-tablet.lua)
 #   sunstone-autobrightness lock|unlock|toggle|status
 #   sunstone-autobrightness set N        hold the backlight at N % (locks)       } Setup > Brightness
-#   sunstone-autobrightness auto         follow the sensor again (unlocks)       }
+#   sunstone-autobrightness auto         follow the sensor again (unlocks), shows the level  }
 #
 # The LTR-578ALS (ltrf216a.ko as ltr308, i2c3 0x53) feeds iio-sensor-proxy; monitor-sensor
 # prints lux. Lux maps onto a backlight percentage through CURVE (log interpolation between the
@@ -12,13 +12,15 @@
 # so the panel does not flicker around a threshold. A manual brightness change (keys, OSD) is
 # respected: when the backlight is not where this script left it, it holds off for HOLD seconds.
 # While the lock file exists nothing is applied (the current brightness stays). The follower
-# re-evaluates the last lux every TICK seconds, so `auto` and the end of a hold take effect
-# without waiting for the light to change; `auto` drops a resume file that cancels the hold.
+# re-evaluates the last lux every TICK seconds, so the end of a hold takes effect without
+# waiting for the light to change. The follower reads monitor-sensor through a FIFO; `auto`
+# writes a "resume" line into it, which cancels the hold and re-applies at once (a signal would
+# not do: bash 5.3 resumes the timed read after a trapped signal), then shows the level in the OSD.
 set -uo pipefail
 
 STATE="${XDG_CONFIG_HOME:-$HOME/.config}/sunstone"
 LOCK="$STATE/brightness-lock"
-RESUME="$STATE/brightness-resume"
+FIFO="$STATE/brightness-fifo"
 DEV=lcd-backlight
 CURVE="0:20 2:28 8:38 25:50 80:65 250:82 700:100"
 STEP=4      # minimum change in percent points
@@ -34,7 +36,10 @@ unlock) rm -f "$LOCK"; exit ;;
 toggle) if [[ -e $LOCK ]]; then rm -f "$LOCK"; else : >"$LOCK"; fi; exit ;;
 status) [[ -e $LOCK ]] && echo locked || echo unlocked; exit ;;
 set) : >"$LOCK"; exec omarchy-brightness-display "${2:?percent}%" ;;
-auto) rm -f "$LOCK"; : >"$RESUME"; exit ;;
+auto)
+	rm -f "$LOCK"
+	if [[ -p $FIFO ]]; then echo resume >"$FIFO"; sleep 0.8; fi
+	exec omarchy-osd -i brightness -p "$(omarchy-brightness-display)" -d 3000 ;;
 follow) ;;
 *) echo "usage: sunstone-autobrightness [lock|unlock|toggle|status|set N|auto]" >&2; exit 2 ;;
 esac
@@ -65,7 +70,6 @@ apply() {
 	local lux=$1 now target cur from step i
 	now=$(date +%s)
 	[[ -e $LOCK ]] && return
-	if [[ -e $RESUME ]]; then rm -f "$RESUME"; hold_until=0; last_set=-1; fi
 	cur=$(current_percent)
 	# A manual change moved the backlight away from where it was left: keep hands off a while.
 	if ((last_set >= 0 && (cur - last_set > 2 || last_set - cur > 2))); then
@@ -85,12 +89,18 @@ apply() {
 
 # monitor-sensor: "=== Has ambient light sensor (value: 12.3, unit: lux)" then "Light changed:
 # 12.3 (lux)". iio-sensor-proxy polls the sensor only while a client has it claimed. A read
-# timeout (status > 128) is the tick: re-evaluate the last lux.
+# timeout (status > 128) is the tick: re-evaluate the last lux. The FIFO is held open
+# read-write on fd 3 so neither end sees EOF; `auto` writes "resume" into it.
+rm -f "$FIFO"; mkfifo -m 600 "$FIFO" || exit 1
+exec 3<>"$FIFO"
+monitor-sensor --light >"$FIFO" 2>/dev/null &
+trap 'kill $! 2>/dev/null; rm -f "$FIFO"' EXIT
 lux=
-monitor-sensor --light 2>/dev/null | while read -r -t $TICK line || (($? > 128)); do
+while read -r -t $TICK -u 3 line || (($? > 128)); do
 	case "$line" in
 	*"ambient light sensor (value: "*) lux=${line#*value: }; lux=${lux%%,*} ;;
 	"Light changed: "*) lux=${line#Light changed: }; lux=${lux%% *} ;;
+	resume) hold_until=0; last_set=-1 ;;
 	"") ;;
 	*) continue ;;
 	esac

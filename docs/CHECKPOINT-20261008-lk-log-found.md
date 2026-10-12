@@ -977,3 +977,8 @@ on the next boot (§30 mechanism).
 * Operator: the Brightness page closed too fast after a pick. Each action now ends with
   `omarchy menu summon setup.brightness` (omarchy-arm commit after 75069e5), so the page comes
   back with the new ✓ and stays until dismissed by a tap outside.
+* Operator: Auto should close the menu and show the brightness bar. `auto` now unlocks,
+  writes "resume" into the follower's FIFO (monitor-sensor → FIFO held open on fd 3; a
+  SIGUSR1 did not work: bash 5.3 resumes the timed read after a trapped signal, the host's bash
+  returns 142) and shows `omarchy-osd -i brightness -p N -d 3000`. In-session: set 50 → 128/255
+  locked, auto → 51/255 unlocked at once. Level picks still reopen the page.
