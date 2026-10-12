@@ -4,14 +4,24 @@
 #   sunstone-osk autoshow on|off         pop up in focused text fields, or not (e.g. while the
 #                                        screensaver's terminal has focus)
 #   sunstone-osk start                   run squeekboard with its theme (session start-up)
-#   sunstone-osk watch                   hide the keyboard when focus leaves every window (session
-#                                        start-up): closing the window being typed in, or
-#                                        switching to an empty workspace, sends squeekboard no
-#                                        "text field left" signal, so it would otherwise stay up
+#   sunstone-osk watch                   follow window focus (session start-up):
+#                                        - hide the keyboard when focus leaves every window:
+#                                          closing the window being typed in, or switching to an
+#                                          empty workspace, sends squeekboard no "text field
+#                                          left" signal, so it would otherwise stay up;
+#                                        - auto-show only for apps that type: a terminal always
+#                                          asks for text input, even a TUI that never needs it
+#                                          (Disk Usage, Bluetooth...). Window classes listed in
+#                                          ~/.config/sunstone/osk-noautoshow (one per line;
+#                                          default TUI.float and the screensaver) get auto-show
+#                                          off; the bar's keyboard button still opens it.
 #   sunstone-osk style [dark|light]      keyboard style (Setup > Keyboard); no argument prints
 #                                        the current one. Saved in ~/.config/sunstone/osk-style,
 #                                        applied by regenerating the CSS and restarting squeekboard.
-#   sunstone-osk mode [overlay|reserve]  overlay: the keyboard floats over windows (default);
+#   sunstone-osk mode [overlay|terminal|reserve]
+#                                        overlay: the keyboard floats over every window, the app
+#                                        keeps the whole screen (default); terminal: floats, but
+#                                        pushes terminals up so their prompt line stays visible;
 #                                        reserve: windows shrink to end above it (stock
 #                                        squeekboard). Saved in ~/.config/sunstone/osk-mode.
 # Also prints a bar icon with "sunstone-osk icon" (the bar's command module).
@@ -27,19 +37,24 @@
 set -u
 STATE=${XDG_CONFIG_HOME:-$HOME/.config}/sunstone/osk-style
 MODE=${XDG_CONFIG_HOME:-$HOME/.config}/sunstone/osk-mode
+NOAUTO=${XDG_CONFIG_HOME:-$HOME/.config}/sunstone/osk-noautoshow
 GTKCSS=${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/gtk.css
 THEMEDIR=${XDG_DATA_HOME:-$HOME/.local/share}/themes/Sunstone-OSK/gtk-3.0
 
 start_keyboard() {
-	overlay=0
-	[ "$(mode_get)" = overlay ] && overlay=1
-	SQUEEKBOARD_OVERLAY=$overlay GTK_THEME=Sunstone-OSK:dark exec squeekboard
+	overlay=1 terminal_reserve=0
+	case $(mode_get) in
+	terminal) terminal_reserve=1 ;;
+	reserve) overlay=0 ;;
+	esac
+	SQUEEKBOARD_OVERLAY=$overlay SQUEEKBOARD_TERMINAL_RESERVE=$terminal_reserve \
+		GTK_THEME=Sunstone-OSK:dark exec squeekboard
 }
 
 mode_get() {
 	mode=overlay
 	[ -r "$MODE" ] && read -r mode < "$MODE"
-	case $mode in overlay|reserve) ;; *) mode=overlay ;; esac
+	case $mode in overlay|terminal|reserve) ;; *) mode=overlay ;; esac
 	echo "$mode"
 }
 
@@ -130,10 +145,22 @@ watch)
 	sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
 	# "activewindow>>," = focus went to no window. Same socket-reading pattern as Omarchy's
 	# omarchy-hyprland-monitor-watch.
+	[ -e "$NOAUTO" ] || printf '%s\n' TUI.float org.omarchy.screensaver > "$NOAUTO"
+	auto=""
 	socat -U - "UNIX-CONNECT:$sock" | while read -r event; do
 		case "$event" in
 		"activewindow>>,")
 			busctl --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 SetVisible b false 2>/dev/null
+			;;
+		activewindow\>\>*)
+			class=${event#activewindow>>}
+			class=${class%%,*}
+			want=on
+			grep -qxF "$class" "$NOAUTO" 2>/dev/null && want=off
+			if [ "$want" != "$auto" ]; then
+				"$0" autoshow "$want"
+				auto=$want
+			fi
 			;;
 		esac
 	done
@@ -151,7 +178,7 @@ style)
 	;;
 mode)
 	if [ $# -eq 1 ]; then mode_get; exit 0; fi
-	case "$2" in overlay|reserve) ;; *) echo "mode must be overlay or reserve" >&2; exit 2 ;; esac
+	case "$2" in overlay|terminal|reserve) ;; *) echo "mode must be overlay, terminal or reserve" >&2; exit 2 ;; esac
 	mkdir -p "$(dirname "$MODE")"
 	echo "$2" > "$MODE"
 	restart_keyboard

@@ -1,0 +1,30 @@
+panel: SQUEEKBOARD_TERMINAL_RESERVE=0 turns the terminal exception off (Fire Max 11 port)
+
+With 0101, overlay mode still reserves the keyboard's height for terminal text fields.
+SQUEEKBOARD_TERMINAL_RESERVE=0 makes overlay mode float over terminals too, so the app
+keeps the whole screen (sunstone-osk mode overlay); unset or any other value keeps
+0101's behaviour (sunstone-osk mode terminal). Applies on top of 0101.
+
+diff --git i/src/panel.c w/src/panel.c
+index 6219aaf2..3dda2802 100644
+--- i/src/panel.c
++++ w/src/panel.c
+@@ -30,12 +30,16 @@ static uint32_t panel_height = 0;
+ /// Space the keyboard reserves at the bottom of the screen (layer-shell exclusive zone).
+ /// SQUEEKBOARD_OVERLAY=1 reserves none: the keyboard then floats over windows instead of
+ /// pushing them up. Terminals are the exception: their prompt is the bottom line, which a
+-/// floating keyboard would cover, so for a terminal text field the space is reserved anyway.
++/// floating keyboard would cover, so for a terminal text field the space is reserved anyway,
++/// unless SQUEEKBOARD_TERMINAL_RESERVE=0 (overlay for terminals too).
+ static int
+ panel_exclusive_zone (uint32_t height)
+ {
+     const char *overlay = g_getenv ("SQUEEKBOARD_OVERLAY");
+-    if (overlay && *overlay && g_strcmp0 (overlay, "0") != 0 && !panel_for_terminal) {
++    const char *terminal_reserve = g_getenv ("SQUEEKBOARD_TERMINAL_RESERVE");
++    gboolean reserve_terminal = panel_for_terminal
++        && g_strcmp0 (terminal_reserve, "0") != 0;
++    if (overlay && *overlay && g_strcmp0 (overlay, "0") != 0 && !reserve_terminal) {
+         return 0;
+     }
+     return (int) height;

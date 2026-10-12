@@ -782,3 +782,20 @@ iio-sensor-proxy holds a claim (it polls); it drops to standby only without a cl
   rotations. sunstone-autorotate now refits floating windows on the panel after each rotation
   (shrink to the usable area from `reserved`, then hl.dsp.window.center): portrait 580x600 at
   (10,118); landscape back at (210,45), 580x345 above the on-screen keyboard. Shrink only.
+
+## 40. On-screen keyboard: auto-show only where typing is needed; overlay over terminals (2026-10-11)
+
+Operator: don't open the keyboard unless the app needs it; let the app keep its space with the
+keyboard as an overlay at the bottom.
+* `sunstone-osk watch` now also follows `activewindow>>class,…`: classes in
+  `~/.config/sunstone/osk-noautoshow` (default TUI.float, org.omarchy.screensaver) turn
+  squeekboard's auto-show off (gsettings screen-keyboard-enabled), others on. Checked: Disk Usage
+  (TUI.float) focused → autoshow false, hidden, reserved bottom 0.
+* squeekboard-sunstone 1.43.1-6.2: patch 0102, `SQUEEKBOARD_TERMINAL_RESERVE=0` drops 0101's
+  terminal exception. Built natively on the tablet (makepkg -C, ~25 min) and installed.
+  `sunstone-osk mode overlay|terminal|reserve`: overlay (default) = float over everything,
+  terminal = 0101's behaviour, reserve = stock; Setup > Keyboard > Mode gains "Float, push up for
+  terminals" (omarchy-arm menu). Checked: a new terminal keeps 1000x600, keyboard visible over
+  its bottom, reserved bottom 0.
+* Note: the OSK watcher and the autorotate daemon must be (re)started inside the session; from
+  SSH, a pkill pattern that also appears in the SSH command line kills the SSH shell itself.

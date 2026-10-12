@@ -2,7 +2,9 @@
 # packaging/packages/squeekboard, license in LICENSE.PKGBUILD) for aarch64, plus
 # 0100-panel-SQUEEKBOARD_OVERLAY.patch: with SQUEEKBOARD_OVERLAY=1 the keyboard reserves no
 # screen space and floats over windows (sunstone-osk sets it; Setup > Keyboard > Mode);
-# 0101-panel-reserve-space-for-terminals.patch: except for terminal text fields (pkgrel 6.1).
+# 0101-panel-reserve-space-for-terminals.patch: except for terminal text fields (pkgrel 6.1);
+# 0102-panel-SQUEEKBOARD_TERMINAL_RESERVE.patch: SQUEEKBOARD_TERMINAL_RESERVE=0 drops that
+# exception, so overlay covers terminals too (pkgrel 6.2; sunstone-osk mode overlay|terminal).
 # Packaged as squeekboard-sunstone (provides/conflicts squeekboard) so a repo update of
 # squeekboard does not silently replace it; rebuild this when the repo version moves.
 # Build natively on the tablet: LTO / codegen-units=1 dropped and 2 jobs, it has 3.6 GB RAM
@@ -13,7 +15,7 @@
 pkgname=squeekboard-sunstone
 _pkgname=squeekboard
 pkgver=1.43.1
-pkgrel=6.1
+pkgrel=6.2
 pkgdesc='An on-screen-keyboard input method for Wayland (with an overlay mode for the Fire Max 11 port)'
 arch=(aarch64)
 url='https://gitlab.gnome.org/World/Phosh/squeekboard'
@@ -50,6 +52,7 @@ source=(
   0002-Fix-build-with-Rust-1.98.0.patch
   0100-panel-SQUEEKBOARD_OVERLAY.patch
   0101-panel-reserve-space-for-terminals.patch
+  0102-panel-SQUEEKBOARD_TERMINAL_RESERVE.patch
 )
 b2sums=(
   2af3a0d790f71b04b682152fadc8fc6ffe8798da951936d84fa40362d3ccb38213239228b778428f5e01fd26cb9bde20ff8cc27550a2bfc565cd8657d58f489e
@@ -57,6 +60,7 @@ b2sums=(
   7f1e9f3b89480a8ac4f5a46b452f536d58d03d11216fc04e1ddf7b61102283eff0abff837b3e2122240738ea674f93b3528cb492bfae24c20b6a49547d28a879
   af26b5e4a51b07d4f11c526c5ff483da73802a2a116bcd4f9072cf01ead68dad79f22b0ac074552b465cfe0056513247919c87f67384428164eee848bcdced0b
   df09addf01d91749d327988337571e34fb1ee6d6729ff1762eb91a8c5e2206a87c9411cfe79ffd1e78e529c2105324e50b6e472e2f1de78490bbc992f6298c13
+  d785f18799eb834856a8483e6b2fefeca0a03ec40f4a78766ae4634c0f1094d827cd3185c5e04dacfc5c5f938ffc1dba05152fc56474067c37c627668349baa9
 )
 
 prepare() {
@@ -75,6 +79,9 @@ prepare() {
 
   # ...except for terminal text fields, whose prompt is the bottom line
   git apply -3 ../0101-panel-reserve-space-for-terminals.patch
+
+  # ...unless SQUEEKBOARD_TERMINAL_RESERVE=0
+  git apply -3 ../0102-panel-SQUEEKBOARD_TERMINAL_RESERVE.patch
 }
 
 build() {
