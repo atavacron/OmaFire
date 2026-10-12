@@ -900,3 +900,10 @@ on the next boot (§30 mechanism).
   snd-seq-midi, snd-usb-audio). linux-sunstone24-modules 7.2.3-4 (tar `87647f1a…`), installed;
   snd.ko on disk = build (`16748bef…`). Live reload impossible (snd_soc_mt8188_afe in use) → takes
   effect next boot; that reboot is also the clean-shutdown test.
+* Reboot with pkgrel 4: card 0 "sunstone" registered, 16 PCMs (pcmC0D0p..D15c). Clean-shutdown
+  test passed: initramfs preen "clean", e2fsck exit 0 (mount count 3).
+* **Speakers work.** Path (from the mt8390-evk UCM, same machine driver): O176 I070 + O177 I071
+  on, `HP Mux` = Audio Playback, Headset Volume 0 (-10 dB); quiet 440 Hz tone (-20 dBFS) on
+  plughw:0,0: no errors, GPIO137/138/139 high during playback; operator heard left and right.
+* UCM profile (linux/sunstone-rootfs/usr/share/alsa/ucm2) → WirePlumber HiFi, default sink
+  "Built-in Audio Speakers"; pw-play of both tones at volume 0.25: rc 0.

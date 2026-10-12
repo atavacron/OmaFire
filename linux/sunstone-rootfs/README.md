@@ -137,3 +137,10 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   - Settings here: screensaver 120 s, display off 300 s, lock never; stay-awake off. Wake the
     display with the Power key (the touchscreen is powered down with the panel).
   - `usr/local/bin/sunstone-osk autoshow on|off` toggles squeekboard's auto-show (gsettings).
+* Sound (2026-10-12, kernel #24 + modules pkgrel 4): ALSA UCM for card "sunstone" in
+  `usr/share/alsa/ucm2/conf.d/sunstone/sunstone.conf` + `usr/share/alsa/ucm2/Amazon/sunstone/`
+  (init.conf: DL2 -> ADDA DL (O176 I070, O177 I071), Headset Volume 10 = 0 dB; HiFi.conf:
+  device Speaker = `HP Mux` Audio Playback on PCM 0; the GPIO amplifiers take the MT6359 HP output).
+  Unowned files under /usr/share/alsa/ucm2 (alsa-ucm-conf ships nothing at these paths).
+  WirePlumber: profile HiFi, sink "Built-in Audio Speakers" (default). The ACP pro-audio probe logs
+  harmless UL8_FE/ETDM1_IN hw_params -22 errors at WirePlumber start (capture not set up yet).
