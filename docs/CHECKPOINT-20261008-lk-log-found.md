@@ -907,3 +907,5 @@ on the next boot (§30 mechanism).
   plughw:0,0: no errors, GPIO137/138/139 high during playback; operator heard left and right.
 * UCM profile (linux/sunstone-rootfs/usr/share/alsa/ucm2) → WirePlumber HiFi, default sink
   "Built-in Audio Speakers"; pw-play of both tones at volume 0.25: rc 0.
+* Channel map confirmed by the operator: left channel (tone-left) → left speaker, right channel
+  → right speaker. Speaker L = GPIO138 amp, R = GPIO139 (DT routing correct, no swap needed).
