@@ -861,3 +861,21 @@ on the next boot (§30 mechanism).
   backup/sunstone-20261012/pkglist-20261012.txt.
 * Next (operator approved): delete the build artifacts and SQLite journals from /lost+found after
   the backup, repair once more, then `tune2fs -j` (journal), then the clean-reboot test.
+* Backup done: rsync attempt 1, rc 0, 286,908 files, 16.6 GB, ~5.8 MB/s, no stall
+  (backup/sunstone-20261012/rootfs, 975-package list). Note: with --fake-super, symlinks are
+  stored as small files holding the target (+ xattr); a restore with rsync --fake-super recreates
+  them; do not read libraries out of the mirror by name without resolving those.
+* /lost+found cleaned (build artifacts, SQLite journals) except #1182343, whose block the kernel
+  rejects ('.' rec_len 4096, no '..'; rm: "Directory not empty"), and #2893249 (kept). mkdir in
+  ~/pkg also fails "Structure needs cleaning" (dangling entry to 1182342).
+* Initramfs (linux/initramfs, built as linux/initramfs-24.cpio.gz `f3f68f3b…`): + debugfs, tune2fs
+  (e2fsprogs 1.47.4 from the rootfs; libs identical, + libss.so.2), and two markers: 
+  etc/sunstone-fsck-debugfs (debugfs -w -f before the repair, with the repair marker only) and
+  etc/sunstone-fsck-journal (tune2fs -j after a check with exit < 4, if no journal). Tested under
+  qemu-aarch64-static with the initramfs libs on a scratch ext2 image (journal added, clri ran).
+* Sound fix: the pkgrel 2 module was not relinked (single .ko target); full incremental
+  `make modules` relinked it (Image unchanged `3ec52c29…`; fresh modules_install: only
+  snd-soc-mtk-common.ko differs) → linux-sunstone24-modules 7.2.3-3, installed (`b5ad743f…`).
+* **v2-AD** = v2-AC (kernel #24, same DT) + the new initramfs: `14daae0c…`, LK checker PASS.
+  Staged /root/lab/boot-v2AD.img, not flashed. Markers set on the tablet: repair, journal, and
+  debugfs = `clri <1182343>`, `clri <1182342>`.

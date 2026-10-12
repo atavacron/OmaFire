@@ -95,6 +95,9 @@ find_root() {
 		if $BB mount -t ext4 -o ro,noload "$c" /newroot 2>/dev/null; then
 			if [ -e "/newroot/$ROOT_MARKER" ]; then
 				[ -e "/newroot/$FSCK_REPAIR_MARKER" ] && FSCK_REPAIR=1
+				[ -s "/newroot/$FSCK_DEBUGFS_MARKER" ] &&
+					$BB cp "/newroot/$FSCK_DEBUGFS_MARKER" "$FSCK_DEBUGFS_CMDS"
+				[ -e "/newroot/$FSCK_JOURNAL_MARKER" ] && FSCK_JOURNAL=1
 				$BB umount /newroot
 				ROOT_PART="$c"
 				say "sunstone: rootfs found on $c"
@@ -124,15 +127,33 @@ find_root() {
 # read-only probe, check_root then runs 'e2fsck -fy' (answer yes to every fix, as an
 # operator at a keyboard would), and the marker is removed after the rootfs mounts if the
 # repair succeeded. The tablet has no keyboard at this stage, so this is the manual fsck.
+#
+# Two more one-shot markers (2026-10-12), for damage e2fsck cannot fix by itself:
+# - etc/sunstone-fsck-debugfs: debugfs commands (e.g. 'clri <1182343>' for a directory whose
+#   block e2fsck keeps failing to salvage), run with 'debugfs -w' on the unmounted rootfs just
+#   before the repair; only together with the repair marker, and removed with it.
+# - etc/sunstone-fsck-journal: after a check that leaves the filesystem consistent (exit < 4),
+#   add an ext4 journal with 'tune2fs -j' if there is none; removed once it succeeded.
 FSCK_LOG=/tmp/sunstone-fsck.log
 FSCK_REPAIR_MARKER="etc/sunstone-fsck-repair"
+FSCK_DEBUGFS_MARKER="etc/sunstone-fsck-debugfs"
+FSCK_DEBUGFS_CMDS=/tmp/sunstone-fsck-debugfs
+FSCK_JOURNAL_MARKER="etc/sunstone-fsck-journal"
 FSCK_REPAIR=0
+FSCK_JOURNAL=0
 FSCK_RC=0
+JOURNAL_RC=1
 check_root() {
 	[ -x /sbin/e2fsck ] || { say "sunstone: no e2fsck in initramfs, skipping check"; return 0; }
+	if [ "$FSCK_REPAIR" = 1 ] && [ -s "$FSCK_DEBUGFS_CMDS" ] && [ -x /sbin/debugfs ]; then
+		say "sunstone: $FSCK_DEBUGFS_MARKER present - debugfs -w before the repair"
+		{ echo "debugfs commands:"; $BB cat "$FSCK_DEBUGFS_CMDS"
+		  /sbin/debugfs -w -f "$FSCK_DEBUGFS_CMDS" "$ROOT_PART" 2>&1
+		  echo "debugfs exit $?"; } >> "$FSCK_LOG"
+	fi
 	if [ "$FSCK_REPAIR" = 1 ]; then
 		say "sunstone: $FSCK_REPAIR_MARKER present - full repair, e2fsck -fy $ROOT_PART"
-		/sbin/e2fsck -fy "$ROOT_PART" > "$FSCK_LOG" 2>&1
+		/sbin/e2fsck -fy "$ROOT_PART" >> "$FSCK_LOG" 2>&1
 	else
 		say "sunstone: e2fsck -p $ROOT_PART"
 		/sbin/e2fsck -p "$ROOT_PART" > "$FSCK_LOG" 2>&1
@@ -140,6 +161,16 @@ check_root() {
 	rc=$?
 	FSCK_RC=$rc
 	echo "e2fsck exit $rc ($($BB date 2>/dev/null))" >> "$FSCK_LOG"
+	if [ "$FSCK_JOURNAL" = 1 ] && [ "$rc" -lt 4 ] && [ -x /sbin/tune2fs ]; then
+		if /sbin/tune2fs -l "$ROOT_PART" 2>/dev/null | $BB grep -q '^Filesystem features:.*has_journal'; then
+			JOURNAL_RC=0
+		else
+			say "sunstone: $FSCK_JOURNAL_MARKER present - adding a journal (tune2fs -j)"
+			/sbin/tune2fs -j "$ROOT_PART" >> "$FSCK_LOG" 2>&1
+			JOURNAL_RC=$?
+			echo "tune2fs -j exit $JOURNAL_RC" >> "$FSCK_LOG"
+		fi
+	fi
 	case $rc in
 	0) say "sunstone: $ROOT_PART clean" ;;
 	1|2|3) say "sunstone: $ROOT_PART errors corrected (exit $rc)" ;;
@@ -196,7 +227,9 @@ handoff() {
 
 if wait_any_part && find_root && check_root && mount_root; then
 	[ -s "$FSCK_LOG" ] && $BB cat "$FSCK_LOG" > /newroot/var/log/sunstone-fsck.log 2>/dev/null
-	[ "$FSCK_REPAIR" = 1 ] && [ "$FSCK_RC" -lt 4 ] && $BB rm -f "/newroot/$FSCK_REPAIR_MARKER"
+	[ "$FSCK_REPAIR" = 1 ] && [ "$FSCK_RC" -lt 4 ] &&
+		$BB rm -f "/newroot/$FSCK_REPAIR_MARKER" "/newroot/$FSCK_DEBUGFS_MARKER"
+	[ "$JOURNAL_RC" = 0 ] && $BB rm -f "/newroot/$FSCK_JOURNAL_MARKER"
 	handoff
 	say "sunstone: staying in initramfs"
 	$BB umount /newroot 2>/dev/null || true
