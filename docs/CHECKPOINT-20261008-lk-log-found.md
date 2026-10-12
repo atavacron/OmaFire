@@ -909,3 +909,31 @@ on the next boot (§30 mechanism).
   "Built-in Audio Speakers"; pw-play of both tones at volume 0.25: rc 0.
 * Channel map confirmed by the operator: left channel (tone-left) → left speaker, right channel
   → right speaker. Speaker L = GPIO138 amp, R = GPIO139 (DT routing correct, no swap needed).
+
+## 44. Microphones: wiring identified, AFE uplink outputs zeros (open)
+
+* Wiring (from the vendor machine driver `mt8188-sunstone.ko`, link table decoded from its ELF
+  relocations): `UL_SRC1_BE` codecs = **mt6359-sound/mt6359-snd-codec-aif1 + amic-codec/amic-aif**;
+  DMIC_BE, PCM1_BE, ETDM*_IN_BE = snd-soc-dummy. So the built-in mics are **analog mics on the
+  MT6359** (MTKAIF uplink), not SoC DMICs (GPIO125 is a plain GPIO "mosctrl1" on stock) and not
+  the DBMD4 (PCM1 = dummy). Vendor `/vendor/etc/audio_device.xml` (debugfs dump from
+  super-info/vendor.img): DualMic = PGA_L AIN0 + PGA_R AIN2, ADC_L/R Preamplifier, MISO0 UL1_CH1,
+  MISO1 UL1_CH2; CAPTURE_UL4_FROM_ADDA = O034 I168 + O035 I169 — identical to our settings.
+* Our capture (hw:0,10 = UL4) returns exact digital zeros (also S32 raw, 96 kHz, both channels).
+  DAPM: whole path powered (AIN0/2, MIC_BIAS_0/2, PGA/ADC L/R, MISO0/1, UL_SRC, AIF1TX, MTKAIF_TX;
+  AFE ADDA Enable/Capture Enable/MTKAIF_CFG, aud_adc on). MTKAIF calibration did not log a failure.
+* Isolation with docs/lab/afe-poke.py (/dev/mem, only while the AFE is active):
+  - DL2 → O034/O035 (I070/I071) → UL4: **works** (tone on L only) → memif/DMA/interconnect fine.
+  - CONN34_5/35_5 = 0x100/0x200 (I168/I169 set). UL_SRC_CON0 0x00060001, UL_DL_CON0 0x60006001,
+    MTKAIF_CFG0 0x80010000, AUD_PAD_TOP 0x38, ADDA_TOP_CON0 0x100, ULCF coeffs non-zero.
+  - Still zero after: RX_FIFO_ON (PAD_TOP 0x39) + UL_SRC restart; MTKAIF IF loopback (CFG0 bit0)
+    during playback; ungating UL_TML/TML (TOP_CON0 bits 18/27); ADDA_TOP_CON0 bit 8 clear / bit 0
+    set; UL_SRC_CON1 sine generator (MT8192 layout, 0x08c18c18); codec AIF Out Mux = Sgen.
+  - Vendor snd-soc-mt8188-afe.ko writes the same UL/MTKAIF values (UL event: UL_SRC_CON0 mask 0x2;
+    mtkaif cfg: CFG0 0x80010000, PAD_TOP |0x8, RX_CFG2 mask 0xf100).
+  → The AFE ADDA uplink (UL_SRC → I168/I169) produces nothing even from internal sources; the
+    cause is upstream of the interconnect inside the AFE (clock/power/enable not yet found).
+* Next ideas: dump the full AFE register space (0x0000–0x3fff) during capture on our kernel and
+  diff it with the stock Android kernel during a recording (needs Fire OS boot, or the vendor
+  module's init tables); check the 'ADDA_HOSTLESS_LPBK' vendor path; audsys clock parents
+  (top_a1sys_hp / audio_h) and the infra/peri audio bus clocks.
