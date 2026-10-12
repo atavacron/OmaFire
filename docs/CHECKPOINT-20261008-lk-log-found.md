@@ -836,3 +836,28 @@ AFE could not be unloaded (in use), so the fix takes effect at the next boot.
 Also: `EXT4-fs error … group 46, block bitmap and bg descriptor inconsistent`; the initramfs
 preen logged exit 4 ("RUN fsck MANUALLY"). `/etc/sunstone-fsck-repair` set for an `e2fsck -fy`
 on the next boot (§30 mechanism).
+
+## 42. Root filesystem damage; backup over WiFi; WiFi stall under load (2026-10-12)
+
+* p26 is effectively ext2: features `ext_attr dir_index filetype sparse_super large_file` (no
+  has_journal, extents, flex_bg, metadata_csum), mounted by the ext4 driver "without journal".
+  Every unclean stop leaves metadata damage.
+* Damage this time: the makepkg directory `~/pkg/linux-sunstone-modules` (inode 1182342) became a
+  corrupt directory block ("bad entry in directory … comm sftp-server"); its contents (module
+  tars, built packages, makepkg src/pkg dirs) went to /lost+found as #1182343-#1182393 and
+  #1220615. Also six orphaned SQLite rollback journals (12824 B, #3063814-#3063938) and the old
+  #2893249 (13.9 MB data, Sep 28). Two `e2fsck -fy` passes (marker): still "Filesystem still has
+  errors" — "Couldn't fix parent of inode 1182343/1182342: Couldn't find parent directory entry"
+  (the corrupt directory and its first child). Marker kept set.
+* Clean shutdown not proven: the journal ends at systemd-shutdown's SIGTERM, ramoops kept no
+  console record. Test planned after the repair: one ordinary menu reboot, then read the preen
+  result ("clean" → shutdown is fine).
+* Backup (operator: yes): a single `tar | zstd` stream over SSH died at 7.06 GB: the WiFi firmware
+  stalled under sustained load — `mt7921s … Message 000500c0 (seq N) timeout` every 3 s for
+  ~30 s, then `driver own failed`, then recovered by itself. Switched to a resumable rsync pull
+  (`-aHAX --numeric-ids --one-file-system --fake-super --partial --zc=zstd --bwlimit=6000
+  --timeout=120`, up to 8 attempts) into backup/sunstone-20261012/rootfs/ (btrfs, ownership in
+  user.rsync.%stat xattrs; restore with rsync back as root). Package list:
+  backup/sunstone-20261012/pkglist-20261012.txt.
+* Next (operator approved): delete the build artifacts and SQLite journals from /lost+found after
+  the backup, repair once more, then `tune2fs -j` (journal), then the clean-reboot test.

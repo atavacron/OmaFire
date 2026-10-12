@@ -117,6 +117,13 @@ tools/tablet-test (uinput touch, screenshots).
   PMIC + regulators, thermal, display + touch, GPU, charger, CPU idle/DVFS
   (`docs/DTB-PORT.md` §4). Rootfs files the port installs now live in
   `linux/sunstone-rootfs/`.
+* **Root filesystem robustness (2026-10-12):** p26 is ext2-like (no journal); add a journal
+  (and consider a fresh mkfs.ext4 with defaults for the shareable image), keep the initramfs fsck.
+  CHECKPOINT §42.
+* **WiFi stall under sustained load (2026-10-12):** MT7902 SDIO firmware stops answering
+  (`Message 000500c0 timeout`, `driver own failed`) after minutes of full-speed transfer, recovers
+  by itself ~30 s later. Long transfers need resumable tools until it is understood (SDIO clock,
+  power save, firmware version). CHECKPOINT §42.
 * **Kernel config gaps** (not DT): no netfilter/nf_tables in #19, so `ufw` fails on every boot
   ("Failed to initialize nft: Protocol not supported"). Needs a kernel rebuild; #19's build is
   not reproducible as-is (CHECKPOINT-20261006-2350 §3.4).
