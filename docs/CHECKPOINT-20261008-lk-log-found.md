@@ -1034,3 +1034,15 @@ on the next boot (§30 mechanism).
   device); p20 = v2-AF `4793a1ec…` (readback checked). **Not flashed.**
 * After the flash: rtc0 at boot, `timedatectl` RTC time, system clock right before WiFi; the
   initramfs fsck still runs with date 1970 (module loads later; broken_system_clock stays).
+* **v2-AG flashed** (operator: "flash v2-AG"; p20 before `4793a1ec…`, readback `d2052a3d…`),
+  `systemctl reboot`, SSH back in 24 s, `running`, desktop up (tty1 autologin → Hyprland),
+  Bluetooth and btmtksdio up by themselves, preen clean. `rtc0` registered at 3.66 s and
+  hctosys set the system clock to the right time (`08:45:26`) before WiFi; `timedatectl`
+  shows the RTC time. LK log (sunstone_logdump rebuilt for #24, `/root/lab/sunstone_logdump-k24.ko`):
+  no "32K mode setting wrong", no recovery; `rtc_init powerkey1 = 0xA357, powerkey2 = 0x67D2`
+  (spare-register magic intact), `bbpu = 0x81`, `osc32con = 0xDE71`.
+* Year quirk: the preloader prints `Current RTC time:[2094/10/12 8:45:14]`, register
+  `yea = 0xC77E` → year field 0x7E = 126. Mainline rtc-mt6397 stores tm_year (years since 1900)
+  raw and maps the hardware range with start_secs 1968 in the RTC core, while the preloader and
+  the vendor kernel read the field as years since 1968. Linux reads it back correctly; only
+  Fire OS would see 2094 if it were ever booted on this RTC. Harmless for the boot checks.

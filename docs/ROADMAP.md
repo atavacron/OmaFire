@@ -65,7 +65,7 @@ Survey of 2026-10-11: Fire OS's modules (vendor_boot ramdisk + vendor partition,
 and its DT against what runs on our kernel (checkpoint §38). Chips are from the vendor DT/dtbo.
 
 **Working:** display/panel/backlight, GPU (fixed 390 MHz), touch + pen digitizer, WiFi and Bluetooth (MT7902
-SDIO), USB gadget console, eMMC, PMIC rails, power key + volume down, LVTS thermal, watchdog,
+SDIO), USB gadget console, eMMC, RTC, PMIC rails, power key + volume down, LVTS thermal, watchdog,
 charger input limit, battery voltage/current/temperature (§34), zram (#23).
 
 **v2-AA (§38, DT only, on p20 and verified):** CPU DVFS (cpufreq-hw, MCUPM firmware; little 0.5-2.0 GHz, big
@@ -84,7 +84,7 @@ Remaining, in planned order:
 | 5 | USB-C | `hynetek,husb311` TCPC, `fusb251`, `was4780` switch, `max20342` | husb311 in `tcpci_rt1711h` | TCPM: role switch (host mode), orientation, PD |
 | 6 | GPU DVFS | `mtk_gpufreq` (speed bin, 390-880 MHz OPPs, vproc2 range) | panfrost devfreq | OPP table + regulator, speed-bin nvmem |
 | 7 | Suspend / resume | — (s2idle and deep advertised) | — | wake sources (power key, cover), resume of panel/touch/WiFi; then cover close → suspend |
-| 8 | RTC | MT6359 RTC | yes (`rtc-mt6397`) | enable without upsetting the preloader's 32K/power-key checks |
+| 8 | ~~RTC~~ | **done (§47, v2-AG):** MT6359 RTC node enabled, `rtc-mt6397`; rtc0 at 3.7 s, system clock right before WiFi, timesyncd writes NTP time back; preloader checks unaffected (year shown as 2094 there: mainline stores years since 1900, the preloader reads since 1968) | rtc-mt6397 | — |
 | 9 | Hardware video decode/encode | MT8188 vcodec + VCU/SCP | yes, needs SCP firmware | SCP node, firmware, V4L2 stateless decode in browsers/mpv |
 | 10 | Real fuel gauge, charge policy | MT6359P gauge (CAR), battery ID ADC | no | battery stages 3-4 above |
 | 11 | Keyboard cover | `hid-sanidine`, pogo-pin extcon, keyboard hall (GPIO30) | no | needs the accessory to test |

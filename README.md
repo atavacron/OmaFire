@@ -12,7 +12,7 @@ packages, on a mainline Linux kernel with our own device tree. No Fire OS undern
 - Display (2000×1200 LCD) with backlight control
 - GPU: Mali-G57 MC2 with OpenGL ES 3.1 through Mesa's Panfrost driver, and Hyprland renders on it
 - Touchscreen with native multi-touch, plus the pen digitizer
-- Wi-Fi (MT7902 over SDIO) with SSH over the network
+- Wi-Fi and Bluetooth (MT7902 over SDIO), with SSH over the network
 - Speakers through PipeWire
 - Battery: percentage, charge state, current, temperature and time-to-empty in the status bar
 - USB charging raised from the 500 mA cap to 15 W input
@@ -21,6 +21,7 @@ packages, on a mainline Linux kernel with our own device tree. No Fire OS undern
 - Ambient light sensor with auto-brightness
 - CPU frequency scaling, thermal sensors and the hardware watchdog
 - Internal storage (eMMC), with a journaled root filesystem checked at every boot
+- Hardware clock, so the time is right from the first seconds of boot
 - USB serial console and zram swap
 
 ### Software working
@@ -39,9 +40,9 @@ packages, on a mainline Linux kernel with our own device tree. No Fire OS undern
 
 ### Next up
 
-Microphones and headset audio, Bluetooth, suspend and resume, USB-C host mode and PD, GPU
-frequency scaling, a real coulomb-counting fuel gauge, RTC, hardware video decode, then a
-shareable flashable image.
+Microphones and headset audio, suspend and resume, USB-C host mode and PD, GPU frequency
+scaling, a real coulomb-counting fuel gauge, hardware video decode, then a shareable flashable
+image.
 
 ## Where to look
 
