@@ -4,7 +4,12 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261012-video-day.md`** (end of 2026-10-12: p20 = v2-AK
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261013-fingerprint-optee.md`** (2026-10-13, no flash:
+> rotation-lock bar button; the secure world is OP-TEE 3.14 and `/dev/tee0` comes up with a lab
+> module; Goodix fingerprint stack and TA mapped; `packaging/optee-client` built; **p26 ext4
+> without extents corrupts fresh sparse files on copy** — fix pending the operator's choice).
+>
+> **Previous: `docs/CHECKPOINT-20261012-video-day.md`** (end of 2026-10-12: p20 = v2-AK
 > `e2308c92…`, kernel #25, modules pkgrel 2; Bluetooth, RTC, GPU DVFS, hardware video decode and
 > playback done; open items and guardrails). Detail: §46-§50 of the file below.
 >

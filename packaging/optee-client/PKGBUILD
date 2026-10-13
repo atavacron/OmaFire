@@ -1,0 +1,63 @@
+# Fire Max 11 (sunstone) port: OP-TEE normal-world client (libteec, libckteec, tee-supplicant).
+# The tablet's secure world is OP-TEE 3.14 (build 8463ba07, dynamic shared memory), so this is
+# the matching 3.14.0 release. The kernel side is mainline's built-in optee driver, bound by a
+# /firmware/optee node (linaro,optee-tz, smc). It is needed for the Goodix fingerprint sensor,
+# whose trusted app runs in OP-TEE: tee-supplicant loads TAs from /usr/lib/optee_armtz and keeps
+# their secure storage in /var/lib/tee.
+# udev starts tee-supplicant.service when /dev/teepriv0 appears and gives /dev/tee0 to the
+# teeclnt group (the convention of later upstream releases), so clients need not run as root.
+# Build natively on the tablet in tmpfs: BUILDDIR=/tmp/mkpkg makepkg. p26 is ext4 without the
+# extent feature, and there SEEK_DATA misses delayed-allocation data behind a hole (upstream
+# ext4 indirect-block bug, 7.2.3), so cp (coreutils 9.12) in upstream's install target copied
+# the freshly linked, sparse ELF files with zeroed ranges and strip then rejected them.
+
+pkgname=optee-client
+pkgver=3.14.0
+pkgrel=1
+pkgdesc='OP-TEE normal-world client library and tee-supplicant (Fire Max 11 port)'
+arch=(aarch64)
+url='https://github.com/OP-TEE/optee_client'
+license=(BSD-2-Clause)
+depends=(glibc)
+options=(!staticlibs)
+source=(
+  "$pkgname-$pkgver.tar.gz::https://github.com/OP-TEE/optee_client/archive/refs/tags/$pkgver.tar.gz"
+  tee-supplicant.service
+  60-optee.rules
+  optee-client.sysusers
+  optee-client.tmpfiles
+)
+b2sums=(
+  16ac8ee7a89a5a83fc26ae199acc9a060763e5cbd82cf8eb5553646f36fa1dc3d8de6b92a4ae6af43b0124dc72e431d3bf4a7ccd86562a09af7e7161977e1bc1
+  e8906af5f9651c0dd771ad913c8511075715ee11804f3fd535eaaa4c4124ce3d32492150336115d1cc1126e4ece2734c192848edd25f408ba38f92dad6670e9d
+  e7b8d7a37b9b2c72e310935ffc043d86235a781b8b7fb9623cdccefd67c1634dca481db147e03d4ff573506360ea834eaa830a91372453124bd331e73e68b7a1
+  64ea60cf847f7a541f203dce1d7f0302a39cca38d638a7eee28d9484691f96c49a2fead9dc6bbf89a59de6e4890ef6ff77fea788cb7f129861fdd3602afb6d05
+  f1a4fe45dc3e897304f07f7a320ac9f3fbf5d849570b08e93391c6260d1ddd13918031677bc1c8fdca0d9140955c018e3aefdea50b34dfeb15cadca1508abd5a
+)
+
+_make() {
+  make -C "optee_client-$pkgver" \
+    CFG_TEE_FS_PARENT_PATH=/var/lib/tee \
+    CFG_TEE_CLIENT_LOG_FILE=/var/lib/tee/teec.log \
+    CFG_TEE_CLIENT_LOAD_PATH=/usr/lib \
+    CFG_TEE_PLUGIN_LOAD_PATH=/usr/lib/tee-supplicant/plugins/ \
+    CFG_WERROR=n \
+    CROSS_COMPILE= \
+    O="$srcdir/build" \
+    SBINDIR=/usr/bin LIBDIR=/usr/lib INCLUDEDIR=/usr/include \
+    "$@"
+}
+
+build() {
+  _make build
+}
+
+package() {
+  _make DESTDIR="$pkgdir" install
+  install -Dm644 "optee_client-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 tee-supplicant.service "$pkgdir/usr/lib/systemd/system/tee-supplicant.service"
+  install -Dm644 60-optee.rules "$pkgdir/usr/lib/udev/rules.d/60-optee.rules"
+  install -Dm644 optee-client.sysusers "$pkgdir/usr/lib/sysusers.d/optee-client.conf"
+  install -Dm644 optee-client.tmpfiles "$pkgdir/usr/lib/tmpfiles.d/optee-client.conf"
+  install -dm755 "$pkgdir/usr/lib/optee_armtz"
+}

@@ -5,11 +5,16 @@
 #   sunstone-autorotate lock|unlock|toggle|status
 #   sunstone-autorotate set 0|1|2|3  rotate now (transform; ignores the lock)
 #
+# The bar's rotation-lock button (~/.config/omarchy/bar/modules/sunstone-rotation.qml) runs
+# toggle and status.
+#
 # The MC3416 (mc3416.ko, identity mount matrix) feeds iio-sensor-proxy; monitor-sensor prints
 # its orientation. Orientation -> wl_output transform as mutter maps them; the panel is
 # 1200x2000 portrait-native, so normal = 0 (portrait) and left-up = 1 (the usual landscape).
 # The touchscreen reports the panel's native frame and gets the same transform. While the
-# lock file exists, changes are ignored (the current rotation stays).
+# lock file exists, changes are ignored (the current rotation stays). The follower records the
+# last orientation it saw, so unlocking turns the panel to the way the tablet is held now
+# instead of waiting for the next change.
 #
 # The bar has a profile per orientation class: portrait is only 600 logical px wide, so the
 # landscape bar's right-hand icons run into the centred clock. On a class change the current
@@ -24,6 +29,7 @@ set -uo pipefail
 
 STATE="${XDG_CONFIG_HOME:-$HOME/.config}/sunstone"
 LOCK="$STATE/rotation-lock"
+SEEN="$STATE/rotation-seen"
 BAR_CURRENT="$STATE/bar-current"
 OUTPUT=DSI-1
 
@@ -34,15 +40,6 @@ PORTRAIT_FROM_LANDSCAPE='
 '
 
 mkdir -p "$STATE"
-
-case "${1:-follow}" in
-lock) mkdir -p "${LOCK%/*}" && : >"$LOCK"; exit ;;
-unlock) rm -f "$LOCK"; exit ;;
-toggle) if [[ -e $LOCK ]]; then rm -f "$LOCK"; else mkdir -p "${LOCK%/*}" && : >"$LOCK"; fi; exit ;;
-status) [[ -e $LOCK ]] && echo locked || echo unlocked; exit ;;
-set | follow) ;;
-*) echo "usage: sunstone-autorotate [lock|unlock|toggle|status|set 0-3]" >&2; exit 2 ;;
-esac
 
 transform_of() {
 	case "$1" in
@@ -117,6 +114,21 @@ rotate() {
 	refit_floating
 }
 
+unlock() {
+	local t
+	rm -f "$LOCK"
+	t=$(cat "$SEEN" 2>/dev/null) && [[ $t =~ ^[0-3]$ ]] && rotate "$t"
+}
+
+case "${1:-follow}" in
+lock) : >"$LOCK"; exit ;;
+unlock) unlock; exit ;;
+toggle) if [[ -e $LOCK ]]; then unlock; else : >"$LOCK"; fi; exit ;;
+status) [[ -e $LOCK ]] && echo locked || echo unlocked; exit ;;
+set | follow) ;;
+*) echo "usage: sunstone-autorotate [lock|unlock|toggle|status|set 0-3]" >&2; exit 2 ;;
+esac
+
 if [[ ${1-} == set ]]; then
 	[[ ${2-} =~ ^[0-3]$ ]] || { echo "usage: sunstone-autorotate set 0|1|2|3" >&2; exit 2; }
 	rotate "$2"
@@ -130,5 +142,7 @@ monitor-sensor --accel | while read -r line; do
 	*"(orientation: "*) o=${line#*(orientation: }; o=${o%%,*} ;;
 	*) continue ;;
 	esac
-	t=$(transform_of "$o") && apply "$t"
+	t=$(transform_of "$o") || continue
+	echo "$t" >"$SEEN"
+	apply "$t"
 done

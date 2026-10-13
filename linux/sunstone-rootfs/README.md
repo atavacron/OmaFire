@@ -25,7 +25,14 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
 * Auto-rotate (v2-AB, MC3416 accelerometer → iio-sensor-proxy): `usr/local/bin/sunstone-autorotate`,
   launched from `sunstone-tablet.lua`. Follows `monitor-sensor --accel` and sets DSI-1's and the
   touchscreen's transform together (normal 0, left-up 1, bottom-up 2, right-up 3); `lock|unlock|
-  toggle|status`, `set 0-3`. It must run inside the session (iio-sensor-proxy's polkit rule only
+  toggle|status`, `set 0-3`. The follower records the last orientation it saw in
+  `~/.config/sunstone/rotation-seen`, so unlocking turns the panel to the way the tablet is held.
+  Bar button (2026-10-13): `home/alarm/.config/omarchy/bar/modules/sunstone-rotation.qml`, a QML
+  module after the keyboard button in `bar.layout.right` (and in both `bar-{landscape,portrait}.json`
+  profiles): `{"id":"sunstone.rotation","type":"qml","source":"~/.config/omarchy/bar/modules/
+  sunstone-rotation.qml","fontSize":20}`. Tap toggles the lock (screen-rotation icon, highlighted
+  lock icon when locked). It is QML, not a command module, because a command module only re-runs
+  its exec on its interval, so its icon would lag the tap. It must run inside the session (iio-sensor-proxy's polkit rule only
   lets the active session claim the sensor; from SSH: "Sensor claim not allowed"). Per-orientation
   bar profiles in `~/.config/sunstone/bar-{landscape,portrait}.json` (+ `bar-current`), applied with
   Omarchy's `omarchy-shell-config` commit: portrait is 600 logical px wide, so its first profile
@@ -44,7 +51,8 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
 * Tablet controls (no hardware keyboard), user `alarm`:
   - Bar buttons (command modules first in `bar.layout.right` of `~/.config/omarchy/shell.json`):
     Full screen, Close window (`usr/local/bin/sunstone-tablet full|close`, which also has
-    apps/ws-prev/ws-next), and the on-screen keyboard toggle (`usr/local/bin/sunstone-osk`).
+    apps/ws-prev/ws-next), and the on-screen keyboard toggle (`usr/local/bin/sunstone-osk`), then the
+    rotation lock (see Auto-rotate).
     Workspaces and the Omarchy menu are already tappable bar widgets; the Apps button was
     dropped (2026-10-09) because the Omarchy menu at the far left is the app launcher.
   - squeekboard (stock layouts) runs for the session: `home/alarm/.config/hypr/sunstone-tablet.lua`

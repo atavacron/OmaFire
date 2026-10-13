@@ -1,0 +1,12 @@
+[Unit]
+Description=OP-TEE tee-supplicant (normal-world services for trusted applications)
+Documentation=https://optee.readthedocs.io/
+# Started by 60-optee.rules when the OP-TEE driver creates /dev/teepriv0.
+BindsTo=dev-teepriv0.device
+After=dev-teepriv0.device
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/tee-supplicant
+Restart=on-failure
+

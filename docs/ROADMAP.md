@@ -88,7 +88,7 @@ Remaining, in planned order:
 | 9 | ~~Hardware video decode / playback~~, encode | **done (§49-§50):** mtk-vcodec-dec on the geralt SCP firmware (kernel #25 modules pkgrel 2), H.264/HEVC/VP9/AV1 bit-exact; GStreamer v4l2codecs patched (packaging/gst-v4l2codecs-sunstone); glcolorconvert detiles on the GPU, so playbin3/gst-play/Clapper play 1080p60 with 0 drops at ~15 % CPU. Open: mpv/ffmpeg/browsers have no stateless-V4L2 path; encoder (video_encoder + larb19 disabled); gst-plugins-bad-sunstone package when the version moves | mtk-vcodec, gst | venc; MDP3 only if a non-GL consumer needs it |
 | 10 | Real fuel gauge, charge policy | MT6359P gauge (CAR), battery ID ADC | no | battery stages 3-4 above |
 | 11 | Keyboard cover | `hid-sanidine`, pogo-pin extcon, keyboard hall (GPIO30) | no | needs the accessory to test |
-| 12 | Fingerprint (power key) | Goodix `gf_spi_tee` (TEE-based) | no | very hard: TEE/TA protocol |
+| 12 | Fingerprint (power key) | **in progress (2026-10-13):** Goodix behind **OP-TEE 3.14** (not Kinibi); mainline optee driver probes with a `/firmware/optee` node (`/dev/tee0`, lab module), `packaging/optee-client` built; TA `<uuid>` (Fire OS vendor); GPIOs: IRQ 9, power 113, reset 117 | optee (built in) | open a TA session; `/dev/goodix_fp` power/reset/IRQ driver; reverse the HAL→TA commands; libfprint driver → fprintd |
 | 13 | Cameras | `imgsensor`, MTK cam ISP, CCU, lens actuators `gt9769`/`gt9772s` | no MT8188 camsys upstream | very hard; maybe raw sensor via a minimal path |
 | — | AI accelerator (`apusys`) | vendor only | no | out of scope |
 
