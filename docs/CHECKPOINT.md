@@ -4,7 +4,13 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261013-fingerprint-optee.md`** (2026-10-13, no flash:
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261013-fingerprint-k27.md`** (2026-10-13 evening:
+> **p20 = v2-AM, kernel #27**; system-wide text to speech (speech-dispatcher + Piper); the
+> fingerprint sensor (Goodix GF3626ZS1) is detected once the kernel answers OP-TEE's MediaTek
+> REE clock-control RPC; next: gcpu/ecc clock groups, TA init sequence, enroll). Reference:
+> `docs/FINGERPRINT.md`.
+>
+> **Previous: `docs/CHECKPOINT-20261013-fingerprint-optee.md`** (2026-10-13, no flash:
 > rotation-lock bar button; the secure world is OP-TEE 3.14 and `/dev/tee0` comes up with a lab
 > module; Goodix fingerprint stack and TA mapped; `packaging/optee-client` built; **p26 ext4
 > without extents corrupts fresh sparse files on copy** — fix pending the operator's choice).
