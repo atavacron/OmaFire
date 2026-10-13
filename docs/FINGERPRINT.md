@@ -15,7 +15,7 @@ Before it uses the fingerprint SPI controller, the secure world sends OP-TEE RPC
 - Message: one `VALUE_INPUT` parameter; `a`+`b` = clock-group name (up to 16 chars), `c` = 1 enable / 0 disable; result 0, or `0xffff000a` when the group is unknown or the clock fails.
 - Groups are the child nodes of the vendor DT's OP-TEE node: `gcpu`, `ecc`, `spi_fpr { clocks = <&infracfg_ao CLK_INFRA_AO_SPI4>; }` (`spi@11018000`).
 - Lab proof: `sunstone_spiclk_live` (holds the SPI clocks on) plus a `tee-supplicant` patched to answer `0x10` with success → DETECT status 0.
-- Durable fix: handle RPC `0x10` in the kernel's OP-TEE driver with clock groups from the OP-TEE DT node (same contract as Fire OS), and add the OP-TEE, `spi_fpr` and fingerprint nodes to `mt8188-amazon-sunstone.dts` (boot flash, needs approval).
+- Durable fix, done: kernel #27 (`linux/kernel-27`, patch 0003) answers RPC `0x10` with clock groups from the OP-TEE DT node; v2-AM adds the OP-TEE (`spi_fpr`) and fingerprint nodes. Flashed 2026-10-13: DETECT works with the stock tee-supplicant and no lab modules. Still to describe: the `gcpu` and `ecc` groups (the secure world asks for `gcpu`; mapping in `linux/kernel-27/README.md`).
 
 ## TA calling convention (Fire OS libgf_ca / libgf_hal)
 
@@ -23,7 +23,7 @@ Before it uses the fingerprint SPI controller, the secure world sends OP-TEE RPC
 
 ## Next
 
-1. Kernel patch for RPC `0x10` + DT nodes (above).
+1. `gcpu` / `ecc` clock groups in the DT (next boot image).
 2. The init sequence (DETECT → INIT → INIT_FINISHED) and the enroll / verify flow in one TA session.
 3. A libfprint driver → fprintd → Omarchy's fingerprint setup (PAM).
 

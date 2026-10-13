@@ -34,9 +34,16 @@ the tablet next to #25's.
 Boot image **v2-AM** (`linux/dtb-out/boot-v2-AM-fp-k27-p20.img`, sha256 `4c6f0291d4699079…`,
 4239 pages) = kernel #27 + initramfs-24 + v2-AK's DT plus `/firmware/optee` (with the
 `spi_fpr` clock group, `CLK_INFRA_AO_SPI4`) and the `fingerprint` node (`goodix,fp-tee`).
-LK check PASS; kernel-view diff vs AK = exactly those two nodes. Staged as
-`/root/lab/boot-v2AM.img`; fallback `/root/lab/boot-v2AK.img` (= p20 now, `e2308c92…`).
-Not flashed yet.
+LK check PASS; kernel-view diff vs AK = exactly those two nodes. **Flashed to p20 on 2026-10-13** (readback sha256 verified), boots to the desktop in ~30 s;
+fallback `/root/lab/boot-v2AK.img` (`e2308c92…`). Verified on v2-AM with the stock
+tee-supplicant and no lab modules: "optee firmware:optee: 1 REE clock group(s)", goodix_fp_tee
+loads from the DT alias, `GF_CMD_DETECT_SENSOR` returns 0 with the sensor config, spi_fpr's
+enable count is balanced afterwards, and the supplicant logs no rejected RPCs.
+
+The secure world also asks for a `gcpu` group (not described yet; answered "not supported", as
+before). The vendor DT's other groups map to mainline names: `gcpu` = `CLK_INFRA_AO_GCPU`,
+`CLK_INFRA_AO_GCPU_66M_BCLK`, `CLK_INFRA_AO_GCPU_133M_BCLK`; `ecc` = `CLK_TOP_ECC`,
+`CLK_INFRA_AO_ECC_66M_HCLK` (DT-only change).
 
 After booting v2-AM, `sunstone_optee_live`, `sunstone_fp_live`, `sunstone_spiclk_live` and the lab
 tee-supplicant are no longer needed: `/dev/tee0` comes from the DT, `goodix_fp_tee` loads from the
