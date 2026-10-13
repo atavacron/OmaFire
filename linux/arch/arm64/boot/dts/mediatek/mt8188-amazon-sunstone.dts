@@ -459,6 +459,38 @@
 	};
 };
 
+/*
+ * OP-TEE 3.14 behind TF-A (dynamic shared memory). Only this node: its memory regions are
+ * LK's business, never static nodes here; LK adds /firmware/android next to it. The child
+ * nodes are MediaTek REE clock-control groups that the secure world switches by name (OP-TEE
+ * RPC 16, kernel #27): spi_fpr is the SPI controller (spi@11018000) that the Goodix trusted
+ * application drives, as in the vendor DT's optee node.
+ *
+ * The fingerprint sensor (Goodix GF3626ZS1, in the power key) sits on that secure SPI bus:
+ * Linux only switches its power and reset and sees its interrupt (goodix_fp_tee,
+ * /dev/goodix_fp). Pins from the vendor mediatek,goodix-fp node.
+ */
+/ {
+	firmware {
+		optee {
+			compatible = "linaro,optee-tz";
+			method = "smc";
+
+			spi_fpr {
+				clocks = <&infracfg_ao CLK_INFRA_AO_SPI4>;
+			};
+		};
+	};
+
+	fingerprint {
+		compatible = "goodix,fp-tee";
+		interrupts-extended = <&pio 9 IRQ_TYPE_EDGE_RISING>;
+		power-gpios = <&pio 113 GPIO_ACTIVE_HIGH>;
+		reset-gpios = <&pio 117 GPIO_ACTIVE_LOW>;
+		wakeup-source;
+	};
+};
+
 /* USB-C port as a gadget only; it carries the ACM console. Host mode and the TCPC come later. */
 &ssusb0 {
 	dr_mode = "peripheral";

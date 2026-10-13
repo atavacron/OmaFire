@@ -1,0 +1,38 @@
+diff --git i/drivers/memory/mtk-smi.c w/drivers/memory/mtk-smi.c
+index aaeba8ab2..f3f239ed4 100644
+--- i/drivers/memory/mtk-smi.c
++++ w/drivers/memory/mtk-smi.c
+@@ -25,6 +25,9 @@
+ 
+ #define SMI_L1_ARB			0x200
+ #define SMI_BUS_SEL			0x220
++/* MTK_SIP_KERNEL_IOMMU_CONTROL command in the legacy (vendor) a1 layout. */
++#define MTK_SMI_ATF_LEGACY_CMD_CONFIG_LARB	3
++
+ #define SMI_BUS_LARB_SHIFT(larbid)	((larbid) << 1)
+ /* All are MMU0 defaultly. Only specialize mmu1 here. */
+ #define F_MMU1_LARB(larbid)		(0x1 << SMI_BUS_LARB_SHIFT(larbid))
+@@ -268,6 +271,23 @@ static int mtk_smi_larb_config_port_gen2_general(struct device *dev)
+ 	if (MTK_SMI_CAPS(flags_general, MTK_SMI_FLAG_CFG_PORT_SEC_CTL)) {
+ 		arm_smccc_smc(MTK_SIP_KERNEL_IOMMU_CONTROL, IOMMU_ATF_CMD_CONFIG_SMI_LARB,
+ 			      larb->larbid, *larb->mmu, 0, 0, 0, 0, &res);
++		if (res.a0 == SMCCC_RET_NOT_SUPPORTED) {
++			/*
++			 * Older MediaTek TF-A builds (for one, the firmware Amazon ships
++			 * on the MT8188 Fire Max 11) only know the vendor kernel's
++			 * argument layout: a1 = (command << 8) | larb id, a2 = the port
++			 * MMU mask, command 3 = configure the SMI larb.
++			 */
++			arm_smccc_smc(MTK_SIP_KERNEL_IOMMU_CONTROL,
++				      (MTK_SMI_ATF_LEGACY_CMD_CONFIG_LARB << 8) | larb->larbid,
++				      *larb->mmu, 0, 0, 0, 0, 0, &res);
++			if (res.a0 != 0) {
++				/* Fall through to LARB_NONSEC_CON: the larb may not be secure-controlled. */
++				dev_warn(dev, "legacy iommu SMC for larb %d: ret %ld\n",
++					 larb->larbid, res.a0);
++				res.a0 = 0;
++			}
++		}
+ 		if (res.a0 != 0) {
+ 			dev_err(dev, "Enable iommu fail, ret %ld\n", res.a0);
+ 			return -EINVAL;
