@@ -164,3 +164,12 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   Brightness opens the shell panel `omarchy.brightness` (tools/omarchy-arm
   shell/plugins/panels/brightness: draggable slider → brightnessctl + lock, Auto switch → resume/
   lock, state re-read every second; tap outside or Esc closes) (tools/omarchy-arm commit after 792fa34).
+* Text to speech (2026-10-13): system-wide through speech-dispatcher, which Omarchy and apps
+  call (spd-say, Chromium's speechSynthesis with `--enable-speech-dispatcher` in
+  `home/alarm/.config/chromium-flags.conf`, Orca). `home/alarm/.config/speech-dispatcher/speechd.conf`
+  makes Piper the default module (piper-tts-sunstone, packaging/piper-tts-sunstone: voices
+  en_US-lessac-medium default, en_US-ljspeech-medium public domain) with espeak-ng as the fallback
+  (`spd-say -o espeak-ng`). A user speechd.conf replaces the system one, so it lists only what
+  differs from the defaults. Piper starts speaking ~0.7 s after a request and synthesizes ~5x
+  faster than real time on the CPU. Fire OS used IVONA TTS (com.ivona.tts.oem), also CPU
+  software: the tablet has no speech hardware.

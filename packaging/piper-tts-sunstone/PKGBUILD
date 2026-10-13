@@ -1,0 +1,82 @@
+# Fire Max 11 (sunstone) port: system-wide text to speech with Piper neural voices.
+# Fire OS read text aloud with IVONA TTS (com.ivona.tts.oem, Amazon's engine behind Polly), plain
+# CPU software like Piper; the tablet has no speech hardware. Piper (rhasspy) runs ONNX VITS
+# voices on the CPU (NEON): a sentence in ~1.7 s on the A78 cores, voice load ~1 s.
+# piper-tts-sunstone: upstream's prebuilt aarch64 release (piper + its own onnxruntime 1.14.1,
+# piper-phonemize and patched espeak-ng, found next to the binary through $ORIGIN) in
+# /opt/piper-tts, /usr/bin/piper-tts, and the speech-dispatcher module piper-generic.conf. The
+# module is switched on per user by ~/.config/speech-dispatcher/speechd.conf (sunstone-rootfs).
+# One voice by design: every app reads with en_US-lessac-medium.
+# Voices are separate packages in /usr/share/piper-voices/<name>.onnx(.json):
+#   en_US-lessac-medium: the default (clearest); its dataset (Blizzard 2013 Lessac) is licensed
+#     for non-commercial research only, so it is not for a redistributed image.
+#   en_US-ljspeech-medium: public-domain dataset (LJ Speech); the voice to ship in an image.
+# Build natively on the tablet in tmpfs: BUILDDIR=/tmp/mkpkg makepkg (see optee-client: p26
+# SEEK_DATA bug).
+
+pkgbase=piper-tts-sunstone
+pkgname=(piper-tts-sunstone piper-voice-en-us-lessac-medium piper-voice-en-us-ljspeech-medium)
+_tag=2023.11.14-2
+pkgver=${_tag//-/.}
+pkgrel=6
+pkgdesc='Piper neural text to speech with a speech-dispatcher module (Fire Max 11 port)'
+arch=(aarch64)
+url='https://github.com/rhasspy/piper'
+license=(MIT)
+options=(!strip !debug)
+_voices=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_US
+source=(
+  "piper-$_tag-aarch64.tar.gz::$url/releases/download/$_tag/piper_linux_aarch64.tar.gz"
+  "piper-LICENSE.md::https://raw.githubusercontent.com/rhasspy/piper/$_tag/LICENSE.md"
+  "$_voices/lessac/medium/en_US-lessac-medium.onnx"
+  "$_voices/lessac/medium/en_US-lessac-medium.onnx.json"
+  "MODEL_CARD.lessac::$_voices/lessac/medium/MODEL_CARD"
+  "$_voices/ljspeech/medium/en_US-ljspeech-medium.onnx"
+  "$_voices/ljspeech/medium/en_US-ljspeech-medium.onnx.json"
+  "MODEL_CARD.ljspeech::$_voices/ljspeech/medium/MODEL_CARD"
+  piper-generic.conf
+)
+b2sums=('399a271efbaa6bce22f1416a4bb8145a426bce7be9e03abe0f9bfe7337f1ecba74a76bfd237fe9ad1d648f188a00bab413c9a7eb80e9b644de66e76a5f3b6fda'
+        'cef6e360a27204c5522cfd89377fd43f8abaf634bd697fa1e5e959bd81ff2bd2b263b722bf2030cbee3c6a1917af7f0f6b2e11b53c74f7b0e13efba4cb7fef04'
+        'b1bda81f0b865e9cf7e3dd12bb4d1471f0dd02bdf7ed8f70d6442387d1ed46885dfcd1a25ebd9adfd26f1578935ea81eb3cbd2a690b42e79aac84012312f300f'
+        '227e54111d128a975f7533cc9dcbc4f58d4f1e2777a0b73084a18bb0cd00bdb2d5292439a79dc30e31a6b4e95917c09bfe9eef48079561df236704b3cd12e017'
+        '85235f2041cc3a72c8db9d91236c529d721cc3bb5f6c347267187615d33e7fe0f068c3ce640413f7db607aad76e6f9b0719e53e6ba6b8e98ef2bfb0ca556735f'
+        '8293cd1ff27e62ebceaab43eeb3bb769f37e0d80b465265c30b400a83972f86b8dc5f35d4e145d5a1ce2020e82c83ff8b1b573ee595a4354e9cc52bf0346b726'
+        '173dd51f53257b21f224b81869acb1fdeebcf99f62315251fcf8bcad84592faf9c59b77d4ad57c1196cc6257c7bcaf17428398f5195e47317279490e9d611e55'
+        '17a8c19845afac59c4130f63f2dae59ceea417fb5e7dfe14f71640502de7e86276e5232ff13c1478656c228f8d7f07eaed08131dca4b02734402112d47c5a068'
+        'fd633f745c9f8374bdd07aa1e4ba0671afd1ccc5543d9e82895ac4ce768cc0257dd79d35eb683daaaae56dda716670826b5c13f4bb8e8421e6058660d0ed24b9')
+
+package_piper-tts-sunstone() {
+  depends=(glibc gcc-libs pipewire speech-dispatcher)
+  optdepends=('piper-voice-en-us-lessac-medium: default English voice'
+              'piper-voice-en-us-ljspeech-medium: public-domain English voice')
+  provides=(piper-tts)
+  conflicts=(piper-tts piper-tts-bin)
+  backup=(etc/speech-dispatcher/modules/piper-generic.conf)
+
+  install -d "$pkgdir/opt/piper-tts" "$pkgdir/usr/bin"
+  cp -a --no-preserve=ownership --sparse=never piper/. "$pkgdir/opt/piper-tts/"
+  rm -rf "$pkgdir/opt/piper-tts/pkgconfig"
+  ln -s /opt/piper-tts/piper "$pkgdir/usr/bin/piper-tts"
+  install -Dm644 piper-generic.conf "$pkgdir/etc/speech-dispatcher/modules/piper-generic.conf"
+  install -Dm644 piper-LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
+_voice() {
+  install -Dm644 -t "$pkgdir/usr/share/piper-voices" "$1.onnx" "$1.onnx.json"
+  install -Dm644 "MODEL_CARD.$2" "$pkgdir/usr/share/licenses/$pkgname/MODEL_CARD"
+}
+
+package_piper-voice-en-us-lessac-medium() {
+  pkgdesc='Piper voice: US English, lessac, medium (non-commercial research dataset licence)'
+  license=(LicenseRef-Blizzard-2013-Lessac)
+  depends=(piper-tts-sunstone)
+  _voice en_US-lessac-medium lessac
+}
+
+package_piper-voice-en-us-ljspeech-medium() {
+  pkgdesc='Piper voice: US English, LJ Speech, medium (public-domain dataset)'
+  license=(LicenseRef-Public-Domain)
+  depends=(piper-tts-sunstone)
+  _voice en_US-ljspeech-medium ljspeech
+}
