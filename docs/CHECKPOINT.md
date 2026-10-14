@@ -4,7 +4,14 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261013-fingerprint-k27.md`** (2026-10-13 evening:
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261014-fingerprint-paused.md`** (2026-10-14, project
+> PAUSED, nothing mid-flight: **p20 = v2-AQ, kernel #29** — p26 nodelalloc + USB-C 5 V sink + all
+> three OP-TEE REE clock groups (gcpu/ecc/spi_fpr). Fingerprint plumbing complete; capture path
+> open — **AUTHENTICATE arms the sensor without a HAT (enroll needs one)**. Next: decode the
+> per-touch IRQ event sequence, find a HAT-free enroll, then a libfprint driver. Other open:
+> USB-C host mode, p26 extent conversion, suspend/resume, battery. Reference: `docs/FINGERPRINT.md`.)
+>
+> **Previous: `docs/CHECKPOINT-20261013-fingerprint-k27.md`** (2026-10-13 evening:
 > **p20 = v2-AQ, kernel #29 (2026-10-14; = v2-AP + gcpu/ecc REE clock groups): p26 mounted nodelalloc (copy-corruption fix) + USB-C port as a 5 V sink (HUSB311)**; system-wide text to speech (speech-dispatcher + Piper); the
 > fingerprint sensor (Goodix GF3626ZS1) is detected once the kernel answers OP-TEE's MediaTek
 > REE clock-control RPC; next: gcpu/ecc clock groups, TA init sequence, enroll). Reference:
