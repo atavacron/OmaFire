@@ -1,7 +1,10 @@
 // gf-cmd: send one command to the Goodix fingerprint TA (OP-TEE) the way Fire OS's libgf_ca does,
 // and dump what comes back. Research tool for the sunstone fingerprint port.
 //
-//   gf-cmd [--power] CMD_ID SIZE [OFFSET=HEXBYTES ...]
+//   gf-cmd [--power] CMD_ID:SIZE[:OFFSET=HEXBYTES[,OFFSET=HEXBYTES...]] ...
+//
+// Each argument is one command; they run in order in one TA session and stop at the first
+// failure (TEEC result or HAL status not 0).
 //
 // The CA convention (libgf_ca.so gf_ca_invoke_command, libgf_hal.so gf_hal_invoke_command):
 // TEEC_InvokeCommand(session, 1, params[0] = TEMP_INOUT {buf, size},
@@ -58,27 +61,13 @@ int main(int argc, char **argv)
 		}
 		argi++;
 	}
-	if (argc - argi < 2) {
-		fprintf(stderr, "usage: gf-cmd [--power] CMD_ID SIZE [OFFSET=HEXBYTES ...]\n");
+	if (argc - argi < 1) {
+		fprintf(stderr, "usage: gf-cmd [--power] CMD_ID:SIZE[:OFF=HEX[,OFF=HEX...]] ...\n");
 		return 2;
-	}
-	uint32_t cmd = strtoul(argv[argi], NULL, 0);
-	size_t size = strtoul(argv[argi + 1], NULL, 0);
-	unsigned char *buf = calloc(1, size ? size : 1);
-
-	for (int i = argi + 2; i < argc; i++) {
-		char *eq = strchr(argv[i], '=');
-		size_t off = strtoul(argv[i], NULL, 0);
-		for (char *h = eq ? eq + 1 : NULL; h && h[0] && h[1] && off < size; h += 2) {
-			unsigned int b;
-			sscanf(h, "%2x", &b);
-			buf[off++] = b;
-		}
 	}
 
 	TEEC_Context ctx;
 	TEEC_Session sess;
-	TEEC_Operation op;
 	uint32_t origin = 0;
 	TEEC_Result r = TEEC_InitializeContext(NULL, &ctx);
 	if (r == TEEC_SUCCESS)
@@ -88,15 +77,42 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	memset(&op, 0, sizeof(op));
-	op.paramTypes = TEEC_PARAM_TYPES(TEEC_MEMREF_TEMP_INOUT, TEEC_VALUE_INOUT, TEEC_NONE, TEEC_NONE);
-	op.params[0].tmpref.buffer = buf;
-	op.params[0].tmpref.size = size;
-	op.params[1].value.a = cmd;
-	r = TEEC_InvokeCommand(&sess, 1, &op, &origin);
-	printf("cmd %u size %zu: TEEC 0x%08x origin %u, status (value.b) %u (0x%x)\n", cmd, size, r,
-	       origin, op.params[1].value.b, op.params[1].value.b);
-	hexdump(buf, size);
+	/* Each argument is one command, run in order in this one session; stop at the first
+	 * command whose TEEC result or HAL status is not 0. */
+	for (int i = argi; i < argc; i++) {
+		char *spec = strdup(argv[i]);
+		char *sizep = strchr(spec, ':');
+		char *fills = sizep ? strchr(sizep + 1, ':') : NULL;
+		uint32_t cmd = strtoul(spec, NULL, 0);
+		size_t size = sizep ? strtoul(sizep + 1, NULL, 0) : 0;
+		unsigned char *buf = calloc(1, size ? size : 1);
+		TEEC_Operation op;
+
+		for (char *f = fills ? strtok(fills + 1, ",") : NULL; f; f = strtok(NULL, ",")) {
+			char *eq = strchr(f, '=');
+			size_t off = strtoul(f, NULL, 0);
+			for (char *h = eq ? eq + 1 : NULL; h && h[0] && h[1] && off < size; h += 2) {
+				unsigned int b;
+				sscanf(h, "%2x", &b);
+				buf[off++] = b;
+			}
+		}
+
+		memset(&op, 0, sizeof(op));
+		op.paramTypes = TEEC_PARAM_TYPES(TEEC_MEMREF_TEMP_INOUT, TEEC_VALUE_INOUT, TEEC_NONE,
+						 TEEC_NONE);
+		op.params[0].tmpref.buffer = buf;
+		op.params[0].tmpref.size = size;
+		op.params[1].value.a = cmd;
+		r = TEEC_InvokeCommand(&sess, 1, &op, &origin);
+		printf("cmd %u size %zu: TEEC 0x%08x origin %u, status (value.b) %u (0x%x)\n", cmd, size,
+		       r, origin, op.params[1].value.b, op.params[1].value.b);
+		hexdump(buf, size);
+		free(buf);
+		free(spec);
+		if (r != TEEC_SUCCESS || op.params[1].value.b)
+			break;
+	}
 
 	TEEC_CloseSession(&sess);
 	TEEC_FinalizeContext(&ctx);

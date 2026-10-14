@@ -17,6 +17,18 @@ Before it uses the fingerprint SPI controller, the secure world sends OP-TEE RPC
 - Lab proof: `sunstone_spiclk_live` (holds the SPI clocks on) plus a `tee-supplicant` patched to answer `0x10` with success → DETECT status 0.
 - Durable fix, done: kernel #27 (`linux/kernel-27`, patch 0003) answers RPC `0x10` with clock groups from the OP-TEE DT node; v2-AM adds the OP-TEE (`spi_fpr`) and fingerprint nodes. Flashed 2026-10-13: DETECT works with the stock tee-supplicant and no lab modules. Still to describe: the `gcpu` and `ecc` groups (the secure world asks for `gcpu`; mapping in `linux/kernel-27/README.md`).
 
+## Initialization works (2026-10-14, v2-AN)
+
+`gf-cmd --power 1000:544:0x218=04 1001:0x158 1005:100` (one TA session) → all three return 0:
+
+- `GF_CMD_DETECT_SENSOR` (1000): config block at 0x60 (chip type 0x2b GF3626ZS1, series 1 Milan, …).
+- `GF_CMD_INIT` (1001, 0x158 B, sent zeroed = first run without cached OTP): sensor parameters
+  from 0x60 (0xa0, 0x24, 0x2c, 0xa0, 0xa0, 0x0a, …) and the sensor's OTP blob at 0x8c, length
+  at 0x14c (0x40 = 64 bytes, starting with the ID string `S3R531.`). Fire OS caches the blob in
+  its data directory and passes it back in later INITs (the TA then skips re-reading it).
+- `GF_CMD_INIT_FINISHED` (1005, 100 B): returns 0x010e at 0x60.
+- The secure world requests the `gcpu` clock group during these commands (still undescribed).
+
 ## TA calling convention (Fire OS libgf_ca / libgf_hal)
 
 `TEEC_InvokeCommand(session, 1, p0 = MEMREF_TEMP_INOUT {struct buffer}, p1 = VALUE_INOUT {a = GF_CMD id, b = HAL status on return})`. Ids and status codes come from the HAL's own tables (`cmd_id_table`, `err_table`): e.g. 1000 DETECT_SENSOR (544-byte buffer), 1001 INIT (0x158), 1005 INIT_FINISHED (100), 1007 ENROLL, 1010 AUTHENTICATE, 1013 REMOVE, 1015 ENUMERATE, 1016 IRQ. `tools/gf-cmd.c` sends one command and dumps the reply.
@@ -24,7 +36,7 @@ Before it uses the fingerprint SPI controller, the secure world sends OP-TEE RPC
 ## Next
 
 1. `gcpu` / `ecc` clock groups in the DT (next boot image).
-2. The init sequence (DETECT → INIT → INIT_FINISHED) and the enroll / verify flow in one TA session.
+2. ~~Init sequence~~ (works, above); next the enroll / verify flow: ENROLL (1007) puts the TA in enroll mode, each sensor IRQ is answered with GF_CMD_IRQ (1016), which reports finger down / image / progress.
 3. A libfprint driver → fprintd → Omarchy's fingerprint setup (PAM).
 
 Lab tools: `linux/sunstone-mods/sunstone_spiclk_live` (SPI clocks on, `mask=`), `sunstone_reg_on` (hold named regulators on; the MT6359 LDOs refuse without DT constraints).
