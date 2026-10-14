@@ -1,0 +1,46 @@
+diff --git i/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c w/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c
+index e936ed8df..3fd2f6458 100644
+--- i/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c
++++ w/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c
+@@ -263,6 +263,19 @@ static int fops_vcodec_open(struct file *file)
+ 		dev->dec_capability =
+ 			mtk_vcodec_fw_get_vdec_capa(dev->fw_handler);
+ 
++		/*
++		 * The MT8188 SCP firmware in linux-firmware (geralt_scp_v2.0.27748,
++		 * 2025-03-19) exchanges the extended VSI with the host but reports
++		 * dec_capability 0x41f20, without MTK_VDEC_IS_SUPPORT_EXT. With the
++		 * plain VSI the firmware reads the bitstream address from the slot
++		 * that holds the error-map buffer, the LAT VLD streams off the end of
++		 * that buffer (IOMMU faults on larb 23) and every picture times out.
++		 * Forcing the extended layout on MT8188 decodes correctly.
++		 */
++		if (of_device_is_compatible(dev->plat_dev->dev.of_node,
++					    "mediatek,mt8188-vcodec-dec"))
++			dev->dec_capability |= MTK_VDEC_IS_SUPPORT_EXT;
++
+ 		mtk_v4l2_vdec_dbg(0, ctx, "decoder capability %x", dev->dec_capability);
+ 	}
+ 
+diff --git i/drivers/media/platform/mediatek/vcodec/decoder/vdec/vdec_h264_req_multi_if.c w/drivers/media/platform/mediatek/vcodec/decoder/vdec/vdec_h264_req_multi_if.c
+index 10359ce9b..980a1a0b3 100644
+--- i/drivers/media/platform/mediatek/vcodec/decoder/vdec/vdec_h264_req_multi_if.c
++++ w/drivers/media/platform/mediatek/vcodec/decoder/vdec/vdec_h264_req_multi_if.c
+@@ -170,9 +170,16 @@ struct vdec_h264_slice_info_ext {
+ 	u64 wdma_end_addr_offset;
+ 	u16 nal_info;
+ 	u16 timeout;
+-	u32 reserved;
+ 	u64 vdec_fb_va;
+ 	u32 crc[8];
++	/*
++	 * After crc, as in the ChromeOS driver the MT8188 SCP firmware was built
++	 * against: the structure is then 64 bytes and h264_slice_params follows
++	 * where the firmware reads it. With reserved before vdec_fb_va (56 bytes)
++	 * the firmware reads the slice parameters 8 bytes early and the LAT
++	 * stage decodes garbage.
++	 */
++	u32 reserved;
+ };
+ 
+ /**

@@ -1,0 +1,20 @@
+# Kernel #29
+
+#28 (`../kernel-28/`, patches 0001-0004, copied here) with one config change:
+`CONFIG_TYPEC_RT1711H=m` (was `=y`), and `CONFIG_LOCALVERSION="-sunstone29"`.
+
+Why: v2-AO (kernel #28, the HUSB311 built in) brought the Type-C port up from a cold boot, but
+mtu3 failed its first probe ("clks of sts1 are not stable", -110) and the USB gadget (ACM
+console) never came up; our kernel keeps LK's USB2 PHY setup, so later re-binds failed too.
+On v2-AN the lab module showed mtu3 re-binding fine with the TCPC registered, attached, and
+after PD hard resets: the trouble is the TCPC starting during mtu3's boot-time probe. As a
+module, tcpci_rt1711h loads from the rootfs (udev, `of:…hynetek,husb311`) after mtu3 is up;
+patch 0004 still catches a cable that is already attached.
+
+Build: as `../kernel-27/README.md` with build29/stage29, `--mtime="2026-10-14 00:00:00 UTC"`.
+Modules tar `f9f2bd007d98…` → `linux-sunstone29-modules` 7.2.3-1 (1446 modules: #28's set plus
+`kernel/drivers/usb/typec/tcpm/tcpci_rt1711h.ko`), installed on the tablet.
+
+Boot image **v2-AP** (`linux/dtb-out/boot-v2-AP-typec-k29-p20.img`, sha256 `02dc6b56d5002038…`,
+4241 pages) = kernel #29 + initramfs-25 + v2-AO's DT (DTB byte-identical). Staged as
+`/root/lab/boot-v2AP.img`; fallback `/root/lab/boot-v2AN.img` (= p20). Not flashed yet.

@@ -13,6 +13,7 @@ extra/sunstone_battery.ko, strip --strip-debug). Host copies: ~/AI/_k20/.
 
 | tar | sha256 | from |
 |-----|--------|------|
+| modules-7.2.3-sunstone29-dirty.tar | `f9f2bd007d98…` | build29 (#28, tcpci_rt1711h as a module) |
 | modules-7.2.3-sunstone28-dirty.tar | `90e3612f2682…` | build28 (#27 + tcpci_rt1711h CC re-read, patch 0004) |
 | modules-7.2.3-sunstone27-dirty.tar | `cab761d98752…` | build27 (#25 + OP-TEE REE clock control, patch 0003), extra/ + goodix_fp_tee |
 | modules-7.2.3-sunstone25-dirty.tar | `936f801b0143…` (pkgrel 2; 1 was `c18a7bf1c288…`) | build25 (#24 + mtk-smi legacy SMC layout), 2: + vcodec extended VSI patch |
