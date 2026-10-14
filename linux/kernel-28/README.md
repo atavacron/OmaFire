@@ -21,8 +21,15 @@ Boot image **v2-AO** (`linux/dtb-out/boot-v2-AO-typec-k28-p20.img`, sha256 `d7ef
 1 MHz) with `tcpc@4e` (HUSB311, ALERT GPIO0 level-low) and a sink-only, 5 V `usb-c-connector`
 (self-powered, no port graph: ssusb0 stays a fixed peripheral). Built against `_k20/src` headers
 (`KSRC=…/_k20/src`, for `dt-bindings/usb/pd.h`). LK check PASS; structural diff vs AN = exactly
-the i2c4 pins, the bus and the TCPC. Staged as `/root/lab/boot-v2AO.img`; fallback
-`/root/lab/boot-v2AN.img` (= p20, `677b61d5…`). Not flashed yet.
+the i2c4 pins, the bus and the TCPC. Staged as `/root/lab/boot-v2AO.img`.
+
+**Flashed 2026-10-14, then rolled back to v2-AN.** Type-C worked from a cold boot (port0 attached
+as a 5 V sink, orientation reverse, 3.0 A, no replug), but the USB gadget broke: `mtu3
+112b1000.usb: clks of sts1 are not stable! … device enable failed -110` at 0.24 s, no UDC, no
+ACM console; re-binding mtu3 failed the same way, also with the rt1711h driver unbound. #25/#27
+never showed it. Suspect: the HUSB311's start-up or the PD hard resets leave the USB2 PHY in a
+state that our kernel (which keeps LK's USB2 PHY setup) does not recover. Bisect on v2-AN with
+`sunstone_tcpc_live` + an mtu3 unbind/bind before flashing anything with the TCPC again.
 
 Lab result behind it (sunstone_tcpc_live, 2026-10-14): TCPM registers port0; after a replug it
 attaches as a sink, orientation reverse (CC2), 3.0 A Rp from the source, no PD answer (two hard
