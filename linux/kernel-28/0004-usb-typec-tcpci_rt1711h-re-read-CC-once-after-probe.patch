@@ -1,0 +1,73 @@
+From: user <you@example.com>
+Subject: [PATCH] usb: typec: tcpci_rt1711h: re-read CC once after probe (sink-only HUSB311)
+
+A sink-only port cannot toggle, so after its initial port reset TCPM only sets Rd on CC1/CC2
+and waits for a CC status alert. If a source was already attached when the driver probed,
+the CC lines do not change and the HUSB311 raises no alert: the port stays SNK_UNATTACHED
+until the cable is replugged (seen on the Fire Max 11 with a 3.0 A Type-C source on CC2).
+Schedule one tcpm_cc_change() 1.5 s after probe, after TCPM's PORT_RESET and
+PORT_RESET_WAIT_OFF; with no partner it finds nothing.
+
+Fire Max 11 (sunstone) port, kernel #28. Applies on top of the tree's earlier
+tcpci_rt1711h changes (stock-node fallbacks, k24-tree-vs-v7.2.3.patch).
+---
+--- a/drivers/usb/typec/tcpm/tcpci_rt1711h.c
++++ b/drivers/usb/typec/tcpm/tcpci_rt1711h.c
+@@ -60,6 +60,7 @@
+ 	struct regulator *vbus;
+ 	const struct rt1711h_chip_info *info;
+ 	struct delayed_work poll;
++	struct delayed_work cc_kick;
+ 	bool src_en;
+ };
+ 
+@@ -362,6 +363,28 @@
+ 	cancel_delayed_work_sync(&chip->poll);
+ }
+ 
++/*
++ * A sink-only port cannot toggle, so after its initial port reset TCPM only sets Rd on
++ * CC1/CC2 and waits for a CC status alert. If a source was already attached when the
++ * driver probed, the CC lines do not change and the HUSB311 raises no alert, so the attach
++ * is never seen until the cable is replugged. Make TCPM read the CC status once after that
++ * reset; without a partner this finds nothing.
++ */
++static void rt1711h_cc_kick_work(struct work_struct *work)
++{
++	struct rt1711h_chip *chip = container_of(to_delayed_work(work),
++						 struct rt1711h_chip, cc_kick);
++
++	tcpm_cc_change(tcpci_get_tcpm_port(chip->tcpci));
++}
++
++static void rt1711h_cancel_cc_kick(void *data)
++{
++	struct rt1711h_chip *chip = data;
++
++	cancel_delayed_work_sync(&chip->cc_kick);
++}
++
+ static int rt1711h_probe(struct i2c_client *client)
+ {
+ 	int ret;
+@@ -386,6 +409,7 @@
+ 	chip->dev = &client->dev;
+ 	i2c_set_clientdata(client, chip);
+ 	INIT_DELAYED_WORK(&chip->poll, rt1711h_poll_work);
++	INIT_DELAYED_WORK(&chip->cc_kick, rt1711h_cc_kick_work);
+ 
+ 	ret = rt1711h_sw_reset(chip);
+ 	if (ret < 0)
+@@ -436,6 +460,12 @@
+ 		if (ret < 0)
+ 			return ret;
+ 		enable_irq_wake(client->irq);
++
++		ret = devm_add_action_or_reset(chip->dev, rt1711h_cancel_cc_kick, chip);
++		if (ret)
++			return ret;
++		/* After TCPM's PORT_RESET (100 ms) and PORT_RESET_WAIT_OFF (920 ms). */
++		schedule_delayed_work(&chip->cc_kick, msecs_to_jiffies(1500));
+ 	} else {
+ 		/* Stock husb311 node has interrupt-parent but no interrupts. */
+ 		ret = devm_add_action_or_reset(chip->dev, rt1711h_cancel_poll, chip);

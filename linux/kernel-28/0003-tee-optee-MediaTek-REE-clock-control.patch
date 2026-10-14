@@ -1,0 +1,289 @@
+From: user <you@example.com>
+Subject: [PATCH] tee: optee: MediaTek REE clock control (RPC 16)
+
+On MediaTek platforms the secure world asks the normal world to switch clocks that it needs,
+such as the SPI controller of a fingerprint sensor that only a trusted application drives,
+with OP-TEE RPC 16. The vendor kernel's optee driver (CONFIG_OPTEE_REE_CLK_CTRL) answers it;
+mainline forwards it to tee-supplicant, which rejects it, and the trusted application fails
+(Goodix: GF_ERROR_SENSOR_NOT_AVAILABLE).
+
+The request names a group, up to 16 characters in value[0].a and .b, and value[0].c selects
+enable (1) or disable (0). Groups are the child nodes of the OP-TEE firmware node with their
+clocks, as in the vendor DT:
+
+	optee { compatible = "linaro,optee-tz"; method = "smc";
+		spi_fpr { clocks = <&infracfg_ao CLK_INFRA_AO_SPI4>; }; };
+
+Each enable takes a reference and each disable drops one. Unknown groups and clock failures
+return TEEC_ERROR_NOT_SUPPORTED, as the vendor driver does. Without child nodes nothing
+changes except that the RPC is answered in the kernel instead of reaching the supplicant.
+
+Fire Max 11 (sunstone) port, kernel #27.
+---
+diff --git i/drivers/tee/optee/Makefile w/drivers/tee/optee/Makefile
+index ad7049c1c..8edb6a472 100644
+--- i/drivers/tee/optee/Makefile
++++ w/drivers/tee/optee/Makefile
+@@ -4,6 +4,7 @@ optee-objs += core.o
+ optee-objs += call.o
+ optee-objs += notif.o
+ optee-objs += rpc.o
++optee-objs += clk_ctrl.o
+ optee-objs += protmem.o
+ optee-objs += supp.o
+ optee-objs += device.o
+diff --git i/drivers/tee/optee/clk_ctrl.c w/drivers/tee/optee/clk_ctrl.c
+new file mode 100644
+index 000000000..f7b0130f1
+--- /dev/null
++++ w/drivers/tee/optee/clk_ctrl.c
+@@ -0,0 +1,157 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * MediaTek "REE clock control" for OP-TEE.
++ *
++ * On MediaTek platforms the secure world asks the normal world to switch clocks it needs (for
++ * example the SPI controller of a fingerprint sensor that only a trusted application uses)
++ * with RPC OPTEE_RPC_CMD_MTK_CLK_CTRL. The clocks are grouped by the child nodes of the
++ * OP-TEE firmware node; the request names a group:
++ *
++ *	firmware {
++ *		optee {
++ *			compatible = "linaro,optee-tz";
++ *			method = "smc";
++ *			spi_fpr {
++ *				clocks = <&infracfg_ao CLK_INFRA_AO_SPI4>;
++ *			};
++ *		};
++ *	};
++ *
++ * [in] value[0].a, .b	group name (up to 16 characters, not necessarily terminated)
++ * [in] value[0].c	1 to enable the group's clocks, 0 to disable them
++ *
++ * Each enable request takes a reference and each disable request drops one, as in MediaTek's
++ * vendor driver, so nested users of a group stay balanced.
++ *
++ * Returns TEEC_SUCCESS, or TEEC_ERROR_NOT_SUPPORTED when the group is unknown or its clocks
++ * fail, as MediaTek's vendor driver does. A platform without such child nodes has no groups,
++ * and every request fails the same way.
++ */
++
++#include <linux/clk.h>
++#include <linux/device.h>
++#include <linux/of.h>
++#include <linux/of_clk.h>
++#include <linux/string.h>
++#include <linux/tee_core.h>
++#include "optee_private.h"
++#include "optee_rpc_cmd.h"
++
++#define OPTEE_CLK_GROUP_NAME_LEN	16
++
++struct optee_clk_group {
++	const char *name;
++	struct clk_bulk_data *clks;
++	int num_clks;
++	unsigned int enabled;	/* enable requests not yet disabled */
++};
++
++int optee_clk_ctrl_init(struct optee *optee, struct device *dev)
++{
++	struct optee_clk_group *groups;
++	struct device_node *child;
++	unsigned int n = 0;
++	int ret;
++
++	mutex_init(&optee->clk_lock);
++	if (!dev->of_node)
++		return 0;
++
++	groups = devm_kcalloc(dev, of_get_available_child_count(dev->of_node), sizeof(*groups),
++			      GFP_KERNEL);
++	if (!groups)
++		return -ENOMEM;
++
++	/* Published as they are acquired: on failure optee_clk_ctrl_release() puts them. */
++	optee->clk_groups = groups;
++	for_each_available_child_of_node(dev->of_node, child) {
++		struct optee_clk_group *g = &groups[n];
++		int i, count = of_clk_get_parent_count(child);
++
++		if (count <= 0)
++			continue;
++		g->clks = devm_kcalloc(dev, count, sizeof(*g->clks), GFP_KERNEL);
++		if (!g->clks) {
++			of_node_put(child);
++			return -ENOMEM;
++		}
++		g->name = child->name;
++		for (i = 0; i < count; i++) {
++			g->clks[i].clk = of_clk_get(child, i);
++			if (IS_ERR(g->clks[i].clk)) {
++				ret = PTR_ERR(g->clks[i].clk);
++				g->clks[i].clk = NULL;
++				g->num_clks = i;
++				optee->num_clk_groups = n + 1;
++				dev_err_probe(dev, ret, "%pOF: clock %d\n", child, i);
++				of_node_put(child);
++				return ret;
++			}
++		}
++		g->num_clks = count;
++		optee->num_clk_groups = ++n;
++	}
++
++	if (n)
++		dev_info(dev, "%u REE clock group(s)\n", n);
++	return 0;
++}
++
++void optee_clk_ctrl_release(struct optee *optee)
++{
++	unsigned int i;
++
++	mutex_lock(&optee->clk_lock);
++	for (i = 0; i < optee->num_clk_groups; i++) {
++		struct optee_clk_group *g = &optee->clk_groups[i];
++
++		while (g->enabled) {
++			clk_bulk_disable_unprepare(g->num_clks, g->clks);
++			g->enabled--;
++		}
++		clk_bulk_put(g->num_clks, g->clks);
++	}
++	optee->num_clk_groups = 0;
++	mutex_unlock(&optee->clk_lock);
++}
++
++void optee_handle_rpc_clk_ctrl(struct optee *optee, struct optee_msg_arg *arg)
++{
++	char name[OPTEE_CLK_GROUP_NAME_LEN + 1] = { };
++	struct optee_clk_group *g = NULL;
++	unsigned int i;
++	bool on;
++
++	arg->ret = TEEC_ERROR_NOT_SUPPORTED;
++	if (arg->num_params != 1 ||
++	    (arg->params[0].attr & OPTEE_MSG_ATTR_TYPE_MASK) != OPTEE_MSG_ATTR_TYPE_VALUE_INPUT)
++		return;
++
++	memcpy(name, &arg->params[0].u.value.a, sizeof(u64));
++	memcpy(name + sizeof(u64), &arg->params[0].u.value.b, sizeof(u64));
++	on = arg->params[0].u.value.c;
++
++	mutex_lock(&optee->clk_lock);
++	for (i = 0; i < optee->num_clk_groups; i++) {
++		if (!strcmp(optee->clk_groups[i].name, name)) {
++			g = &optee->clk_groups[i];
++			break;
++		}
++	}
++	if (!g) {
++		pr_warn_ratelimited("REE clock control: unknown group \"%s\"\n", name);
++	} else if (on) {
++		if (!clk_bulk_prepare_enable(g->num_clks, g->clks)) {
++			g->enabled++;
++			arg->ret = TEEC_SUCCESS;
++		}
++	} else if (g->enabled) {
++		clk_bulk_disable_unprepare(g->num_clks, g->clks);
++		g->enabled--;
++		arg->ret = TEEC_SUCCESS;
++	} else {
++		/* Nothing to drop: keep the clock counts balanced. */
++		arg->ret = TEEC_SUCCESS;
++	}
++	mutex_unlock(&optee->clk_lock);
++}
+diff --git i/drivers/tee/optee/optee_private.h w/drivers/tee/optee/optee_private.h
+index aefe1e6f5..02cf6aca4 100644
+--- i/drivers/tee/optee/optee_private.h
++++ w/drivers/tee/optee/optee_private.h
+@@ -276,6 +276,10 @@ struct optee {
+ 	struct work_struct scan_bus_work;
+ 	struct work_struct rpmb_scan_bus_work;
+ 	struct optee_revision revision;
++	/* MediaTek REE clock control (clk_ctrl.c) */
++	struct mutex clk_lock;
++	struct optee_clk_group *clk_groups;
++	unsigned int num_clk_groups;
+ };
+ 
+ struct optee_session {
+@@ -400,6 +404,11 @@ size_t optee_msg_arg_size(size_t rpc_param_count);
+ 
+ struct tee_shm *optee_rpc_cmd_alloc_suppl(struct tee_context *ctx, size_t sz);
+ void optee_rpc_cmd_free_suppl(struct tee_context *ctx, struct tee_shm *shm);
++struct optee_clk_group;
++int optee_clk_ctrl_init(struct optee *optee, struct device *dev);
++void optee_clk_ctrl_release(struct optee *optee);
++void optee_handle_rpc_clk_ctrl(struct optee *optee, struct optee_msg_arg *arg);
++
+ void optee_rpc_cmd(struct tee_context *ctx, struct optee *optee,
+ 		   struct optee_msg_arg *arg);
+ 
+diff --git i/drivers/tee/optee/optee_rpc_cmd.h w/drivers/tee/optee/optee_rpc_cmd.h
+index 87a59cc03..2fc267c72 100644
+--- i/drivers/tee/optee/optee_rpc_cmd.h
++++ w/drivers/tee/optee/optee_rpc_cmd.h
+@@ -97,6 +97,15 @@
+  */
+ #define OPTEE_RPC_CMD_I2C_TRANSFER	21
+ 
++/*
++ * MediaTek REE clock control: enable or disable a named group of normal-world clocks the
++ * secure world needs (see clk_ctrl.c).
++ *
++ * [in]     value[0].a, .b	group name, up to 16 characters
++ * [in]     value[0].c		1 enable, 0 disable
++ */
++#define OPTEE_RPC_CMD_MTK_CLK_CTRL	16
++
+ /* I2C master transfer modes */
+ #define OPTEE_RPC_I2C_TRANSFER_RD	0
+ #define OPTEE_RPC_I2C_TRANSFER_WR	1
+diff --git i/drivers/tee/optee/rpc.c w/drivers/tee/optee/rpc.c
+index b0ed4cb49..36b2520ae 100644
+--- i/drivers/tee/optee/rpc.c
++++ w/drivers/tee/optee/rpc.c
+@@ -424,6 +424,9 @@ void optee_rpc_cmd(struct tee_context *ctx, struct optee *optee,
+ 	case OPTEE_RPC_CMD_I2C_TRANSFER:
+ 		handle_rpc_func_cmd_i2c_transfer(ctx, arg);
+ 		break;
++	case OPTEE_RPC_CMD_MTK_CLK_CTRL:
++		optee_handle_rpc_clk_ctrl(optee, arg);
++		break;
+ 	/*
+ 	 * optee->in_kernel_rpmb_routing true means that OP-TEE supports
+ 	 * in-kernel RPMB routing _and_ that the RPMB subsystem is
+diff --git i/drivers/tee/optee/smc_abi.c w/drivers/tee/optee/smc_abi.c
+index b8a2bdac3..5074d33bf 100644
+--- i/drivers/tee/optee/smc_abi.c
++++ w/drivers/tee/optee/smc_abi.c
+@@ -1528,6 +1528,7 @@ static void optee_smc_remove(struct platform_device *pdev)
+ 	if (optee->smc.memremaped_shm)
+ 		memunmap(optee->smc.memremaped_shm);
+ 
++	optee_clk_ctrl_release(optee);
+ 	kfree(optee);
+ }
+ 
+@@ -1829,6 +1830,10 @@ static int optee_probe(struct platform_device *pdev)
+ 	optee->smc.sec_caps = sec_caps;
+ 	optee->rpc_param_count = rpc_param_count;
+ 
++	rc = optee_clk_ctrl_init(optee, &pdev->dev);
++	if (rc)
++		goto err_free_optee;
++
+ 	if (IS_REACHABLE(CONFIG_RPMB) &&
+ 	    (sec_caps & OPTEE_SMC_SEC_CAP_RPMB_PROBE))
+ 		optee->in_kernel_rpmb_routing = true;
+@@ -1947,6 +1952,7 @@ static int optee_probe(struct platform_device *pdev)
+ err_unreg_teedev:
+ 	tee_device_unregister(optee->teedev);
+ err_free_optee:
++	optee_clk_ctrl_release(optee);
+ 	kfree(optee);
+ err_free_shm_pool:
+ 	tee_shm_pool_free(pool);

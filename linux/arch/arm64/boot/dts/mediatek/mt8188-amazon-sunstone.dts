@@ -29,6 +29,7 @@
 #include <dt-bindings/iio/adc/mediatek,mt6359-auxadc.h>
 #include <dt-bindings/input/input.h>
 #include <dt-bindings/interrupt-controller/irq.h>
+#include <dt-bindings/usb/pd.h>
 #include <dt-bindings/pinctrl/mt65xx.h>
 
 #include "mt8188.dtsi"
@@ -924,6 +925,14 @@
 			bias-pull-up = <MTK_PULL_SET_RSEL_011>;	/* vendor i2c3_pin: 0xcb */
 		};
 	};
+
+	i2c4_pins: i2c4-pins {
+		pins-bus {
+			pinmux = <PINMUX_GPIO64__FUNC_B1_SDA4>,
+				 <PINMUX_GPIO63__FUNC_B1_SCL4>;
+			bias-pull-up = <MTK_PULL_SET_RSEL_011>;	/* vendor i2c4_pin: 0xcb */
+		};
+	};
 };
 
 /*
@@ -1161,6 +1170,38 @@
 	 * Other devices on this bus in the vendor tree, left undescribed: bias_ic@3e and the
 	 * other backlight SKUs mp3314@28 / sy7758@2e.
 	 */
+};
+
+/*
+ * USB-C port controller: Hynetek HUSB311 (TCPCI, VID 0x2e99 PID 0x0311) at 0x4e on the vendor's
+ * i2c4 (1 MHz as the vendor DT; read 2026-10-14), ALERT on GPIO0. Sink only and 5 V only for now:
+ * the tablet cannot source VBUS until the RT9467's OTG boost is described, so no host mode yet,
+ * and the connector has no port graph, so ssusb0 stays a fixed peripheral (the ACM console).
+ * TCPM reports the partner's Rp current (3.0 A from a Type-C charger) and orientation.
+ * Kernel #28's tcpci_rt1711h re-reads CC once after probe: a sink-only port cannot toggle, and
+ * the HUSB311 raises no alert for a cable that was already attached.
+ */
+&i2c4 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c4_pins>;
+	clock-frequency = <1000000>;
+	status = "okay";
+
+	tcpc@4e {
+		compatible = "hynetek,husb311";
+		reg = <0x4e>;
+		interrupts-extended = <&pio 0 IRQ_TYPE_LEVEL_LOW>;
+
+		connector {
+			compatible = "usb-c-connector";
+			label = "USB-C";
+			data-role = "dual";
+			power-role = "sink";
+			self-powered;
+			sink-pdos = <PDO_FIXED(5000, 3000, PDO_FIXED_USB_COMM)>;
+			op-sink-microwatt = <15000000>;
+		};
+	};
 };
 
 /*
