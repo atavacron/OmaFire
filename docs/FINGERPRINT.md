@@ -29,6 +29,13 @@ Before it uses the fingerprint SPI controller, the secure world sends OP-TEE RPC
 - `GF_CMD_INIT_FINISHED` (1005, 100 B): returns 0x010e at 0x60.
 - The secure world requests the `gcpu` clock group during these commands (still undescribed).
 
+## Enroll mode (2026-10-14, v2-AP)
+
+After DETECT, INIT and INIT_FINISHED in one session, `GF_CMD_ENROLL` (1007, 0xb0 bytes: group
+id at 0x60, a 69-byte hw_auth_token at 0x6a, sent zeroed) returns 0. The sensor then interrupts
+and `GF_CMD_IRQ` (1016, 0x4ffa8-byte buffer) returns 0. `gf-cmd` has a `wait[:SECONDS]` step for
+the interrupt. Decoding the IRQ reply (event type, enroll progress) is the next step.
+
 ## TA calling convention (Fire OS libgf_ca / libgf_hal)
 
 `TEEC_InvokeCommand(session, 1, p0 = MEMREF_TEMP_INOUT {struct buffer}, p1 = VALUE_INOUT {a = GF_CMD id, b = HAL status on return})`. Ids and status codes come from the HAL's own tables (`cmd_id_table`, `err_table`): e.g. 1000 DETECT_SENSOR (544-byte buffer), 1001 INIT (0x158), 1005 INIT_FINISHED (100), 1007 ENROLL, 1010 AUTHENTICATE, 1013 REMOVE, 1015 ENUMERATE, 1016 IRQ. `tools/gf-cmd.c` sends one command and dumps the reply.

@@ -4,7 +4,9 @@
 //   gf-cmd [--power] CMD_ID:SIZE[:OFFSET=HEXBYTES[,OFFSET=HEXBYTES...]] ...
 //
 // Each argument is one command; they run in order in one TA session and stop at the first
-// failure (TEEC result or HAL status not 0).
+// failure (TEEC result or HAL status not 0). A "wait[:SECONDS]" argument (default 10) blocks
+// until the sensor interrupts (/dev/goodix_fp, needs --power) and stops the sequence on a
+// timeout. Dumps stop after 0x200 bytes (the IRQ command's buffer is 0x4ffa8).
 //
 // The CA convention (libgf_ca.so gf_ca_invoke_command, libgf_hal.so gf_hal_invoke_command):
 // TEEC_InvokeCommand(session, 1, params[0] = TEMP_INOUT {buf, size},
@@ -19,6 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <poll.h>
 #include <unistd.h>
 #include <tee_client_api.h>
 
@@ -35,6 +38,10 @@ static void hexdump(const unsigned char *p, size_t n)
 	size_t last = n;
 	while (last > 0 && !p[last - 1])
 		last--;
+	if (last > 0x200) {
+		printf("  (showing 0x200 of 0x%zx bytes up to the last non-zero byte)\n", last);
+		last = 0x200;
+	}
 	for (size_t i = 0; i < last; i += 16) {
 		printf("  %04zx:", i);
 		for (size_t j = i; j < i + 16 && j < n; j++)
@@ -80,6 +87,25 @@ int main(int argc, char **argv)
 	/* Each argument is one command, run in order in this one session; stop at the first
 	 * command whose TEEC result or HAL status is not 0. */
 	for (int i = argi; i < argc; i++) {
+		if (!strncmp(argv[i], "wait", 4)) {
+			int secs = argv[i][4] == ':' ? atoi(argv[i] + 5) : 10;
+			struct pollfd pfd = { .fd = fd, .events = POLLIN };
+			unsigned char ev;
+
+			if (fd < 0) {
+				printf("wait: needs --power\n");
+				break;
+			}
+			printf("waiting up to %d s for a sensor interrupt...\n", secs);
+			fflush(stdout);
+			if (poll(&pfd, 1, secs * 1000) <= 0 || read(fd, &ev, 1) != 1) {
+				printf("wait: no interrupt\n");
+				break;
+			}
+			printf("interrupt (event %u)\n", ev);
+			continue;
+		}
+
 		char *spec = strdup(argv[i]);
 		char *sizep = strchr(spec, ':');
 		char *fills = sizep ? strchr(sizep + 1, ':') : NULL;
