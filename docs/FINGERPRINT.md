@@ -34,7 +34,11 @@ Before it uses the fingerprint SPI controller, the secure world sends OP-TEE RPC
 After DETECT, INIT and INIT_FINISHED in one session, `GF_CMD_ENROLL` (1007, 0xb0 bytes: group
 id at 0x60, a 69-byte hw_auth_token at 0x6a, sent zeroed) returns 0. The sensor then interrupts
 and `GF_CMD_IRQ` (1016, 0x4ffa8-byte buffer) returns 0. `gf-cmd` has a `wait[:SECONDS]` step for
-the interrupt. Decoding the IRQ reply (event type, enroll progress) is the next step.
+the interrupt. Touches on the power key raise sensor interrupts (counted in sysfs), but with
+this sequence the IRQ replies carry only the zero header. Adding the Android order before ENROLL
+works command by command: `GF_CMD_SET_ACTIVE_GROUP` (1014, 100 B, group id at 0x60) returns 0,
+`GF_CMD_PRE_ENROLL` (1006, 0x68 B) returns 0 with an 8-byte challenge at 0x60. Decoding the
+enroll flow further is still open.
 
 ## TA calling convention (Fire OS libgf_ca / libgf_hal)
 
