@@ -17,4 +17,8 @@ Modules tar `f9f2bd007d98…` → `linux-sunstone29-modules` 7.2.3-1 (1446 modul
 
 Boot image **v2-AP** (`linux/dtb-out/boot-v2-AP-typec-k29-p20.img`, sha256 `02dc6b56d5002038…`,
 4241 pages) = kernel #29 + initramfs-25 + v2-AO's DT (DTB byte-identical). Staged as
-`/root/lab/boot-v2AP.img`; fallback `/root/lab/boot-v2AN.img` (= p20). Not flashed yet.
+`/root/lab/boot-v2AP.img`. **Flashed 2026-10-14 and verified:** `g_serial ready` at 0.22 s, UDC
+`configured` (ACM console back), `tcpci_rt1711h` loaded as a module, port0 attached at boot
+without a replug (sink, reverse, 3.0 A), USB power online, `/` nodelalloc, desktop and
+`/dev/goodix_fp` up, no failed units. Fallbacks: `/root/lab/boot-v2AN.img` (kernel #27, no TCPC),
+`boot-v2AM.img`.
