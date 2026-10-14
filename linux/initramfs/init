@@ -179,11 +179,19 @@ check_root() {
 	return 0
 }
 
+# Mount options for the rootfs (2026-10-14). p26 is ext4 without the extent feature, and on
+# 7.2.3 the indirect-block path reports delayed-allocation data behind a hole as a hole
+# (SEEK_DATA) until writeback, so cp/bsdtar/rsync zero freshly written sparse files.
+# nodelalloc avoids it; ext4 refuses to change delalloc on a remount, so it must be set
+# here, at the first rw mount. $SUNSTONE_ROOT_FLAGS (kernel cmdline) overrides; an empty
+# value mounts with the defaults. Drop this once p26 has extents.
+ROOT_FLAGS="${SUNSTONE_ROOT_FLAGS-nodelalloc}"
+
 # Mount the chosen partition read-write (find_root only proved it read-only).
 mount_root() {
 	t=0
 	while [ "$t" -lt "$MOUNT_TRIES" ]; do
-		if $BB mount -t ext4 "$ROOT_PART" /newroot 2>/dev/null; then
+		if $BB mount -t ext4 ${ROOT_FLAGS:+-o "$ROOT_FLAGS"} "$ROOT_PART" /newroot 2>/dev/null; then
 			return 0
 		fi
 		$BB sleep 1

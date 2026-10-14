@@ -1,7 +1,9 @@
 # Checkpoint — 2026-10-13 evening (text to speech; fingerprint sensor detected on kernel #27)
 
-Resume card. **p20 = v2-AM** (`4c6f0291…`, kernel #27), flashed and verified this evening;
-fallback `/root/lab/boot-v2AK.img` (`e2308c92…`, kernel #25, equal to the old p20). Earlier today:
+Resume card. **p20 = v2-AN** (`677b61d5…`, 4241 pages, flashed 2026-10-14) = v2-AM (kernel #27,
+same DT) + initramfs-25, which mounts p26 with **`nodelalloc`** (the p26 copy-corruption fix,
+below). Fallbacks in `/root/lab`: `boot-v2AM.img` (`4c6f0291…`, kernel #27, initramfs-24),
+`boot-v2AK.img` (`e2308c92…`, kernel #25). Earlier today:
 `docs/CHECKPOINT-20261013-fingerprint-optee.md` (OP-TEE up by lab module, fingerprint stack mapped,
 p26 ext4 bug). Fingerprint reference: **`docs/FINGERPRINT.md`**. Kernel: `linux/kernel-27/README.md`.
 
@@ -60,8 +62,16 @@ p26 ext4 bug). Fingerprint reference: **`docs/FINGERPRINT.md`**. Kernel: `linux/
      During this session the assistant's responses were stopped several times while reading
      those decompiled flows; work in small, documented steps.
   4. libfprint driver → fprintd → Omarchy's fingerprint setup (PAM).
-* **p26 ext4 bug** (from this morning): still to decide (`nodelalloc` now, extent conversion
-  offline later, kernel fix). Keep building packages in tmpfs and verifying them.
+* **p26 ext4 bug: mitigated 2026-10-14 with `nodelalloc`.** ext4 refuses to change delalloc on a
+  remount, so the initramfs sets it at the first rw mount (`linux/initramfs/init`, `ROOT_FLAGS`,
+  overridable with `SUNSTONE_ROOT_FLAGS=` on the cmdline). `linux/initramfs-25.cpio.gz`
+  (`24cd5417…`, gitignored) = initramfs-24 + a second gzip'd newc cpio carrying only `/init`
+  (`cpio -o -H newc -R 0:0`, `gzip -9n`; the kernel unpacks both and the later /init wins).
+  Verified on v2-AN: `/` is `rw,relatime,nodelalloc` (systemd's remount keeps it), the
+  reproducer (`/root/lab/holes.py DIR`) copies identically on p26. Still open: the durable fix
+  (convert p26 to extents offline from the p21 rescue shell, backup first, then drop
+  nodelalloc), a kernel fix + upstream report, and checking squeekboard-sunstone and the
+  gst-v4l2codecs plugin built on p26 earlier.
 * Carried over: microphones (parked), Bluetooth pairing, video items, accelerometer debounce.
 
 ## Guardrails (unchanged)
