@@ -1,0 +1,44 @@
+# Fire Max 11 (sunstone) port: the OP-TEE trusted applications from Fire OS's vendor partition
+# (/vendor/lib/optee_armtz, super p25), installed where tee-supplicant loads TAs from
+# (/usr/lib/optee_armtz, packaging/optee-client). They are signed for this tablet's OP-TEE 3.14
+# and include the Goodix fingerprint TA (<uuid>), which drives the
+# power-key sensor (docs/FINGERPRINT.md). Seven of the nine open a session (tools/optee-ta-open.c).
+#
+# Proprietary (Amazon / its vendors): not in git and not for redistribution. The sources are the
+# files extracted from the device's own vendor image into work-super/fp/ta/optee_armtz/ (gitignored);
+# copy them next to this PKGBUILD and build on the tablet:
+#   cp ../../work-super/fp/ta/optee_armtz/*.ta . && makepkg
+# The first install replaces the hand-copied files: pacman -U --overwrite '/usr/lib/optee_armtz/*'
+
+pkgname=fireos-optee-tas
+pkgver=8335.2972  # Fire OS vendor build RS8335.2972N (ro.vendor.build.fingerprint)
+pkgrel=1
+pkgdesc='OP-TEE trusted applications from Fire OS (Fire Max 11), incl. the Goodix fingerprint TA'
+arch=(any)
+url='https://www.amazon.com/'
+license=(LicenseRef-proprietary)
+depends=(optee-client)
+source=(
+  0987be40-05fb-11e6-9893-0002a5d5c51b.ta
+  2bc36ea4-80bc-44d9-a63d-356f79701060.ta
+  38ba0cdc-df0e-11e4-9869-233fb6ae4795.ta
+  75c028e4-c9b3-415b-a189-fe8cfb01eefd.ta
+  79f0049a-4098-8642-ab92-e65be0885f95.ta
+  8aaaf200-2450-11e4-abe2-0002a5d5c51b.ta
+  989850bf-4663-9dcd-394c-07a45f4633d2.ta
+  d96a83b7-050e-44b6-9f61-0c4ec63dacce.ta
+  edff8ba9-79d6-4ace-a3c8-27dcd51d21ed.ta
+)
+sha256sums=('30ce0eea37de09693699f574511f75a5dda16e35e0a083f7c5df2c69aa1ebb9f'
+            '8addd0b3789ba0d19ee98e94ef7fa51b35c8b06bddacd3584a27704e448ab855'
+            '7a364d1bf4825eb02ef0f38ad8f9c0b2076c8fb4435bf131213ca0219146857e'
+            'bda561fbd2dbcccc813a7b0e4974c91016591c629e4f8e209f37f24623d4f621'
+            'b0ca7125e0e64a86052510ffa278427291afb22c8229b6d8b01448bec4eca519'
+            '414af3992c2374716d83f9383739ca6871981177d4a34b32eabc22eb9197076c'
+            'a4babc5baeb6a78b8d9cb3ac910bd3ad526ce95475245f536b89d02034135303'
+            '9cdb7f9d227bd76044b59ec08c9793c7d51b3e339a84cde1faa0b2235f1daad4'
+            '2c252f65a1ce0c2c437de52fe16e62d993020f35fe5d7319357e3d21d2a906ae')
+
+package() {
+  install -Dm444 -t "$pkgdir/usr/lib/optee_armtz" "${source[@]}"
+}

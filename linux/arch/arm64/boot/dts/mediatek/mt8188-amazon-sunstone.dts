@@ -477,6 +477,18 @@
 			compatible = "linaro,optee-tz";
 			method = "smc";
 
+			/* The secure world's crypto engine; requested during the fingerprint TA's init. */
+			gcpu {
+				clocks = <&infracfg_ao CLK_INFRA_AO_GCPU>,
+					 <&infracfg_ao CLK_INFRA_AO_GCPU_66M_BCLK>,
+					 <&infracfg_ao CLK_INFRA_AO_GCPU_133M_BCLK>;
+			};
+
+			ecc {
+				clocks = <&topckgen CLK_TOP_ECC>,
+					 <&infracfg_ao CLK_INFRA_AO_ECC_66M_HCLK>;
+			};
+
 			spi_fpr {
 				clocks = <&infracfg_ao CLK_INFRA_AO_SPI4>;
 			};

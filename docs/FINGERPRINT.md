@@ -46,7 +46,13 @@ enroll flow further is still open.
 
 ## Next
 
-1. `gcpu` / `ecc` clock groups in the DT (next boot image).
+1. `gcpu` / `ecc` clock groups: in the board DT (vendor indices: `gcpu` = `CLK_INFRA_AO_GCPU`,
+   `_66M_BCLK`, `_133M_BCLK`; `ecc` = `CLK_TOP_ECC` + `CLK_INFRA_AO_ECC_66M_HCLK`), boot image
+   v2-AQ (kernel #29) staged.
+   Plumbing done 2026-10-14: the Fire OS TAs are a package (`packaging/fireos-optee-tas`,
+   proprietary, built from the local extraction); Omarchy's `omarchy-hw-fingerprint` reports the
+   TEE reader once a libfprint driver installs `/usr/share/libfprint/goodix-tee.ready`
+   (tools/omarchy-arm 202389d4).
 2. ~~Init sequence~~ (works, above); next the enroll / verify flow: ENROLL (1007) puts the TA in enroll mode, each sensor IRQ is answered with GF_CMD_IRQ (1016), which reports finger down / image / progress.
 3. A libfprint driver → fprintd → Omarchy's fingerprint setup (PAM).
 
