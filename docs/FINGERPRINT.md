@@ -48,7 +48,8 @@ enroll flow further is still open.
 
 1. `gcpu` / `ecc` clock groups: in the board DT (vendor indices: `gcpu` = `CLK_INFRA_AO_GCPU`,
    `_66M_BCLK`, `_133M_BCLK`; `ecc` = `CLK_TOP_ECC` + `CLK_INFRA_AO_ECC_66M_HCLK`), boot image
-   v2-AQ (kernel #29) staged.
+   v2-AQ (kernel #29) **flashed 2026-10-14**: "3 REE clock group(s)", init without any "unknown group",
+   enable counts balanced afterwards.
    Plumbing done 2026-10-14: the Fire OS TAs are a package (`packaging/fireos-optee-tas`,
    proprietary, built from the local extraction); Omarchy's `omarchy-hw-fingerprint` reports the
    TEE reader once a libfprint driver installs `/usr/share/libfprint/goodix-tee.ready`

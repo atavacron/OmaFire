@@ -5,7 +5,7 @@
 > forensic log).
 >
 > **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261013-fingerprint-k27.md`** (2026-10-13 evening:
-> **p20 = v2-AP, kernel #29 (2026-10-14): p26 mounted nodelalloc (copy-corruption fix) + USB-C port as a 5 V sink (HUSB311)**; system-wide text to speech (speech-dispatcher + Piper); the
+> **p20 = v2-AQ, kernel #29 (2026-10-14; = v2-AP + gcpu/ecc REE clock groups): p26 mounted nodelalloc (copy-corruption fix) + USB-C port as a 5 V sink (HUSB311)**; system-wide text to speech (speech-dispatcher + Piper); the
 > fingerprint sensor (Goodix GF3626ZS1) is detected once the kernel answers OP-TEE's MediaTek
 > REE clock-control RPC; next: gcpu/ecc clock groups, TA init sequence, enroll). Reference:
 > `docs/FINGERPRINT.md`.
