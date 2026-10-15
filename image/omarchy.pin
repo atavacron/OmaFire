@@ -1,0 +1,7 @@
+# Omarchy is not a pacman package; it is cloned into /usr/share/omarchy.
+# This port uses the omarchy-arm fork (ARM64 + sunstone tablet changes).
+# Pin the exact commit so the image is reproducible.
+repo    http://gitea.invalid:30008/user/omarchy-arm.git   (local Gitea; upstream fork of omacom/omarchy-arm)
+branch  sunstone-touch-notifications
+commit  202389d4
+version 4.0.0.alpha

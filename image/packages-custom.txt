@@ -1,0 +1,10 @@
+# Custom packages built from this repo's packaging/ (not from a pacman repo).
+# All are our own work and redistributable. Build each with `makepkg -si` (on the tablet,
+# aarch64) in its packaging/<name>/ directory. See docs/IMAGE.md for the build order.
+#
+# pkgname                         source                              notes
+optee-client                      packaging/optee-client              OP-TEE 3.14.0 (tee-supplicant, libteec)
+linux-sunstone29-modules          packaging/linux-sunstone-modules    kernel #29 out-of-tree modules; matches the shipped p20 boot image. Build with _build=29.
+piper-tts-sunstone                packaging/piper-tts-sunstone        Piper neural TTS + speech-dispatcher module
+squeekboard-sunstone              packaging/squeekboard-sunstone      on-screen keyboard with overlay mode (provides/conflicts squeekboard)
+ttfx                              packaging/ttfx                      Omarchy screensaver renderer, aarch64 build

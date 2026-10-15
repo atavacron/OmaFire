@@ -1,0 +1,14 @@
+# Packages the shareable image MUST NOT bundle — each owner provides these from their own
+# device or downloads them, for licensing reasons. The first-boot setup installs them.
+#
+# fireos-optee-tas
+#     Amazon's proprietary OP-TEE Trusted Applications (9 TAs, incl. the Goodix fingerprint TA),
+#     extracted from the owner's OWN Fire OS vendor partition (docs/lab/undo-kit/vendor.img on
+#     this unit). Proprietary Amazon binaries: not in git, not redistributable. Required only
+#     for the fingerprint reader (roadmap row 12, currently paused). Without it the device boots
+#     and works; only the fingerprint sensor is unavailable.
+#
+# piper-voice-en-us-lessac-medium
+#     The default Piper voice. The lessac dataset is a non-commercial RESEARCH license, so it is
+#     not redistributed in the image. The installer downloads it from the upstream Piper voices
+#     release, OR the image defaults to en_US-ljspeech-medium (public domain) instead.

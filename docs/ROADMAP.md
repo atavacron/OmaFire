@@ -4,6 +4,17 @@ Target: a **shareable image** that other owners can flash, which boots from powe
 Omarchy desktop, unattended. Current state: `docs/CHECKPOINT.md` (it points at the newest
 checkpoint).
 
+## Shareable image (the headline goal)
+
+Design, staged plan and acceptance: **`docs/IMAGE.md`**. The reproducible rootfs definition lives
+in **`image/`** (package manifests + the omarchy-arm commit pin). **Stage 0 done (2026-10-14):**
+the rootfs is now *described* reproducibly — `image/packages.txt` (171 repo packages),
+`packages-custom.txt` (built from `packaging/`), `packages-device-provided.txt` (not bundled, for
+licensing: `fireos-optee-tas`, the lessac voice), `omarchy.pin` (omarchy-arm @ 202389d4). The p20
+boot image and the port overlay (`linux/sunstone-rootfs/`) already build reproducibly. **Next:**
+Stage 1 — a full GUI rootfs build script (extend `linux/mkrootfs.sh` past the console tree),
+verified in QEMU; then Stage 2 on-device installer and Stage 3 first-boot setup.
+
 ## Battery and charging status in the OS
 
 **Status: stage 1 done (2026-10-08):** `sunstone_battery` (RT9467 ADC → `usb` + `battery` power
