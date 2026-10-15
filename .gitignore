@@ -93,3 +93,4 @@ packaging/*/src/
 packaging/*/pkg/
 packaging/*/*.pkg.tar.*
 packaging/*/ttfx-*-aarch64-musl
+/build/
