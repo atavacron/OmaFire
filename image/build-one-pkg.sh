@@ -14,6 +14,14 @@ set -euo pipefail
 
 p="$1"
 dir="/home/builder/$p"
+
+# Fast resume: if this package is already installed in the rootfs, do nothing. (pkgname == dir
+# name for all our custom packages.) Re-install by removing it first.
+if pacman -Qq "$p" >/dev/null 2>&1; then
+	echo "  $p already installed, skipping"
+	exit 0
+fi
+
 cd "$dir"
 
 # Read a dep/conflict array from the PKGBUILD, stripping version constraints, without letting the

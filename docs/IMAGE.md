@@ -77,9 +77,14 @@ pin, no Gitea credentials needed), the `linux/sunstone-rootfs/` overlay, and a `
 now in the script: dangling `/etc/resolv.conf`, pacman `DisableSandbox` + `CheckSpace` off
 (Landlock/statvfs unavailable under the emulated chroot), inline package list (tmpfs shadows
 /tmp), deps installed as root before `makepkg` (chroot is nosuid), and conflict removal before
-`pacman -U`. **Remaining to close Stage 1:** (a) `linux-sunstone29-modules` isn't built in the
-chroot (needs the kernel tree + `_build=29`) — drop a prebuilt into `build/prebuilt-pkgs/` so the
-rootfs carries the modules matching the p20 boot image; (b) boot-test the tarball in QEMU `virt`.
+`pacman -U`. `linux-sunstone29-modules` can't build in the chroot (needs the kernel tree + `_build=29`); it is
+built on the host with `CARCH=aarch64 makepkg` from `_k20/modules-7.2.3-sunstone29-dirty.tar`, dropped
+into `build/prebuilt-pkgs/`, and the `custom` phase installs it (the per-package helper skips any
+already-installed package, so re-running is cheap). Rootfs now carries
+`/usr/lib/modules/7.2.3-sunstone29-dirty`; final tarball sha256 `eea99455…`.
+**Remaining to close Stage 1:** boot-test the tarball in QEMU `virt` (using the stock ALARM
+`linux-aarch64` kernel the rootfs already carries — it exercises the userland/systemd, not the
+tablet kernel).
 
 **Stage 2 — on-device installer.** A script that runs from a recovery/initramfs environment (the
 existing initramfs, or TWRP): confirm the target, format p26 ext4 (no-extent to match, or convert
