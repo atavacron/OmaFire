@@ -53,7 +53,7 @@ in_chroot() {
 	mount -t proc  proc    "$ROOTFS/proc"
 	mount -t sysfs sys     "$ROOTFS/sys"
 	mount -t tmpfs tmpfs   "$ROOTFS/tmp"
-	cp -f /etc/resolv.conf "$ROOTFS/etc/resolv.conf"
+	cp --remove-destination /etc/resolv.conf "$ROOTFS/etc/resolv.conf"  # ALARM ships a dangling symlink
 	trap 'umount -R "$ROOTFS/dev" "$ROOTFS/proc" "$ROOTFS/sys" "$ROOTFS/tmp" 2>/dev/null || true' RETURN
 	chroot "$ROOTFS" /usr/bin/env -i \
 		HOME=/root TERM="$TERM" PATH=/usr/local/sbin:/usr/local/bin:/usr/bin \
@@ -72,6 +72,13 @@ if want prep; then
 	log "prep: pacman keyring and repos"
 	# ALARM ships core/extra/alarm/aur already; just set the mirror and (re)init the keyring.
 	echo "Server = $MIRROR" > "$ROOTFS/etc/pacman.d/mirrorlist"
+	# pacman's Landlock/alpm-user sandbox is unavailable under the emulated container chroot
+	# (no Landlock, cannot switch to the alpm user), so disable it for the build.
+	grep -qx DisableSandbox "$ROOTFS/etc/pacman.conf" || \
+		sed -i '/^\[options\]/a DisableSandbox' "$ROOTFS/etc/pacman.conf"
+	# pacman can't statvfs the cachedir mount through the bind-mounted chroot ("could not
+	# determine cachedir mount point" -> false "not enough free disk space"); disable the check.
+	sed -i 's/^CheckSpace/#CheckSpace/' "$ROOTFS/etc/pacman.conf"
 	in_chroot '
 		pacman-key --init
 		pacman-key --populate archlinuxarm
@@ -85,9 +92,9 @@ fi
 
 if want pkgs; then
 	log "pkgs: install the repo manifest (image/packages.txt)"
+	# in_chroot mounts a tmpfs over /tmp, so pass the list inline rather than via a staged file.
 	mapfile -t PKGS < <(grep -vE '^#|^$' "$IMAGE/packages.txt")
-	cp "$IMAGE/packages.txt" "$ROOTFS/tmp/packages.txt"
-	in_chroot "pacman -S --needed --noconfirm \$(grep -vE '^#|^\$' /tmp/packages.txt)"
+	in_chroot "pacman -S --needed --noconfirm ${PKGS[*]}"
 fi
 
 if want custom; then
@@ -100,32 +107,40 @@ if want custom; then
 	in_chroot '
 		pacman -S --needed --noconfirm base-devel git
 		id -u builder >/dev/null 2>&1 || useradd -m builder
-		printf "builder ALL=(ALL) NOPASSWD: ALL\n" > /etc/sudoers.d/builder
 	'
+	install -D -m0755 "$IMAGE/build-one-pkg.sh" "$ROOTFS/root/build-one-pkg.sh"
 	for p in optee-client piper-tts-sunstone squeekboard-sunstone ttfx; do
 		[[ -d "$ROOT/packaging/$p" ]] || { echo "  skip $p (no packaging dir)"; continue; }
-		rm -rf "$ROOTFS/home/builder/$p"
-		cp -a "$ROOT/packaging/$p" "$ROOTFS/home/builder/$p"
-		in_chroot "chown -R builder:builder /home/builder/$p
-			su - builder -c 'cd ~/$p && makepkg -sf --noconfirm'
-			pacman -U --noconfirm /home/builder/$p/*.pkg.tar.*"
+		install -d -m0755 "$ROOTFS/home/builder"
+		[[ -e "$ROOTFS/home/builder/$p/PKGBUILD" ]] || cp -a "$ROOT/packaging/$p" "$ROOTFS/home/builder/$p"
+		in_chroot "/root/build-one-pkg.sh $p"
 	done
 	# Prebuilt packages that cannot be built in this chroot (kernel modules).
 	if compgen -G "$BUILD/prebuilt-pkgs/*.pkg.tar.*" >/dev/null; then
-		cp "$BUILD"/prebuilt-pkgs/*.pkg.tar.* "$ROOTFS/tmp/"
-		in_chroot 'pacman -U --noconfirm /tmp/*.pkg.tar.*'
+		mkdir -p "$ROOTFS/root/prebuilt"          # /root is not shadowed by the tmpfs on /tmp
+		cp "$BUILD"/prebuilt-pkgs/*.pkg.tar.* "$ROOTFS/root/prebuilt/"
+		in_chroot 'pacman -U --noconfirm /root/prebuilt/*.pkg.tar.*'
 	else
 		echo "  WARNING: no $BUILD/prebuilt-pkgs/ — linux-sunstone29-modules not installed."
 	fi
 fi
 
 if want omarchy; then
-	log "omarchy: clone $OMARCHY_BRANCH @ $OMARCHY_COMMIT into /usr/share/omarchy"
-	in_chroot "
-		rm -rf /usr/share/omarchy
-		git clone --branch $OMARCHY_BRANCH '$OMARCHY_REPO' /usr/share/omarchy
-		git -C /usr/share/omarchy checkout $OMARCHY_COMMIT
-	"
+	log "omarchy: install $OMARCHY_BRANCH @ $OMARCHY_COMMIT into /usr/share/omarchy"
+	# Prefer the local pinned checkout (tools/omarchy-arm): it is the exact pinned commit and
+	# needs no Gitea credentials. Fall back to a network clone only if it is absent.
+	LOCAL_OMARCHY="$ROOT/tools/omarchy-arm"
+	if [[ -d "$LOCAL_OMARCHY/.git" ]]; then
+		HAVE=$(git -C "$LOCAL_OMARCHY" rev-parse HEAD 2>/dev/null || echo unknown)
+		[[ "$HAVE" == "$OMARCHY_COMMIT"* ]] || echo "  NOTE: local omarchy-arm HEAD is $HAVE (pin $OMARCHY_COMMIT); copying the working tree as-is"
+		rm -rf "$ROOTFS/usr/share/omarchy"
+		mkdir -p "$ROOTFS/usr/share"
+		cp -a "$LOCAL_OMARCHY" "$ROOTFS/usr/share/omarchy"
+	else
+		in_chroot "rm -rf /usr/share/omarchy
+			git clone --branch $OMARCHY_BRANCH '$OMARCHY_REPO' /usr/share/omarchy
+			git -C /usr/share/omarchy checkout $OMARCHY_COMMIT"
+	fi
 	# Omarchy's own installer expects an interactive first user; on the tablet it was adapted to
 	# the 'alarm' ALARM user. The applicable install steps are driven from first-boot setup
 	# (Stage 3) rather than here, so the image stays user-agnostic. See docs/IMAGE.md.

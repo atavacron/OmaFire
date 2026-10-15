@@ -12,10 +12,12 @@ the rootfs is now *described* reproducibly — `image/packages.txt` (171 repo pa
 `packages-custom.txt` (built from `packaging/`), `packages-device-provided.txt` (not bundled, for
 licensing: `fireos-optee-tas`, the lessac voice), `omarchy.pin` (omarchy-arm @ 202389d4). The p20
 boot image and the port overlay (`linux/sunstone-rootfs/`) already build reproducibly. **Stage 1
-in progress (2026-10-14):** `image/build-rootfs.sh` (declarative builder) and
-`image/check-manifest.sh` are written; the manifest is verified to resolve against live mirrors
-(all 171 packages). Remaining: run the build end-to-end + QEMU boot-test. **Then:** Stage 2
-on-device installer and Stage 3 first-boot setup.
+builds end-to-end (2026-10-15):** `image/build-rootfs.sh` (+ `build-rootfs-docker.sh`,
+`build-one-pkg.sh`, `check-manifest.sh`) produces the full Omarchy rootfs from a stock ALARM base
+— 1026 packages, the four custom packages, the pinned Omarchy tree and the overlay — as a 3.5 GB
+zstd tarball. Remaining to close Stage 1: add the `linux-sunstone29-modules` prebuilt so the rootfs
+carries the kernel modules, and QEMU boot-test. **Then:** Stage 2 on-device installer and Stage 3
+first-boot setup.
 
 ## Battery and charging status in the OS
 

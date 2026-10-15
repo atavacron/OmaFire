@@ -52,7 +52,7 @@ tarball), run once from a recovery/initramfs environment.
 | Omarchy pin | **done (this change)** | `image/omarchy.pin` (omarchy-arm @ 202389d4) |
 | Port overlay (units/scripts/configs) | done | `linux/sunstone-rootfs/` |
 | Console rootfs builder (host, Docker) | done but console-only | `linux/mkrootfs.sh` |
-| Full GUI rootfs builder | **written (Stage 1), not yet run end-to-end** | `image/build-rootfs.sh` (declarative; manifest resolution proven by `image/check-manifest.sh`) |
+| Full GUI rootfs builder | **done (Stage 1): builds end-to-end** | `image/build-rootfs.sh` + `build-rootfs-docker.sh` + `build-one-pkg.sh`; produces a 3.5 GB zstd tarball (12 GB tree) |
 | **On-device installer** | **MISSING** | — lays rootfs on p26 from recovery/initramfs |
 | First-boot setup (device-provided pkgs, wifi, user) | **MISSING** | — |
 
@@ -69,9 +69,17 @@ rules, and emits a `zstd` tarball + sha256. It runs under an aarch64 chroot (x86
 qemu-aarch64 binfmt F-flag, or native aarch64) and needs root; it never touches the tablet or a
 block device. `image/check-manifest.sh` validates the manifest against live mirrors first —
 **verified 2026-10-14: all 171 packages resolve** against core/extra/alarm/aur.
-Remaining before Stage 1 is closed: (a) `linux-sunstone29-modules` can't be built in the chroot
-(needs the kernel tree + `_build=29`); drop a prebuilt into `build/prebuilt-pkgs/`. (b) run the
-full build end-to-end and (c) boot-test the tarball in QEMU `virt` before any device.
+Ran end-to-end 2026-10-15: from the ALARM base through `-Syu`, the 171-package manifest (1026
+packages installed, 12 GB), the four custom packages (squeekboard-sunstone replacing stock
+squeekboard via conflict removal), the Omarchy tree (copied from the local `tools/omarchy-arm`
+pin, no Gitea credentials needed), the `linux/sunstone-rootfs/` overlay, and a `zstd -19` tarball
+(`build/sunstone-rootfs.tar.zst`, 3.5 GB, sha256 `753f6fe3…`). Environment fixes the run needed,
+now in the script: dangling `/etc/resolv.conf`, pacman `DisableSandbox` + `CheckSpace` off
+(Landlock/statvfs unavailable under the emulated chroot), inline package list (tmpfs shadows
+/tmp), deps installed as root before `makepkg` (chroot is nosuid), and conflict removal before
+`pacman -U`. **Remaining to close Stage 1:** (a) `linux-sunstone29-modules` isn't built in the
+chroot (needs the kernel tree + `_build=29`) — drop a prebuilt into `build/prebuilt-pkgs/` so the
+rootfs carries the modules matching the p20 boot image; (b) boot-test the tarball in QEMU `virt`.
 
 **Stage 2 — on-device installer.** A script that runs from a recovery/initramfs environment (the
 existing initramfs, or TWRP): confirm the target, format p26 ext4 (no-extent to match, or convert

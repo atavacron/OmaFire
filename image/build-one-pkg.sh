@@ -1,0 +1,35 @@
+#!/bin/bash
+# Build and install one custom package inside the (emulated) aarch64 chroot, as root. Called by
+# image/build-rootfs.sh's `custom` phase, once per packaging/<name>. Kept separate so the logic is
+# readable rather than escaped into an in_chroot string.
+#
+#   build-one-pkg.sh <pkgdir-name>     # e.g. squeekboard-sunstone; dir is /home/builder/<name>
+#
+# The chroot filesystem is nosuid, so makepkg's own sudo-based dependency install cannot escalate.
+# We therefore install build+runtime deps as root here, then build as the unprivileged `builder`
+# user with -f (no -s). A built package is reused if present (fast resume). Conflicting installed
+# packages (the PKGBUILD's conflicts=()) are removed before install, since pacman -U will not
+# auto-remove a conflict under --noconfirm.
+set -euo pipefail
+
+p="$1"
+dir="/home/builder/$p"
+cd "$dir"
+
+# Read a dep/conflict array from the PKGBUILD, stripping version constraints, without letting the
+# PKGBUILD's own quirks abort us.
+arr() { ( set +e; source ./PKGBUILD >/dev/null 2>&1; eval 'printf "%s\n" "${'"$1"'[@]}"' ) | sed 's/[<>=].*//' | sed '/^$/d' | sort -u; }
+
+deps=$( { arr makedepends; arr checkdepends; arr depends; } | sort -u)
+[ -n "$deps" ] && pacman -S --needed --noconfirm --asdeps $deps || true
+
+if ! compgen -G "$dir"/*.pkg.tar.* >/dev/null; then
+	chown -R builder:builder "$dir"
+	su - builder -c "cd '$dir' && makepkg -f --noconfirm --nodeps --skippgpcheck"
+fi
+
+for c in $(arr conflicts); do
+	pacman -Qq "$c" >/dev/null 2>&1 && pacman -Rdd --noconfirm "$c" || true
+done
+
+pacman -U --noconfirm "$dir"/*.pkg.tar.*

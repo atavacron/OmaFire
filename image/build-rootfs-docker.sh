@@ -20,6 +20,6 @@ exec docker run --rm --privileged \
 	bash -euo pipefail -c '
 		export DEBIAN_FRONTEND=noninteractive
 		apt-get update -qq
-		apt-get install -y -qq libarchive-tools zstd curl ca-certificates coreutils >/dev/null
+		apt-get install -y -qq libarchive-tools zstd curl ca-certificates coreutils git >/dev/null
 		exec /work/image/build-rootfs.sh "'"$PHASES"'"
 	'
