@@ -4,7 +4,14 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261014-fingerprint-paused.md`** (2026-10-14, project
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261015-shareable-image-stage1.md`** (2026-10-15,
+> host-side only, **nothing flashed — tablet still on v2-AQ**): **shareable-image Stage 1 done** —
+> the p26 rootfs now builds declaratively from a stock Arch Linux ARM base (`image/` manifests +
+> `image/build-rootfs.sh` in a privileged Docker/qemu-aarch64 chroot) into a ~3.5 GB zstd tarball
+> (1026 packages, kernel #29 modules folded in), and `image/qemu-boot-test.sh` boots it to
+> `alarm login:` under QEMU virt. Design/plan: `docs/IMAGE.md`. Next: Stage 2 on-device installer.
+>
+> **Previous: `docs/CHECKPOINT-20261014-fingerprint-paused.md`** (2026-10-14, project
 > PAUSED, nothing mid-flight: **p20 = v2-AQ, kernel #29** — p26 nodelalloc + USB-C 5 V sink + all
 > three OP-TEE REE clock groups (gcpu/ecc/spi_fpr). Fingerprint plumbing complete; capture path
 > open — **AUTHENTICATE arms the sensor without a HAT (enroll needs one)**. Next: decode the
