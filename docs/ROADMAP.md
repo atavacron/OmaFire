@@ -11,9 +11,11 @@ in **`image/`** (package manifests + the omarchy-arm commit pin). **Stage 0 done
 the rootfs is now *described* reproducibly — `image/packages.txt` (171 repo packages),
 `packages-custom.txt` (built from `packaging/`), `packages-device-provided.txt` (not bundled, for
 licensing: `fireos-optee-tas`, the lessac voice), `omarchy.pin` (omarchy-arm @ 202389d4). The p20
-boot image and the port overlay (`linux/sunstone-rootfs/`) already build reproducibly. **Next:**
-Stage 1 — a full GUI rootfs build script (extend `linux/mkrootfs.sh` past the console tree),
-verified in QEMU; then Stage 2 on-device installer and Stage 3 first-boot setup.
+boot image and the port overlay (`linux/sunstone-rootfs/`) already build reproducibly. **Stage 1
+in progress (2026-10-14):** `image/build-rootfs.sh` (declarative builder) and
+`image/check-manifest.sh` are written; the manifest is verified to resolve against live mirrors
+(all 171 packages). Remaining: run the build end-to-end + QEMU boot-test. **Then:** Stage 2
+on-device installer and Stage 3 first-boot setup.
 
 ## Battery and charging status in the OS
 
