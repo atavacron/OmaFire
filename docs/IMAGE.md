@@ -52,7 +52,7 @@ tarball), run once from a recovery/initramfs environment.
 | Omarchy pin | **done (this change)** | `image/omarchy.pin` (omarchy-arm @ 202389d4) |
 | Port overlay (units/scripts/configs) | done | `linux/sunstone-rootfs/` |
 | Console rootfs builder (host, Docker) | done but console-only | `linux/mkrootfs.sh` |
-| Full GUI rootfs builder | **done (Stage 1): builds end-to-end** | `image/build-rootfs.sh` + `build-rootfs-docker.sh` + `build-one-pkg.sh`; produces a 3.5 GB zstd tarball (12 GB tree) |
+| Full GUI rootfs builder | **done (Stage 1): builds + boot-tested** | `image/build-rootfs.sh` + `build-rootfs-docker.sh` + `build-one-pkg.sh`; 3.5 GB zstd tarball; `image/qemu-boot-test.sh` boots it to login in QEMU |
 | **On-device installer** | **MISSING** | — lays rootfs on p26 from recovery/initramfs |
 | First-boot setup (device-provided pkgs, wifi, user) | **MISSING** | — |
 
@@ -82,9 +82,12 @@ built on the host with `CARCH=aarch64 makepkg` from `_k20/modules-7.2.3-sunstone
 into `build/prebuilt-pkgs/`, and the `custom` phase installs it (the per-package helper skips any
 already-installed package, so re-running is cheap). Rootfs now carries
 `/usr/lib/modules/7.2.3-sunstone29-dirty`; final tarball sha256 `eea99455…`.
-**Remaining to close Stage 1:** boot-test the tarball in QEMU `virt` (using the stock ALARM
-`linux-aarch64` kernel the rootfs already carries — it exercises the userland/systemd, not the
-tablet kernel).
+**Boot-tested 2026-10-15 (`image/qemu-boot-test.sh`):** the rootfs boots to a login prompt
+under QEMU `virt` (aarch64, TCG) — stock ALARM `linux-aarch64` kernel + a regenerated
+virtio-capable initramfs + the rootfs as an ext4 image (`mkfs.ext4 -d`, no mount needed), reaching
+System Initialization → Basic System → Local File Systems → Network → SSH Access → `alarm login:`.
+This exercises the userland/systemd, not the tablet kernel (QEMU virt does not model the device).
+**Stage 1 is complete.**
 
 **Stage 2 — on-device installer.** A script that runs from a recovery/initramfs environment (the
 existing initramfs, or TWRP): confirm the target, format p26 ext4 (no-extent to match, or convert

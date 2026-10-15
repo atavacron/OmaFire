@@ -15,9 +15,9 @@ boot image and the port overlay (`linux/sunstone-rootfs/`) already build reprodu
 builds end-to-end (2026-10-15):** `image/build-rootfs.sh` (+ `build-rootfs-docker.sh`,
 `build-one-pkg.sh`, `check-manifest.sh`) produces the full Omarchy rootfs from a stock ALARM base
 — 1026 packages, the four custom packages, the pinned Omarchy tree and the overlay — as a 3.5 GB
-zstd tarball. Remaining to close Stage 1: add the `linux-sunstone29-modules` prebuilt so the rootfs
-carries the kernel modules, and QEMU boot-test. **Then:** Stage 2 on-device installer and Stage 3
-first-boot setup.
+zstd tarball. Rootfs carries `linux-sunstone29-modules`, and `image/qemu-boot-test.sh` boots the tarball to a
+login prompt under QEMU virt — **Stage 1 complete (2026-10-15)**. **Then:** Stage 2 on-device
+installer and Stage 3 first-boot setup.
 
 ## Battery and charging status in the OS
 
