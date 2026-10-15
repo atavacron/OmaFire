@@ -64,6 +64,14 @@ low-battery notification before the cell reaches the undervoltage cutoff.
 Survey of 2026-10-11: Fire OS's modules (vendor_boot ramdisk + vendor partition, `work-super/mods`)
 and its DT against what runs on our kernel (checkpoint §38). Chips are from the vendor DT/dtbo.
 
+**Sensor complement (complete — no others exist).** Fire OS ships drivers for only two real
+sensors: the accelerometer (`mc34xx`/MC3416, `stk8xxx`/STK8BA58 across SKUs) and the ambient-light +
+proximity combo (`ltr578`/LTR-578ALSPS). `sensor_probe` registers exactly `accel` + `alsps`. There
+is **no gyroscope, magnetometer/compass, barometer, or GNSS/GPS** — not in `work-super/mods` nor the
+vendor DT (matches the published Fire Max 11 spec: Wi-Fi-only, accelerometer + ALS). Both are done
+(rows 1 and 3). The generic `st_magn`/`st_lsm6dsx`/`gnss-mtk` `.ko` under `linux/build/…` are just
+mainline modules the kernel compiled; they match no chip on this board.
+
 **Working:** display/panel/backlight, GPU (DVFS 390-950 MHz), touch + pen digitizer, WiFi and Bluetooth (MT7902
 SDIO), USB gadget console, eMMC, RTC, hardware video decode (H.264/HEVC/VP9/AV1), PMIC rails, power key + volume down, LVTS thermal, watchdog,
 charger input limit, battery voltage/current/temperature (§34), zram (#23).
