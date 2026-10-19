@@ -30,6 +30,7 @@
 #include <linux/fs.h>
 #include <linux/gpio/consumer.h>
 #include <linux/interrupt.h>
+#include <linux/kref.h>
 #include <linux/miscdevice.h>
 #include <linux/module.h>
 #include <linux/mod_devicetable.h>
@@ -38,6 +39,7 @@
 #include <linux/poll.h>
 #include <linux/pm_wakeup.h>
 #include <linux/property.h>
+#include <linux/slab.h>
 #include <linux/spinlock.h>
 #include <linux/uaccess.h>
 #include <linux/wait.h>
@@ -56,16 +58,24 @@
 
 #define GF_EVENT_IRQ		1	/* Goodix's GF_NET_EVENT_IRQ */
 
+/*
+ * An open /dev/goodix_fp outlives an unbind (misc_deregister() does not revoke files), so gf is
+ * refcounted: one reference per open file and one held by the device until its devres (IRQ,
+ * GPIOs) is gone. After remove, gone is set and every file operation fails with -ENODEV.
+ */
 struct gf_tee {
+	struct kref ref;
 	struct device *dev;
 	struct miscdevice misc;
 	struct gpio_desc *power;
 	struct gpio_desc *reset;
 	int irq;
 
-	struct mutex lock;		/* power, reset and irq_enabled */
+	struct mutex lock;		/* power, reset, irq_enabled and gone */
+	bool gone;
 	bool powered;
 	bool irq_enabled;
+	bool irq_wake;			/* enable_irq_wake() taken, so disable must undo it */
 
 	spinlock_t event_lock;
 	wait_queue_head_t wait;
@@ -113,16 +123,30 @@ static void gf_tee_reset(struct gf_tee *gf)
 
 static void gf_tee_set_irq(struct gf_tee *gf, bool on)
 {
+	unsigned long flags;
+	int ret;
+
 	if (gf->irq_enabled == on)
 		return;
 	if (on) {
 		enable_irq(gf->irq);
-		if (device_may_wakeup(gf->dev))
-			enable_irq_wake(gf->irq);
+		/* power/wakeup can change at any time: undo by what was taken, not by its value. */
+		if (device_may_wakeup(gf->dev)) {
+			ret = enable_irq_wake(gf->irq);
+			if (ret)
+				dev_warn(gf->dev, "enable_irq_wake: %d\n", ret);
+			gf->irq_wake = !ret;
+		}
 	} else {
-		if (device_may_wakeup(gf->dev))
+		if (gf->irq_wake) {
 			disable_irq_wake(gf->irq);
+			gf->irq_wake = false;
+		}
 		disable_irq(gf->irq);
+		/* An interrupt from before the disable belongs to the previous session. */
+		spin_lock_irqsave(&gf->event_lock, flags);
+		gf->pending = false;
+		spin_unlock_irqrestore(&gf->event_lock, flags);
 	}
 	gf->irq_enabled = on;
 }
@@ -132,12 +156,41 @@ static struct gf_tee *to_gf(struct file *file)
 	return container_of(file->private_data, struct gf_tee, misc);
 }
 
+static void gf_tee_free(struct kref *ref)
+{
+	kfree(container_of(ref, struct gf_tee, ref));
+}
+
+static void gf_tee_put(void *data)
+{
+	struct gf_tee *gf = data;
+
+	kref_put(&gf->ref, gf_tee_free);
+}
+
+/* misc_open() holds misc_mtx across this, so it cannot race misc_deregister() in remove. */
+static int gf_tee_open(struct inode *inode, struct file *file)
+{
+	kref_get(&to_gf(file)->ref);
+	return nonseekable_open(inode, file);
+}
+
+static int gf_tee_release(struct inode *inode, struct file *file)
+{
+	gf_tee_put(to_gf(file));
+	return 0;
+}
+
 static long gf_tee_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 {
 	struct gf_tee *gf = to_gf(file);
 	long ret = 0;
 
 	mutex_lock(&gf->lock);
+	if (gf->gone) {
+		mutex_unlock(&gf->lock);
+		return -ENODEV;
+	}
 	switch (cmd) {
 	case GF_IOC_INIT:
 		/* Fire OS returns its netlink route here; there is none. */
@@ -190,6 +243,8 @@ static ssize_t gf_tee_read(struct file *file, char __user *buf, size_t count, lo
 		return 0;
 
 	for (;;) {
+		if (READ_ONCE(gf->gone))
+			return -ENODEV;
 		spin_lock_irqsave(&gf->event_lock, flags);
 		got = gf->pending;
 		gf->pending = false;
@@ -198,7 +253,8 @@ static ssize_t gf_tee_read(struct file *file, char __user *buf, size_t count, lo
 			break;
 		if (file->f_flags & O_NONBLOCK)
 			return -EAGAIN;
-		ret = wait_event_interruptible(gf->wait, READ_ONCE(gf->pending));
+		ret = wait_event_interruptible(gf->wait,
+					       READ_ONCE(gf->pending) || READ_ONCE(gf->gone));
 		if (ret)
 			return ret;
 	}
@@ -213,12 +269,15 @@ static __poll_t gf_tee_poll(struct file *file, poll_table *wait)
 	struct gf_tee *gf = to_gf(file);
 
 	poll_wait(file, &gf->wait, wait);
+	if (READ_ONCE(gf->gone))
+		return EPOLLERR | EPOLLHUP;
 	return READ_ONCE(gf->pending) ? EPOLLIN | EPOLLRDNORM : 0;
 }
 
 static const struct file_operations gf_tee_fops = {
 	.owner = THIS_MODULE,
-	.open = nonseekable_open,
+	.open = gf_tee_open,
+	.release = gf_tee_release,
 	.read = gf_tee_read,
 	.poll = gf_tee_poll,
 	.unlocked_ioctl = gf_tee_ioctl,
@@ -258,9 +317,14 @@ static int gf_tee_probe(struct platform_device *pdev)
 	struct gf_tee *gf;
 	int ret;
 
-	gf = devm_kzalloc(dev, sizeof(*gf), GFP_KERNEL);
+	gf = kzalloc(sizeof(*gf), GFP_KERNEL);
 	if (!gf)
 		return -ENOMEM;
+	kref_init(&gf->ref);
+	/* Registered first so the device's reference is dropped after the IRQ is freed. */
+	ret = devm_add_action_or_reset(dev, gf_tee_put, gf);
+	if (ret)
+		return ret;
 	gf->dev = dev;
 	mutex_init(&gf->lock);
 	spin_lock_init(&gf->event_lock);
@@ -282,7 +346,11 @@ static int gf_tee_probe(struct platform_device *pdev)
 	if (ret)
 		return dev_err_probe(dev, ret, "irq %d\n", gf->irq);
 
-	device_init_wakeup(dev, device_property_read_bool(dev, "wakeup-source"));
+	if (device_property_read_bool(dev, "wakeup-source")) {
+		ret = devm_device_init_wakeup(dev);
+		if (ret)
+			return dev_err_probe(dev, ret, "wakeup\n");
+	}
 
 	gf->misc.minor = MISC_DYNAMIC_MINOR;
 	gf->misc.name = "goodix_fp";
@@ -304,8 +372,9 @@ static void gf_tee_remove(struct platform_device *pdev)
 	mutex_lock(&gf->lock);
 	gf_tee_set_irq(gf, false);
 	gf_tee_set_power(gf, false);
+	WRITE_ONCE(gf->gone, true);
 	mutex_unlock(&gf->lock);
-	device_init_wakeup(&pdev->dev, false);
+	wake_up_interruptible(&gf->wait);
 }
 
 static const struct of_device_id gf_tee_of_match[] = {

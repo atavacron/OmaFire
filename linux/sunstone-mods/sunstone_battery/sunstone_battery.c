@@ -252,7 +252,7 @@ static int read_temp(struct sunstone_bat *sb, int *dc)
 static void update_capacity(struct sunstone_bat *sb)
 {
 	bool charging = sb->pwr_rdy && sb->chg_stat == CHG_STAT_CHARGING;
-	int ocv, est, cap;
+	int ocv, est, cap, step;
 
 	if (sb->fg_chan)
 		ocv = sb->vbat_uv - sb->fg_avg_ua / 1000 * CELL_MOHM;
@@ -271,8 +271,14 @@ static void update_capacity(struct sunstone_bat *sb)
 		sb->capacity = est;
 		return;
 	}
-	/* Smooth (1/4 per poll), and do not move against the current's direction. */
-	cap = sb->capacity + DIV_ROUND_CLOSEST(est - sb->capacity, 4);
+	/*
+	 * Smooth (1/4 per poll, at least 1% so the last step closes: rounding alone leaves
+	 * a full battery at 99%), and do not move against the current's direction.
+	 */
+	step = DIV_ROUND_CLOSEST(est - sb->capacity, 4);
+	if (!step && est != sb->capacity)
+		step = est > sb->capacity ? 1 : -1;
+	cap = sb->capacity + step;
 	if (charging && cap < sb->capacity)
 		cap = sb->capacity;
 	if (!sb->pwr_rdy && cap > sb->capacity)
