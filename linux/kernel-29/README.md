@@ -15,6 +15,13 @@ Build: as `../kernel-27/README.md` with build29/stage29, `--mtime="2026-10-14 00
 Modules tar `f9f2bd007d98…` → `linux-sunstone29-modules` 7.2.3-1 (1446 modules: #28's set plus
 `kernel/drivers/usb/typec/tcpm/tcpci_rt1711h.ko`), installed on the tablet.
 
+**7.2.3-2 (2026-10-19):** `extra/goodix_fp_tee.ko` and `extra/sunstone_battery.ko` rebuilt from
+3fb2231 (fingerprint driver survives unbind while open; battery capacity reaches 0/100%), with
+`M=` against build29, `strip --strip-debug` (host GCC 16.2.0 vs the kernel's 16.1.0; no
+MODVERSIONS, module signing or module BTF, so it loads). Same tar command; tar `f9f6e1f5888c…`,
+the -1 tar kept as `_k20/modules-7.2.3-sunstone29-dirty.tar.pkgrel1`. Installed on the tablet
+(`pacman -Qkk`: 0 altered) and in `build/prebuilt-pkgs/` for the image.
+
 Boot image **v2-AP** (`linux/dtb-out/boot-v2-AP-typec-k29-p20.img`, sha256 `02dc6b56d5002038…`,
 4241 pages) = kernel #29 + initramfs-25 + v2-AO's DT (DTB byte-identical). Staged as
 `/root/lab/boot-v2AP.img`. **Flashed 2026-10-14 and verified:** `g_serial ready` at 0.22 s, UDC
