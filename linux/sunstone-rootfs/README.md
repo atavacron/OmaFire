@@ -22,6 +22,9 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   `home/alarm/.config/hypr/sunstone-tablet.lua` (closed → `omarchy-brightness-display off`,
   opened → `on`), keyed on the input device name `switch:on/off:gpio-keys`: Hyprland matches
   switch binds by device name, and Omarchy's "Lid Switch" (the ACPI laptop name) never fires here.
+* Suspend (2026-10-19, s2idle only): `etc/systemd/sleep.conf.d/10-sunstone-s2idle.conf` (the
+  firmware refuses deep) and `usr/lib/systemd/system-sleep/sunstone-wifi` (install 0755: unloads
+  mt7921s before sleep and loads it after, as its own resume fails with "driver own failed").
 * Auto-rotate (v2-AB, MC3416 accelerometer → iio-sensor-proxy): `usr/local/bin/sunstone-autorotate`,
   launched from `sunstone-tablet.lua`. Follows `monitor-sensor --accel` and sets DSI-1's and the
   touchscreen's transform together (normal 0, left-up 1, bottom-up 2, right-up 3); `lock|unlock|

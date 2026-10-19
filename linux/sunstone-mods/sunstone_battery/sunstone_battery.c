@@ -599,6 +599,7 @@ static int sunstone_bat_probe(struct i2c_client *client)
 	sb->capacity = -1;
 	sb->chg_stat = -1;
 	sb->temp_dc = INT_MIN;
+	i2c_set_clientdata(client, sb);
 
 	/* PMIC channels are optional: without them only the charge current is known. */
 	sb->fg_chan = devm_iio_channel_get(dev, "ibat");
@@ -651,6 +652,29 @@ static int sunstone_bat_probe(struct i2c_client *client)
 	return 0;
 }
 
+/*
+ * The poll reads the charger over i2c-1, which suspends with the system: without these the
+ * work fired mid-suspend ("i2c i2c-1: Transfer while suspended"). Resume polls at once, as
+ * the charger state and VBAT have moved while asleep.
+ */
+static int sunstone_bat_suspend(struct device *dev)
+{
+	struct sunstone_bat *sb = dev_get_drvdata(dev);
+
+	cancel_delayed_work_sync(&sb->work);
+	return 0;
+}
+
+static int sunstone_bat_resume(struct device *dev)
+{
+	struct sunstone_bat *sb = dev_get_drvdata(dev);
+
+	schedule_delayed_work(&sb->work, 0);
+	return 0;
+}
+
+static DEFINE_SIMPLE_DEV_PM_OPS(sunstone_bat_pm, sunstone_bat_suspend, sunstone_bat_resume);
+
 static const struct of_device_id sunstone_bat_of_match[] = {
 	{ .compatible = "amazon,sunstone-rt9467-monitor" },
 	{ }
@@ -668,6 +692,7 @@ static struct i2c_driver sunstone_bat_driver = {
 	.driver = {
 		.name = "sunstone-battery",
 		.of_match_table = sunstone_bat_of_match,
+		.pm = pm_sleep_ptr(&sunstone_bat_pm),
 	},
 	.probe = sunstone_bat_probe,
 	.id_table = sunstone_bat_id,

@@ -1,0 +1,12 @@
+#!/bin/sh
+# systemd-sleep hook: take the MT7902 WiFi driver down across suspend.
+# mt7921s cannot get "driver own" of the chip back after a suspend ("driver own failed",
+# pm_generic_resume -5, then a mac reset that trips a kthread_park WARN), so WiFi came back
+# broken. The SDIO host keeps the card powered (keep-power-in-suspend); the handshake is what
+# fails, as in the runtime stall on the roadmap. A fresh probe on resume works; NetworkManager
+# reconnects on its own. Bluetooth is a separate SDIO function (btmtksdio) and resumes fine.
+case "$1/$2" in
+pre/*)  modprobe -r mt7921s ;;
+post/*) modprobe mt7921s ;;
+esac
+exit 0
