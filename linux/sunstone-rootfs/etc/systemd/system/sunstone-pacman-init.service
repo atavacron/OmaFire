@@ -1,0 +1,17 @@
+# The shareable image ships without /etc/pacman.d/gnupg: a keyring made at build time would give
+# every tablet the same private master key, so anyone with the image could sign packages they all
+# trust. Each device makes its own on first boot. pacman-key --init keeps an existing master key,
+# so a retry after a failed populate is safe; the stamp is written only once both succeeded.
+[Unit]
+Description=Sunstone: create this device's pacman keyring
+ConditionPathExists=!/etc/pacman.d/gnupg/.sunstone-populated
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/pacman-key --init
+ExecStart=/usr/bin/pacman-key --populate archlinuxarm
+ExecStartPost=/usr/bin/touch /etc/pacman.d/gnupg/.sunstone-populated
+
+[Install]
+WantedBy=multi-user.target

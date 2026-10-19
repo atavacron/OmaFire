@@ -47,7 +47,10 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   linux-modules-cleanup.service deletes every unowned /usr/lib/modules tree but the running
   kernel's after each boot; it stays enabled (stock) because the trees are owned.
 * `etc/modprobe.d/sunstone-own-dt.conf`: blacklists the vendor-DT modules (alias autoload only).
-* `etc/systemd/system/sunstone-wifi-retry.service`: stop-gap re-probe of mt7921s when it missed its firmware (remove once #21 builds mt7921s as a module).
+* `etc/systemd/system/sunstone-wifi-retry.service`: stop-gap re-probe of mt7921s when it missed its firmware (remove once #21 builds mt7921s as a module). Dev device only: `image/build-rootfs.sh` leaves it, `sunstone-session-switch` and `sunstone-nm-switch` off the image.
+* `etc/systemd/system/sunstone-pacman-init.service`: creates the device's own pacman keyring on
+  first boot. The image ships without one (a build-time keyring would share its private master
+  key across every tablet); enabled by the image's `finish` phase.
 * Tablet controls (no hardware keyboard), user `alarm`:
   - Bar buttons (command modules first in `bar.layout.right` of `~/.config/omarchy/shell.json`):
     Full screen, Close window (`usr/local/bin/sunstone-tablet full|close`, which also has

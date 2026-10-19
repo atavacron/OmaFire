@@ -21,7 +21,9 @@
 #   custom   build packaging/* and install them (image/packages-custom.txt)
 #   omarchy  clone omarchy-arm at the pinned commit into /usr/share/omarchy and run its install
 #   overlay  lay down linux/sunstone-rootfs/ with its documented install/cp -P rules
-#   finish   enable the boot services, clean the pacman cache, write the zstd tarball + sha256
+#   finish   enable the boot services, strip build-only state (builder user, pacman build
+#            settings, the keyring), write the zstd tarball + sha256. It deletes the pacman
+#            keyring, so re-run prep before any later sync/pkgs/custom on the same $ROOTFS.
 #
 # Env: ROOTFS (default build/rootfs), OUT (default build/sunstone-rootfs.tar.zst),
 #      MIRROR (ALARM mirror), JOBS. See docs/IMAGE.md.
@@ -46,24 +48,42 @@ OMARCHY_COMMIT="$(awk '$1=="commit"{print $2}' "$IMAGE/omarchy.pin")"
 want() { [[ ",$PHASES," == *",$1,"* ]]; }
 log()  { printf '\n==> %s\n' "$*"; }
 
+# Unmount the chroot's API filesystems. Runs after every in_chroot and on EXIT: a RETURN trap
+# never fires when set -e aborts inside the function, and a leftover bind of the host /dev under
+# $ROOTFS is what the next run's rm -rf would then walk into.
+chroot_umount() {
+	local m
+	for m in tmp sys proc dev/pts dev; do
+		if mountpoint -q "$ROOTFS/$m"; then umount -R "$ROOTFS/$m" || umount -lR "$ROOTFS/$m" || true; fi
+	done
+}
+trap chroot_umount EXIT
+
+# True if anything is still mounted under $ROOTFS.
+rootfs_has_mounts() { awk -v r="$ROOTFS/" 'index($2, r) == 1 { f = 1 } END { exit !f }' /proc/self/mounts; }
+
 # Run a command in the (emulated) aarch64 chroot with the API filesystems bound.
 in_chroot() {
+	local rc=0
 	mount --bind /dev     "$ROOTFS/dev"
 	mount --bind /dev/pts "$ROOTFS/dev/pts"
 	mount -t proc  proc    "$ROOTFS/proc"
 	mount -t sysfs sys     "$ROOTFS/sys"
 	mount -t tmpfs tmpfs   "$ROOTFS/tmp"
 	cp --remove-destination /etc/resolv.conf "$ROOTFS/etc/resolv.conf"  # ALARM ships a dangling symlink
-	trap 'umount -R "$ROOTFS/dev" "$ROOTFS/proc" "$ROOTFS/sys" "$ROOTFS/tmp" 2>/dev/null || true' RETURN
 	chroot "$ROOTFS" /usr/bin/env -i \
 		HOME=/root TERM="$TERM" PATH=/usr/local/sbin:/usr/local/bin:/usr/bin \
-		LANG=C.UTF-8 /bin/bash -euo pipefail -c "$*"
+		LANG=C.UTF-8 /bin/bash -euo pipefail -c "$*" || rc=$?
+	chroot_umount
+	return "$rc"
 }
 
 if want base; then
 	log "base: extract ALARM aarch64 into $ROOTFS"
 	[[ -s "$ALARM_TAR" ]] || { mkdir -p "$DL"; curl -fL --retry 3 -o "$ALARM_TAR" "$ALARM_URL"; }
-	rm -rf "$ROOTFS"; mkdir -p "$ROOTFS"
+	chroot_umount
+	rootfs_has_mounts && { echo "FATAL: still mounted under $ROOTFS; refusing rm -rf" >&2; exit 1; }
+	rm -rf --one-file-system "$ROOTFS"; mkdir -p "$ROOTFS"
 	# ALARM dirs are 0555; bsdtar as root preserves them without the user-tar failure.
 	bsdtar -xpf "$ALARM_TAR" -C "$ROOTFS"
 fi
@@ -109,12 +129,25 @@ if want custom; then
 		id -u builder >/dev/null 2>&1 || useradd -m builder
 	'
 	install -D -m0755 "$IMAGE/build-one-pkg.sh" "$ROOTFS/root/build-one-pkg.sh"
+	# Split packages to install, where not all of them may be redistributed. The lessac voice's
+	# dataset is non-commercial research only (packaging/piper-tts-sunstone/PKGBUILD), so the
+	# image gets the public-domain ljspeech voice and the module is pointed at it below.
+	declare -A ONLY=(
+		[piper-tts-sunstone]="piper-tts-sunstone piper-voice-en-us-ljspeech-medium"
+	)
 	for p in optee-client piper-tts-sunstone squeekboard-sunstone ttfx; do
 		[[ -d "$ROOT/packaging/$p" ]] || { echo "  skip $p (no packaging dir)"; continue; }
 		install -d -m0755 "$ROOTFS/home/builder"
 		[[ -e "$ROOTFS/home/builder/$p/PKGBUILD" ]] || cp -a "$ROOT/packaging/$p" "$ROOTFS/home/builder/$p"
-		in_chroot "/root/build-one-pkg.sh $p"
+		in_chroot "/root/build-one-pkg.sh $p ${ONLY[$p]:-}"
 	done
+	in_chroot '
+		if pacman -Qq piper-voice-en-us-lessac-medium >/dev/null 2>&1; then
+			pacman -R --noconfirm piper-voice-en-us-lessac-medium
+		fi
+		c=/etc/speech-dispatcher/modules/piper-generic.conf
+		[ ! -f "$c" ] || sed -i "s/en_US-lessac-medium/en_US-ljspeech-medium/g" "$c"
+	'
 	# Prebuilt packages that cannot be built in this chroot (kernel modules).
 	if compgen -G "$BUILD/prebuilt-pkgs/*.pkg.tar.*" >/dev/null; then
 		mkdir -p "$ROOTFS/root/prebuilt"          # /root is not shadowed by the tmpfs on /tmp
@@ -151,15 +184,27 @@ if want overlay; then
 	# Most files install 0644 to the same path; the getty symlinks must be copied with cp -P,
 	# and the scripts under bin/sbin are executable. linux/sunstone-rootfs/README.md is the
 	# per-file source of truth — this mirrors its install rules.
+	# Dev-device-only files: one-shot migrations that log to and read from /root/lab, and the
+	# mt7921s re-probe that races the module's own init since kernel #21 (README.md).
+	local_only=(
+		./usr/local/sbin/sunstone-session-switch
+		./usr/local/sbin/sunstone-nm-switch
+		./etc/systemd/system/sunstone-wifi-retry.service
+	)
 	( cd "$ROOT/linux/sunstone-rootfs"
-	  find . -type d        -exec install -d -m0755 "$ROOTFS/{}" \;
+	  # Create missing dirs only: install -d -m would also chmod existing ones (/home/alarm).
+	  find . -type d | while read -r d; do [[ -d "$ROOTFS/$d" ]] || install -d -m0755 "$ROOTFS/$d"; done
 	  find . -type l        -exec cp -P {} "$ROOTFS/{}" \;             # /dev/null getty symlinks
 	  find . -type f ! -path './README.md' | while read -r f; do
+		[[ " ${local_only[*]} " == *" $f "* ]] && continue
 		case "$f" in
 			*/bin/*|*/sbin/*) install -D -m0755 "$f" "$ROOTFS/$f" ;;
 			*)                install -D -m0644 "$f" "$ROOTFS/$f" ;;
 		esac
 	  done )
+	for f in "${local_only[@]}"; do rm -f "$ROOTFS/$f"; done
+	# The overlay is installed as root; the autologin user must own its home.
+	in_chroot 'chown -R alarm:alarm /home/alarm'
 fi
 
 if want finish; then
@@ -167,9 +212,20 @@ if want finish; then
 	in_chroot '
 		systemctl enable getty@tty1.service
 		systemctl enable NetworkManager.service
+		systemctl enable sunstone-usb-power.service       # 3 A input limit; else 500 mA charging
+		systemctl enable sunstone-vendor-dt-modules.service  # ConditionFirmware-gated
+		systemctl enable sunstone-pacman-init.service
 		yes | pacman -Scc >/dev/null 2>&1 || true
-		rm -f /etc/sudoers.d/builder
+		# Build-only state. The keyring holds a private master key every installed tablet would
+		# trust, so each device makes its own on first boot (sunstone-pacman-init.service).
+		if id -u builder >/dev/null 2>&1; then userdel -r builder; fi
+		rm -rf /home/builder /root/build-one-pkg.sh /root/prebuilt /etc/pacman.d/gnupg
+		sed -i "/^DisableSandbox$/d; s/^#CheckSpace/CheckSpace/" /etc/pacman.conf
+		rm -f /boot/initramfs-qemu.img   # left by image/qemu-boot-test.sh
 	'
+	# The host resolv.conf in_chroot copied in; ALARM links it to systemd-resolved.
+	ln -sfn /run/systemd/resolve/resolv.conf "$ROOTFS/etc/resolv.conf"
+	find "$ROOTFS/tmp" -mindepth 1 -delete
 	mkdir -p "$(dirname "$OUT")"
 	log "writing $OUT"
 	( cd "$ROOTFS" && bsdtar -cpf - . ) | zstd -T0 -19 -o "$OUT" -f

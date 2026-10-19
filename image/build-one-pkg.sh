@@ -3,7 +3,9 @@
 # image/build-rootfs.sh's `custom` phase, once per packaging/<name>. Kept separate so the logic is
 # readable rather than escaped into an in_chroot string.
 #
-#   build-one-pkg.sh <pkgdir-name>     # e.g. squeekboard-sunstone; dir is /home/builder/<name>
+#   build-one-pkg.sh <pkgdir-name> [pkgname...]
+#       e.g. squeekboard-sunstone; dir is /home/builder/<name>. With pkgnames, install only those
+#       split packages (default: every package the PKGBUILD builds).
 #
 # The chroot filesystem is nosuid, so makepkg's own sudo-based dependency install cannot escalate.
 # We therefore install build+runtime deps as root here, then build as the unprivileged `builder`
@@ -13,6 +15,8 @@
 set -euo pipefail
 
 p="$1"
+shift
+only=("$@")
 dir="/home/builder/$p"
 
 # Fast resume: if this package is already installed in the rootfs, do nothing. (pkgname == dir
@@ -40,4 +44,15 @@ for c in $(arr conflicts); do
 	pacman -Qq "$c" >/dev/null 2>&1 && pacman -Rdd --noconfirm "$c" || true
 done
 
-pacman -U --noconfirm "$dir"/*.pkg.tar.*
+if (( ${#only[@]} )); then
+	files=()
+	for n in "${only[@]}"; do
+		# name-pkgver-pkgrel-arch: the three dash-separated fields after the name.
+		f=$(compgen -G "$dir/$n-*.pkg.tar.*" | grep -E "/$n-[^-]+-[^-]+-[^-]+\.pkg\.tar\." || true)
+		[[ $(grep -c . <<<"$f") -eq 1 && -n $f ]] || { echo "  $p: no single package for $n" >&2; exit 1; }
+		files+=("$f")
+	done
+	pacman -U --noconfirm "${files[@]}"
+else
+	pacman -U --noconfirm "$dir"/*.pkg.tar.*
+fi
