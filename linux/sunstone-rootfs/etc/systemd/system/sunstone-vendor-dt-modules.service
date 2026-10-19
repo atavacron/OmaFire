@@ -8,6 +8,9 @@ DefaultDependencies=no
 After=systemd-modules-load.service
 Before=sysinit.target
 ConditionFirmware=!device-tree-compatible(amazon,sunstone)
+# ...and only on the vendor DT itself (root compatible "mediatek,mt8188"): without this the
+# unit ran, and failed, on every other machine the image boots (QEMU virt, another tablet).
+ConditionFirmware=device-tree-compatible(mediatek,mt8188)
 
 [Service]
 Type=oneshot

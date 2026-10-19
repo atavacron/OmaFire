@@ -203,8 +203,9 @@ if want overlay; then
 		esac
 	  done )
 	for f in "${local_only[@]}"; do rm -f "$ROOTFS/$f"; done
-	# The overlay is installed as root; the autologin user must own its home.
-	in_chroot 'chown -R alarm:alarm /home/alarm'
+	# The overlay is installed as root; the autologin user must own its home (0700, as ALARM
+	# ships it; an earlier overlay rule made it 0755, so set it rather than trust the tree).
+	in_chroot 'chown -R alarm:alarm /home/alarm && chmod 0700 /home/alarm'
 fi
 
 if want finish; then
