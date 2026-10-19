@@ -8,7 +8,8 @@
 #   image/qemu-boot-test.sh [image|boot|all]   (default all)
 #     image  build build/sunstone-test.img (ext4) from build/rootfs via mkfs.ext4 -d (in Docker,
 #            as root, so mode-600 files are readable)
-#     boot   boot that image under QEMU virt, headless, capture the console, judge success
+#     boot   boot that image under QEMU virt, headless, log in on the console and check the boot
+#            (image/qemu-console-check.py; env QEMU_USER/QEMU_PASS/QEMU_ALLOW_FAILED)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -24,7 +25,7 @@ KERNEL="${KERNEL:-$BUILD/qemu-boot/Image}"
 INITRD="${INITRD:-$BUILD/qemu-boot/initramfs-qemu.img}"
 CONSOLE_LOG="${CONSOLE_LOG:-$BUILD/qemu-console.log}"
 STAGE="${1:-all}"
-TIMEOUT="${TIMEOUT:-180}"
+TIMEOUT="${TIMEOUT:-900}"  # first boot generates the pacman key under emulation
 
 do_image() {
 	echo "==> building $IMG from $ROOTFS (mkfs.ext4 -d, in Docker)"
@@ -43,7 +44,6 @@ do_image() {
 		mkdir -p "$b/qemu-boot"
 		cp "$r/boot/Image" "$b/qemu-boot/Image"
 		mount --bind /dev "$r/dev"; mount -t proc proc "$r/proc"; mount -t sysfs sys "$r/sys"
-		trap "umount -R $r/dev $r/proc $r/sys 2>/dev/null || true" EXIT
 		kver=$(ls "$r/usr/lib/modules" | grep ARCH | head -1)
 		cat > "$r/tmp/qemu.conf" <<EOF
 MODULES=(virtio virtio_pci virtio_blk virtio_scsi virtio_net ext4)
@@ -51,8 +51,11 @@ BINARIES=()
 FILES=()
 HOOKS=(base udev block filesystems fsck)
 EOF
-		chroot "$r" mkinitcpio -k "$kver" -c /tmp/qemu.conf -g /boot/initramfs-qemu.img
-		cp "$r/boot/initramfs-qemu.img" "$b/qemu-boot/initramfs-qemu.img"
+		# Config and output both in the rootfs /tmp and removed afterwards: this stage runs after
+		# build-rootfs.sh finish, so anything left here would ship in the next tarball.
+		trap "rm -f $r/tmp/qemu.conf $r/tmp/initramfs-qemu.img; umount -R $r/dev $r/proc $r/sys 2>/dev/null || true" EXIT
+		chroot "$r" mkinitcpio -k "$kver" -c /tmp/qemu.conf -g /tmp/initramfs-qemu.img
+		cp "$r/tmp/initramfs-qemu.img" "$b/qemu-boot/initramfs-qemu.img"
 		chown '"$(id -u):$(id -g)"' "$b/qemu-boot/"* ; chmod 644 "$b/qemu-boot/"*
 	'
 	ls -lh "$IMG" "$BUILD/qemu-boot/"
@@ -64,25 +67,17 @@ do_boot() {
 	# Root by label so we do not depend on virtio enumeration order; rw so systemd can run.
 	# -snapshot: the base image is root-owned/read-only; writes go to a discarded temp overlay,
 	# so the test needs only read access and never mutates the image.
-	timeout --foreground "$TIMEOUT" qemu-system-aarch64 \
+	# Logs in on the serial console once the prompt appears and checks the finished boot: system
+	# state, failed units, the first-boot pacman keyring. A prompt alone is not a pass (the
+	# vendor-DT unit once failed silently after it).
+	TIMEOUT="$TIMEOUT" python3 "$ROOT/image/qemu-console-check.py" "$CONSOLE_LOG" -- \
+		qemu-system-aarch64 \
 		-machine virt -cpu cortex-a72 -smp 2 -m 2048 -nographic -snapshot \
 		-kernel "$KERNEL" -initrd "$INITRD" \
 		-append "root=/dev/vda rw console=ttyAMA0 systemd.unit=multi-user.target rootwait" \
 		-drive file="$IMG",if=none,format=raw,id=hd0 \
 		-device virtio-blk-device,drive=hd0 \
-		-netdev user,id=n0 -device virtio-net-device,netdev=n0 \
-		2>&1 | tee "$CONSOLE_LOG" || true
-
-	echo "==> verdict"
-	if grep -qE "Reached target .*(Multi-User|Login|Basic System)|Welcome to Arch|systemd .* running in system mode|\(agetty|login:" "$CONSOLE_LOG"; then
-		echo "PASS: userland reached a systemd target / login"
-	elif grep -qE "Kernel panic|Unable to mount root|VFS: Cannot open root" "$CONSOLE_LOG"; then
-		echo "FAIL: could not mount root (initramfs likely lacks virtio-blk) — see $CONSOLE_LOG"
-		exit 1
-	else
-		echo "INCONCLUSIVE: no clear success/failure marker — inspect $CONSOLE_LOG"
-		exit 2
-	fi
+		-netdev user,id=n0 -device virtio-net-device,netdev=n0
 }
 
 case "$STAGE" in
