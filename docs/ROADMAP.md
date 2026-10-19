@@ -115,6 +115,36 @@ Remaining, in planned order:
 | 13 | Cameras | `imgsensor`, MTK cam ISP, CCU, lens actuators `gt9769`/`gt9772s` | no MT8188 camsys upstream | very hard; maybe raw sensor via a minimal path |
 | — | AI accelerator (`apusys`) | vendor only | no | out of scope |
 
+## Tablet experience: beyond "it boots" (2026-10-19)
+
+Omarchy is a keyboard-first laptop desktop; these are what would make it feel built for a tablet.
+In priority order; hardware rows refer to the table above.
+
+1. **Sleep on cover close (in progress, 2026-10-19).** Hardware row 7. The cover is already
+   SW_LID (GPIO1) and logind ignores it; the panel just goes off while CPU, WiFi and sensors stay
+   up. Goal: cover close → suspend, power key or cover open → resume with panel, touch, WiFi and
+   sensors back, in under a second. Then idle suspend. Biggest battery-life win.
+2. **Honest battery percentage.** Hardware row 10 (coulomb counting via the MT6359P gauge in
+   place of the voltage estimate) and battery stage 4 (charge policy, needs a go-ahead).
+3. **Touch gestures in Hyprland.** Edge swipes for workspaces, the launcher, closing and
+   fullscreening windows (hyprgrass or a small libinput-gesture daemon, matched to the
+   Hyprland ABI). Omarchy's workflow is workspaces and keybindings; gestures are its touch
+   equivalent.
+4. **On-screen keyboard on text focus.** squeekboard-sunstone is installed and `sunstone-osk`
+   toggles it; it should appear on its own when a text field takes focus (text-input-v3 /
+   input-method-v2) and stay away while the keyboard cover is attached.
+5. **Fingerprint unlock and sudo.** Hardware row 12: libfprint driver → fprintd → PAM for the
+   lock screen and `sudo`.
+6. **Stylus as a first-class tool.** The digitizer reports a stylus (`hid-over-i2c 0603:6E0C
+   Stylus`); Xournal++ is installed. Palm rejection while the pen hovers, the pen following the
+   panel transform on rotation, a pen button for a quick note or screenshot annotation.
+7. **Keyboard-cover / tablet mode switch.** Hardware row 11. Attached: laptop layout, no OSK.
+   Detached: larger touch targets, gestures, OSK.
+8. **USB-C host mode.** Hardware row 5 stage 2 (sticks, keyboards, hubs).
+
+Later / optional: cameras (row 13, very hard), Android apps via Waydroid (kernel config
+binder/ashmem, GPU path), the speech pipeline once the mics work (row 2b).
+
 ## Test rig: cold-room replica of the tablet (future)
 
 Proposed 2026-10-12. A full MT8188 emulator is not realistic (no QEMU model; dozens of
