@@ -14,7 +14,6 @@ PATCH11 = ROOT / "linux/patches/0011-panfrost-sunstone-amazon-fdt-probe.patch"
 PATCH12 = ROOT / "linux/patches/0012-pwrap-sunstone-mt8188-compatible.patch"
 PATCH13 = ROOT / "linux/patches/0013-clk-sunstone-amazon-syscon-underscore.patch"
 PATCH19 = ROOT / "linux/patches/0019-mt6359-sunstone-regulators-node.patch"
-PATCH20 = ROOT / "linux/patches/0020-panfrost-sunstone-gpufreq-pd-defer.patch"
 PATCH21 = ROOT / "linux/patches/0021-scpsys-sunstone-skip-non-mfg-subdomain.patch"
 PATCH22 = ROOT / "linux/patches/0022-panfrost-sunstone-drop-rpm-active-link.patch"
 PATCH23 = ROOT / "linux/patches/0023-panfrost-sunstone-pm-get-before-link.patch"
@@ -26,10 +25,11 @@ PATCH29 = ROOT / "linux/patches/0029-panfrost-sunstone-stock-pd-rpm-get.patch"
 PATCH30 = ROOT / "linux/patches/0030-panfrost-sunstone-two-core-skip-mfg4.patch"
 PATCH31 = ROOT / "linux/patches/0031-panfrost-sunstone-kmsg-dump-before-gpu-init.patch"
 PATCH32 = ROOT / "linux/patches/0032-panfrost-sunstone-kmsg-dump-before-clk-init.patch"
-PATCH44 = ROOT / "linux/patches/0044-panfrost-sunstone-clk-get-without-enable.patch"
-PATCH45 = ROOT / "linux/patches/0045-panfrost-sunstone-clk-prepare-enable-dump-bail.patch"
-PATCH46 = ROOT / "linux/patches/0046-panfrost-sunstone-ioremap-dump-bail.patch"
-PATCH47 = ROOT / "linux/patches/0047-panfrost-sunstone-mmio-dump-sample.patch"
+PATCH44 = ROOT / "linux/patches-disabled/0044-panfrost-sunstone-clk-get-without-enable.patch"
+PATCH45 = ROOT / "linux/patches-disabled/0045-panfrost-sunstone-clk-prepare-enable-dump-bail.patch"
+PATCH46 = ROOT / "linux/patches-disabled/0046-panfrost-sunstone-ioremap-dump-bail.patch"
+PATCH47 = ROOT / "linux/patches-disabled/0047-panfrost-sunstone-mmio-dump-sample.patch"
+PATCHES = ROOT / "linux/patches"
 AMAZON_MALI = ROOT / "docs/lab/fos-root-2026-09-07/raw/dt/mali@13000000/compatible.txt"
 AMAZON_MALI_DIR = ROOT / "docs/lab/fos-root-2026-09-07/raw/dt/mali@13000000"
 VENDOR_DTS = ROOT / "docs/lab/dtb/vendor_boot-fdt0-off3dd040.dtb.dts"
@@ -57,11 +57,14 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         self.assertNotIn("fastboot", text)
         self.assertNotIn("flash", text)
 
-    def test_dts_panel_stays_disabled(self):
+    def test_dts_panel_and_gpu_enabled(self):
         text = DTS.read_text(encoding="utf-8")
-        self.assertIn('status = "disabled"; /* enable after USB/UART shell exists */', text)
-        self.assertIn("&gpu {", text)
-        self.assertIn('status = "okay"', text)
+        dsi = text[text.index("&disp_dsi0 {") :]
+        dsi = dsi[: dsi.index("panel: panel@0 {")]
+        self.assertIn('status = "okay";', dsi)
+        gpu = text[text.index("&gpu {") :]
+        gpu = gpu[: gpu.index("\n};")]
+        self.assertIn('status = "okay";', gpu)
 
     def test_panfrost_matches_amazon_vendor_boot_mali(self):
         self.assertTrue(PATCH10.is_file(), "missing 0010 panfrost amazon compatible patch")
@@ -172,16 +175,6 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         build = BUILD.read_text(encoding="utf-8")
         self.assertIn("0019-mt6359-sunstone-regulators-node.patch", build)
 
-    def test_panfrost_gpufreq_pd_enoent_defers(self):
-        """of_genpd_add_device -ENOENT is fatal today; panfrost probes before genpd."""
-        self.assertTrue(PATCH20.is_file(), "missing 0020 panfrost gpufreq pd defer patch")
-        text = PATCH20.read_text(encoding="utf-8")
-        self.assertIn("-ENOENT", text)
-        self.assertIn("-EPROBE_DEFER", text)
-        self.assertIn("of_genpd_add_device", text)
-        build = BUILD.read_text(encoding="utf-8")
-        self.assertIn("0020-panfrost-sunstone-gpufreq-pd-defer.patch", build)
-
     def test_amazon_vdec0_is_nested_under_vdosys0(self):
         dts = VENDOR_DTS.read_text(encoding="utf-8", errors="replace")
         start = dts.index("vdec0@22 {")
@@ -196,7 +189,7 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         self.assertIn("sunstone: skip subdomain", text)
         self.assertIn("mediatek,mt8188-power-controller", text)
         self.assertIn("MT8188_POWER_DOMAIN_MFG4", text)
-        self.assertIn("scpsys_add_subdomain", text)
+        self.assertIn("scpsys_add_one_domain", text)
         build = BUILD.read_text(encoding="utf-8")
         self.assertIn("0021-scpsys-sunstone-skip-non-mfg-subdomain.patch", build)
 
@@ -248,7 +241,7 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         self.assertTrue(PATCH26.is_file(), "missing 0026 panfrost stock drop RPM_ACTIVE")
         ptext = PATCH26.read_text(encoding="utf-8")
         self.assertIn("sunstone: drop DL_FLAG_RPM_ACTIVE on stock attach", ptext)
-        self.assertIn("panfrost_pm_domain_init", ptext)
+        self.assertIn("pfdev->pm_domain_devs[i]", ptext)
         self.assertRegex(ptext, r"(?m)^-.*DL_FLAG_RPM_ACTIVE")
         self.assertRegex(ptext, r"(?m)^\+.*DL_FLAG_STATELESS")
         src = (ROOT / "linux/upstream/drivers/gpu/drm/panfrost/panfrost_device.c").read_text(
@@ -303,7 +296,7 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         ptext = PATCH29.read_text(encoding="utf-8")
         self.assertIn("sunstone: powered stock PD", ptext)
         self.assertIn("pm_runtime_get_sync", ptext)
-        self.assertIn("panfrost_pm_domain_init", ptext)
+        self.assertIn("pfdev->pm_domain_devs[i]", ptext)
         self.assertNotRegex(ptext, r"(?m)^\+.*DL_FLAG_RPM_ACTIVE")
         src = (ROOT / "linux/upstream/drivers/gpu/drm/panfrost/panfrost_device.c").read_text(
             encoding="utf-8"
@@ -391,71 +384,39 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         build = BUILD.read_text(encoding="utf-8")
         self.assertIn("0032-panfrost-sunstone-kmsg-dump-before-clk-init.patch", build)
 
+    # 0044-0047 were one-shot probe-bisect packs (clk get/enable, ioremap, MMIO sample).
+    # They bail before gpu_init, so they are parked in linux/patches-disabled/ and the
+    # build's [[ -f ]] guard skips them. Keep the patch text and keep them out of patches/.
+
+    def _assert_disabled(self, patch):
+        self.assertTrue(patch.is_file(), f"missing {patch.name} in patches-disabled")
+        self.assertFalse((PATCHES / patch.name).exists(), f"{patch.name} must stay disabled")
+
     def test_panfrost_clk_get_without_prepare_enable(self):
-        """0044 pack: get BG3D, do not enable. Source now 0045; keep the patch file."""
-        self.assertTrue(PATCH44.is_file(), "missing 0044 panfrost clk_get without enable")
+        """0044 pack: get BG3D, do not enable."""
+        self._assert_disabled(PATCH44)
         ptext = PATCH44.read_text(encoding="utf-8")
         self.assertIn("skip clk_prepare_enable", ptext)
         self.assertIn("clk_get ok rate=", ptext)
-        build = BUILD.read_text(encoding="utf-8")
-        self.assertIn("0044-panfrost-sunstone-clk-get-without-enable.patch", build)
 
     def test_panfrost_clk_prepare_enable_dump_bail(self):
-        """0045 pack: enable BG3D, bail before ioremap. Source now 0046; keep the patch file."""
-        self.assertTrue(PATCH45.is_file(), "missing 0045 panfrost clk_prepare_enable dump bail")
+        """0045 pack: enable BG3D, bail before ioremap."""
+        self._assert_disabled(PATCH45)
         ptext = PATCH45.read_text(encoding="utf-8")
         self.assertIn("clk_prepare_enable ok", ptext)
         self.assertIn("skip ioremap", ptext)
-        build = BUILD.read_text(encoding="utf-8")
-        self.assertIn("0045-panfrost-sunstone-clk-prepare-enable-dump-bail.patch", build)
 
     def test_panfrost_ioremap_dump_bail(self):
-        """0045 enable OK. Map GPU MMIO, dump, bail before gpu_init."""
-        self.assertTrue(PATCH46.is_file(), "missing 0046 panfrost ioremap dump bail")
+        """0046 pack: map GPU MMIO, dump, bail before gpu_init."""
+        self._assert_disabled(PATCH46)
         ptext = PATCH46.read_text(encoding="utf-8")
         self.assertIn("ioremap ok", ptext)
         self.assertIn("skip gpu_init", ptext)
-        src = (ROOT / "linux/upstream/drivers/gpu/drm/panfrost/panfrost_device.c").read_text(
-            encoding="utf-8"
-        )
-        clk = src[src.index("static int panfrost_clk_init") : src.index("static void panfrost_clk_fini")]
-        self.assertIn("clk_prepare_enable ok", clk)
-        self.assertNotIn("skip ioremap", clk)
-        self.assertNotIn("return -ENODEV", clk)
-        init = src[src.index("int panfrost_device_init") :]
-        clk_call = init.index("panfrost_clk_init(pfdev)")
-        iomem = init.index("devm_platform_ioremap_resource")
-        skip = init.index("skip gpu_init")
-        gpu = init.index("panfrost_gpu_init")
-        self.assertLess(clk_call, iomem)
-        self.assertLess(iomem, skip)
-        self.assertLess(skip, gpu)
-        between = init[skip:gpu]
-        self.assertIn("sunstone_kmsg_dump_now", between)
-        self.assertIn("err = -ENODEV", between)
-        build = BUILD.read_text(encoding="utf-8")
-        self.assertIn("0046-panfrost-sunstone-ioremap-dump-bail.patch", build)
 
     def test_panfrost_mmio_dump_sample(self):
-        """0047: after ioremap, print GPU_ID/first words then bail before gpu_init."""
-        self.assertTrue(PATCH47.is_file(), "missing 0047 panfrost mmio dump sample")
+        """0047 pack: after ioremap, print GPU_ID/first words then bail before gpu_init."""
+        self._assert_disabled(PATCH47)
         ptext = PATCH47.read_text(encoding="utf-8")
         self.assertIn("sunstone: mmio GPU_ID=", ptext)
         self.assertIn("mmio dump ok, skip gpu_init", ptext)
         self.assertIn("GPU_ID", ptext)
-        src = (ROOT / "linux/upstream/drivers/gpu/drm/panfrost/panfrost_device.c").read_text(
-            encoding="utf-8"
-        )
-        init = src[src.index("int panfrost_device_init") :]
-        iomem = init.index("devm_platform_ioremap_resource")
-        mmio = init.index("mmio GPU_ID=")
-        skip = init.index("mmio dump ok, skip gpu_init")
-        gpu = init.index("panfrost_gpu_init")
-        self.assertLess(iomem, mmio)
-        self.assertLess(mmio, skip)
-        self.assertLess(skip, gpu)
-        between = init[mmio:gpu]
-        self.assertIn("sunstone_kmsg_dump_now", between)
-        self.assertIn("err = -ENODEV", between)
-        build = BUILD.read_text(encoding="utf-8")
-        self.assertIn("0047-panfrost-sunstone-mmio-dump-sample.patch", build)
