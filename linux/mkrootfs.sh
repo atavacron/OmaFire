@@ -96,26 +96,46 @@ if [[ ! -x "$DL/busybox" ]]; then
     cp -a "$DL/busybox-deb/usr/bin/busybox" "$DL/busybox"
     chmod 0755 "$DL/busybox"
 fi
-rm -rf "$INITRAMFS"
-mkdir -p "$INITRAMFS"/{bin,dev,proc,sys,tmp,lib/firmware}
-cp -a "$DL/busybox" "$INITRAMFS/bin/busybox"
+# linux/initramfs/ is tracked: /init (canonical, edited in place), etc/e2fsck.conf and the
+# provisioner. Only the binaries are (re)generated here, so never wipe the tree. This step used
+# to rm -rf it and install a stale linux/initramfs-init.sh as /init, which silently dropped
+# nodelalloc (p26 SEEK_DATA data loss), the fsck markers, and e2fsck/debugfs/tune2fs.
+mkdir -p "$INITRAMFS"/{bin,sbin,etc,dev,proc,sys,tmp,usr/lib,lib/firmware}
+install -m 0755 "$DL/busybox" "$INITRAMFS/bin/busybox"
 for applet in sh ash mount umount mkdir mdev setsid cttyhack echo cat ls ln \
     sleep getty hostname dmesg reboot poweroff switch_root mknod chmod; do
-    ln -sf busybox "$INITRAMFS/bin/$applet"
+    ln -sfn busybox "$INITRAMFS/bin/$applet"
 done
-# Canonical init lives OUTSIDE this tree (as linux/initramfs-init.sh) because the
-# next line wipes $INITRAMFS. This used to fall back to a stale inline heredoc when the
-# file was missing or non-executable, which silently shipped an initramfs missing every
-# fix (an agent umask writes files mode 600, so [[ -x ]] is false and the fallback wins).
-# Refuse to build instead: a payload that boots but does the wrong thing costs a whole
-# device debug cycle, and the difference is invisible in the artifact.
-[[ -x "$LINUX/initramfs-init.sh" ]] || {
-    echo "FATAL: $LINUX/initramfs-init.sh is missing or not executable." >&2
-    echo "       chmod +x it; refusing to build an initramfs with a stale init." >&2
+[[ -f "$INITRAMFS/init" ]] || {
+    echo "FATAL: $INITRAMFS/init missing (it is tracked in git; restore it)." >&2
     exit 1
 }
-install -m 0755 "$LINUX/initramfs-init.sh" "$INITRAMFS/init"
-chmod 0755 "$INITRAMFS/init"
+chmod 0755 "$INITRAMFS/init"   # an agent umask writes 0600, and the kernel cannot exec that
+
+# check_root's e2fsprogs, with their shared libraries, from the ALARM rootfs. Kept if already
+# present (that set is the one tested on the device); tools/build-initramfs.sh refuses to pack
+# without them.
+if [[ -x "$ROOTFS/usr/bin/e2fsck" ]]; then
+    for t in e2fsck debugfs tune2fs; do
+        [[ -x "$INITRAMFS/sbin/$t" ]] || install -m 0755 "$ROOTFS/usr/bin/$t" "$INITRAMFS/sbin/$t"
+    done
+    # Resolve NEEDED libraries to a fixed point (readelf reads aarch64 ELF on any host).
+    while :; do
+        added=0
+        for n in $(readelf -d "$INITRAMFS"/sbin/* "$INITRAMFS"/usr/lib/*.so* 2>/dev/null |
+                   sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort -u); do
+            if [[ $n == ld-linux-* ]]; then dst="$INITRAMFS/lib/$n"; else dst="$INITRAMFS/usr/lib/$n"; fi
+            [[ -e $dst ]] && continue
+            cp -L "$ROOTFS/usr/lib/$n" "$dst"
+            added=1
+        done
+        (( added )) || break
+    done
+    [[ -e "$INITRAMFS/lib/ld-linux-aarch64.so.1" ]] ||
+        cp -L "$ROOTFS/usr/lib/ld-linux-aarch64.so.1" "$INITRAMFS/lib/"
+else
+    echo "WARNING: no e2fsck in $ROOTFS; keeping the initramfs's own e2fsprogs" >&2
+fi
 if [[ -d "$FW" ]]; then
     for f in \
         novatek_ts_fw_hid_inx.bin \

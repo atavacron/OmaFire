@@ -16,7 +16,7 @@
 # different shells) and every command fails with "not found". Exactly one console is
 # established below; on the fallback path pid1 just holds instead of exec'ing another.
 #
-# Installed as /init by linux/mkrootfs.sh (install -m 0755 from this exact file).
+# This file is the canonical /init, edited in place; tools/build-initramfs.sh packs this tree.
 
 BB=/bin/busybox
 ROOT_MARKER="etc/sunstone-rootfs"
@@ -218,19 +218,29 @@ console_release() {
 	return 0
 }
 
+# Is /sbin/init executable as the new root sees it? A plain test resolves an absolute
+# symlink against the initramfs, so fall back to asking inside the rootfs.
+newroot_has_init() {
+	[ -x /newroot/sbin/init ] && return 0
+	$BB chroot /newroot /usr/bin/test -x /sbin/init 2>/dev/null
+}
+
 handoff() {
 	say "sunstone: found rootfs on $ROOT_PART"
 	[ -r "/newroot/$ROOT_MARKER" ] && say "$($BB head -n1 "/newroot/$ROOT_MARKER" 2>/dev/null)"
+	# Check before giving up the console: once switch_root runs there is no way back. It
+	# deletes the initramfs and, if the exec fails, busybox exits as pid 1, the kernel
+	# panics, and panic=10 reboots into the same failure with no console (a half-finished
+	# pacman upgrade is enough). Staying here keeps the ttyGS0 shell.
+	if ! newroot_has_init; then
+		say "sunstone: /sbin/init on $ROOT_PART is missing or not executable, not handing off"
+		return 1
+	fi
 	say "sunstone: handing off — switch_root /newroot /sbin/init"
 	console_release
-	# pid 1 must hand over; switch_root moves /proc /sys /dev itself and the new init
-	# remounts them, so no explicit mount --move here (double-moving the same mount
-	# points is a needless failure mode).
+	# pid 1 must hand over. Busybox switch_root does not move /proc /sys /dev; the new init
+	# mounts its own; the initramfs ones stay mounted underneath, out of reach.
 	exec $BB switch_root /newroot /sbin/init
-	# Only reached if the exec failed — restore a console so the device is not lost.
-	say "sunstone: switch_root FAILED, staying in initramfs"
-	$BB setsid $BB getty -n -l /bin/sh 115200 /dev/ttyGS0 &
-	return 1
 }
 
 if wait_any_part && find_root && check_root && mount_root; then
