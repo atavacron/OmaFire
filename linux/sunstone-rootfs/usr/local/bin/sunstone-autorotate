@@ -25,6 +25,10 @@
 # turns is closed: it was sized for the old width, and turning the tablet is activity.
 # Tiled windows re-layout on their own; floating ones keep their old size and position, so
 # after a rotation each is shrunk to fit the usable area (minus the bar) and re-centred.
+#
+# One follower per session (follow.lock), and one rotation at a time (rotate.lock): the bar's
+# toggle/unlock and "set" rotate from their own processes, and two bar_profile runs at once
+# would each save and rewrite shell.json's bar.
 set -uo pipefail
 
 STATE="${XDG_CONFIG_HOME:-$HOME/.config}/sunstone"
@@ -102,6 +106,10 @@ apply() {
 }
 
 rotate() {
+	{ flock 8; rotate_locked "$1"; } 8>"$STATE/rotate.lock"
+}
+
+rotate_locked() {
 	local t=$1 mon w h x y scale
 	if ((t % 2)); then bar_profile landscape; else bar_profile portrait; fi
 	mon=$(hyprctl monitors -j | jq -c ".[] | select(.name == \"$OUTPUT\")") || return
@@ -135,8 +143,11 @@ if [[ ${1-} == set ]]; then
 	exit
 fi
 
+exec 9>"$STATE/follow.lock"
+flock -n 9 || { echo "sunstone-autorotate: already following" >&2; exit 0; }
+
 # "=== Has accelerometer (orientation: left-up, ...)" first, then "... orientation changed: X".
-monitor-sensor --accel | while read -r line; do
+monitor-sensor --accel 9>&- | while read -r line; do
 	case "$line" in
 	*"orientation changed: "*) o=${line##*: } ;;
 	*"(orientation: "*) o=${line#*(orientation: }; o=${o%%,*} ;;
