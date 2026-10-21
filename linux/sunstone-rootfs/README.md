@@ -30,11 +30,8 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   `sunstone-session` (2026-10-21) ends the screensaver before sleep and records the wake time
   in `/run/sunstone-sleep` for `usr/local/bin/sunstone-power-key`, which `sunstone-tablet.lua`
   binds in place of Omarchy's power-key bind so the press that wakes the tablet does not open
-  the system menu.
-* Lock before sleep off (2026-10-21, temporary), symlink to /dev/null (`cp -P`):
-  `home/alarm/.config/systemd/user/omarchy-sleep-lock.service`. The lock screen has no
-  on-screen keyboard, so a tablet locked on suspend could not be unlocked without a keyboard
-  or SSH. Remove once the lock screen takes touch input.
+  the system menu. Omarchy locks before every sleep; its lock screen takes touch input through
+  the keypad in omarchy-arm `9acac7f8` (a finger tap shows it).
 * Auto-rotate (v2-AB, MC3416 accelerometer → iio-sensor-proxy): `usr/local/bin/sunstone-autorotate`,
   launched from `sunstone-tablet.lua`. Follows `monitor-sensor --accel` and sets DSI-1's and the
   touchscreen's transform together (normal 0, left-up 1, bottom-up 2, right-up 3); `lock|unlock|

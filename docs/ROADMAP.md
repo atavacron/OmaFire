@@ -120,10 +120,15 @@ Remaining, in planned order:
 Omarchy is a keyboard-first laptop desktop; these are what would make it feel built for a tablet.
 In priority order; hardware rows refer to the table above.
 
-1. **Sleep on cover close (in progress, 2026-10-19).** Hardware row 7. The cover is already
+1. **Sleep on cover close (done 2026-10-21, CHECKPOINT-20261021-cover-close-suspend.md; idle
+   suspend still open).** Hardware row 7. The cover is already
    SW_LID (GPIO1) and logind ignores it; the panel just goes off while CPU, WiFi and sensors stay
    up. Goal: cover close → suspend, power key or cover open → resume with panel, touch, WiFi and
    sensors back, in under a second. Then idle suspend. Biggest battery-life win.
+1a. ~~**Touch input on the lock screen.**~~ **Done 2026-10-21** (omarchy-arm `9acac7f8`): a
+   finger tap wakes the blanked lock screen and shows an on-screen keypad (a session lock sits
+   above squeekboard, so the desktop OSK can never show there). Lock-before-sleep is back on.
+   Fingerprint unlock (#5) hooks into the same plugin.
 2. **Honest battery percentage.** Hardware row 10 (coulomb counting via the MT6359P gauge in
    place of the voltage estimate) and battery stage 4 (charge policy, needs a go-ahead).
 3. **Touch gestures in Hyprland.** Edge swipes for workspaces, the launcher, closing and

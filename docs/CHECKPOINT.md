@@ -4,7 +4,16 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261021-suspend-groundwork.md`** (2026-10-21, covering
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261021-cover-close-suspend.md`** (2026-10-21
+> afternoon, **nothing flashed — still v2-AQ, kernel #29**): **closing the cover suspends the
+> tablet and opening it wakes it**, on the charger too (asleep 2.3 s after close, WiFi back 4.8 s
+> after open). Fixes: the USB gadget is soft-disconnected across sleep (mtu3 refused to suspend
+> with a host attached) and the waking power-key press no longer opens the system menu. **The lock
+> screen now has a touch keypad** (omarchy-arm `9acac7f8`), so lock-before-sleep is back on.
+> Next: idle suspend, then the Stage 2 installer — after the omarchy-arm checkout is back at the
+> pin (it is mid-integration; see that file's Image section).
+>
+> **Previous: `docs/CHECKPOINT-20261021-suspend-groundwork.md`** (2026-10-21, covering
 > the work of 2026-10-19 + the image rebuild of 2026-10-21; **nothing flashed — tablet still on
 > v2-AQ, kernel #29**): **the tablet suspended and resumed for the first time** (upower, low
 > battery, 2026-10-19 00:02 UTC, asleep ~1 h 45 m). Three defects in that suspend/resume are
