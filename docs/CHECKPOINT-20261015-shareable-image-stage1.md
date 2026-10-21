@@ -32,7 +32,9 @@ restorable**. Design/plan: `docs/IMAGE.md`. Reproducible definition: `image/`.
   - `image/qemu-boot-test.sh` — ext4 image via `mkfs.ext4 -d` (no mount) + a regenerated
     virtio-capable initramfs, boots headless under QEMU `virt`.
   - Output: **`build/sunstone-rootfs.tar.zst` ≈ 3.5 GB** (1026 packages, 12 GB tree, sha256
-    `eea99455…`). `build/` is gitignored.
+    `eea99455…` as built on 2026-10-15; **the tarball was rebuilt on 2026-10-19 and again on
+    2026-10-21 — current sha256 `d68a486d…`**, see `docs/CHECKPOINT-20261021-suspend-groundwork.md`).
+    `build/` is gitignored.
   - **Boot-tested:** reaches System Init → Basic System → Local File Systems → Network →
     SSH Access → `alarm login:`. Validates userland/systemd, not the tablet kernel (QEMU virt
     does not model the hardware).
@@ -47,8 +49,10 @@ pause checkpoint).
 
 1. Kernel modules (once per kernel): on the host,
    `cd build/mkpkg-linux29 && _build=29 CARCH=aarch64 PKGDEST=../prebuilt-pkgs makepkg --nodeps -f`
-   from `packaging/linux-sunstone-modules/PKGBUILD` + `_k20/modules-7.2.3-sunstone29-dirty.tar`
-   (sha `f9f2bd00…`).
+   from `packaging/linux-sunstone-modules/PKGBUILD` + the module tar **next to it**,
+   `modules-7.2.3-sunstone29-dirty.tar` (**pkgrel 2, sha `f9f6e1f5…`** — the 2026-10-15 pkgrel 1
+   tar `f9f2bd00…` is kept as `modules-7.2.3-sunstone29-dirty.tar.pkgrel1`; `linux/_k20/` no
+   longer exists).
 2. `bash image/build-rootfs-docker.sh`  → `build/sunstone-rootfs.tar.zst`.
 3. `TMPDIR=$PWD/build bash image/qemu-boot-test.sh all`  → boots to `alarm login:` (PASS).
 

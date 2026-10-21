@@ -4,7 +4,19 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261015-shareable-image-stage1.md`** (2026-10-15,
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261021-suspend-groundwork.md`** (2026-10-21, covering
+> the work of 2026-10-19 + the image rebuild of 2026-10-21; **nothing flashed — tablet still on
+> v2-AQ, kernel #29**): **the tablet suspended and resumed for the first time** (upower, low
+> battery, 2026-10-19 00:02 UTC, asleep ~1 h 45 m). Three defects in that suspend/resume are
+> fixed: the firmware refuses deep sleep (s2idle only now), mt7921s cannot resume (unloaded and
+> reloaded across sleep), the battery poll fired with i2c-1 suspended (cancelled on suspend).
+> Also: `sunstone-autorotate` gets one follower per session and one rotation at a time;
+> `linux-sunstone29-modules` 7.2.3-2 (fingerprint driver survives unbind while open, battery
+> reaches 0/100%); ROADMAP gains a "tablet experience" list (sleep on cover close first). The
+> rootfs was rebuilt with all of it (sha `d68a486d…`) and boot-tested under QEMU. Next: sleep on
+> cover close (now unblocked), then the Stage 2 on-device installer.
+>
+> **Previous: `docs/CHECKPOINT-20261015-shareable-image-stage1.md`** (2026-10-15,
 > host-side only, **nothing flashed — tablet still on v2-AQ**): **shareable-image Stage 1 done** —
 > the p26 rootfs now builds declaratively from a stock Arch Linux ARM base (`image/` manifests +
 > `image/build-rootfs.sh` in a privileged Docker/qemu-aarch64 chroot) into a ~3.5 GB zstd tarball
