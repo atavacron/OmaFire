@@ -14,6 +14,27 @@ static unsigned long ptbase;
 module_param(ptbase, ulong, 0444);
 static unsigned long iova;
 module_param(iova, ulong, 0444);
+static int scan;
+module_param(scan, int, 0444);
+MODULE_PARM_DESC(scan, "1: also report the contiguous mapped extent around iova (within its 1 MB L1 window and the neighbours)");
+
+static u32 l2pte(u32 *l1, phys_addr_t *l2cache, u32 **l2map, unsigned long va)
+{
+	u32 l1d = l1[va >> 20];
+	phys_addr_t l2pa;
+
+	if ((l1d & 3) != 1)
+		return 0;
+	l2pa = (l1d & 0xfffffc00) | ((u64)!!(l1d & BIT(9)) << 32) | ((u64)!!(l1d & BIT(4)) << 33) |
+	       ((u64)!!(l1d & BIT(5)) << 34);
+	if (*l2cache != l2pa) {
+		if (*l2map)
+			memunmap(*l2map);
+		*l2map = memremap(l2pa, 1024, MEMREMAP_WB);
+		*l2cache = l2pa;
+	}
+	return *l2map ? (*l2map)[(va >> 12) & 0xff] : 0;
+}
 
 static int __init walk_init(void)
 {
@@ -27,6 +48,19 @@ static int __init walk_init(void)
 	if (!l1)
 		return -ENOMEM;
 	l1d = l1[idx1];
+	if (scan) {
+		phys_addr_t l2c = 0; u32 *l2m = NULL; unsigned long lo = iova, hi = iova;
+		/* find the mapped run just below iova (the buffer the master overran) */
+		while (lo > 0x1000 && !(l2pte(l1, &l2c, &l2m, lo - 0x1000) & 3))
+			lo -= 0x1000;	/* skip the unmapped gap first */
+		hi = lo;
+		while (lo > 0x1000 && (l2pte(l1, &l2c, &l2m, lo - 0x1000) & 3))
+			lo -= 0x1000;
+		pr_info("ptwalk: mapped run below iova: [%#lx, %#lx) = %lu KB; gap to iova %lu KB\n",
+			lo, hi, (hi - lo) >> 10, (iova - hi) >> 10);
+		if (l2m)
+			memunmap(l2m);
+	}
 	/* MTK ext: L1 table descriptor bits 1:0 = 01, L2 base = [31:10], PA[32..34] in bits 9,4,5 */
 	l2pa = (l1d & 0xfffffc00) | ((u64)!!(l1d & BIT(9)) << 32) | ((u64)!!(l1d & BIT(4)) << 33) |
 	       ((u64)!!(l1d & BIT(5)) << 34);
