@@ -1,0 +1,20 @@
+#!/bin/sh
+# systemd-sleep hook: drop the USB gadget's pullup across suspend.
+# mtu3 refuses to suspend while a host has the gadget configured (ssusb_gadget_suspend returns
+# -EBUSY when mtu->connected), so with the tablet plugged into a PC every suspend failed with
+# "mtu3 112b1000.usb: PM: failed to suspend async: error -16". A soft disconnect makes the host
+# see an unplug and clears that state; VBUS stays, so the tablet keeps charging. The serial
+# console (g_serial, ttyGS0) is gone while asleep and comes back on resume.
+udc=/sys/class/udc/112b1000.usb
+[ -w "$udc/soft_connect" ] || exit 0
+case "$1/$2" in
+pre/*)
+	echo disconnect > "$udc/soft_connect" && echo "sunstone-usb-gadget: pullup off" ||
+		echo "sunstone-usb-gadget: soft disconnect failed" >&2
+	;;
+post/*)
+	echo connect > "$udc/soft_connect" && echo "sunstone-usb-gadget: pullup on" ||
+		echo "sunstone-usb-gadget: soft connect failed" >&2
+	;;
+esac
+exit 0

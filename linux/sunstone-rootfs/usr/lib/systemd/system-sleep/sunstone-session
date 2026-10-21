@@ -1,0 +1,20 @@
+#!/bin/sh
+# systemd-sleep hook: session housekeeping around suspend.
+# - Omarchy's lock-before-sleep is masked on the tablet (the lock screen has no on-screen
+#   keyboard yet), and that lock is what normally ends the screensaver; end it here instead,
+#   as omarchy-system-lock does, so the tablet wakes to the desktop.
+# - The power-key press that wakes the tablet also reaches Hyprland. /run/sunstone-sleep says
+#   "asleep" until resume and then holds the wake time, so sunstone-power-key can drop that
+#   press instead of opening the system menu.
+state=/run/sunstone-sleep
+case "$1/$2" in
+pre/*)
+	echo asleep > "$state"
+	pkill -x ttfx 2>/dev/null
+	pkill -f '[o]rg.omarchy.screensaver' 2>/dev/null
+	;;
+post/*)
+	date +%s > "$state"
+	;;
+esac
+exit 0

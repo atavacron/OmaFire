@@ -1,0 +1,12 @@
+#!/bin/sh
+# Power key in the session (bound in sunstone-tablet.lua in place of Omarchy's bind).
+# The press that wakes the tablet from suspend reaches Hyprland too; drop it, so waking
+# does not open the system menu. /run/sunstone-sleep is written by the sunstone-session
+# sleep hook: "asleep" until resume, then the wake time.
+state=$(cat /run/sunstone-sleep 2>/dev/null)
+case "$state" in
+asleep) exit 0 ;;
+'' | *[!0-9]*) ;;
+*) [ $(($(date +%s) - state)) -le 2 ] && exit 0 ;;
+esac
+exec omarchy-menu toggle system

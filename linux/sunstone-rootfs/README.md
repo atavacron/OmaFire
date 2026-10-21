@@ -18,13 +18,23 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   udev device, and for /dev/console). Omarchy's zram swap works since kernel #23 (CONFIG_ZRAM);
   its config is no longer masked.
 * Case cover (v2-AA, gpio-keys SW_LID): `etc/systemd/logind.conf.d/15-sunstone-lid.conf`
-  (logind ignores the lid: suspend has no resume path yet) and two binds at the end of
+  (since 2026-10-21 logind suspends on the lid, on the charger too) and two binds at the end of
   `home/alarm/.config/hypr/sunstone-tablet.lua` (closed → `omarchy-brightness-display off`,
   opened → `on`), keyed on the input device name `switch:on/off:gpio-keys`: Hyprland matches
   switch binds by device name, and Omarchy's "Lid Switch" (the ACPI laptop name) never fires here.
 * Suspend (2026-10-19, s2idle only): `etc/systemd/sleep.conf.d/10-sunstone-s2idle.conf` (the
-  firmware refuses deep) and `usr/lib/systemd/system-sleep/sunstone-wifi` (install 0755: unloads
-  mt7921s before sleep and loads it after, as its own resume fails with "driver own failed").
+  firmware refuses deep) and the systemd-sleep hooks under `usr/lib/systemd/system-sleep/`
+  (install 0755): `sunstone-wifi` unloads mt7921s before sleep and loads it after, as its own
+  resume fails with "driver own failed"; `sunstone-usb-gadget` (2026-10-21) drops the gadget
+  pullup across sleep, as mtu3 refuses to suspend (-EBUSY) while a host has it configured;
+  `sunstone-session` (2026-10-21) ends the screensaver before sleep and records the wake time
+  in `/run/sunstone-sleep` for `usr/local/bin/sunstone-power-key`, which `sunstone-tablet.lua`
+  binds in place of Omarchy's power-key bind so the press that wakes the tablet does not open
+  the system menu.
+* Lock before sleep off (2026-10-21, temporary), symlink to /dev/null (`cp -P`):
+  `home/alarm/.config/systemd/user/omarchy-sleep-lock.service`. The lock screen has no
+  on-screen keyboard, so a tablet locked on suspend could not be unlocked without a keyboard
+  or SSH. Remove once the lock screen takes touch input.
 * Auto-rotate (v2-AB, MC3416 accelerometer → iio-sensor-proxy): `usr/local/bin/sunstone-autorotate`,
   launched from `sunstone-tablet.lua`. Follows `monitor-sensor --accel` and sets DSI-1's and the
   touchscreen's transform together (normal 0, left-up 1, bottom-up 2, right-up 3); `lock|unlock|

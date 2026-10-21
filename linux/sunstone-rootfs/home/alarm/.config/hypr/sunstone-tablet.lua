@@ -14,7 +14,11 @@ o.launch_on_start("sunstone-autorotate")
 o.launch_on_start("sunstone-autobrightness")
 -- Case cover (hall sensor, SW_LID): display off while closed, on when opened. Hyprland matches
 -- switch binds by input device name: ours is "gpio-keys" (the DT node), not the "Lid Switch" of
--- ACPI laptops, so Omarchy's own lid binds never fire here. logind ignores the lid
--- (15-sunstone-lid.conf) because suspend has no resume path yet.
+-- ACPI laptops, so Omarchy's own lid binds never fire here. logind suspends on the lid
+-- (15-sunstone-lid.conf); blanking here only makes the panel go dark before that.
 o.bind("switch:on:gpio-keys", nil, "omarchy-brightness-display --no-osd off", { locked = true })
 o.bind("switch:off:gpio-keys", nil, "omarchy-brightness-display --no-osd on", { locked = true })
+-- Power key: the press that wakes the tablet from suspend also arrives here; sunstone-power-key
+-- drops it and opens Omarchy's system menu for any other press.
+hl.unbind("XF86PowerOff")
+o.bind("XF86PowerOff", "Power menu", "sunstone-power-key", { locked = true })

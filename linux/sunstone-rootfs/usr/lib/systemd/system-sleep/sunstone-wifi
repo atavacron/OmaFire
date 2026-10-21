@@ -5,8 +5,20 @@
 # broken. The SDIO host keeps the card powered (keep-power-in-suspend); the handshake is what
 # fails, as in the runtime stall on the roadmap. A fresh probe on resume works; NetworkManager
 # reconnects on its own. Bluetooth is a separate SDIO function (btmtksdio) and resumes fine.
+# Output goes to the journal (systemd-sleep): if the resume bug comes back, check here first
+# that the module was really unloaded before re-diagnosing the driver.
 case "$1/$2" in
-pre/*)  modprobe -r mt7921s ;;
-post/*) modprobe mt7921s ;;
+pre/*)
+	modprobe -r mt7921s
+	if [ -d /sys/module/mt7921s ]; then
+		echo "sunstone-wifi: mt7921s still loaded, WiFi will not resume" >&2
+	else
+		echo "sunstone-wifi: mt7921s unloaded"
+	fi
+	;;
+post/*)
+	modprobe mt7921s && echo "sunstone-wifi: mt7921s loaded" ||
+		echo "sunstone-wifi: mt7921s load failed" >&2
+	;;
 esac
 exit 0
