@@ -182,7 +182,8 @@ fi
 if want overlay; then
 	log "overlay: lay down linux/sunstone-rootfs/"
 	# Most files install 0644 to the same path; the getty symlinks must be copied with cp -P,
-	# and the scripts under bin/sbin and the systemd-sleep hooks are executable.
+	# and the scripts under bin/sbin and the systemd-sleep hooks are executable; sudoers drop-ins
+	# are 0440 (sudo ignores group/other-writable ones, and 0440 is what visudo leaves).
 	# linux/sunstone-rootfs/README.md is the per-file source of truth — this mirrors its
 	# install rules.
 	# Dev-device-only files: one-shot migrations that log to and read from /root/lab, and the
@@ -200,6 +201,7 @@ if want overlay; then
 		[[ " ${local_only[*]} " == *" $f "* ]] && continue
 		case "$f" in
 			*/bin/*|*/sbin/*|*/system-sleep/*) install -D -m0755 "$f" "$ROOTFS/$f" ;;
+			./etc/sudoers.d/*) install -D -m0440 "$f" "$ROOTFS/$f" ;;
 			*)                install -D -m0644 "$f" "$ROOTFS/$f" ;;
 		esac
 	  done )

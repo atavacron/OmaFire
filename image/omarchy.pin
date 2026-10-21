@@ -3,5 +3,5 @@
 # Pin the exact commit so the image is reproducible.
 repo    http://gitea.invalid:30008/user/omarchy-arm.git   (local Gitea; upstream fork of omacom/omarchy-arm)
 branch  sunstone-touch-notifications
-commit  9acac7f8
+commit  56929feb
 version 4.0.0.alpha

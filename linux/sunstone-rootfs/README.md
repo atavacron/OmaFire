@@ -32,6 +32,9 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   binds in place of Omarchy's power-key bind so the press that wakes the tablet does not open
   the system menu. Omarchy locks before every sleep; its lock screen takes touch input through
   the keypad in omarchy-arm `9acac7f8` (a finger tap shows it).
+* sudo (2026-10-21): `etc/sudoers.d/10-sunstone-wheel` (install 0440) — `%wheel ALL=(ALL:ALL)
+  ALL`. Stock `/etc/sudoers` leaves wheel commented out and Omarchy's drop-ins assume the
+  installer enabled it, so `alarm` had no sudo at all.
 * Auto-rotate (v2-AB, MC3416 accelerometer → iio-sensor-proxy): `usr/local/bin/sunstone-autorotate`,
   launched from `sunstone-tablet.lua`. Follows `monitor-sensor --accel` and sets DSI-1's and the
   touchscreen's transform together (normal 0, left-up 1, bottom-up 2, right-up 3); `lock|unlock|

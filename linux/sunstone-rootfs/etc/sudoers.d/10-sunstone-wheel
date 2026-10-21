@@ -1,0 +1,4 @@
+# Members of wheel (the 'alarm' user) may run any command with their own password, as on a
+# standard Arch install. The stock /etc/sudoers leaves this commented out, and Omarchy's own
+# drop-ins only add a few NOPASSWD commands on top of it. Installed 0440.
+%wheel ALL=(ALL:ALL) ALL

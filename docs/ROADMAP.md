@@ -106,7 +106,7 @@ Remaining, in planned order:
 | 4 | ~~Bluetooth~~ | **done (§46, modules pkgrel 7):** MT7902 BT function 037a:790a → mainline `btmtksdio` (CONFIG_BT_MTKSDIO=m), firmware BT_RAM_CODE_MT7902_1_1_hdr.bin from linux-firmware, BlueZ enabled; scan finds devices, WiFi unaffected | btmtksdio | pair a real device (audio sink, keyboard); bar panel check |
 | 5 | USB-C | **stage 1 done (2026-10-14, v2-AP, kernel #29):** the port controller is a Hynetek **HUSB311** (0x2e99/0x0311) at 0x4e on the vendor i2c4, ALERT GPIO0; TCPM sink-only 5 V port (`tcpci_rt1711h` as a module so it starts after mtu3; patch 0004 re-reads CC after probe); attach, orientation and the source's Rp current work; ssusb0 still a fixed peripheral. `fusb251`, `was4780` (audio switch), `max20342` undescribed | husb311 in `tcpci_rt1711h` | stage 2: VBUS source via the RT9467 OTG boost → power-role dual, ssusb0 role switch (port graph) → host mode; PD sink PDOs above 5 V only with a charge-policy decision |
 | 6 | ~~GPU DVFS~~ | **done (§48, v2-AJ):** stock mt8188 OPP table + efuse speed bin (6), vgpu/vsram_gpu ranges and coupling as geralt (SRAM rail not always-on: the MediaTek coupler refuses enable-time balancing otherwise); 390-950 MHz, 575-750 mV, glmark2 311 → 521 | panfrost devfreq | GPU thermal throttling untested |
-| 7 | Suspend / resume | — (s2idle and deep advertised) | — | wake sources (power key, cover), resume of panel/touch/WiFi; then cover close → suspend |
+| 7 | ~~Suspend / resume~~ | **done (2026-10-21, CHECKPOINT-20261021-cover-close-suspend.md):** s2idle only (the firmware refuses deep); wake on power key and cover; panel, touch, WiFi (mt7921s reloaded across sleep), USB gadget (pullup dropped across sleep) and the session come back; cover close and 10 min idle suspend | — | deep sleep (PSCI SYSTEM_SUSPEND fails); measure s2idle drain |
 | 8 | ~~RTC~~ | **done (§47, v2-AG):** MT6359 RTC node enabled, `rtc-mt6397`; rtc0 at 3.7 s, system clock right before WiFi, timesyncd writes NTP time back; preloader checks unaffected (year shown as 2094 there: mainline stores years since 1900, the preloader reads since 1968) | rtc-mt6397 | — |
 | 9 | ~~Hardware video decode / playback~~, encode | **done (§49-§50):** mtk-vcodec-dec on the geralt SCP firmware (kernel #25 modules pkgrel 2), H.264/HEVC/VP9/AV1 bit-exact; GStreamer v4l2codecs patched (packaging/gst-v4l2codecs-sunstone); glcolorconvert detiles on the GPU, so playbin3/gst-play/Clapper play 1080p60 with 0 drops at ~15 % CPU. Open: mpv/ffmpeg/browsers have no stateless-V4L2 path; encoder (video_encoder + larb19 disabled); gst-plugins-bad-sunstone package when the version moves | mtk-vcodec, gst | venc; MDP3 only if a non-GL consumer needs it |
 | 10 | Real fuel gauge, charge policy | MT6359P gauge (CAR), battery ID ADC | no | battery stages 3-4 above |
@@ -120,8 +120,9 @@ Remaining, in planned order:
 Omarchy is a keyboard-first laptop desktop; these are what would make it feel built for a tablet.
 In priority order; hardware rows refer to the table above.
 
-1. **Sleep on cover close (done 2026-10-21, CHECKPOINT-20261021-cover-close-suspend.md; idle
-   suspend still open).** Hardware row 7. The cover is already
+1. **Sleep on cover close (done 2026-10-21, CHECKPOINT-20261021-cover-close-suspend.md), and
+   idle suspend (done 2026-10-21: an Omarchy idle `suspend` step, omarchy-arm fork; 10 min on the
+   tablet).** Hardware row 7. The cover is already
    SW_LID (GPIO1) and logind ignores it; the panel just goes off while CPU, WiFi and sensors stay
    up. Goal: cover close → suspend, power key or cover open → resume with panel, touch, WiFi and
    sensors back, in under a second. Then idle suspend. Biggest battery-life win.
@@ -183,19 +184,24 @@ tools/tablet-test (uinput touch, screenshots).
   (`Message 000500c0 timeout`, `driver own failed`) after minutes of full-speed transfer, recovers
   by itself ~30 s later. Long transfers need resumable tools until it is understood (SDIO clock,
   power save, firmware version). CHECKPOINT §42.
-* **Kernel config gaps** (not DT): no netfilter/nf_tables in #19, so `ufw` fails on every boot
-  ("Failed to initialize nft: Protocol not supported"). Needs a kernel rebuild; #19's build is
-  not reproducible as-is (CHECKPOINT-20261006-2350 §3.4).
-* **cups**: `cups.socket`/`cups.path` hit start-limit on every boot; `/var/spool/cups` is missing
-  on the rootfs.
+* ~~**Kernel config gaps**: no nf_tables in #19, so `ufw` failed every boot~~ — resolved: kernel
+  #29 loads nf_tables/nft_compat and `ufw` is active (checked 2026-10-21).
+* ~~**cups**: start-limit every boot, `/var/spool/cups` missing~~ — resolved: `cups.socket` and
+  `cups.path` are active and the spool exists (checked 2026-10-21).
+* **sudo** (2026-10-21): stock `/etc/sudoers` leaves `%wheel` commented out and Omarchy's
+  drop-ins assume an installer enabled it, so `alarm` had no sudo (and the tablet's p26 had lost
+  `/etc/sudoers` altogether). Fixed by `etc/sudoers.d/10-sunstone-wheel` in the overlay (0440).
+  Omarchy's own `etc/sudoers.d/omarchy-*` drop-ins and the tablet's idle timeouts
+  (`~/.config/omarchy/shell.json` "idle") are still not in the image: Stage 3 first-boot work.
 * **Cold-boot reliability**: several unattended cold boots in a row, each reaching the desktop
   with touch. Includes the userspace stall seen once, and touch starting late once
   (`CHECKPOINT-20260928-1000-coldboot-touch-grok.md` §3.1).
 * ~~**udevadm oops at ~18 s every boot**~~ fixed in kernel #20a (g_serial double registration;
   CHECKPOINT-20261008-lk-log-found.md §10-§12). #19 also spun CPU1 at 100 % (`sunstone-wdt`).
-* **Display off/on (DPMS)** with the fixed panel module, then remove stay-awake so idle and
-  lock work.
-* **Touch-friendly Omarchy**: swipe-to-dismiss notifications, and an on-screen keyboard.
+* ~~**Display off/on (DPMS)**, then remove stay-awake~~ — done: idle display-off and the lock
+  screen blank and wake the panel; stay-awake is off.
+* **Touch-friendly Omarchy**: swipe-to-dismiss notifications (done, omarchy-arm `892bb93a`), the
+  lock-screen keypad (done), the on-screen keyboard on text focus (tablet experience #4, open).
 * **Grok CLI on the tablet**: installed natively (`docs/lab/grok-install.sh`). Sign-in and
   access (SSH key, privileges) are still to be decided.
 * **p26 ext4 errors**: offline `fsck`, and a clean filesystem in the image.

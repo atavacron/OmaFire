@@ -65,10 +65,10 @@ under systemd-sleep.
 
 ## Open
 
-1. ~~Lock screen touch input~~ **done the same day** — see "Lock screen keypad" below. Still to
+1. ~~Lock screen touch input~~ and ~~idle suspend~~ **done the same day** — see "Lock screen keypad" below. Still to
    test by hand: cover close → wake to the lock screen → unlock on the keypad (the sleep lock was
    re-enabled after the keypad tests).
-2. **Idle suspend** after the lock works.
+2. ~~Idle suspend~~ done (below).
 3. **Battery poll still fires once per suspend** ("i2c i2c-1: Transfer while suspended",
    `poll_work [sunstone_battery]`), although the installed 7.2.3-2 module has the PM ops
    (`sunstone_bat_suspend/resume`, `sunstone_bat_pm` in its symbol table) and i2c-mt65xx only
@@ -101,6 +101,37 @@ for this reason. Quickshell's own log: `/run/user/1000/quickshell/by-pid/<pid>/l
 The stray "screensaver over the desktop with the bar" the operator saw came after an SSH unlock
 (`omarchy-shell lock lock` from SSH skips `omarchy-system-lock`, which is what kills the
 screensaver); not seen after the keypad unlock.
+
+## Later the same day: sudo, idle suspend, roadmap cleanup
+
+- **sudo had never worked for `alarm`** — stock `/etc/sudoers` leaves `%wheel` commented out and
+  Omarchy's drop-ins assume an installer enabled it; the tablet's p26 had also lost
+  `/etc/sudoers` (`pacman -Qkk sudo`). Restored it from the package cache, and added
+  `etc/sudoers.d/10-sunstone-wheel` (`%wheel ALL=(ALL:ALL) ALL`) to the overlay;
+  `image/build-rootfs.sh` installs `etc/sudoers.d/*` 0440. `visudo -c` clean; `sudo` asks for the
+  password.
+- **Idle suspend** (omarchy-arm `56929feb`, pin bumped): an Omarchy idle `suspend` step
+  (`omarchy-idle-set suspend N`, Setup > Screen timeouts > Suspend), off unless configured; activity
+  after an idle lock cancels a pending suspend. The tablet is set to screensaver 120 s, display off
+  300 s, suspend 600 s (`~/.config/omarchy/shell.json`, not in the image — Stage 3). Tested at 60 s:
+  08:22:53 cycle → `systemctl suspend` → sleep lock up → s2idle 08:22:56; power key 08:24:20; keypad
+  unlock 08:24:30. A screensaver timer frozen by sleep fires on resume but skips while locked.
+- **Roadmap:** ufw and cups were already fine on kernel #29; DPMS/stay-awake done; row 7 done.
+
+## Test-method traps found today (not product bugs)
+
+- **Restarting the Omarchy shell while the screensaver is up leaves the bar drawn over it.** Hyprland
+  fades Top-layer surfaces only on a fullscreen state change, so a bar re-created under an
+  already-fullscreen screensaver stays at alpha 1 (`hyprctl layers -j`). Both "bar over the
+  screensaver" sightings followed `omarchy-restart-shell` during a screensaver; a fresh launch, the
+  power menu and a DPMS cycle all hide it correctly. Close the screensaver before restarting the shell.
+- **omarchy-arm's test suite drives a reachable compositor.** Run on the host it found the PC's own
+  Hyprland and ran runtime checks on the operator's desktop (no persistent change). Run only
+  targeted files, with `WAYLAND_DISPLAY`/`HYPRLAND_INSTANCE_SIGNATURE`/`XDG_RUNTIME_DIR` unset.
+  Pre-existing failures there: `bin-style` (`command -v` in omarchy-screensaver and
+  omarchy-launch-screensaver, from `a1ec0348`) and three that need an omarchy-pkgs checkout.
+- `journalctl --since HH:MM` on this tablet can return lines from other days (the corrupted
+  journal file); use `-b --since "YYYY-MM-DD HH:MM:SS"` in watchers.
 
 ## Image
 
