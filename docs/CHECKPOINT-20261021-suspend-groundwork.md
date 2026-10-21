@@ -73,8 +73,9 @@ Rebuilt from the current tree: `bash image/build-rootfs-docker.sh prep,custom,ov
   `*/system-sleep/*`), and the locked `sunstone-autorotate`.
 - New rootfs: `build/sunstone-rootfs.tar.zst`, sha256
   **`d68a486d1f8dc4e0df07e3ab1fdcc44e9cb4a448f7354102fe63da0c77e6a41e`** (11 GB tree).
-- QEMU boot test (`image/qemu-boot-test.sh all`): boots to `alarm login:`, logs in, and checks
-  the system state, the failed units and the pacman keyring stamp. See `build/` for the log.
+- QEMU boot test (`image/qemu-boot-test.sh all`): **PASS** — boots to `alarm login:`, logs in, and
+  checks the system state (`running`), the failed units (`none`) and the pacman keyring stamp
+  (`yes`). Log: `build/qemu-boot-test-20261021.log`.
 
 ## Corrections to the previous checkpoint (2026-10-15)
 
