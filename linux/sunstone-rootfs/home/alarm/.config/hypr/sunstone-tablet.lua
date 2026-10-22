@@ -5,6 +5,10 @@
 -- "sunstone-osk start" applies the saved look (see-through level, dark/light; Setup > Keyboard)
 -- and runs squeekboard with its own theme.
 o.launch_on_start("sunstone-osk start")
+-- Qt apps (the Omarchy shell's text fields too) reach squeekboard through Wayland text-input,
+-- not fcitx (off here). Also in ~/.config/environment.d/90-sunstone-osk.conf for apps the user
+-- systemd starts; this covers what Hyprland starts itself, the shell included.
+hl.env("QT_IM_MODULE", "wayland")
 -- Hides the keyboard when focus leaves every window (closed window, empty workspace).
 o.launch_on_start("sunstone-osk watch")
 -- Auto-rotate the panel and touch with the accelerometer (mc3416 → iio-sensor-proxy);

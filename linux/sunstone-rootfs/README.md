@@ -145,6 +145,13 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
 * On-screen keyboard auto-show: gsettings `org.gnome.desktop.a11y.applications
   screen-keyboard-enabled true`, and `omarchy-fcitx5.service` (user) disabled - fcitx5 held the
   single input-method slot, so squeekboard never saw text fields.
+  Qt apps need `QT_IM_MODULE=wayland` (2026-10-22): Omarchy's environment.d sets `fcitx`, so with
+  fcitx5 off every Qt text field - the shell's polkit password prompt, Wi-Fi password, Qt apps -
+  never asked for the keyboard. `home/alarm/.config/environment.d/90-sunstone-osk.conf` (the user
+  systemd environment, so apps launched through it) and `hl.env` in `sunstone-tablet.lua` (what
+  Hyprland starts itself, the shell included). Verified: polkit prompt shows the keyboard with
+  `wayland`, not with `fcitx`; foot and Chromium (`--enable-wayland-ime`) already did. Not
+  covered: the Omarchy menu's filter line is a key catcher, not a text field.
 * Windows: Omarchy's single-window square aspect toggle switched off
   (`omarchy-hyprland-window-single-square-aspect-toggle`); the bar's corners button maximizes
   (keeps the bar) instead of fullscreen (covered the bar; no Esc key to leave it).

@@ -136,9 +136,12 @@ In priority order; hardware rows refer to the table above.
    fullscreening windows (hyprgrass or a small libinput-gesture daemon, matched to the
    Hyprland ABI). Omarchy's workflow is workspaces and keybindings; gestures are its touch
    equivalent.
-4. **On-screen keyboard on text focus.** squeekboard-sunstone is installed and `sunstone-osk`
-   toggles it; it should appear on its own when a text field takes focus (text-input-v3 /
-   input-method-v2) and stay away while the keyboard cover is attached.
+4. **On-screen keyboard on text focus.** *Mostly done (2026-10-22):* it appears on its own in
+   the terminal (foot), Chromium, GTK apps, and — after `QT_IM_MODULE=wayland` — Qt text
+   fields such as the shell's polkit password prompt; it hides when focus leaves the field.
+   Open: the Omarchy menu/launcher filter line (a key catcher, not a text field, so it never
+   asks; tapping it should open the keyboard), and staying away while the keyboard cover is
+   attached (row 11).
 5. **Fingerprint unlock and sudo.** Hardware row 12: libfprint driver → fprintd → PAM for the
    lock screen and `sudo`.
 6. **Stylus as a first-class tool.** The digitizer reports a stylus (`hid-over-i2c 0603:6E0C
