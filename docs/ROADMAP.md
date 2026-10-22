@@ -139,8 +139,8 @@ In priority order; hardware rows refer to the table above.
 4. **On-screen keyboard on text focus.** *Mostly done (2026-10-22):* it appears on its own in
    the terminal (foot), Chromium, GTK apps, and — after `QT_IM_MODULE=wayland` — Qt text
    fields such as the shell's polkit password prompt; it hides when focus leaves the field.
-   Open: the Omarchy menu/launcher filter line (a key catcher, not a text field, so it never
-   asks; tapping it should open the keyboard), and staying away while the keyboard cover is
+   The Omarchy menu/launcher filter: tap the "Go…" line (omarchy-arm `a2ad1648`). Open:
+   other Omarchy overlay pickers that type, and staying away while the keyboard cover is
    attached (row 11).
 5. **Fingerprint unlock and sudo.** Hardware row 12: libfprint driver → fprintd → PAM for the
    lock screen and `sudo`.

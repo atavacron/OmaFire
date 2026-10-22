@@ -151,7 +151,10 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   systemd environment, so apps launched through it) and `hl.env` in `sunstone-tablet.lua` (what
   Hyprland starts itself, the shell included). Verified: polkit prompt shows the keyboard with
   `wayland`, not with `fcitx`; foot and Chromium (`--enable-wayland-ime`) already did. Not
-  covered: the Omarchy menu's filter line is a key catcher, not a text field.
+  covered here: the Omarchy menu's filter line is a key catcher, not a text field; omarchy-arm
+  `a2ad1648` shows the keyboard on a tap there and keeps the menu above it. `sunstone-osk start`
+  runs squeekboard with `SQUEEKBOARD_LAYER=overlay` (squeekboard-sunstone 6.3, patch 0103) so
+  the keyboard draws above full-screen overlays.
 * Windows: Omarchy's single-window square aspect toggle switched off
   (`omarchy-hyprland-window-single-square-aspect-toggle`); the bar's corners button maximizes
   (keeps the bar) instead of fullscreen (covered the bar; no Esc key to leave it).

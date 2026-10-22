@@ -4,7 +4,13 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261021-cover-close-suspend.md`** (2026-10-21
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261022-battery-clock-osk.md`** (2026-10-22,
+> nothing flashed): battery is `BAT0` for Omarchy (modules 7.2.3-3, which also finally ships the
+> battery-poll suspend fix), clock on Eastern time from NIST, and the on-screen keyboard comes up
+> in Qt fields and the Omarchy menu filter (omarchy-arm `a2ad1648`, squeekboard-sunstone 6.3).
+> **The sleep lock is stopped and idle is on stay-awake on the tablet for testing.**
+>
+> **Previous: `docs/CHECKPOINT-20261021-cover-close-suspend.md`** (2026-10-21
 > afternoon, **nothing flashed — still v2-AQ, kernel #29**): **closing the cover suspends the
 > tablet and opening it wakes it**, on the charger too (asleep 2.3 s after close, WiFi back 4.8 s
 > after open). Fixes: the USB gadget is soft-disconnected across sleep (mtu3 refused to suspend

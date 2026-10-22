@@ -47,8 +47,10 @@ start_keyboard() {
 	terminal) terminal_reserve=1 ;;
 	reserve) overlay=0 ;;
 	esac
+	# SQUEEKBOARD_LAYER=overlay (squeekboard-sunstone 6.3): above full-screen overlays such as
+	# Omarchy's menu, which would otherwise cover the keys and take their taps.
 	SQUEEKBOARD_OVERLAY=$overlay SQUEEKBOARD_TERMINAL_RESERVE=$terminal_reserve \
-		GTK_THEME=Sunstone-OSK:dark exec squeekboard
+		SQUEEKBOARD_LAYER=overlay GTK_THEME=Sunstone-OSK:dark exec squeekboard
 }
 
 mode_get() {

@@ -1,0 +1,42 @@
+panel: SQUEEKBOARD_LAYER=overlay puts the keyboard on the overlay layer (Fire Max 11 port)
+
+Squeekboard's surface is on the "top" layer, below "overlay" surfaces. A full-screen
+overlay that takes typing (Omarchy's menu/launcher, its pickers) therefore covers the
+keyboard: the keys under it are hidden and their taps go to the overlay. With
+SQUEEKBOARD_LAYER=overlay the keyboard uses the overlay layer; its surface is mapped anew
+on every show, so it stacks above an overlay that was already open. Unset (or any other
+value) keeps upstream's "top". Applies on top of 0102.
+
+diff --git i/src/panel.c w/src/panel.c
+index 3dda280..4d6c54f 100644
+--- i/src/panel.c
++++ w/src/panel.c
+@@ -112,6 +112,19 @@ panel_manager_resize (struct panel_manager *self, uint32_t height)
+ 
+ // Called from rust
+ /// Creates a new panel widget
++/// Layer-shell layer of the keyboard. Upstream uses "top", under "overlay" surfaces, so a
++/// full-screen overlay (a launcher, a picker) that takes text covers the keyboard and swallows
++/// its taps. SQUEEKBOARD_LAYER=overlay puts it on the overlay layer; as the surface is mapped
++/// anew on every show, it then stacks above an overlay that was already open.
++static enum zwlr_layer_shell_v1_layer
++panel_layer (void)
++{
++    if (g_strcmp0 (g_getenv ("SQUEEKBOARD_LAYER"), "overlay") == 0) {
++        return ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY;
++    }
++    return ZWLR_LAYER_SHELL_V1_LAYER_TOP;
++}
++
+ void
+ panel_manager_request_widget (struct panel_manager *self, struct wl_output *output, uint32_t height, struct squeek_panel_manager *mgr)
+ {
+@@ -126,7 +139,7 @@ panel_manager_request_widget (struct panel_manager *self, struct wl_output *outp
+             "anchor", ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM
+             | ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT
+             | ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT,
+-            "layer", ZWLR_LAYER_SHELL_V1_LAYER_TOP,
++            "layer", panel_layer(),
+             "kbd-interactivity", FALSE,
+             "exclusive-zone", panel_exclusive_zone(height),
+             "namespace", "osk",
