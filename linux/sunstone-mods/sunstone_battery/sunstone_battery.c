@@ -551,7 +551,12 @@ static int usb_writeable(struct power_supply *psy, enum power_supply_property ps
 	return psp == POWER_SUPPLY_PROP_INPUT_CURRENT_LIMIT;
 }
 
-static char *usb_supplied_to[] = { "battery" };
+/*
+ * "BAT0", as on a laptop: Omarchy and other desktops find the battery by that name (upower's
+ * battery_BAT0, /sys/class/power_supply/BAT*), and it had no status bar or low-battery warning
+ * as "battery".
+ */
+static char *usb_supplied_to[] = { "BAT0" };
 
 static const struct power_supply_desc usb_desc = {
 	.name = "usb",
@@ -564,7 +569,7 @@ static const struct power_supply_desc usb_desc = {
 };
 
 static const struct power_supply_desc bat_desc_tmpl = {
-	.name = "battery",
+	.name = "BAT0",
 	.type = POWER_SUPPLY_TYPE_BATTERY,
 	.properties = bat_props,
 	.num_properties = ARRAY_SIZE(bat_props),

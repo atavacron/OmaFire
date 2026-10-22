@@ -69,15 +69,11 @@ under systemd-sleep.
    test by hand: cover close → wake to the lock screen → unlock on the keypad (the sleep lock was
    re-enabled after the keypad tests).
 2. ~~Idle suspend~~ done (below).
-3. **Battery poll still fires once per suspend** ("i2c i2c-1: Transfer while suspended",
-   `poll_work [sunstone_battery]`), although the installed 7.2.3-2 module has the PM ops
-   (`sunstone_bat_suspend/resume`, `sunstone_bat_pm` in its symbol table) and i2c-mt65xx only
-   marks the adapter suspended in `suspend_noirq`. Kernel messages are stamped after resume, so
-   it is unknown whether it hits on the way down or up — add timestamps/prints to the PM ops.
-4. **Omarchy battery status is blind here:** `omarchy-battery-status` looks for a upower device
-   matching `BAT`; ours is `battery_battery`. Renaming the supply (`BAT0`) fixes it. Separately,
-   Omarchy's notification history persists across reboots — the "down to 10 %" notice seen after
-   a reboot was the stored 2026-10-18 22:26 one.
+3. ~~Battery poll fires during suspend~~ **fixed 2026-10-22** (below). The claim here that the
+   installed 7.2.3-2 module had the PM ops was wrong: it was built from 3fb2231, before them.
+4. ~~Omarchy battery status is blind~~ **fixed 2026-10-22**: the supply is `BAT0` (below).
+   Separately, Omarchy's notification history persists across reboots — the "down to 10 %"
+   notice seen after a reboot was the stored 2026-10-18 22:26 one.
 5. The ~6 s at boot before `sunstone-usb-power` raises IAICR draws ~1.3 A from the cell.
 6. Carried: Stage 2 installer (p26 fs decision, initramfs vs. TWRP), cups/ufw boot errors.
 
@@ -117,6 +113,32 @@ screensaver); not seen after the keypad unlock.
   08:22:53 cycle → `systemctl suspend` → sleep lock up → s2idle 08:22:56; power key 08:24:20; keypad
   unlock 08:24:30. A screensaver timer frozen by sleep fires on resume but skips while locked.
 - **Roadmap:** ufw and cups were already fine on kernel #29; DPMS/stay-awake done; row 7 done.
+
+## 2026-10-22: battery as BAT0, poll paused across suspend (`linux-sunstone29-modules` 7.2.3-3)
+
+- **The suspend fix had never shipped.** 7.2.3-2 was built from 3fb2231; the PM ops came later
+  (257e56a) and were only ever a hand-copied module, which a package reinstall replaced
+  (`strings` on the installed `.ko`: no `sunstone_bat_pm`; `pacman -Qkk`: 0 altered). The
+  warning's trace (boot of 10-21, `[469.64]`, after "Suspending console(s)") is `poll_work →
+  poll → i2c_smbus_read_byte_data` from `kworker` while the system was going down: the 5 s poll
+  landing in the suspend window. It hit 1 of 4 suspends that boot.
+- **`sunstone_battery`: supply renamed `battery` → `BAT0`** (and the USB supply's `supplied_to`).
+  Omarchy (`omarchy-battery-present`, `omarchy-battery-status`'s `upower -e | grep BAT`) and
+  upower (`battery_BAT0`) now find it: `Battery 100% · 0W / 28Wh`. Nothing in the overlay used
+  the old name.
+- 7.2.3-3 = -2 with only `extra/sunstone_battery.ko` changed (`linux/kernel-29/README.md`).
+  Installed on the tablet (`pacman -Qkk`: 0 altered), module reloaded, `sunstone-usb-power`
+  re-run (3 A). The package (`.pkg.tar.xz`, the tablet's PKGEXT) replaces -2 in
+  `build/prebuilt-pkgs/` (-2 moved to `prebuilt-pkgs.old/`).
+- **Verified:** two RTC-woken suspends (`echo +45/+60 > /sys/class/rtc/rtc0/wakealarm`, then
+  `systemd-run --on-active=10 systemctl suspend`): no "Transfer while suspended".
+- **Seen, not chased:** both RTC-armed sleeps ended 17-19 s *before* the alarm (journal times;
+  the RTC runs 4 s behind system time), and `mt6359-rtc` was the only wakeup source that moved.
+  Either the MT6359 alarm fires early or the s2idle timing is off. Nothing in normal use arms
+  the RTC; it matters only for RTC-based tests or a future "wake to check the battery" timer.
+- **The tablet's WiFi address changed** from `.102` to `.123` after a sleep (new DHCP lease).
+  `~/.ssh/config` still says `.102`; `sunstone.local` (avahi) resolves. Pin a DHCP reservation on
+  the router, or switch the SSH config to `sunstone.local`.
 
 ## Test-method traps found today (not product bugs)
 

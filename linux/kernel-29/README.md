@@ -29,3 +29,10 @@ Boot image **v2-AP** (`linux/dtb-out/boot-v2-AP-typec-k29-p20.img`, sha256 `02dc
 without a replug (sink, reverse, 3.0 A), USB power online, `/` nodelalloc, desktop and
 `/dev/goodix_fp` up, no failed units. Fallbacks: `/root/lab/boot-v2AN.img` (kernel #27, no TCPC),
 `boot-v2AM.img`.
+
+**7.2.3-3 (2026-10-22):** `extra/sunstone_battery.ko` rebuilt the same way: the PM ops from
+257e56a (the poll is cancelled on suspend, re-run on resume), which never reached the package —
+-2 was built from 3fb2231, before them, and the tablet only had a hand-copied module — and the
+battery supply renamed `battery` → `BAT0` so Omarchy's battery status, low-battery warning and
+upower (`battery_BAT0`) find it. Only that file differs from -2 (`tar -tvf` diff). Tar
+`b6862c965ec5…`; the -2 tar kept as `_k20/modules-7.2.3-sunstone29-dirty.tar.pkgrel2`.
