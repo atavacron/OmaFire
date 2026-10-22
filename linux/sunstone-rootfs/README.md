@@ -22,6 +22,10 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   `home/alarm/.config/hypr/sunstone-tablet.lua` (closed → `omarchy-brightness-display off`,
   opened → `on`), keyed on the input device name `switch:on/off:gpio-keys`: Hyprland matches
   switch binds by device name, and Omarchy's "Lid Switch" (the ACPI laptop name) never fires here.
+* Clock (2026-10-22): `etc/localtime` → `America/Chicago` (a symlink, copied with `cp -P`; the
+  zone-neutral default; change with `timedatectl set-timezone`) and
+  `etc/systemd/timesyncd.conf.d/10-sunstone-nist.conf` (NIST's servers, three sites; Arch's
+  pool stays the fallback). The Omarchy shell reads the zone at start: restart it after a change.
 * Suspend (2026-10-19, s2idle only): `etc/systemd/sleep.conf.d/10-sunstone-s2idle.conf` (the
   firmware refuses deep) and the systemd-sleep hooks under `usr/lib/systemd/system-sleep/`
   (install 0755): `sunstone-wifi` unloads mt7921s before sleep and loads it after, as its own
