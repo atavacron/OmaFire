@@ -70,9 +70,14 @@ and the Omarchy menu/launcher filter (tap the "Go…" line).
    layout; it locks again after a move or a minute. Verified: locked, a swipe and a
    hold-and-drag leave it in place; editing, a drag moves it, then locked again. Fork tests
    (bar ×4, menu ×4): 0 failures. `sunstone-touch.py` gets a `drag … HOLD MS` step.
-   **Gesture overlap:** a bar on the left or right sits inside hyprgrass's 15 px edge zone, so a
-   drag that starts on it is an edge swipe (workspace) and cannot move it back; taps still work.
-   Restore by setting `bar.position` in `~/.config/omarchy/shell.json` (done: top).
+   **Side bars** (omarchy-arm `8c61e4da`): a bar on the left or right could not be dragged back.
+   Two causes: it lies in hyprgrass's 15 px edge zone, and on the 600 px-tall screen a vertical
+   bar is full of widgets with no free middle to grab. Now, in edit mode, the whole bar is the
+   handle (widgets do not act), and edit mode runs `omarchy-hook layout-edit start|end`; the
+   overlay's `home/alarm/.config/omarchy/hooks/layout-edit.d/sunstone-edge-gestures` sets
+   hyprgrass's `edge_margin` to 0 meanwhile and restores it (runtime change verified: left-edge
+   swipe ignored at 0, works at 15). Verified: top→right→top, top→left→top, margin back to 15,
+   bar buttons work once locked; bar tests 0 failures.
 
 ## Test state left on the tablet (restore when testing ends)
 
@@ -92,7 +97,7 @@ and the Omarchy menu/launcher filter (tap the "Go…" line).
 2. Keyboard: stay away while the keyboard cover is attached (row 11).
 3. ~~Menu stays short if the keyboard is hidden elsewhere~~ fixed in `483d539d`.
 4. Carried: image rebuild waits for `tools/omarchy-arm` to leave `integrate/quattro-20261021`
-   and check out the pin (`ee3587e5`); Stage 2 installer.
+   and check out the pin (`8c61e4da`); Stage 2 installer.
 
 ## Test-method notes
 

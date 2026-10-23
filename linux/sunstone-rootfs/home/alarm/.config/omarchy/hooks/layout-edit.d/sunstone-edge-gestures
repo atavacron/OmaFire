@@ -1,0 +1,19 @@
+# Fire Max 11: pause hyprgrass's edge swipes while Omarchy's layout edit mode is on (Setup >
+# Edit layout), and restore them after. A bar on the left or right edge lies inside the edge
+# zone, so dragging it would otherwise be taken as a workspace swipe. Run by omarchy-hook
+# layout-edit start|end, from the shell (which has the Hyprland session environment).
+saved=${XDG_RUNTIME_DIR:-/tmp}/sunstone-edge-margin
+case ${1:-} in
+start)
+	margin=$(hyprctl getoption plugin:hyprgrass:edge_margin 2>/dev/null | awk '$1 == "int:" { print $2 }')
+	[[ $margin =~ ^[0-9]+$ ]] || exit 0          # hyprgrass not loaded
+	(( margin > 0 )) && echo "$margin" > "$saved"
+	hyprctl eval 'hl.config({ plugin = { hyprgrass = { edge_margin = 0 } } })' >/dev/null
+	;;
+end)
+	margin=$(cat "$saved" 2>/dev/null)
+	[[ $margin =~ ^[0-9]+$ ]] || exit 0
+	hyprctl eval "hl.config({ plugin = { hyprgrass = { edge_margin = $margin } } })" >/dev/null
+	rm -f "$saved"
+	;;
+esac
