@@ -4,7 +4,12 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261022-battery-clock-osk.md`** (2026-10-22,
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261023-image-installer-plan.md`** (2026-10-23,
+> nothing flashed): the image now runs Omarchy's own setup (QEMU boot PASS, sha `e7ce0606…`) and
+> clones the pin itself; recovery (p21) holds our rescue image, not TWRP; the post-unlock
+> installer is designed (fastboot + sparse image, one-command undo, touch-only first boot).
+>
+> **Previous: `docs/CHECKPOINT-20261022-battery-clock-osk.md`** (2026-10-22,
 > nothing flashed): battery is `BAT0` for Omarchy (modules 7.2.3-3, which also finally ships the
 > battery-poll suspend fix), clock on Eastern time from NIST, and the on-screen keyboard comes up
 > in Qt fields and Omarchy's menu and pickers (omarchy-arm `483d539d`, squeekboard-sunstone 6.3); touch gestures through hyprgrass.
