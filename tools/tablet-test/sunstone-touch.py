@@ -10,6 +10,7 @@ screenshots show; a "grim -s 0.5" shot is half that). Run as root (uinput). Step
 
     sunstone-touch.py tap X Y [tap X Y ...] [sleep S] [hold X Y S] [swipe X1 Y1 X2 Y2 MS]
                       [mswipe N X1 Y1 X2 Y2 MS]   (N fingers, 60 apart across the motion)
+                      [drag X1 Y1 X2 Y2 HOLD MS]  (press, hold HOLD s, then move)
 
 MAPPING ("other" = the verified one) converts logical to panel coordinates, set by calibration
 (tap a known bar widget and check that Hyprland reacted to the right one).
@@ -148,6 +149,16 @@ def main(argv):
                     f.move(x1 + (x2 - x1) * k / steps, y1 + (y2 - y1) * k / steps)
                 f.up(); time.sleep(0.25)
                 i += 6
+            elif op == "drag":
+                x1, y1, x2, y2, hold, ms = (float(v) for v in argv[i + 1:i + 7])
+                steps = max(int(ms / 16), 2)
+                f.down(x1, y1)
+                time.sleep(hold)
+                for k in range(1, steps + 1):
+                    time.sleep(ms / 1000 / steps)
+                    f.move(x1 + (x2 - x1) * k / steps, y1 + (y2 - y1) * k / steps)
+                f.up(); time.sleep(0.25)
+                i += 7
             elif op == "mswipe":
                 n = int(argv[i + 1])
                 x1, y1, x2, y2, ms = (float(v) for v in argv[i + 2:i + 7])

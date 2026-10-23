@@ -162,7 +162,9 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   menu; 3 fingers left/right → workspace (follows the fingers), down → close, up →
   maximize/restore. Hyprland's own `gestures.workspace_swipe_touch` needs an outer gap or border
   to find the edge, and this layout has neither. The binds sit behind a "hyprgrass loaded"
-  check, as Hyprland loads plugins after a first pass over the config.
+  check, as Hyprland loads plugins after a first pass over the config. The bar only moves in
+  Omarchy's layout edit mode (omarchy-arm `ee3587e5`, Setup > Edit layout), so swipes across it
+  never relocate it.
 * Windows: Omarchy's single-window square aspect toggle switched off
   (`omarchy-hyprland-window-single-square-aspect-toggle`); the bar's corners button maximizes
   (keeps the bar) instead of fullscreen (covered the bar; no Esc key to leave it).

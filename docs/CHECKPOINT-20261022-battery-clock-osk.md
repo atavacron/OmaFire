@@ -62,6 +62,18 @@ and the Omarchy menu/launcher filter (tap the "Go…" line).
    back to 600 px within a second of an external hide. Fork tests (menu ×3, clipboard, emojis,
    reminders): 0 failures. The image picker (a carousel, no filter line) is left as is.
 
+7. **The bar moves only in a layout edit mode** (omarchy-arm `ee3587e5`, pin bumped). The
+   operator's swipe moved the bar to the left: Omarchy moves the bar when its middle is dragged
+   towards an edge, and a finger sliding across the bar does that by accident (`shell.json` bar
+   position rewritten at 20:27:23). Operator's call: nothing on screen should move unless in a
+   maintenance mode, as on Android. Now `omarchy-shell layout edit|done|status` / Setup > Edit
+   layout; it locks again after a move or a minute. Verified: locked, a swipe and a
+   hold-and-drag leave it in place; editing, a drag moves it, then locked again. Fork tests
+   (bar ×4, menu ×4): 0 failures. `sunstone-touch.py` gets a `drag … HOLD MS` step.
+   **Gesture overlap:** a bar on the left or right sits inside hyprgrass's 15 px edge zone, so a
+   drag that starts on it is an edge swipe (workspace) and cannot move it back; taps still work.
+   Restore by setting `bar.position` in `~/.config/omarchy/shell.json` (done: top).
+
 ## Test state left on the tablet (restore when testing ends)
 
 - **Sleep lock stopped** (`systemctl --user stop omarchy-sleep-lock.service`; back at the next
@@ -80,7 +92,7 @@ and the Omarchy menu/launcher filter (tap the "Go…" line).
 2. Keyboard: stay away while the keyboard cover is attached (row 11).
 3. ~~Menu stays short if the keyboard is hidden elsewhere~~ fixed in `483d539d`.
 4. Carried: image rebuild waits for `tools/omarchy-arm` to leave `integrate/quattro-20261021`
-   and check out the pin (`483d539d`); Stage 2 installer.
+   and check out the pin (`ee3587e5`); Stage 2 installer.
 
 ## Test-method notes
 
