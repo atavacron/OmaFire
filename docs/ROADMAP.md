@@ -132,10 +132,10 @@ In priority order; hardware rows refer to the table above.
    Fingerprint unlock (#5) hooks into the same plugin.
 2. **Honest battery percentage.** Hardware row 10 (coulomb counting via the MT6359P gauge in
    place of the voltage estimate) and battery stage 4 (charge policy, needs a go-ahead).
-3. **Touch gestures in Hyprland.** Edge swipes for workspaces, the launcher, closing and
-   fullscreening windows (hyprgrass or a small libinput-gesture daemon, matched to the
-   Hyprland ABI). Omarchy's workflow is workspaces and keybindings; gestures are its touch
-   equivalent.
+3. **Touch gestures in Hyprland.** *Done (2026-10-22, hyprgrass-sunstone 0.8.2):* edge
+   swipes left/right for workspaces, up from the bottom for the apps menu; 3 fingers
+   left/right (workspace, following the fingers), down (close), up (maximize). Open: tune by
+   hand (sensitivity, edge margin), and a top-edge gesture (notifications?) if wanted.
 4. **On-screen keyboard on text focus.** *Mostly done (2026-10-22):* it appears on its own in
    the terminal (foot), Chromium, GTK apps, and — after `QT_IM_MODULE=wayland` — Qt text
    fields such as the shell's polkit password prompt; it hides when focus leaves the field.

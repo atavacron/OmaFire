@@ -7,4 +7,5 @@ optee-client                      packaging/optee-client              OP-TEE 3.1
 linux-sunstone29-modules          packaging/linux-sunstone-modules    kernel #29 out-of-tree modules; matches the shipped p20 boot image. Build with _build=29.
 piper-tts-sunstone                packaging/piper-tts-sunstone        Piper neural TTS + speech-dispatcher module
 squeekboard-sunstone              packaging/squeekboard-sunstone      on-screen keyboard with overlay mode (provides/conflicts squeekboard)
+hyprgrass-sunstone                packaging/hyprgrass-sunstone        touchscreen gestures plugin, pinned to the shipped hyprland (0.56.2)
 ttfx                              packaging/ttfx                      Omarchy screensaver renderer, aarch64 build

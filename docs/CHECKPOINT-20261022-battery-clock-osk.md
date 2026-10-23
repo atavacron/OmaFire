@@ -43,6 +43,17 @@ and the Omarchy menu/launcher filter (tap the "Go…" line).
      keyboard on the overlay layer, so it draws above full-screen overlays; `sunstone-osk start`
      sets it. Built natively on the tablet (~3 min), installed.
 
+5. **Touch gestures** (hyprgrass-sunstone 0.8.2-1, `packaging/hyprgrass-sunstone`): hyprgrass at
+   its own hyprpm.toml pin for Hyprland v0.56.2 (`8e605468`; Hyprland `efb50993` is what runs),
+   built on the tablet (needs `glm` + `cmake` to find it, wf-touch tests off). Loaded from
+   `sunstone-tablet.lua`; no config errors. Verified with injected touches
+   (`sunstone-touch.py`, new `mswipe N …` step for several fingers): right-edge swipe → ws 2,
+   left-edge → ws 1, bottom-edge up → Apps menu, 3 fingers up → maximized, 3 fingers down →
+   window closed, 3 fingers left (full width) → next workspace; a short (450 px) one stays below
+   the workspace gesture's threshold. Hyprland's built-in `workspace_swipe_touch` cannot work
+   here: its edge zone is gaps_out + border, both 0 in this layout. Image: added to
+   `packages-custom.txt` and the custom-phase build loop.
+
 ## Test state left on the tablet (restore when testing ends)
 
 - **Sleep lock stopped** (`systemctl --user stop omarchy-sleep-lock.service`; back at the next

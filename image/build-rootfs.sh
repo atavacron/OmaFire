@@ -135,7 +135,7 @@ if want custom; then
 	declare -A ONLY=(
 		[piper-tts-sunstone]="piper-tts-sunstone piper-voice-en-us-ljspeech-medium"
 	)
-	for p in optee-client piper-tts-sunstone squeekboard-sunstone ttfx; do
+	for p in optee-client piper-tts-sunstone squeekboard-sunstone hyprgrass-sunstone ttfx; do
 		[[ -d "$ROOT/packaging/$p" ]] || { echo "  skip $p (no packaging dir)"; continue; }
 		install -d -m0755 "$ROOTFS/home/builder"
 		[[ -e "$ROOTFS/home/builder/$p/PKGBUILD" ]] || cp -a "$ROOT/packaging/$p" "$ROOTFS/home/builder/$p"

@@ -9,6 +9,7 @@ Coordinates are LOGICAL desktop coordinates (landscape, 1000x600 at scale 2: wha
 screenshots show; a "grim -s 0.5" shot is half that). Run as root (uinput). Steps run in order:
 
     sunstone-touch.py tap X Y [tap X Y ...] [sleep S] [hold X Y S] [swipe X1 Y1 X2 Y2 MS]
+                      [mswipe N X1 Y1 X2 Y2 MS]   (N fingers, 60 apart across the motion)
 
 MAPPING ("other" = the verified one) converts logical to panel coordinates, set by calibration
 (tap a known bar widget and check that Hyprland reacted to the right one).
@@ -86,6 +87,39 @@ class Finger:
         self.ui.syn()
 
 
+def multi_swipe(ui, n, x1, y1, x2, y2, ms):
+    """N fingers moving together; spread 60 logical px across the direction of motion."""
+    horizontal = abs(x2 - x1) >= abs(y2 - y1)
+    offs = [(k - (n - 1) / 2) * 60 for k in range(n)]
+    def at(k, t):
+        x = x1 + (x2 - x1) * t
+        y = y1 + (y2 - y1) * t
+        return (x, y + offs[k]) if horizontal else (x + offs[k], y)
+    w = ui.write
+    for k in range(n):
+        px, py = to_panel(*at(k, 0))
+        w(e.EV_ABS, e.ABS_MT_SLOT, k)
+        w(e.EV_ABS, e.ABS_MT_TRACKING_ID, 200 + k)
+        w(e.EV_ABS, e.ABS_MT_POSITION_X, px)
+        w(e.EV_ABS, e.ABS_MT_POSITION_Y, py)
+    w(e.EV_KEY, e.BTN_TOUCH, 1)
+    ui.syn()
+    steps = max(int(ms / 16), 2)
+    for i in range(1, steps + 1):
+        time.sleep(ms / 1000 / steps)
+        for k in range(n):
+            px, py = to_panel(*at(k, i / steps))
+            w(e.EV_ABS, e.ABS_MT_SLOT, k)
+            w(e.EV_ABS, e.ABS_MT_POSITION_X, px)
+            w(e.EV_ABS, e.ABS_MT_POSITION_Y, py)
+        ui.syn()
+    for k in range(n):
+        w(e.EV_ABS, e.ABS_MT_SLOT, k)
+        w(e.EV_ABS, e.ABS_MT_TRACKING_ID, -1)
+    w(e.EV_KEY, e.BTN_TOUCH, 0)
+    ui.syn()
+
+
 def main(argv):
     if not argv:
         print(__doc__)
@@ -114,6 +148,11 @@ def main(argv):
                     f.move(x1 + (x2 - x1) * k / steps, y1 + (y2 - y1) * k / steps)
                 f.up(); time.sleep(0.25)
                 i += 6
+            elif op == "mswipe":
+                n = int(argv[i + 1])
+                x1, y1, x2, y2, ms = (float(v) for v in argv[i + 2:i + 7])
+                multi_swipe(ui, n, x1, y1, x2, y2, ms); time.sleep(0.25)
+                i += 7
             elif op == "sleep":
                 time.sleep(float(argv[i + 1]))
                 i += 2

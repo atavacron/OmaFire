@@ -155,6 +155,13 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   `a2ad1648` shows the keyboard on a tap there and keeps the menu above it. `sunstone-osk start`
   runs squeekboard with `SQUEEKBOARD_LAYER=overlay` (squeekboard-sunstone 6.3, patch 0103) so
   the keyboard draws above full-screen overlays.
+* Touch gestures (2026-10-22): `home/alarm/.config/hypr/sunstone-tablet.lua` loads hyprgrass
+  (`packaging/hyprgrass-sunstone`, `/usr/lib/libhyprgrass.so`, built for hyprland 0.56.2 only):
+  edge swipe in from the right/left → next/previous workspace, up from the bottom → the apps
+  menu; 3 fingers left/right → workspace (follows the fingers), down → close, up →
+  maximize/restore. Hyprland's own `gestures.workspace_swipe_touch` needs an outer gap or border
+  to find the edge, and this layout has neither. The binds sit behind a "hyprgrass loaded"
+  check, as Hyprland loads plugins after a first pass over the config.
 * Windows: Omarchy's single-window square aspect toggle switched off
   (`omarchy-hyprland-window-single-square-aspect-toggle`); the bar's corners button maximizes
   (keeps the bar) instead of fullscreen (covered the bar; no Esc key to leave it).
