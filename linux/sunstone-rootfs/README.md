@@ -152,7 +152,8 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   Hyprland starts itself, the shell included). Verified: polkit prompt shows the keyboard with
   `wayland`, not with `fcitx`; foot and Chromium (`--enable-wayland-ime`) already did. Not
   covered here: the Omarchy menu's filter line is a key catcher, not a text field; omarchy-arm
-  `a2ad1648` shows the keyboard on a tap there and keeps the menu above it. `sunstone-osk start`
+  `483d539d` (`shell/Ui/OnScreenKeyboard.qml`) shows the keyboard on a tap there, and in the
+  emoji, clipboard and reminder pickers, and keeps the overlay above it. `sunstone-osk start`
   runs squeekboard with `SQUEEKBOARD_LAYER=overlay` (squeekboard-sunstone 6.3, patch 0103) so
   the keyboard draws above full-screen overlays.
 * Touch gestures (2026-10-22): `home/alarm/.config/hypr/sunstone-tablet.lua` loads hyprgrass

@@ -139,9 +139,9 @@ In priority order; hardware rows refer to the table above.
 4. **On-screen keyboard on text focus.** *Mostly done (2026-10-22):* it appears on its own in
    the terminal (foot), Chromium, GTK apps, and — after `QT_IM_MODULE=wayland` — Qt text
    fields such as the shell's polkit password prompt; it hides when focus leaves the field.
-   The Omarchy menu/launcher filter: tap the "Go…" line (omarchy-arm `a2ad1648`). Open:
-   other Omarchy overlay pickers that type, and staying away while the keyboard cover is
-   attached (row 11).
+   The Omarchy menu/launcher, emoji, clipboard and reminder pickers: tap the filter line
+   (omarchy-arm `Ui/OnScreenKeyboard`, `483d539d`). Open: staying away while the keyboard
+   cover is attached (row 11).
 5. **Fingerprint unlock and sudo.** Hardware row 12: libfprint driver → fprintd → PAM for the
    lock screen and `sudo`.
 6. **Stylus as a first-class tool.** The digitizer reports a stylus (`hid-over-i2c 0603:6E0C
@@ -204,7 +204,8 @@ tools/tablet-test (uinput touch, screenshots).
 * ~~**Display off/on (DPMS)**, then remove stay-awake~~ — done: idle display-off and the lock
   screen blank and wake the panel; stay-awake is off.
 * **Touch-friendly Omarchy**: swipe-to-dismiss notifications (done, omarchy-arm `892bb93a`), the
-  lock-screen keypad (done), the on-screen keyboard on text focus (tablet experience #4, open).
+  lock-screen keypad (done), the on-screen keyboard on text focus and in Omarchy's pickers
+  (tablet experience #4, done 2026-10-22), touch gestures (#3, done 2026-10-22).
 * **Grok CLI on the tablet**: installed natively (`docs/lab/grok-install.sh`). Sign-in and
   access (SSH key, privileges) are still to be decided.
 * **p26 ext4 errors**: offline `fsck`, and a clean filesystem in the image.

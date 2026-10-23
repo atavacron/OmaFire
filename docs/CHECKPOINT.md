@@ -7,7 +7,7 @@
 > **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261022-battery-clock-osk.md`** (2026-10-22,
 > nothing flashed): battery is `BAT0` for Omarchy (modules 7.2.3-3, which also finally ships the
 > battery-poll suspend fix), clock on Eastern time from NIST, and the on-screen keyboard comes up
-> in Qt fields and the Omarchy menu filter (omarchy-arm `a2ad1648`, squeekboard-sunstone 6.3).
+> in Qt fields and Omarchy's menu and pickers (omarchy-arm `483d539d`, squeekboard-sunstone 6.3); touch gestures through hyprgrass.
 > **The sleep lock is stopped and idle is on stay-awake on the tablet for testing.**
 >
 > **Previous: `docs/CHECKPOINT-20261021-cover-close-suspend.md`** (2026-10-21

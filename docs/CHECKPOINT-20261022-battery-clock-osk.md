@@ -54,6 +54,14 @@ and the Omarchy menu/launcher filter (tap the "Go…" line).
    here: its edge zone is gaps_out + border, both 0 in this layout. Image: added to
    `packages-custom.txt` and the custom-phase build loop.
 
+6. **The keyboard in Omarchy's other pickers** (omarchy-arm `483d539d`, pin bumped): the menu's
+   code is now `shell/Ui/OnScreenKeyboard.qml`, used by the menu, emoji, clipboard and reminder
+   overlays (tap the filter line). It also polls squeekboard's `Visible` once a second while up:
+   the keyboard is shared, and the emoji picker's hide() had left the menu open at 400 px with
+   no keyboard. Verified: menu "chr", emoji "smi", clipboard shrinks above the keyboard; menu
+   back to 600 px within a second of an external hide. Fork tests (menu ×3, clipboard, emojis,
+   reminders): 0 failures. The image picker (a carousel, no filter line) is left as is.
+
 ## Test state left on the tablet (restore when testing ends)
 
 - **Sleep lock stopped** (`systemctl --user stop omarchy-sleep-lock.service`; back at the next
@@ -69,12 +77,10 @@ and the Omarchy menu/launcher filter (tap the "Go…" line).
 
 1. **RTC alarm wakes ~18 s early** (both RTC-armed tests; `mt6359-rtc` the only wakeup source
    that moved). Only matters for RTC-timed wakes.
-2. Keyboard: stay away while the keyboard cover is attached (row 11). Other Omarchy overlay
-   pickers that type (emoji, clipboard…) likely need the menu's treatment.
-3. Menu: if the keyboard is hidden some other way while the menu is open, the menu stays short
-   until it closes (cosmetic).
+2. Keyboard: stay away while the keyboard cover is attached (row 11).
+3. ~~Menu stays short if the keyboard is hidden elsewhere~~ fixed in `483d539d`.
 4. Carried: image rebuild waits for `tools/omarchy-arm` to leave `integrate/quattro-20261021`
-   and check out the pin (`a2ad1648`); Stage 2 installer.
+   and check out the pin (`483d539d`); Stage 2 installer.
 
 ## Test-method notes
 
