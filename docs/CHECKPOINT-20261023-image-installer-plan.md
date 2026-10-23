@@ -34,6 +34,18 @@ touch-only first boot, optionally a WebUSB page) but not built.
 3. `CLAUDE.md` (canary: every reply starts with "user"; handoff rule), `de98ace`. `HANDOFF.md`
    written (untracked).
 
+4. **Installer steps 1-2 built (host only, nothing flashed)** — `docs/IMAGE.md` Stage 2.
+   `image/make-release.sh` → `build/release/` (boot.img `19147974…` = v2-AQ, userdata.img sparse
+   `65e84a64…`, 14 GiB ext4 from a 10.5 GiB tree, e2fsck clean), `installer/install.sh`
+   (+ `README.md`, `tests/run.sh`: 12/12 against a fake fastboot). The rootfs gained the
+   initramfs marker `etc/sunstone-rootfs` (it had none: a flashed image would have dropped to the
+   rescue shell) and `sunstone-grow-root.service`. Tarball now `9397426…`.
+   **`image/qemu-boot-test.sh release` PASS**: the release ext4 grew 14 → 20 GiB online on first
+   boot, no failed units (`build/qemu-release-test-20261023.log`).
+   Not yet proven on hardware: kaeru with a multi-chunk sparse `flash userdata`, `fetch boot`,
+   `erase userdata`; Fire OS after an erased userdata. First real run replaces the tablet's p26
+   (full userdata dump + operator go-ahead first).
+
 ## Found: recovery (p21) is not TWRP
 
 Read-only, nothing rebooted or written. `sha256(/dev/mmcblk0p21)` = `943054ec…` — the same as the
@@ -83,7 +95,7 @@ operator's go-ahead.
 
 ## Open
 
-1. Installer steps 1-2 above (next, if the operator agrees).
+1. Installer: first real run (needs a p26 dump + go-ahead); Windows `install.bat`; Stage 3 first boot.
 2. SSH config: DHCP reservation or `sunstone.local`?
 3. Side bars are cramped on the 600 px screen: limit the tablet to top/bottom?
 4. RTC alarm wakes ~18 s early (timed wakes only).

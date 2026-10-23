@@ -240,6 +240,7 @@ if want finish; then
 		systemctl enable sunstone-usb-power.service       # 3 A input limit; else 500 mA charging
 		systemctl enable sunstone-vendor-dt-modules.service  # ConditionFirmware-gated
 		systemctl enable sunstone-pacman-init.service
+		systemctl enable sunstone-grow-root.service      # fill the userdata partition
 		yes | pacman -Scc >/dev/null 2>&1 || true
 		# Build-only state. The keyring holds a private master key every installed tablet would
 		# trust, so each device makes its own on first boot (sunstone-pacman-init.service).

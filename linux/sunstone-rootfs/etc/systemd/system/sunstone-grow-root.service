@@ -1,0 +1,16 @@
+# Grow the root filesystem to fill the userdata partition. The image's ext4 is sized to its
+# contents (image/make-userdata-img.sh); this is a no-op once it fills the partition.
+[Unit]
+Description=Sunstone: grow the root filesystem to fill its partition
+DefaultDependencies=no
+After=local-fs.target
+Before=sysinit.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/sunstone-grow-root
+
+[Install]
+WantedBy=sysinit.target

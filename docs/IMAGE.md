@@ -95,11 +95,28 @@ and clones the exact pin at depth 1; before, the image had the Omarchy tree but 
 setup, and booted to a login rather than the desktop. QEMU boot test PASS on the result
 (`docs/CHECKPOINT-20261022-battery-clock-osk.md` item 8).
 
-**Stage 2 — on-device installer.** A script that runs from a recovery/initramfs environment (the
-existing initramfs, or TWRP): confirm the target, format p26 ext4 (no-extent to match, or convert
-to extents — see the p26 extent-conversion open item), unpack the rootfs tarball, flash the p20
-boot image, and reboot. Must refuse to touch p25/vendor_boot/lk/tee. Reuse the proven flash
-recipe (hash-check, `conv=fsync`, drop_caches, sha256 readback).
+**Stage 2 — fastboot installer (built 2026-10-23, not yet run on a tablet).** Replaces the
+on-device (TWRP/initramfs) design: the owner's tablet is already unlocked into kaeru fastboot,
+which has `flash`, `erase`, `fetch` and `getvar` (lab-log section 14; no `boot`), so the PC does
+everything with Google's `fastboot` alone.
+- `image/make-release.sh` → `build/release/`: `boot.img` (current p20 image, checked to be a boot
+  image ≤ 32 MiB whose kernel has its modules in the rootfs), `userdata.img` (the rootfs as ext4
+  by `mkfs.ext4 -d`, sized to its contents + headroom, `img2simg` sparse; fastboot splits it to
+  kaeru's 128 MiB download size), `install.sh`, `README.md`, `BUILD-INFO`, `SHA256SUMS`.
+- The ext4 is grown to the partition on first boot by `sunstone-grow-root.service` (64 GB and
+  128 GB models differ). The rootfs now carries the initramfs marker `etc/sunstone-rootfs`
+  itself (the tablet's was placed by hand; without it the initramfs drops to the rescue shell).
+  The ext4 has extents; the initramfs still mounts `nodelalloc` (harmless).
+- `installer/install.sh`: one device in fastboot, `product` = `sunstone`, `unlocked` = `yes`,
+  checksums, both images fit (`partition-size:`), saves the tablet's own boot partition with
+  `fastboot fetch` to `backup/` (stops if it cannot), asks for `erase`, flashes `userdata` then
+  `boot`, reads boot back, reboots. `--dry-run`, `--yes`, `--restore-fireos [FILE]` (stock boot
+  back, `erase userdata`). Writes only `boot` and `userdata`. Tests: `installer/tests/run.sh`
+  (fake fastboot, 12 cases). `image/qemu-boot-test.sh release` boots the release's own ext4 on a
+  larger disk and checks it grew.
+- Unknowns until the first real run: kaeru's handling of a multi-chunk sparse `flash userdata`
+  and of `fetch boot`, `erase userdata` timing, and whether Fire OS formats an erased userdata by
+  itself (metadata encryption) or asks for a factory reset. Windows (`install.bat`, driver) later.
 
 **Stage 3 — first-boot setup.** On first boot: offer to install the device-provided packages
 (extract `fireos-optee-tas` from the owner's Fire OS, download the Piper voice), join WiFi, set

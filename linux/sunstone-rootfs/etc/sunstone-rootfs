@@ -1,0 +1,5 @@
+sunstone rootfs: Arch Linux ARM aarch64 + Omarchy, on the GPT partition "userdata".
+
+The p20 boot image's initramfs switches root only into a partition that carries this file
+(ROOT_MARKER in linux/initramfs/init), so a partition that belongs to something else is never
+booted. Do not remove it.

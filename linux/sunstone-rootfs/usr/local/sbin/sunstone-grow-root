@@ -1,0 +1,24 @@
+#!/bin/bash
+# sunstone-grow-root - grow the root ext4 to fill its partition (sunstone-grow-root.service).
+#
+# The installer writes a filesystem sized to the image's contents (image/make-userdata-img.sh),
+# not to the owner's userdata partition: that is 53.6 GB on the 64 GB tablet and larger on the
+# 128 GB one, and a sparse image needs no knowledge of either. ext4 grows online, so this runs on
+# every boot and does nothing once the filesystem fills the partition (also on hand-built roots).
+set -euo pipefail
+
+dev=$(findmnt -no SOURCE /)
+[[ -b $dev ]] || { echo "root $dev is not a block device; nothing to do"; exit 0; }
+[[ $(findmnt -no FSTYPE /) == ext4 ]] || { echo "root is not ext4; nothing to do"; exit 0; }
+
+part=$(blockdev --getsize64 "$dev")
+read -r count size < <(dumpe2fs -h "$dev" 2>/dev/null |
+	awk -F: '/^Block count/ { c = $2 } /^Block size/ { s = $2 } END { print c + 0, s + 0 }')
+fs=$((count * size))
+# Less than one 128 MiB block group short: nothing worth growing into.
+if (( part - fs < 128 * 1024 * 1024 )); then
+	echo "root fills $dev ($fs of $part bytes)"
+	exit 0
+fi
+echo "growing root on $dev: $fs -> $part bytes"
+resize2fs "$dev"

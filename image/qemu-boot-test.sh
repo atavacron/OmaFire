@@ -10,6 +10,9 @@
 #            as root, so mode-600 files are readable)
 #     boot   boot that image under QEMU virt, headless, log in on the console and check the boot
 #            (image/qemu-console-check.py; env QEMU_USER/QEMU_PASS/QEMU_ALLOW_FAILED)
+#     release  boot the release's own ext4 (build/release/userdata.raw, image/make-release.sh with
+#            KEEP_RAW=1) on a disk 6 GiB larger than it, so sunstone-grow-root has to grow it, as
+#            on a tablet's userdata; boot needs build/qemu-boot from an earlier 'image' run
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -84,5 +87,13 @@ case "$STAGE" in
 	image) do_image ;;
 	boot)  do_boot ;;
 	all)   do_image; do_boot ;;
-	*) echo "usage: $0 [image|boot|all]" >&2; exit 2 ;;
+	release)
+		raw="$BUILD/release/userdata.raw"
+		[[ -f $raw ]] || { echo "no $raw: run KEEP_RAW=1 image/make-release.sh" >&2; exit 1; }
+		IMG="$BUILD/qemu-grow.img"
+		cp --reflink=auto --sparse=always "$raw" "$IMG"
+		truncate -s +6G "$IMG"
+		trap 'rm -f "$IMG"' EXIT
+		do_boot ;;
+	*) echo "usage: $0 [image|boot|all|release]" >&2; exit 2 ;;
 esac

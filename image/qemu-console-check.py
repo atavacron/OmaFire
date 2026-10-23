@@ -32,6 +32,10 @@ CHECK = (
     "printf '%s:%s %s\\n' RES KEYUNIT \"$(systemctl is-active sunstone-pacman-init)\"; "
     "test -e /etc/pacman.d/gnupg/.sunstone-populated && k=yes || k=no; "
     "printf '%s:%s %s\\n' RES KEYSTAMP \"$k\"; "
+    # sunstone-grow-root: the root ext4 must fill the disk (the release test boots it on a larger one).
+    "printf '%s:%s %s\\n' RES GROWUNIT \"$(systemctl is-active sunstone-grow-root)\"; "
+    "d=$(findmnt -no SOURCE /); "
+    "printf '%s:%s %s\\n' RES ROOTFILL \"$(dumpe2fs -h $d 2>/dev/null | awk -F: '/^Block count/ {c=$2} /^Block size/ {s=$2} END {printf \"%d\", c*s}')/$(blockdev --getsize64 $d)\"; "
     "printf '%s:%s\\n' RES DONE; systemctl poweroff\n"
 )
 PANIC = re.compile(rb"Kernel panic|Unable to mount root|VFS: Cannot open root|You are in emergency mode")
@@ -98,9 +102,9 @@ def main():
     if not wait_for(rb"RES:DONE"):
         finish(2, f"INCONCLUSIVE: checks did not finish within {TIMEOUT}s")
 
-    res = dict(state="", keyunit="", keystamp="")
+    res = dict(state="", keyunit="", keystamp="", growunit="", rootfill="")
     failed = []
-    for key, val in re.findall(rb"RES:(STATE|FAILED|KEYUNIT|KEYSTAMP) (\S*)", buf):
+    for key, val in re.findall(rb"RES:(STATE|FAILED|KEYUNIT|KEYSTAMP|GROWUNIT|ROOTFILL) (\S*)", buf):
         key, val = key.decode().lower(), val.decode()
         if key == "failed":
             failed.append(val)
@@ -109,7 +113,8 @@ def main():
     bad = [u for u in failed if u not in ALLOW_FAILED]
     lines = [f"system state: {res['state']}",
              f"failed units: {' '.join(failed) or 'none'}",
-             f"sunstone-pacman-init: {res['keyunit']}, keyring stamp: {res['keystamp']}"]
+             f"sunstone-pacman-init: {res['keyunit']}, keyring stamp: {res['keystamp']}",
+             f"sunstone-grow-root: {res['growunit']}, root fs/disk bytes: {res['rootfill']}"]
     problems = []
     if bad:
         problems.append("failed units: " + " ".join(bad))
@@ -117,10 +122,14 @@ def main():
         problems.append(f"system state {res['state']}")
     if res["keyunit"] != "active" or res["keystamp"] != "yes":
         problems.append("first-boot pacman keyring not created")
+    fs, _, disk = res["rootfill"].partition("/")
+    if res["growunit"] != "active" or not (fs.isdigit() and disk.isdigit()) \
+            or int(disk) - int(fs) >= 128 << 20:
+        problems.append("root filesystem does not fill its disk")
     report = "\n".join(lines)
     if problems:
         finish(1, report + "\nFAIL: " + "; ".join(problems))
-    finish(0, report + "\nPASS: booted, no failed units, keyring created")
+    finish(0, report + "\nPASS: booted, no failed units, keyring created, root fills its disk")
 
 
 if __name__ == "__main__":

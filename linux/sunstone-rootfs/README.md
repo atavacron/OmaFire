@@ -68,6 +68,13 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
 * `etc/systemd/system/sunstone-pacman-init.service`: creates the device's own pacman keyring on
   first boot. The image ships without one (a build-time keyring would share its private master
   key across every tablet); enabled by the image's `finish` phase.
+* `etc/sunstone-rootfs`: the marker the p20 initramfs looks for before it switches root into a
+  partition (`ROOT_MARKER`, `linux/initramfs/init`). The tablet's hand-grown p26 had it placed by
+  hand; the image carries it from here.
+* `usr/local/sbin/sunstone-grow-root` + `etc/systemd/system/sunstone-grow-root.service`: grow the
+  root ext4 online to fill its partition, every boot (no-op once it fills it). The installer's
+  image is sized to its contents (`image/make-userdata-img.sh`), not to the owner's userdata
+  (64 GB and 128 GB models differ); enabled by the image's `finish` phase.
 * Tablet controls (no hardware keyboard), user `alarm`:
   - Bar buttons (command modules first in `bar.layout.right` of `~/.config/omarchy/shell.json`):
     Full screen, Close window (`usr/local/bin/sunstone-tablet full|close`, which also has
