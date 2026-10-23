@@ -138,7 +138,10 @@ if want custom; then
 	for p in optee-client piper-tts-sunstone squeekboard-sunstone hyprgrass-sunstone ttfx; do
 		[[ -d "$ROOT/packaging/$p" ]] || { echo "  skip $p (no packaging dir)"; continue; }
 		install -d -m0755 "$ROOTFS/home/builder"
-		[[ -e "$ROOTFS/home/builder/$p/PKGBUILD" ]] || cp -a "$ROOT/packaging/$p" "$ROOTFS/home/builder/$p"
+		# Refresh the PKGBUILD and patches every run (a kept copy would build an old version);
+		# packages already built in the directory stay for build-one-pkg.sh to reuse.
+		mkdir -p "$ROOTFS/home/builder/$p"
+		cp -a "$ROOT/packaging/$p/." "$ROOTFS/home/builder/$p/"
 		in_chroot "/root/build-one-pkg.sh $p ${ONLY[$p]:-}"
 	done
 	in_chroot '
@@ -162,21 +165,39 @@ if want omarchy; then
 	log "omarchy: install $OMARCHY_BRANCH @ $OMARCHY_COMMIT into /usr/share/omarchy"
 	# Prefer the local pinned checkout (tools/omarchy-arm): it is the exact pinned commit and
 	# needs no Gitea credentials. Fall back to a network clone only if it is absent.
+	# Clone the pinned commit out of its object store rather than copying its working tree: that
+	# checkout may be on another branch or mid-change (an upstream integration was, 2026-10-21),
+	# and the image must carry exactly the pin.
 	LOCAL_OMARCHY="$ROOT/tools/omarchy-arm"
-	if [[ -d "$LOCAL_OMARCHY/.git" ]]; then
-		HAVE=$(git -C "$LOCAL_OMARCHY" rev-parse HEAD 2>/dev/null || echo unknown)
-		[[ "$HAVE" == "$OMARCHY_COMMIT"* ]] || echo "  NOTE: local omarchy-arm HEAD is $HAVE (pin $OMARCHY_COMMIT); copying the working tree as-is"
+	# safe.directory: the checkout belongs to the host user and the build runs as root (Docker).
+	# Git honours it only from a global or system config file (not "git -c" or GIT_CONFIG_*),
+	# so point the global config at a throwaway file holding just that.
+	GIT_CONFIG_GLOBAL=$(mktemp)
+	export GIT_CONFIG_GLOBAL
+	git config --global safe.directory '*'
+	git config --global uploadpack.allowAnySHA1InWant true   # fetch the pin by its hash
+	if [[ -d "$LOCAL_OMARCHY/.git" ]] && git -C "$LOCAL_OMARCHY" cat-file -e "$OMARCHY_COMMIT^{commit}" 2>/dev/null; then
 		rm -rf "$ROOTFS/usr/share/omarchy"
 		mkdir -p "$ROOTFS/usr/share"
-		cp -a "$LOCAL_OMARCHY" "$ROOTFS/usr/share/omarchy"
+		# Only the pinned commit (depth 1): the full history is 1.2 GB against a 77 MB tree.
+		# origin is the fork's own repo, so "git pull" can still update it.
+		full=$(git -C "$LOCAL_OMARCHY" rev-parse "$OMARCHY_COMMIT^{commit}")
+		git init -q "$ROOTFS/usr/share/omarchy"
+		git -C "$ROOTFS/usr/share/omarchy" remote add origin "$OMARCHY_REPO"
+		git -C "$ROOTFS/usr/share/omarchy" fetch -q --depth 1 "file://$LOCAL_OMARCHY" "$full"
+		git -C "$ROOTFS/usr/share/omarchy" -c advice.detachedHead=false checkout -q FETCH_HEAD
+		echo "  omarchy-arm $(git -C "$ROOTFS/usr/share/omarchy" rev-parse --short HEAD) (pin $OMARCHY_COMMIT)"
+		rm -f "$GIT_CONFIG_GLOBAL"; unset GIT_CONFIG_GLOBAL
 	else
 		in_chroot "rm -rf /usr/share/omarchy
 			git clone --branch $OMARCHY_BRANCH '$OMARCHY_REPO' /usr/share/omarchy
 			git -C /usr/share/omarchy checkout $OMARCHY_COMMIT"
 	fi
-	# Omarchy's own installer expects an interactive first user; on the tablet it was adapted to
-	# the 'alarm' ALARM user. The applicable install steps are driven from first-boot setup
-	# (Stage 3) rather than here, so the image stays user-agnostic. See docs/IMAGE.md.
+	# Omarchy's own install steps after its package step, for the image's user (alarm): its /etc
+	# and /usr files, alarm's home, system and user setup. Without them the image booted to a
+	# login with no Omarchy session (found 2026-10-22). See image/omarchy-install.sh.
+	install -D -m0755 "$IMAGE/omarchy-install.sh" "$ROOTFS/root/omarchy-install.sh"
+	in_chroot '/root/omarchy-install.sh alarm'
 fi
 
 if want overlay; then
@@ -223,7 +244,7 @@ if want finish; then
 		# Build-only state. The keyring holds a private master key every installed tablet would
 		# trust, so each device makes its own on first boot (sunstone-pacman-init.service).
 		if id -u builder >/dev/null 2>&1; then userdel -r builder; fi
-		rm -rf /home/builder /root/build-one-pkg.sh /root/prebuilt /etc/pacman.d/gnupg
+		rm -rf /home/builder /root/build-one-pkg.sh /root/omarchy-install.sh /root/prebuilt /etc/pacman.d/gnupg
 		sed -i "/^DisableSandbox$/d; s/^#CheckSpace/CheckSpace/" /etc/pacman.conf
 		rm -f /boot/initramfs-qemu.img   # left by image/qemu-boot-test.sh
 	'

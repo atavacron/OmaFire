@@ -89,6 +89,12 @@ System Initialization → Basic System → Local File Systems → Network → SS
 This exercises the userland/systemd, not the tablet kernel (QEMU virt does not model the device).
 **Stage 1 is complete.**
 
+**Stage 1 addendum (2026-10-22).** The `omarchy` phase now runs Omarchy's own install steps
+for `alarm` (`image/omarchy-install.sh`: settings.sh, seed-home, apply-system, provision-user)
+and clones the exact pin at depth 1; before, the image had the Omarchy tree but none of its
+setup, and booted to a login rather than the desktop. QEMU boot test PASS on the result
+(`docs/CHECKPOINT-20261022-battery-clock-osk.md` item 8).
+
 **Stage 2 — on-device installer.** A script that runs from a recovery/initramfs environment (the
 existing initramfs, or TWRP): confirm the target, format p26 ext4 (no-extent to match, or convert
 to extents — see the p26 extent-conversion open item), unpack the rootfs tarball, flash the p20

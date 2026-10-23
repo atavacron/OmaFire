@@ -9,7 +9,7 @@
 #
 # The chroot filesystem is nosuid, so makepkg's own sudo-based dependency install cannot escalate.
 # We therefore install build+runtime deps as root here, then build as the unprivileged `builder`
-# user with -f (no -s). A built package is reused if present (fast resume). Conflicting installed
+# user with -f (no -s). A package already built for this version is reused (fast resume). Conflicting installed
 # packages (the PKGBUILD's conflicts=()) are removed before install, since pacman -U will not
 # auto-remove a conflict under --noconfirm.
 set -euo pipefail
@@ -19,14 +19,18 @@ shift
 only=("$@")
 dir="/home/builder/$p"
 
-# Fast resume: if this package is already installed in the rootfs, do nothing. (pkgname == dir
-# name for all our custom packages.) Re-install by removing it first.
-if pacman -Qq "$p" >/dev/null 2>&1; then
-	echo "  $p already installed, skipping"
+cd "$dir"
+
+# The version the PKGBUILD builds now. Resume works per version: a bumped pkgrel (e.g.
+# squeekboard-sunstone 6.2 -> 6.3) is rebuilt and installed, not skipped as "installed".
+ver=$( (set +e; source ./PKGBUILD >/dev/null 2>&1; echo "${epoch:+$epoch:}$pkgver-$pkgrel") )
+
+# Fast resume: this version already installed in the rootfs (pkgname == dir name for all our
+# custom packages).
+if [[ $(pacman -Q "$p" 2>/dev/null | awk '{print $2}') == "$ver" ]]; then
+	echo "  $p $ver already installed, skipping"
 	exit 0
 fi
-
-cd "$dir"
 
 # Read a dep/conflict array from the PKGBUILD, stripping version constraints, without letting the
 # PKGBUILD's own quirks abort us.
@@ -35,7 +39,7 @@ arr() { ( set +e; source ./PKGBUILD >/dev/null 2>&1; eval 'printf "%s\n" "${'"$1
 deps=$( { arr makedepends; arr checkdepends; arr depends; } | sort -u)
 [ -n "$deps" ] && pacman -S --needed --noconfirm --asdeps $deps || true
 
-if ! compgen -G "$dir"/*.pkg.tar.* >/dev/null; then
+if ! compgen -G "$dir/*-$ver-*.pkg.tar.*" >/dev/null; then
 	chown -R builder:builder "$dir"
 	su - builder -c "cd '$dir' && makepkg -f --noconfirm --nodeps --skippgpcheck"
 fi
@@ -48,11 +52,11 @@ if (( ${#only[@]} )); then
 	files=()
 	for n in "${only[@]}"; do
 		# name-pkgver-pkgrel-arch: the three dash-separated fields after the name.
-		f=$(compgen -G "$dir/$n-*.pkg.tar.*" | grep -E "/$n-[^-]+-[^-]+-[^-]+\.pkg\.tar\." || true)
+		f=$(compgen -G "$dir/$n-$ver-*.pkg.tar.*" | grep -E "/$n-[^-]+-[^-]+-[^-]+\.pkg\.tar\." || true)
 		[[ $(grep -c . <<<"$f") -eq 1 && -n $f ]] || { echo "  $p: no single package for $n" >&2; exit 1; }
 		files+=("$f")
 	done
 	pacman -U --noconfirm "${files[@]}"
 else
-	pacman -U --noconfirm "$dir"/*.pkg.tar.*
+	pacman -U --noconfirm "$dir"/*-"$ver"-*.pkg.tar.*
 fi

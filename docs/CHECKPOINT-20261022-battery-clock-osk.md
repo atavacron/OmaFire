@@ -79,6 +79,33 @@ and the Omarchy menu/launcher filter (tap the "Go…" line).
    swipe ignored at 0, works at 15). Verified: top→right→top, top→left→top, margin back to 15,
    bar buttons work once locked; bar tests 0 failures.
 
+8. **The image now runs Omarchy's install steps** (`image/omarchy-install.sh`, from the
+   `omarchy` phase). Found 2026-10-22: the image only *copied* the Omarchy tree. It had none of
+   `install/arm/settings.sh`'s files (Omarchy's `/etc` drop-ins incl. sudoers, environment.d,
+   session file, user units, `/usr/bin/omarchy-*` links, `/etc/skel`) and `alarm`'s home had no
+   Omarchy config (no `hyprland.lua`): it booted to a login, never the desktop (the QEMU test
+   only checks for a login). The tablet works because install.sh ran on it (2026-09-05). The
+   script replays install.sh's post-package steps for `alarm`: `/etc/omarchy.conf`,
+   settings.sh, seed-home (stock-file backups dropped), `omarchy-apply-system --install-user
+   alarm --first-install`, SSH, `omarchy-provision-user --force`. Chroot fixes it needed:
+   iptables-nft cannot reach nf_tables under qemu-user, so `iptables`/`ip6tables` point at
+   xtables-legacy for the run (ufw only asks for the version while writing rule files) and are
+   restored; ufw marked off around rule writes (marked on, "ufw allow" applies rules live);
+   sddm (enabled by apply-system) disabled again (tablet: getty autologin); SSH allowed from
+   private networks only (as the tablet, not the fork's port-22-from-anywhere).
+   - The phase **clones the exact pin** (depth 1, by hash) from `tools/omarchy-arm`'s object
+     store instead of copying its working tree, so the `integrate/quattro-20261021` checkout no
+     longer blocks image builds (and is not touched). Depth 1: the full history was 1.2 GB.
+   - `build-one-pkg.sh` resumes per version (it skipped squeekboard-sunstone 6.3 as
+     "installed"); the custom phase refreshes each PKGBUILD every run.
+   - Rebuilt `custom,omarchy,overlay,finish` on `build/rootfs` (alarm's home reset to the ALARM
+     stock first): `build/sunstone-rootfs.tar.zst` **sha256 `e7ce0606ae56831034a9c67fa284f24a6e12acda67c84908a65b314da0063bb7`**
+     (10.0 GiB → 2.72 GiB), logs `build/rebuild-20261022{,b..f}.log`. Contents checked against
+     the tablet: Omarchy files and alarm's config present; enabled units equal except the
+     image's `sunstone-pacman-init` and the tablet's own lab units; ufw SSH rules as the
+     tablet's. **QEMU boot test PASS** (`build/qemu-boot-test-20261022.log`): running, no
+     failed units, keyring created. Not yet booted on the tablet itself (Stage 2 installer).
+
 ## Test state left on the tablet (restore when testing ends)
 
 - **Sleep lock stopped** (`systemctl --user stop omarchy-sleep-lock.service`; back at the next
@@ -96,8 +123,7 @@ and the Omarchy menu/launcher filter (tap the "Go…" line).
    that moved). Only matters for RTC-timed wakes.
 2. Keyboard: stay away while the keyboard cover is attached (row 11).
 3. ~~Menu stays short if the keyboard is hidden elsewhere~~ fixed in `483d539d`.
-4. Carried: image rebuild waits for `tools/omarchy-arm` to leave `integrate/quattro-20261021`
-   and check out the pin (`8c61e4da`); Stage 2 installer.
+4. Carried: Stage 2 installer (the image rebuild no longer waits on `tools/omarchy-arm`).
 
 ## Test-method notes
 
