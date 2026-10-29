@@ -175,6 +175,18 @@ tools/tablet-test (uinput touch, screenshots).
 
 ## Other items for the shareable image (from the checkpoints)
 
+* **Kernel #30: rebase onto 7.2.11+ for security fixes (2026-10-29).** Kernel #29 is mainline
+  7.2.3, which has no stable fixes since then. Checked Debian DSA-6568-1 (273 kernel CVEs)
+  against the kernel CNA's `vulns` repo: 267 are still open on 7.2.3, and roughly 90 of those
+  are in code k29.config builds. The tablet-relevant ones are mac80211/cfg80211 (~20),
+  Bluetooth, TCP/IPv4/IPv6 (98374, 98432, 99999), netfilter, io_uring, exec/pidfd,
+  evdev, dma-buf heaps, dwc3/USB gadget, MMC, ALSA, and arm64 percpu LSE (98248). 7.2.11 is
+  the first 7.2.y that clears all of them (99999 is fixed only there). Plan: rebase the four
+  `linux/kernel-29/*.patch` onto 7.2.11 or later, carry k29.config forward
+  (`make olddefconfig`), rebuild `linux-sunstone-modules`, and flash as a separate, planned
+  step under the CHECKPOINT flashing guardrails. Afterwards, follow 7.2.y stable releases
+  instead of staying pinned to a point release.
+
 * **Own device tree (stage 2 reached 2026-10-08).** p20 = v2-H boots Arch to systemd on our DT
   (`docs/CHECKPOINT-20261008-lk-log-found.md`). Remaining stages, in order: WiFi (SSH back),
   PMIC + regulators, thermal, display + touch, GPU, charger, CPU idle/DVFS
