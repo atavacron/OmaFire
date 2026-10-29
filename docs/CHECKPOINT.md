@@ -5,9 +5,10 @@
 > forensic log).
 >
 > **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261023-image-installer-plan.md`** (2026-10-23,
-> nothing flashed): the image now runs Omarchy's own setup (QEMU boot PASS, sha `e7ce0606…`) and
-> clones the pin itself; recovery (p21) holds our rescue image, not TWRP; the post-unlock
-> installer is designed (fastboot + sparse image, one-command undo, touch-only first boot).
+> nothing flashed): the image now runs Omarchy's own setup (QEMU boot PASS, tarball now `9397426…`)
+> and clones the pin itself; recovery (p21) holds our rescue image, not TWRP; the post-unlock
+> installer is designed (fastboot + sparse image, one-command undo, touch-only first boot) and
+> steps 1-2 are built on the host (`55ae41b`, QEMU grow test PASS), not yet run on hardware.
 >
 > **Previous: `docs/CHECKPOINT-20261022-battery-clock-osk.md`** (2026-10-22,
 > nothing flashed): battery is `BAT0` for Omarchy (modules 7.2.3-3, which also finally ships the

@@ -10,7 +10,8 @@ kernel #29, the hand-grown p26 rootfs.
 The shareable image now builds a complete Omarchy system (QEMU boot PASS) and no longer depends on
 the `tools/omarchy-arm` checkout's branch; the recovery slot turned out to hold our rescue image,
 not TWRP; the post-unlock installer is designed (fastboot, sparse image, one-command undo,
-touch-only first boot, optionally a WebUSB page) but not built.
+touch-only first boot, optionally a WebUSB page) and its steps 1-2 are built on the host
+(`55ae41b`: sparse `userdata.img` + `install.sh`, QEMU grow test PASS), not yet run on hardware.
 
 ## Done
 
@@ -88,8 +89,8 @@ operator's go-ahead.
 
 ## Test state left on the tablet
 
-- Sleep lock stopped, idle on stay-awake (operator: keep off for testing). Undo:
-  `omarchy-toggle-idle allow-idle`; `systemctl --user start omarchy-sleep-lock`.
+- Sleep lock stopped (operator: keep off for testing); idle back on (stay-awake turned off
+  2026-10-23 02:47 at the operator's request). Undo the lock: `systemctl --user start omarchy-sleep-lock`.
 - Tablet at **<lan-ip>** (DHCP moved it); `~/.ssh/config` says `.102`. Use
   `ssh -o HostName=<lan-ip> -o HostKeyAlias=<lan-ip> sunstone[-root]`.
 
@@ -101,6 +102,13 @@ operator's go-ahead.
 4. RTC alarm wakes ~18 s early (timed wakes only).
 5. `integrate/quattro-20261021`: finish or park — operator's call, no longer blocking.
 6. The 4 `/etc/*.omarchy-arm.bak` files in the image (stock files settings.sh replaced): harmless.
+7. Stage 3 work in progress, untracked: `usr/local/bin/sunstone-setup`,
+   `usr/local/sbin/sunstone-setup-apply`, `etc/sudoers.d/20-sunstone-setup` (rootfs overlay).
+   Not wired up yet (no `omarchy.tablet-setup` plugin, no session hook). The helper runs as root
+   without a password until `/var/lib/sunstone/setup-done` exists: before it reaches the hand-grown
+   tablet, create that marker there (or make the helper refuse unless the shipped default password
+   is still set), or any wheel process could reset root's real password.
+8. Dump p21 (our rescue image, no host copy) before anything can overwrite it.
 
 ## Guardrails (carried forward)
 
