@@ -2,14 +2,31 @@
 
 Fire Max 11 "sunstone" → Linux/Omarchy port. Follows `docs/CHECKPOINT-20261023-image-installer-plan.md`.
 **Nothing was flashed** — still p20 = v2-AQ, kernel #29, the hand-grown p26 rootfs. All changes
-below are deployed to the tablet by hand and are in `linux/sunstone-rootfs/` and the omarchy-arm
-worktree.
+below are deployed to the tablet by hand and committed: main `4998653` (`linux/sunstone-rootfs/`,
+docs) and omarchy-arm `sunstone-touch-notifications` `0361cf60` (= `image/omarchy.pin`), both
+pushed to Gitea.
 
 ## One-line state
 
 Lock-before-sleep is back on: the lock screen is typed on with squeekboard (drawn above the lock),
 the power key works like a tablet's, and the shell's colours survive Qt 6.12 (upstream fix
 cherry-picked). Ideas list from omarchy-mobile below.
+
+## Resume here
+
+1. Tablet: <lan-ip> (`ssh -o HostName=<lan-ip> -o HostKeyAlias=<lan-ip>
+   sunstone[-root]`); it idles to suspend after 10 min (wake: power key or cover). USB console:
+   host `/dev/ttyACM1`. Passwords: `alarm`/`alarm`, root `alarm` (see Done 2).
+2. State left: lock-before-sleep on; the lock screen types on squeekboard; power key as in Done 5.
+   Tablet `/usr/share/omarchy` = fork `0361cf60` for every file changed since `8c61e4da`
+   (checked by sha256 2026-10-30); overlay files = main `4998653`.
+3. Before touching the shell over SSH: `export LANG=C.UTF-8`, take `OMARCHY_PATH`,
+   `WAYLAND_DISPLAY`, `HYPRLAND_INSTANCE_SIGNATURE` from `systemctl --user show-environment`,
+   and restart it (`omarchy-restart-shell`) only when `omarchy-hyprland-session-locked` exits 1.
+   After a fork change, deploy every changed file and compare sha256s before restarting.
+4. Next work (pick one): omarchy-mobile ideas 3 (lock PIN pad), 5 (touch notifications/menus),
+   6 (quick-settings sheet); or the carried items in Open 4. Waiting on the operator: Open 2-3 and
+   idea 4 (SSH before setup).
 
 ## Done
 
