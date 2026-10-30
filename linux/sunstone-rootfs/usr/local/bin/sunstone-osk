@@ -144,6 +144,10 @@ EOF
 
 case "${1:-toggle}" in
 watch)
+	# One watcher per session: a second start (a config reload, by hand) exits. Two sh processes
+	# are normal: the pipe's while loop runs in a subshell.
+	exec 9> "$XDG_RUNTIME_DIR/sunstone-osk-watch.lock"
+	flock -n 9 || exit 0
 	sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
 	# "activewindow>>," = focus went to no window. Same socket-reading pattern as Omarchy's
 	# omarchy-hyprland-monitor-watch.
@@ -152,7 +156,14 @@ watch)
 	socat -U - "UNIX-CONNECT:$sock" | while read -r event; do
 		case "$event" in
 		"activewindow>>,")
-			busctl --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 SetVisible b false 2>/dev/null
+			# The session lock takes focus from every window too, and its password field may have
+			# just called the keyboard up (it is drawn above the lock): leave it, and turn
+			# auto-show back on in case the lock was taken from the screensaver, which had it off.
+			if omarchy-hyprland-session-locked; then
+				[ "$auto" = on ] || { "$0" autoshow on; auto=on; }
+			else
+				busctl --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 SetVisible b false 2>/dev/null
+			fi
 			;;
 		activewindow\>\>*)
 			class=${event#activewindow>>}

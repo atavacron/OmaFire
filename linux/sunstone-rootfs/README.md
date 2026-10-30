@@ -33,9 +33,19 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   pullup across sleep, as mtu3 refuses to suspend (-EBUSY) while a host has it configured;
   `sunstone-session` (2026-10-21) ends the screensaver before sleep and records the wake time
   in `/run/sunstone-sleep` for `usr/local/bin/sunstone-power-key`, which `sunstone-tablet.lua`
-  binds in place of Omarchy's power-key bind so the press that wakes the tablet does not open
-  the system menu. Omarchy locks before every sleep; its lock screen takes touch input through
-  the keypad in omarchy-arm `9acac7f8` (a finger tap shows it).
+  binds (press and release) in place of Omarchy's power-key bind. Power key (2026-10-30, after
+  omarchy-mobile's `omamobile-keys`): a short press locks and blanks, or lights the screen; held
+  0.6 s, the system menu; the press that wakes the tablet only lights the screen. It judges the
+  screen at key-down (Omarchy's idle wake lights it before the release), checks the lock through
+  `omarchy-hyprland-session-locked` (`omarchy-shell lock isLocked` prints Qt's locale warning
+  under `LANG=C`), calls squeekboard up whenever it lights the lock, and logs each decision
+  (`journalctl -t sunstone-power-key`). `misc.key_press_enables_dpms = false`. Omarchy locks
+  before every sleep (`omarchy-sleep-lock`, on again 2026-10-30). The lock screen is typed on
+  with squeekboard: `hl.layer_rule({ match = { namespace = "^osk$" }, above_lock = 2 })` in
+  `sunstone-tablet.lua` draws it above the lock, and
+  `home/alarm/.local/state/omarchy/toggles/lock-system-osk` tells the lock (omarchy-arm) to hide
+  its own keypad (`9acac7f8`, a finger tap shows it), call squeekboard up on a tap, and put it
+  away after unlock.
 * sudo (2026-10-21): `etc/sudoers.d/10-sunstone-wheel` (install 0440) — `%wheel ALL=(ALL:ALL)
   ALL`. Stock `/etc/sudoers` leaves wheel commented out and Omarchy's drop-ins assume the
   installer enabled it, so `alarm` had no sudo at all.
@@ -90,8 +100,10 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
     `home/alarm/.local/share/themes/Sunstone-OSK` (Adwaita-dark + the solid panel colour), then runs
     squeekboard with `GTK_THEME=Sunstone-OSK:dark`. `sunstone-osk style dark|light` (Setup >
     Keyboard > Style) saves the choice in `~/.config/sunstone/osk-style` and restarts it.
-  - `sunstone-osk watch` (session start) hides the keyboard when focus leaves every window:
-    closing the window being typed in sends squeekboard no "left the text field" signal. It also
+  - `sunstone-osk watch` (session start, one per session) hides the keyboard when focus leaves
+    every window: closing the window being typed in sends squeekboard no "left the text field"
+    signal. Not while the session is locked: the lock takes focus too, and its password field
+    may have just called the keyboard up; there it turns auto-show back on instead. It also
     turns auto-show off while a window whose class is listed in `~/.config/sunstone/osk-noautoshow`
     has focus (default `TUI.float`, `org.omarchy.screensaver`): a terminal always asks for text
     input, even a TUI that never needs typing (Disk Usage, Bluetooth). The bar's keyboard button

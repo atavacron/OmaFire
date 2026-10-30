@@ -11,6 +11,10 @@ o.launch_on_start("sunstone-osk start")
 hl.env("QT_IM_MODULE", "wayland")
 -- Hides the keyboard when focus leaves every window (closed window, empty workspace).
 o.launch_on_start("sunstone-osk watch")
+-- The keyboard over the lock screen, so it can be unlocked by touch: squeekboard's layer
+-- ("osk") is drawn above the session lock and takes input there (above_lock = 2; 1 would only
+-- draw it). From omarchy-mobile's phone.lua.
+hl.layer_rule({ match = { namespace = "^osk$" }, above_lock = 2 })
 -- Auto-rotate the panel and touch with the accelerometer (mc3416 → iio-sensor-proxy);
 -- `sunstone-autorotate lock|unlock|toggle` holds the current rotation.
 o.launch_on_start("sunstone-autorotate")
@@ -22,10 +26,14 @@ o.launch_on_start("sunstone-autobrightness")
 -- (15-sunstone-lid.conf); blanking here only makes the panel go dark before that.
 o.bind("switch:on:gpio-keys", nil, "omarchy-brightness-display --no-osd off", { locked = true })
 o.bind("switch:off:gpio-keys", nil, "omarchy-brightness-display --no-osd on", { locked = true })
--- Power key: the press that wakes the tablet from suspend also arrives here; sunstone-power-key
--- drops it and opens Omarchy's system menu for any other press.
+-- Power key (sunstone-power-key): a short press locks and blanks the screen, or wakes it; held
+-- 0.6 s it opens Omarchy's system menu. The press that wakes the tablet from suspend also
+-- arrives here and only lights the screen. Hyprland must not light the screen on the press
+-- itself, or the release would turn it straight off again.
 hl.unbind("XF86PowerOff")
-o.bind("XF86PowerOff", "Power menu", "sunstone-power-key", { locked = true })
+o.bind("XF86PowerOff", "Power key (hold: system menu)", "sunstone-power-key down", { locked = true })
+o.bind("XF86PowerOff", "Power key (press: lock, screen on/off)", "sunstone-power-key up", { locked = true, release = true })
+hl.config({ misc = { key_press_enables_dpms = false } })
 
 -- Touch gestures: hyprgrass (packaging/hyprgrass-sunstone, built for this exact Hyprland).
 -- Hyprland's own touch edge swipe (gestures.workspace_swipe_touch) finds the edge from the

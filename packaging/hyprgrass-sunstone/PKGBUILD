@@ -1,21 +1,21 @@
 # Fire Max 11 (sunstone) port: hyprgrass, Hyprland's touchscreen gesture plugin (edge swipes,
 # multi-finger swipes, long press), for the tablet's touch gestures (sunstone-tablet.lua).
 # A plugin is built against one Hyprland's headers and ABI: the commit is hyprgrass's own
-# hyprpm.toml pin for Hyprland v0.56.2 (efb50993), and the package depends on exactly that
-# Hyprland. Rebuild (and re-pin from hyprpm.toml) whenever hyprland moves.
+# hyprpm.toml pin for Hyprland's 55e9805d (lua fn calls changes), the newest pin, which v0.57.0
+# (0aa6745f) follows; the package depends on exactly that Hyprland. Rebuild (and re-pin from hyprpm.toml) whenever hyprland moves.
 # Build natively on the tablet.
 
 pkgname=hyprgrass-sunstone
 _pkgname=hyprgrass
 pkgver=0.8.2
-pkgrel=1
-_commit=8e605468cbf429791d61ddbfaeb14ff5e08fec3e      # hyprpm.toml pin for Hyprland v0.56.2
+pkgrel=2
+_commit=6ce5ea46bce2545281ced6a08101fc8d9f0226c7      # hyprpm.toml pin for Hyprland 55e9805d (<= v0.57.0)
 _wftouch=8974eb0f6a65464b63dd03b842795cb441fb6403     # its wf-touch submodule
 pkgdesc='Touchscreen gestures plugin for Hyprland (built for the Fire Max 11 port)'
 arch=(aarch64)
 url='https://github.com/horriblename/hyprgrass'
 license=(BSD-3-Clause)
-depends=('hyprland=0.56.2' gcc-libs glibc)
+depends=('hyprland=0.57.0' gcc-libs glibc)
 makedepends=(cmake git glm meson ninja pixman libinput wayland libxkbcommon libdrm lua)
 provides=(hyprgrass)
 conflicts=(hyprgrass)

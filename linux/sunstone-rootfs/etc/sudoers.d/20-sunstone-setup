@@ -1,0 +1,4 @@
+# First-boot tablet setup (the Setup screen) sets the password and time zone through this helper
+# without asking for a password; it refuses everything once setup has finished
+# (/var/lib/sunstone/setup-done). Installed 0440.
+%wheel ALL=(root) NOPASSWD: /usr/local/sbin/sunstone-setup-apply

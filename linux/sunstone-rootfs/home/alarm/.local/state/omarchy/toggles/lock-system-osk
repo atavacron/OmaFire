@@ -1,0 +1,2 @@
+# sunstone: squeekboard is drawn above the lock (above_lock rule in ~/.config/hypr/sunstone-tablet.lua),
+# so the lock screen hides its own keypad. Delete this file to get the keypad back.

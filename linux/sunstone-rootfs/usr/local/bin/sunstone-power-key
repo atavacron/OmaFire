@@ -1,12 +1,165 @@
-#!/bin/sh
-# Power key in the session (bound in sunstone-tablet.lua in place of Omarchy's bind).
-# The press that wakes the tablet from suspend reaches Hyprland too; drop it, so waking
-# does not open the system menu. /run/sunstone-sleep is written by the sunstone-session
-# sleep hook: "asleep" until resume, then the wake time.
-state=$(cat /run/sunstone-sleep 2>/dev/null)
-case "$state" in
-asleep) exit 0 ;;
-'' | *[!0-9]*) ;;
-*) [ $(($(date +%s) - state)) -le 2 ] && exit 0 ;;
+#!/bin/bash
+# sunstone-power-key down|up - the power key in the session, as on a phone or tablet. Bound in
+# sunstone-tablet.lua (press and release) in place of Omarchy's bind; after omarchy-mobile's
+# omamobile-keys (github.com/derekross/omarchy-mobile, MIT).
+#   short press   unlocked: lock and turn the screen off
+#                 unlocked, screen dark: screen on
+#                 locked: screen off if it is on, on if it is off
+#                 screensaver up: lock
+#   held 0.6 s    unlocked: Omarchy's system menu, while still held
+#                 locked: screen on
+# The press that wakes the tablet from suspend reaches Hyprland too: it only lights the screen.
+# /run/sunstone-sleep is written by the sunstone-session sleep hook: "asleep" until resume, then
+# the wake time. Hyprland does not light the screen on a key press here
+# (misc.key_press_enables_dpms = false), or the press would light it and the release turn it off.
+set -u
+
+state=${XDG_RUNTIME_DIR:-/tmp}/sunstone-power-key
+mkdir -p "$state"
+hold=0.6
+
+now() { date +%s%3N; }
+
+# Hyprland's own view of the session lock: "omarchy-shell lock isLocked" prints Qt's locale
+# warning to stdout under LANG=C (the tablet's session), which read as "not locked".
+locked() {
+	omarchy-hyprland-session-locked
+}
+
+log() { logger -t sunstone-power-key -- "$*"; }
+
+screensaver_up() {
+	pgrep -f '[o]rg.omarchy.screensaver' >/dev/null
+}
+
+# Only a positive "off" counts (backlight powered down, or Hyprland has the display off): if
+# hyprctl fails the screen reads as on, and a press locks rather than leaving a lit tablet open.
+screen_off() {
+	local device
+	device=$(omarchy-hw-display 2>/dev/null)
+	if [[ -n $device && -r /sys/class/backlight/$device/bl_power ]] &&
+		[[ $(</sys/class/backlight/"$device"/bl_power) != 0 ]]; then
+		return 0
+	fi
+	hyprctl monitors -j 2>/dev/null | jq -e 'any(.[]; .dpmsStatus == false)' >/dev/null
+}
+
+# A saved brightness of 0 would wake to a black panel.
+screen_on() {
+	local device
+	omarchy-brightness-display --no-osd on
+	device=$(omarchy-hw-display 2>/dev/null)
+	[[ -n $device ]] || return 0
+	sleep 0.3
+	[[ $(brightnessctl -d "$device" get 2>/dev/null || echo 1) -gt 0 ]] || brightnessctl -q -d "$device" set 40%
+}
+
+# Lighting the lock screen: call the on-screen keyboard up as well when it is drawn above the
+# lock (toggles/lock-system-osk, see the lock's LockView). Its password field asks for it only
+# when it first takes focus, and the desktop may have put it away since.
+lock_keyboard() {
+	[[ -f ${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/toggles/lock-system-osk ]] && locked || return 0
+	busctl --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 SetVisible b true 2>/dev/null
+}
+
+# The press that woke the tablet (within 2 s of resume): light the screen, nothing else.
+wake_press() {
+	local slept
+	slept=$(cat /run/sunstone-sleep 2>/dev/null)
+	case $slept in
+	asleep) return 0 ;;
+	'' | *[!0-9]*) return 1 ;;
+	esac
+	(($(date +%s) - slept <= 2)) || return 1
+	screen_off && screen_on
+	lock_keyboard
+	return 0
+}
+
+lock_and_blank() {
+	# Dark at once, by the backlight only: the lock waits for a working screen, so powering the
+	# panel off first made the lock light it again for a moment. Lock behind the dark panel,
+	# then power it off and put the brightness back for the next wake.
+	local device level=
+	device=$(omarchy-hw-display 2>/dev/null)
+	if [[ -n $device ]]; then
+		level=$(brightnessctl -d "$device" get 2>/dev/null)
+		[[ ${level:-0} -gt 0 ]] || level=
+		brightnessctl -q -d "$device" set 0
+	fi
+	omarchy-system-lock || log "omarchy-system-lock failed ($?)"
+	for _ in $(seq 30); do
+		omarchy-shell lock status 2>/dev/null | grep -q '"secure":true' && break
+		sleep 0.1
+	done
+	omarchy-brightness-display --no-osd off
+	if [[ -n $device ]]; then
+		brightnessctl -q -d "$device" set "${level:-40%}"
+	fi
+}
+
+short_press() {
+	# A second press within 0.8 s, while the first was still locking, read the screen as on.
+	local t last
+	t=$(now)
+	last=$(cat "$state/last-press" 2>/dev/null || echo 0)
+	echo "$t" > "$state/last-press"
+	((t - last < 800)) && { log "short: ignored, $((t - last)) ms after the last press"; return 0; }
+	# The screen as it was when the key went down: a press also counts as activity to Omarchy's
+	# idle, whose wake lights a screen it had turned off while the key is still held, and judging
+	# at release turned that screen straight off again (2026-10-30).
+	local was_off=0
+	[[ -f $state/was-off ]] && was_off=1
+	if screensaver_up; then
+		log "short: screensaver up, lock"
+		omarchy-system-lock
+	elif locked; then
+		log "short: locked, screen was $( ((was_off)) && echo off || echo on)"
+		if ((was_off)); then screen_on; lock_keyboard; else omarchy-brightness-display --no-osd off; fi
+	elif ((was_off)); then
+		log "short: unlocked, screen was off: screen on"
+		screen_on
+	else
+		log "short: unlocked: lock and blank"
+		lock_and_blank
+	fi
+}
+
+long_press() {
+	touch "$state/long"
+	log "long press"
+	if locked; then
+		screen_on
+		lock_keyboard
+	else
+		omarchy-menu toggle system
+	fi
+}
+
+case ${1:-} in
+down)
+	rm -f "$state/long"
+	wake_press && { log "the press that woke the tablet: screen on only"; touch "$state/long"; exit 0; }
+	if screen_off; then touch "$state/was-off"; else rm -f "$state/was-off"; fi
+	press=$(now)
+	echo "$press" > "$state/power"
+	(
+		sleep "$hold"
+		[[ $(cat "$state/power" 2>/dev/null) == "$press" ]] && long_press
+	) >/dev/null 2>&1 &
+	;;
+up)
+	# Forget the press before acting on it: locking takes longer than the long-press timer,
+	# which would otherwise find the key still "held".
+	rm -f "$state/power"
+	if [[ -f $state/long ]]; then
+		rm -f "$state/long"
+	else
+		short_press
+	fi
+	;;
+*)
+	echo "usage: sunstone-power-key down|up" >&2
+	exit 2
+	;;
 esac
-exec omarchy-menu toggle system

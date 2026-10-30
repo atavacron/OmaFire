@@ -104,11 +104,19 @@ operator's go-ahead.
 6. The 4 `/etc/*.omarchy-arm.bak` files in the image (stock files settings.sh replaced): harmless.
 7. Stage 3 work in progress, untracked: `usr/local/bin/sunstone-setup`,
    `usr/local/sbin/sunstone-setup-apply`, `etc/sudoers.d/20-sunstone-setup` (rootfs overlay).
-   Not wired up yet (no `omarchy.tablet-setup` plugin, no session hook). The helper runs as root
-   without a password until `/var/lib/sunstone/setup-done` exists: before it reaches the hand-grown
-   tablet, create that marker there (or make the helper refuse unless the shipped default password
-   is still set), or any wheel process could reset root's real password.
-8. Dump p21 (our rescue image, no host copy) before anything can overwrite it.
+   Not wired up yet (no `omarchy.tablet-setup` plugin, no session hook).
+   *2026-10-30:* the takeover risk is closed both ways: the tablet already has
+   `/var/lib/sunstone/setup-done` (10-23 02:59), and `password` now also refuses unless the
+   user's shadow hash still matches the shipped default `alarm` (perl `crypt`; perl ships in the
+   image). Tablet copy synced (sha256 `7ab3e608…`). Note: a 10-23 test of the helper on the
+   tablet set **root's password to `alarm`** (was `root`); `alarm` is unchanged.
+8. ~~Dump p21~~ Done 2026-10-30: `backup/p21-rescue-20261030/p21-recovery.img` (48 MiB,
+   sha256 `943054ec…`, matches the device and the 09-23 record).
+9. 2026-10-30: the tablet had been suspended ~35 h (the 10-29 "no route to host"); on resume
+   journald's 3 min watchdog fired and it dumped core (restarted fine). Harmless, but a
+   resume-time journald watchdog abort is worth a look if it repeats.
+10. `packaging/hyprgrass-sunstone` re-pinned for Hyprland 0.57.0 (pkgrel 2, hyprgrass
+    `6ce5ea46`); the tablet already runs `hyprland 0.57.0-1` + `hyprgrass-sunstone 0.8.2-2`.
 
 ## Guardrails (carried forward)
 

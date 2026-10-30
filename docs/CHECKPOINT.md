@@ -4,7 +4,11 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261023-image-installer-plan.md`** (2026-10-23,
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261030-lock-touch.md`** (2026-10-30, nothing
+> flashed): touch lock screen (squeekboard above the lock), tablet power key, Qt 6.12 shell
+> colour fix cherry-picked into the fork; omarchy-mobile ideas list. Previous:
+>
+> `docs/CHECKPOINT-20261023-image-installer-plan.md` (2026-10-23,
 > nothing flashed): the image now runs Omarchy's own setup (QEMU boot PASS, tarball now `9397426…`)
 > and clones the pin itself; recovery (p21) holds our rescue image, not TWRP; the post-unlock
 > installer is designed (fastboot + sparse image, one-command undo, touch-only first boot) and

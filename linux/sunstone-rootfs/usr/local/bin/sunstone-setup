@@ -1,0 +1,13 @@
+#!/bin/bash
+# sunstone-setup [--if-needed] - open the tablet Setup screen (password, Wi-Fi, time zone).
+# The Hyprland session runs it with --if-needed at start (home/alarm/.config/hypr/
+# sunstone-tablet.lua), which opens it only until setup has finished; Setup > Tablet setup in the
+# Omarchy menu opens it any time (then without the password step).
+# The shell starts alongside it, so keep asking it for up to a minute.
+[[ ${1:-} == --if-needed && -e /var/lib/sunstone/setup-done ]] && exit 0
+for _ in $(seq 60); do
+	[[ $(omarchy-shell shell summon omarchy.tablet-setup '{}' 2>/dev/null) == ok ]] && exit 0
+	sleep 1
+done
+echo "sunstone-setup: the shell did not open the Setup screen" >&2
+exit 1

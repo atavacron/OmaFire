@@ -1,0 +1,53 @@
+#!/bin/bash
+# sunstone-setup-apply - the root half of the first-boot tablet setup (Setup screen, the
+# omarchy.tablet-setup shell plugin). Run through sudo without a password
+# (etc/sudoers.d/20-sunstone-setup), and only until setup has finished:
+#
+#   password   new password for the sudo user and root, one line on stdin (never argv); once
+#   timezone Z set the time zone
+#   finish     mark setup done; from then on every command here is refused
+#
+# Before setup the passwords are the image's published defaults (alarm/alarm, root/root), so
+# allowing this without a password gives nothing away; once a password is set it cannot be set
+# here again, and after setup changes go through passwd and timedatectl (which ask for it).
+# `password` also refuses unless the user's password is still the shipped default, so a system
+# without the markers (one grown by hand, or with /var/lib/sunstone lost) cannot be taken over.
+set -euo pipefail
+DONE=/var/lib/sunstone/setup-done
+PASSWORD_SET=/var/lib/sunstone/setup-password-set
+DEFAULT_PASSWORD=alarm
+
+# still_default USER: the user's shadow hash matches the shipped default password
+still_default() {
+	local hash
+	hash=$(getent shadow "$1" | cut -d: -f2)
+	[[ $hash == \$* ]] || return 1
+	DEFAULT_PASSWORD=$DEFAULT_PASSWORD HASH=$hash perl -e 'exit(crypt($ENV{DEFAULT_PASSWORD}, $ENV{HASH}) eq $ENV{HASH} ? 0 : 1)'
+}
+
+[[ $EUID == 0 ]] || { echo "run through sudo" >&2; exit 1; }
+[[ -e $DONE ]] && { echo "setup is already finished" >&2; exit 3; }
+
+case ${1:-} in
+	password)
+		user=${SUDO_USER:?run through sudo}
+		[[ -e $PASSWORD_SET ]] && { echo "the password was already set here; use passwd" >&2; exit 3; }
+		still_default "$user" || { echo "$user no longer has the default password; use passwd" >&2; exit 3; }
+		IFS= read -r pw || [[ -n $pw ]] || { echo "no password on stdin" >&2; exit 2; }
+		((${#pw} >= 4)) || { echo "password too short" >&2; exit 2; }
+		[[ $pw != *:* ]] || { echo "password may not contain ':'" >&2; exit 2; }
+		printf '%s:%s\nroot:%s\n' "$user" "$pw" "$pw" | chpasswd
+		install -d -m0755 "${PASSWORD_SET%/*}"
+		date -Is > "$PASSWORD_SET"
+		echo "password set for $user and root" ;;
+	timezone)
+		zone=${2:?timezone needs a zone}
+		timedatectl list-timezones | grep -qxF -- "$zone" || { echo "unknown time zone $zone" >&2; exit 2; }
+		timedatectl set-timezone "$zone"
+		echo "time zone $zone" ;;
+	finish)
+		install -d -m0755 "${DONE%/*}"
+		date -Is > "$DONE"
+		echo "setup finished" ;;
+	*) echo "usage: sunstone-setup-apply password|timezone ZONE|finish" >&2; exit 2 ;;
+esac
