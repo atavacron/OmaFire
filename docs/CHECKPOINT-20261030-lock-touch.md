@@ -96,8 +96,12 @@ is covered by the fixture). **No PIN is set now: set one from Setup > Security >
 Backup of the replaced files: `/root/omarchy-bak-20261031/before.tar`; staged copy
 `/root/deploy-lockpin-20261031`. The tablet's menu JSONC carried a hand-added row not in the
 repo, `setup.tablet` ("Tablet setup" → `sunstone-setup`); it is now in the fork (`f1d64304`, guarded on the
-command) and deployed. Still to do: commit the fork worktree, move
-`image/omarchy.pin`, push both to Gitea, rebuild the image tarball.
+command) and deployed. Fork and main committed and pushed. **Image rebuilt 2026-10-31** with
+the pin (`image/build-rootfs-docker.sh prep,omarchy,overlay,finish`, `build/build-rootfs-20261031.log`):
+tarball `build/sunstone-rootfs.tar.zst` sha256 **`660227c059f2d3683639643fe5a249a09eee9c2644319d57189b3624dc867bdf`**
+(2.72 GiB). **QEMU boot PASS** (`build/qemu-boot-test-20261031.log`: no failed units, keyring
+created, root fills its disk). `build/release/` (installer step 2) still holds the 10-23 images and
+needs `image/make-release.sh` before a flash.
 
 ## omarchy-mobile (github.com/derekross/omarchy-mobile) — ideas, ranked
 

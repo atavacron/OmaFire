@@ -6,7 +6,8 @@
 >
 > **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261030-lock-touch.md`** (2026-10-30, nothing
 > flashed): touch lock screen (squeekboard above the lock), tablet power key, Qt 6.12 shell
-> colour fix cherry-picked into the fork; omarchy-mobile ideas list. Previous:
+> colour fix cherry-picked into the fork; omarchy-mobile ideas list. Addendum 2026-10-31: lock PIN
+> pad deployed, fork `f1d64304`, image tarball rebuilt `660227c0…` (QEMU boot PASS). Previous:
 >
 > `docs/CHECKPOINT-20261023-image-installer-plan.md` (2026-10-23,
 > nothing flashed): the image now runs Omarchy's own setup (QEMU boot PASS, tarball now `9397426…`)
