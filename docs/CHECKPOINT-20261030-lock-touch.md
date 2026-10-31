@@ -65,6 +65,40 @@ Tablet backups of replaced files: `/root/omarchy-bak-20261030/before.tar` (fork 
 `/root/sunstone-power-key.bak-20261030`, `/root/sunstone-osk.bak-20261030`,
 `/root/LockView.qml.bak-20261030`, `/tmp/sunstone-tablet.lua.bak` (lost on reboot).
 
+## Addendum 2026-10-31: lock PIN pad (deployed to the tablet by hand, see the end)
+
+omarchy-mobile idea 3, done our way: a **separate lock-screen PIN**, not a numeric account
+password (sudo, polkit and login keep the password). Fork worktree `tools/omarchy-arm-lock`
+(branch `sunstone-touch-notifications`, commit `4ff3c92e`, pushed; `image/omarchy.pin` moved to it):
+
+- `bin/omarchy-lock-pin status|set|remove|verify`: sha512crypt hash + PIN length in
+  `~/.local/state/omarchy/lock-pin` (0600); PIN over stdin; five wrong in a row lock it out 30 s,
+  doubling to 10 min (`lock-pin-failures`). Exit 0 right, 1 wrong, 2 none, 3 locked out, 4 bad.
+- `bin/omarchy-setup-security-pin` / `bin/omarchy-remove-security-pin` (gum, floating terminal;
+  the current PIN is asked for first) behind **Setup > Security > Lock PIN** and **Remove >
+  Security > Lock PIN** (`default/omarchy/omarchy-menu.jsonc`).
+- `shell/plugins/lock/Keypad.qml` (after omarchy-mobile's, MIT), `LockView.qml` (`pinConfigured`,
+  `pinLength`, `padShown`; the pad submits by itself at the PIN's length; "ABC"/"123" in the field
+  swaps to the password and keyboard and back; a tap no longer calls squeekboard up while the pad
+  is in charge, and the pad folds it), `Service.qml` (watches the PIN file, `submitPin` runs the
+  helper with the PIN on stdin, lockout countdown in the field, `pin` in `lock status`).
+- Tests: `test/shell.d/lock-pin-cli-test.sh`, `lock-pin-pad-test.sh` (+ fixture; runs on Qt's
+  offscreen platform, no compositor). Both pass; the existing overflow lock test, the menu tests
+  and `./test/cli` still pass.
+- Overlay (main): `sunstone-power-key` skips the squeekboard call when a PIN is set; README note.
+
+**Deployed 2026-10-31** (all sha256s compared): the three `bin/` scripts, `lock/*.qml`, the menu
+JSONC, the tests, and `/usr/local/bin/sunstone-power-key`; `omarchy-menu refresh`; shell restarted
+while unlocked. Both tests pass on the tablet. Checked live with a test PIN (since removed): the
+lock shows the pad and "Enter PIN", squeekboard stays down (`Visible false`), a wrong PIN reads
+"Wrong PIN (1)", the right one unlocks (digits via `wtype`, the hardware-key path; the touch path
+is covered by the fixture). **No PIN is set now: set one from Setup > Security > Lock PIN.**
+Backup of the replaced files: `/root/omarchy-bak-20261031/before.tar`; staged copy
+`/root/deploy-lockpin-20261031`. The tablet's menu JSONC carried a hand-added row not in the
+repo, `setup.tablet` ("Tablet setup" → `sunstone-setup`); it was kept in the deployed copy and
+should go into the fork or the overlay. Still to do: commit the fork worktree, move
+`image/omarchy.pin`, push both to Gitea, rebuild the image tarball.
+
 ## omarchy-mobile (github.com/derekross/omarchy-mobile) — ideas, ranked
 
 Same stack (Hyprland Lua, Omarchy shell plugin format). Done from it: 1 and 2 below.

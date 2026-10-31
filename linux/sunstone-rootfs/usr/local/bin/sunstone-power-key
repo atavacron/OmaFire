@@ -56,9 +56,11 @@ screen_on() {
 
 # Lighting the lock screen: call the on-screen keyboard up as well when it is drawn above the
 # lock (toggles/lock-system-osk, see the lock's LockView). Its password field asks for it only
-# when it first takes focus, and the desktop may have put it away since.
+# when it first takes focus, and the desktop may have put it away since. Not with a lock PIN
+# set (omarchy-lock-pin): the lock shows its number pad then and folds the keyboard.
 lock_keyboard() {
 	[[ -f ${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/toggles/lock-system-osk ]] && locked || return 0
+	omarchy-lock-pin status >/dev/null 2>&1 && return 0
 	busctl --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 SetVisible b true 2>/dev/null
 }
 

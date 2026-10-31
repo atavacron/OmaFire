@@ -45,7 +45,10 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   `sunstone-tablet.lua` draws it above the lock, and
   `home/alarm/.local/state/omarchy/toggles/lock-system-osk` tells the lock (omarchy-arm) to hide
   its own keypad (`9acac7f8`, a finger tap shows it), call squeekboard up on a tap, and put it
-  away after unlock.
+  away after unlock. Lock PIN (2026-10-31, omarchy-arm `omarchy-lock-pin`, Setup > Security >
+  Lock PIN): with a PIN set the lock shows a number pad instead and folds squeekboard, and
+  `sunstone-power-key` does not call it up ("ABC" on the pad brings the password and keyboard
+  back).
 * sudo (2026-10-21): `etc/sudoers.d/10-sunstone-wheel` (install 0440) — `%wheel ALL=(ALL:ALL)
   ALL`. Stock `/etc/sudoers` leaves wheel commented out and Omarchy's drop-ins assume the
   installer enabled it, so `alarm` had no sudo at all.
