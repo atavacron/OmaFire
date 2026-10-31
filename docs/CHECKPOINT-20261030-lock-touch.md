@@ -69,7 +69,7 @@ Tablet backups of replaced files: `/root/omarchy-bak-20261030/before.tar` (fork 
 
 omarchy-mobile idea 3, done our way: a **separate lock-screen PIN**, not a numeric account
 password (sudo, polkit and login keep the password). Fork worktree `tools/omarchy-arm-lock`
-(branch `sunstone-touch-notifications`, commit `4ff3c92e`, pushed; `image/omarchy.pin` moved to it):
+(branch `sunstone-touch-notifications`, commit `f1d64304`, pushed; `image/omarchy.pin` moved to it):
 
 - `bin/omarchy-lock-pin status|set|remove|verify`: sha512crypt hash + PIN length in
   `~/.local/state/omarchy/lock-pin` (0600); PIN over stdin; five wrong in a row lock it out 30 s,
@@ -95,8 +95,8 @@ lock shows the pad and "Enter PIN", squeekboard stays down (`Visible false`), a 
 is covered by the fixture). **No PIN is set now: set one from Setup > Security > Lock PIN.**
 Backup of the replaced files: `/root/omarchy-bak-20261031/before.tar`; staged copy
 `/root/deploy-lockpin-20261031`. The tablet's menu JSONC carried a hand-added row not in the
-repo, `setup.tablet` ("Tablet setup" → `sunstone-setup`); it was kept in the deployed copy and
-should go into the fork or the overlay. Still to do: commit the fork worktree, move
+repo, `setup.tablet` ("Tablet setup" → `sunstone-setup`); it is now in the fork (`f1d64304`, guarded on the
+command) and deployed. Still to do: commit the fork worktree, move
 `image/omarchy.pin`, push both to Gitea, rebuild the image tarball.
 
 ## omarchy-mobile (github.com/derekross/omarchy-mobile) — ideas, ranked
