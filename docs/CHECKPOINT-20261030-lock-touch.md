@@ -107,6 +107,17 @@ created, root fills its disk). **Release rebuilt** (`image/make-release.sh`,
 (`build/qemu-release-test-20261031.log`: root grew 14 → 20 GiB, no failed units). This release
 has not been flashed; the installer's first real run on hardware is still open.
 
+**Later on 2026-10-31: the PIN is set on a number pad, not in a terminal.** The floating gum
+terminal was covered by squeekboard on the tablet. Now `shell/plugins/lock-pin/` (overlay
+`omarchy.lock-pin`: `PinCard.qml` with current / new / confirm steps or remove mode, on
+`shell/Ui/NumberPad.qml`, moved there from the lock plugin) is what Setup > Security > Lock PIN
+and Remove > Security > Lock PIN open; the two gum scripts are gone. Test
+`lock-pin-card-test.sh` drives the card against the real helper offscreen. Also committed: the
+tablet's `shell/plugins/tablet-setup/` overlay (first-boot setup), which had been hand-deployed
+since 10-23 and was in no repo. Fork `020548d8` (pushed), `image/omarchy.pin` moved to it.
+Deployed to the tablet (sha256-checked, shell restarted unlocked): the overlay opens and draws
+the pad (screenshot checked). **Image not yet rebuilt on this pin.**
+
 ## omarchy-mobile (github.com/derekross/omarchy-mobile) — ideas, ranked
 
 Same stack (Hyprland Lua, Omarchy shell plugin format). Done from it: 1 and 2 below.
