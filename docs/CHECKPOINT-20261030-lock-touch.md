@@ -100,8 +100,12 @@ command) and deployed. Fork and main committed and pushed. **Image rebuilt 2026-
 the pin (`image/build-rootfs-docker.sh prep,omarchy,overlay,finish`, `build/build-rootfs-20261031.log`):
 tarball `build/sunstone-rootfs.tar.zst` sha256 **`660227c059f2d3683639643fe5a249a09eee9c2644319d57189b3624dc867bdf`**
 (2.72 GiB). **QEMU boot PASS** (`build/qemu-boot-test-20261031.log`: no failed units, keyring
-created, root fills its disk). `build/release/` (installer step 2) still holds the 10-23 images and
-needs `image/make-release.sh` before a flash.
+created, root fills its disk). **Release rebuilt** (`image/make-release.sh`,
+`build/make-release-20261031.log`): `build/release/` boot.img `19147974…` (unchanged, v2-AQ, kernel
+#29), userdata.img sparse **`e563efcd370d34f6e3e7f3818eab36adaf474d65ea3f27855ca73a774a62f739`**
+(10.1 GiB), BUILD-INFO from `5669397`, pin `f1d64304`. **`qemu-boot-test.sh release` PASS**
+(`build/qemu-release-test-20261031.log`: root grew 14 → 20 GiB, no failed units). This release
+has not been flashed; the installer's first real run on hardware is still open.
 
 ## omarchy-mobile (github.com/derekross/omarchy-mobile) — ideas, ranked
 
