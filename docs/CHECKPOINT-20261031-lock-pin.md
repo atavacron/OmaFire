@@ -1,0 +1,80 @@
+# Checkpoint — 2026-10-31 (lock PIN pad, PIN overlay, image rebuilt)
+
+Fire Max 11 "sunstone" → Linux/Omarchy port. Follows `docs/CHECKPOINT-20261030-lock-touch.md`
+(its 10-31 addendum is the forensic log of this day; this file is the resume point).
+**Nothing was flashed** — still p20 = v2-AQ, kernel #29, the hand-grown p26 rootfs. Everything
+below is deployed to the tablet by hand (sha256-checked) and committed: omarchy-arm
+`sunstone-touch-notifications` **`3061c10c`** (= `image/omarchy.pin`), main up to the commit that
+adds this file; both pushed to Gitea.
+
+## One-line state
+
+The tablet unlocks with a PIN on a number pad (the password stays reachable with "ABC"), the PIN
+is set, changed and removed on the same pad from Setup > Security > Lock PIN, and the shareable
+image is rebuilt on that fork commit (see Image below). The operator set a real PIN and confirmed
+both the lock pad and the setup card work by touch.
+
+## Resume here
+
+1. Tablet: <lan-ip> (`ssh -o HostName=<lan-ip> -o HostKeyAlias=<lan-ip>
+   sunstone[-root]`); it idles to suspend after 10 min (wake: power key or cover). "No route to
+   host" usually means it is asleep. Passwords unchanged (10-30 checkpoint).
+2. The omarchy-arm checkout `tools/omarchy-arm` is still mid-integration (`integrate/quattro-20261021`,
+   thousands of staged changes): **do not touch it**. Work on the pinned branch in the worktree
+   **`tools/omarchy-arm-lock`** (ignored by main's git); the image build fetches the pin from the
+   shared object store, so commits there are enough.
+3. Before touching the shell over SSH: `export LANG=C.UTF-8`, take `PATH`, `OMARCHY_PATH`,
+   `WAYLAND_DISPLAY`, `HYPRLAND_INSTANCE_SIGNATURE` from `systemctl --user show-environment`
+   (a bare SSH shell lacks `/usr/share/omarchy/bin`), restart the shell only while
+   `omarchy-hyprland-session-locked` exits 1, and compare sha256s after every deploy.
+4. Tests that touch QML run without a compositor: `QT_QPA_PLATFORM=offscreen` with
+   `WAYLAND_DISPLAY` unset (the `lock-pin-*` tests do this themselves). Never run the whole
+   `./test/shell` suite on the PC desktop.
+5. Synthetic touches for checks: `tools/tablet-test/sunstone-touch.py` as root on the tablet
+   (logical 1000×600 coordinates; `grim -s 1` screenshots match).
+6. Next work (pick one): installer's first hardware run (image track; see Image), omarchy-mobile
+   ideas 5 (touch notifications/menus) and 6 (quick-settings sheet), kernel #30 rebase
+   (ROADMAP). Waiting on the operator: tablet locale `LANG=C`, pre-setup SSH exposure, grace
+   period.
+
+## Done (all in the fork unless noted)
+
+1. **`bin/omarchy-lock-pin status|set|remove|verify`**: sha512crypt hash + length in
+   `~/.local/state/omarchy/lock-pin` (0600), PIN over stdin, five wrong in a row lock it out 30 s
+   doubling to 10 min. Exit 0 right, 1 wrong, 2 none, 3 locked out (seconds on stdout), 4 bad.
+2. **Lock screen** (`shell/plugins/lock/LockView.qml`, `Service.qml`): with a PIN the lock shows
+   `shell/Ui/NumberPad.qml` (after omarchy-mobile's, MIT), submits at the PIN's length, "ABC"/"123"
+   swaps to the password + keyboard and back, folds squeekboard while the pad is up; a lockout
+   counts down in the field; `lock status` reports `pin`.
+3. **Lock PIN overlay** `shell/plugins/lock-pin/` (`omarchy.lock-pin`, `Pin.qml` + `PinCard.qml`):
+   Setup > Security > Lock PIN (`{}`) and Remove > Security > Lock PIN (`{"mode":"remove"}`).
+   Steps are numbered ("Step 1 of 3: your current PIN" …) and announce the next one; the pad keeps
+   one size; a key takes its tap (the backdrop closes on a tap outside the card). The first cut was
+   gum in a floating terminal — squeekboard covered it on the tablet; those scripts are gone.
+4. **Menu**: the two rows above, plus **Setup > Tablet setup** (`sunstone-setup`, guarded on the
+   command) which had been hand-added on the tablet.
+5. **`shell/plugins/tablet-setup/`** (first-boot overlay, hand-deployed since 10-23) is now in
+   the fork, byte for byte as on the tablet.
+6. **Overlay (main)**: `sunstone-power-key` skips the squeekboard call while a PIN is set.
+7. **Tests**: `lock-pin-cli-test.sh`, `lock-pin-pad-test.sh`, `lock-pin-card-test.sh` (the card
+   against the real helper, offscreen). All pass on the host and on the tablet; menu, smoke and
+   CLI suites still pass.
+8. **Image**: `image/omarchy.pin` → `3061c10c`. Builds on earlier commits of the day
+   (`4ff3c92e`: tarball `660227c0…`, release userdata.img `e563efcd…`) passed both QEMU tests.
+   The build on `3061c10c` is the chain `build/chain-20261031d.log` (rootfs → boot test →
+   release → release test); see the Image line in `docs/CHECKPOINT.md` for its result and hashes.
+
+Tablet backups: `/root/omarchy-bak-20261031/before.tar` (files replaced today, including the
+pre-PIN lock plugin and menu), staged copies `/root/deploy-lockpin-20261031`,
+`/root/deploy-lockpin2-20261031`.
+
+## Open
+
+1. Image: nothing flashed; the installer (`build/release/install.sh`) has never run on hardware.
+2. Tablet `LANG=C`: Qt warns on every shell command over SSH (`C.UTF-8` is installed).
+3. Carried: Stage 3 Setup screen in the image (sudoers drop-ins, idle timeouts), side bars, RTC
+   early wake, quattro integration (the other checkout).
+
+## Guardrails (carried forward)
+
+As in the previous checkpoints, plus Resume 2-4 above.
