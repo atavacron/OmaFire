@@ -61,8 +61,11 @@ both the lock pad and the setup card work by touch.
    CLI suites still pass.
 8. **Image**: `image/omarchy.pin` → `3061c10c`. Builds on earlier commits of the day
    (`4ff3c92e`: tarball `660227c0…`, release userdata.img `e563efcd…`) passed both QEMU tests.
-   The build on `3061c10c` is the chain `build/chain-20261031d.log` (rootfs → boot test →
-   release → release test); see the Image line in `docs/CHECKPOINT.md` for its result and hashes.
+   **Build on `3061c10c` (chain `build/chain-20261031d.log`, all four steps PASS):** tarball
+   `build/sunstone-rootfs.tar.zst` sha256 `d8f22b50bede059b6789a1fd015d36effe4ebcd9c62b43517f083e28249e7b24`
+   (2.72 GiB), release `build/release/userdata.img` sha256
+   `506bf4444dbd685fa7b970e6c8b7149c3f6b97d3a126ab86a25e9294e0bfd8ea`, boot.img `19147974…` unchanged;
+   QEMU boot and release tests PASS (`build/qemu-*-test-20261031d.log`).
 
 Tablet backups: `/root/omarchy-bak-20261031/before.tar` (files replaced today, including the
 pre-PIN lock plugin and menu), staged copies `/root/deploy-lockpin-20261031`,

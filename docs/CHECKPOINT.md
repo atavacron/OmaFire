@@ -7,8 +7,9 @@
 > **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261031-lock-pin.md`** (2026-10-31, nothing
 > flashed): lock-screen PIN on a number pad (`omarchy-lock-pin`, "ABC" password fallback), the
 > Lock PIN overlay that sets/changes/removes it on the same pad, the tablet's first-boot overlay
-> brought into the fork; fork `3061c10c` = `image/omarchy.pin`. Image on that pin: chain
-> `build/chain-20261031d.log` (result and hashes to be recorded here). Previous:
+> brought into the fork; fork `3061c10c` = `image/omarchy.pin`. **Image on that pin: tarball
+> `d8f22b50…`, release userdata.img `506bf444…` (boot.img `19147974…` unchanged), both QEMU
+> boot PASS; nothing flashed.** Previous:
 >
 > `docs/CHECKPOINT-20261030-lock-touch.md` (2026-10-30, nothing
 > flashed): touch lock screen (squeekboard above the lock), tablet power key, Qt 6.12 shell
