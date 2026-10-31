@@ -71,6 +71,21 @@ Tablet backups: `/root/omarchy-bak-20261031/before.tar` (files replaced today, i
 pre-PIN lock plugin and menu), staged copies `/root/deploy-lockpin-20261031`,
 `/root/deploy-lockpin2-20261031`.
 
+## Touch notifications and menus (later on 2026-10-31, omarchy-mobile idea 5)
+
+Fork **`1f2ac2fe`** (= `image/omarchy.pin`), deployed to the tablet (sha256-checked, shell
+restarted unlocked, checked with synthetic touches and screenshots):
+- **Menu**: a back chevron in the header below the top level and swipe right on the card to go
+  back (`Menu.qml`, after omarchy-mobile 0018).
+- **Toasts**: on a seat with a touch screen (`hyprctl -j devices` at shell start) every toast
+  shows its close glyph on a 44 px target; hover pauses the countdown for mice/touchpads/styluses
+  only (`NotificationCard.qml`, `Service.qml`, after 0017; our swipe to dismiss stays).
+- **Phrasing**: `omarchy-notification-send` says "Tap to edit/open" and drops Super hints on a
+  touch seat (`OMARCHY_NOTIFICATION_PHRASING=touch|desktop` overrides; after 0020).
+- Tests: `notification-touch-close-test.sh` (offscreen), `notification-touch-phrasing-test.sh`.
+- Not taken: 0019 (forget one notification by IPC; it serves their quick-settings sheet).
+- Image: not yet rebuilt on this pin (see `docs/CHECKPOINT.md`'s NEWEST line).
+
 ## Open
 
 1. Image: nothing flashed; the installer (`build/release/install.sh`) has never run on hardware.
