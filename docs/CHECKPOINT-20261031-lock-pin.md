@@ -203,7 +203,9 @@ checked with synthetic touches and screenshots:
   fixture covers the glance (cards, "N more", dismiss).
 Not done from the list: a share tool (warpinator and kdeconnect exist for aarch64, LocalSend
 does not; a package install, the operator's call), split view, stylus, text scaling, screenshot
-markup, agent prompt, widgets. The floating close button no longer shows over the screensaver (`97a2d430`). Image on this pin: see `docs/CHECKPOINT.md`'s NEWEST line.
+markup, agent prompt, widgets. The floating close button no longer shows over the screensaver (`97a2d430`). Image on `896d660e`: tarball `73ed19fa…`,
+release userdata.img `57372c5c…`, both QEMU tests PASS (`build/*-20261101a.log`). Image on
+`97a2d430`: see `docs/CHECKPOINT.md`'s NEWEST line.
 
 ## Open
 
