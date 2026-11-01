@@ -59,6 +59,9 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   swipe down replaces the gear, and three-finger swipes down / up close / maximize the window
   (`sunstone-tablet.lua`). The command modules below and `sunstone-rotation.qml` stay in the
   tree for anyone who wants them back in a bar profile. Backups: `~/bar-bak-20261031/`.
+  Also out of the bar's centre group the same evening: `omarchy.indicators`, the toggle icons
+  that unfold on hover left of the clock (a stylus or a finger on the bar brought them up); the
+  sheet shows and switches those states now.
 * sudo (2026-10-21): `etc/sudoers.d/10-sunstone-wheel` (install 0440) — `%wheel ALL=(ALL:ALL)
   ALL`. Stock `/etc/sudoers` leaves wheel commented out and Omarchy's drop-ins assume the
   installer enabled it, so `alarm` had no sudo at all.

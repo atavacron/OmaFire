@@ -125,7 +125,9 @@ userdata.img `be072445…`, both QEMU tests PASS (`build/*-20261031g.log`). **Im
 rotation lock, gear) were taken out of the bar's right group in both profiles and the live
 `shell.json` (backups `~/bar-bak-20261031/`), since the sheet and the three-finger gestures cover
 them; the bar is workspaces, indicators, clock, weather, update, then Bluetooth / Wi-Fi / volume /
-monitor / battery. README notes it.
+monitor / battery. README notes it. Then `omarchy.indicators` went from the centre group too: its
+inactive toggle icons unfold on hover left of the clock, which a finger or the stylus on the bar
+brought up ("the buttons left of the day and time"); the sheet covers those states.
 
 ## Open
 
