@@ -120,6 +120,9 @@ userdata.img `be072445…`, both QEMU tests PASS (`build/*-20261031g.log`). **Im
 (the final pin of the day): tarball `build/sunstone-rootfs.tar.zst` sha256
 `7f94dbf09306a45e…`, release `build/release/userdata.img` sha256 `5e7ff9fe77f872b7…`, boot.img
 `19147974…` unchanged; both QEMU tests PASS (`build/*-20261031h.log`). Nothing flashed.**
+**Fix after that (`561697cb`, = pin now):** an Apps tile launched nothing — the sheet closed
+before calling the menu, and closing unloads it; it runs the row first now (Chromium opened from
+the tile). Image on this pin: see `docs/CHECKPOINT.md`'s NEWEST line.
 
 **Bar (tablet state, 2026-10-31 end):** the five tablet buttons (full screen, close, keyboard,
 rotation lock, gear) were taken out of the bar's right group in both profiles and the live
