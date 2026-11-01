@@ -111,7 +111,11 @@ guards, providers and actions are the list menu's own: `Menu.qml` gains `touchRo
 `touchActivate`, called in-process through `shell.callIfLoaded`, so the JSONC stays the single
 source of truth (`shell/plugins/quick-settings/MenuTile.qml`, `Sheet.qml` menu page). Not yet:
 a search line on the menu page (the list menu's filter), images for theme/background rows.
-Image on this pin: see `docs/CHECKPOINT.md`'s NEWEST line.
+**Portrait and other sizes** (`c04a6a9c`): checked in portrait on the tablet (two columns of
+tiles and of menu tiles, Apps scrolling); every size is in `Style.space` units and the card
+follows the panel width; the menu page scrolls within the window, the quick page needs ~440 px
+of height below the bar (a 600 px landscape tablet fits). `{"menu":"<id>"}` as the summon
+payload opens straight onto that menu. Image on this pin: see `docs/CHECKPOINT.md`'s NEWEST line.
 
 ## Open
 
