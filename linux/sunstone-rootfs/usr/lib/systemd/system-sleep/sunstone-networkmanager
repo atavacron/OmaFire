@@ -1,0 +1,19 @@
+#!/bin/sh
+# systemd-sleep hook: wake NetworkManager if it slept through the resume. Once (2026-10-31,
+# after a 23:58 resume) wlan0 came back "unmanaged, reason 73 (networking is disabled or the
+# system is suspended)": NetworkManager had taken logind's PrepareForSleep(true) but not the
+# resume, so it never managed the freshly probed mt7921s device (sunstone-wifi reloads the
+# driver across sleep) and the tablet stayed off Wi-Fi until Sleep(false) was called by hand
+# over the USB console. On resume, if NetworkManager still says it is asleep, tell it.
+case "$1/$2" in
+post/*)
+	sleep 2
+	state=$(nmcli -t -f STATE general 2>/dev/null)
+	if [ "$state" = "asleep" ]; then
+		busctl call org.freedesktop.NetworkManager /org/freedesktop/NetworkManager \
+			org.freedesktop.NetworkManager Sleep b false &&
+			echo "sunstone-networkmanager: NetworkManager was still asleep after resume; woken"
+	fi
+	;;
+esac
+exit 0

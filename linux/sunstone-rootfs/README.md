@@ -31,6 +31,8 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   (install 0755): `sunstone-wifi` unloads mt7921s before sleep and loads it after, as its own
   resume fails with "driver own failed"; `sunstone-usb-gadget` (2026-10-21) drops the gadget
   pullup across sleep, as mtu3 refuses to suspend (-EBUSY) while a host has it configured;
+  `sunstone-networkmanager` (2026-11-01) wakes NetworkManager on resume if it still reports
+  itself asleep (it once missed the resume and left wlan0 unmanaged, reason 73);
   `sunstone-session` (2026-10-21) ends the screensaver before sleep and records the wake time
   in `/run/sunstone-sleep` for `usr/local/bin/sunstone-power-key`, which `sunstone-tablet.lua`
   binds (press and release) in place of Omarchy's power-key bind. Power key (2026-10-30, after
