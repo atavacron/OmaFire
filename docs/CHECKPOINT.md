@@ -14,8 +14,9 @@
 > sheet (top-edge swipe, bar gear; image `20478d56…`/`4075c661…` PASS) and the touch menu system
 > (the sheet's Apps/Menu/Power open the menu tree as tiles; portrait checked); image on `c04a6a9c`:
 > tarball `7f94dbf0…`, release userdata.img `5e7ff9fe…`, both QEMU PASS; nothing flashed. Fork
-> `4640ab6e` = pin after a QA pass (fixes listed there; squeekboard 6.4, rebuilt against
-> gnome-desktop 51, installed); image on it pending; image on `f88adbe0`: `aebbd20e…`/`005cb7d7…` PASS). The tablet's bar lost its five tablet buttons (the sheet covers them). Previous:
+> `896d660e` = pin: QA pass fixes (squeekboard 6.4, rebuilt against gnome-desktop 51, installed), then a
+> notification shade, a window switcher and a lock-screen glance (sections in the checkpoint); image
+> on it pending; image on `f88adbe0`: `aebbd20e…`/`005cb7d7…` PASS). The tablet's bar lost its five tablet buttons (the sheet covers them). Previous:
 >
 > `docs/CHECKPOINT-20261030-lock-touch.md` (2026-10-30, nothing
 > flashed): touch lock screen (squeekboard above the lock), tablet power key, Qt 6.12 shell

@@ -179,6 +179,32 @@ Found and fixed (fork `4640ab6e` = pin, main):
 Logged, not fixed: uwsm-app's error toast shows Qt's missing-image placeholder as its icon;
 night light takes ~3 s to apply (a second tap before then reverses it).
 
+## Phone-style additions (2026-11-01 small hours, Fable 5.1)
+
+From the "state of the art" review: a notification shade, a window switcher and a lock-screen
+glance. Fork **`896d660e`** (= `image/omarchy.pin`), deployed, shell restarted unlocked,
+checked with synthetic touches and screenshots:
+- **Notification shade**: a Notifications chip (with a count) at the top of the quick page, or
+  `{"page":"notifications"}`; the toasts on screen and the history as one list, newest first;
+  tap runs the row's action or takes it away, the x takes it away, Clear all takes them all.
+  Data and actions are the notifications service's, through an in-process touch bridge
+  (`touchList` / `touchActivate` / `touchForget` / `touchClear` in `notifications/Service.qml`).
+- **Window switcher**: a Windows chip (count), or `{"page":"recents"}`; every open window as a
+  card with icon and title, the active one outlined; tap switches (Hyprland `hl.dsp.focus` by
+  address from a detached command, since the toplevel protocol's activate lost to the focus
+  returning after the sheet closed; the address needs its `0x`), the x closes.
+- **Lock glance** (`lock/LockGlance.qml`): with a PIN, the lock opens on the time, date, battery
+  and up to three notifications; a tap anywhere, a tap on "Swipe up to unlock" or a key moves to
+  the pad; it returns on lock, when the screen goes dark, and after 15 s idle. A finger's swipe did
+  not reach the drag handler on the session-lock surface (taps do), so the swipe is a bonus.
+- Also fixed on the way: the sheet's backdrop MouseArea stole the cards' taps (one passive tap
+  handler over the window now closes only outside the card); the chip counts load on open.
+- Tests: the sheet fixture covers the shade rows, Clear all and the recents page; the lock pad
+  fixture covers the glance (cards, "N more", dismiss).
+Not done from the list: a share tool (warpinator and kdeconnect exist for aarch64, LocalSend
+does not; a package install, the operator's call), split view, stylus, text scaling, screenshot
+markup, agent prompt, widgets. Image on this pin: see `docs/CHECKPOINT.md`'s NEWEST line.
+
 ## Open
 
 1. Image: nothing flashed; the installer (`build/release/install.sh`) has never run on hardware.
