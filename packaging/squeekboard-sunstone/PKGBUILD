@@ -7,6 +7,8 @@
 # exception, so overlay covers terminals too (pkgrel 6.2; sunstone-osk mode overlay|terminal);
 # 0103-panel-SQUEEKBOARD_LAYER.patch: SQUEEKBOARD_LAYER=overlay puts the keyboard above
 # full-screen overlays such as Omarchy's menu, which otherwise covered it (pkgrel 6.3).
+# pkgrel 6.4 (2026-10-31): rebuilt against gnome-desktop 1:51 (libgnome-desktop-3.so.21; 6.3
+# linked .so.20 and could not start after the 2026-10-29 upgrade).
 # Packaged as squeekboard-sunstone (provides/conflicts squeekboard) so a repo update of
 # squeekboard does not silently replace it; rebuild this when the repo version moves.
 # Build natively on the tablet: LTO / codegen-units=1 dropped and 2 jobs, it has 3.6 GB RAM
@@ -17,7 +19,7 @@
 pkgname=squeekboard-sunstone
 _pkgname=squeekboard
 pkgver=1.43.1
-pkgrel=6.3
+pkgrel=6.4
 pkgdesc='An on-screen-keyboard input method for Wayland (with an overlay mode for the Fire Max 11 port)'
 arch=(aarch64)
 url='https://gitlab.gnome.org/World/Phosh/squeekboard'

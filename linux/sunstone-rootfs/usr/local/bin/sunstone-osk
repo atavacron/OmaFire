@@ -60,10 +60,16 @@ mode_get() {
 	echo "$mode"
 }
 
+# Restart squeekboard with the new settings. The old one has to be gone, and its D-Bus name
+# (sm.puri.OSK0) released, before the new one starts: a new squeekboard that finds the name
+# still taken exits, and the session is left without a keyboard (QA, 2026-10-31: two settings
+# changed a few seconds apart did that). Start it even if it was not running, for the same reason.
 restart_keyboard() {
-	pgrep -u "$(id -u)" -x squeekboard >/dev/null || return 0
 	pkill -u "$(id -u)" -x squeekboard
-	sleep 0.5
+	for _ in $(seq 30); do
+		pgrep -u "$(id -u)" -x squeekboard >/dev/null || busctl --user status sm.puri.OSK0 >/dev/null 2>&1 || break
+		sleep 0.1
+	done
 	if command -v uwsm-app >/dev/null; then
 		uwsm-app -- sunstone-osk start </dev/null >/dev/null 2>&1 &
 	else

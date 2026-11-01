@@ -142,6 +142,42 @@ monitor / battery. README notes it. Then `omarchy.indicators` went from the cent
 inactive toggle icons unfold on hover left of the clock, which a finger or the stylus on the bar
 brought up ("the buttons left of the day and time"); the sheet covers those states.
 
+## QA pass (2026-10-31 night, Opus 5.5)
+
+Every menu row walked through the tile menu's own bridge (`touchRows`): 58 menus, 284 rows, none
+empty, every command present. Rows that open something (Learn, Trigger, Style, Setup, Update,
+About, System > Screensaver: 45 of them) were run through `touchActivate` on the tablet and the
+window or overlay they opened was checked and closed; toggles were flipped twice and had to come
+back; the quick-settings tiles, sliders, chevrons and bottom buttons, every bar widget, the edge
+and three-finger gestures and the window close button were driven with `sunstone-touch.py`.
+Not run (checked only): Install, Remove, Update > Omarchy / Config / Firmware / Password / Time /
+Wi-Fi, Security setups, Direct Boot, DNS switches, Defaults, Logout / Reboot / Shutdown /
+Suspend, and Lock (the operator's PIN). Harness: scratchpad `qa/` (walk, harness, toggles,
+pairs, sheet, bar).
+
+Found and fixed (fork `4640ab6e` = pin, main):
+- **Squeekboard could not start**: gnome-desktop 1:51 (2026-10-29 upgrade) moved
+  libgnome-desktop-3 from .so.20 to .so.21; the running keyboard predated it, so the first
+  restart (a Keyboard style change) left the session without one, and any reboot since 10-29
+  would have. Stopgap now: started with `LD_LIBRARY_PATH=~/.cache/osk-compat` (an alias .so.20 ->
+  .so.21; squeekboard uses only gnome_xkb_info_new / _get_layout_info, both present). Fix:
+  `squeekboard-sunstone` 6.4 rebuilt against 51 (building on the tablet; install pending the
+  operator). The image is internally consistent but breaks the same way on its first -Syu.
+- `sunstone-osk` (main): the restart raced the old keyboard's D-Bus name and skipped starting
+  when none ran; it now waits for the name and always starts one.
+- Share (Clipboard / File / Folder / Receive) needs LocalSend, which has no aarch64 package:
+  hidden without it. Update > Hardware > Trackpad hidden without a touchpad.
+- Transcode did nothing with empty ~/Pictures and ~/Videos: `omarchy-menu-file` says so now.
+- Touchscreen toggle would disable the only pointer (and stay off across reboots): refused
+  while no mouse or touchpad exists.
+- Toasts: dismiss on a shorter swipe, either way (a critical one stuck at the right edge).
+- Bar tooltips stuck after a finger tap (the clock's "Right-click to toggle format"): hover
+  handler limited to mouse, touchpad and stylus.
+- About window brought the keyboard up: `org.omarchy.about` in `osk-noautoshow` (the overlay
+  file is now tracked with the tablet's three entries).
+Logged, not fixed: uwsm-app's error toast shows Qt's missing-image placeholder as its icon;
+night light takes ~3 s to apply (a second tap before then reverses it).
+
 ## Open
 
 1. Image: nothing flashed; the installer (`build/release/install.sh`) has never run on hardware.
