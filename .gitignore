@@ -95,3 +95,4 @@ packaging/*/pkg/
 packaging/*/*.pkg.tar.*
 packaging/*/ttfx-*-aarch64-musl
 /build/
+packaging/rquickshare-sunstone/rqs-tablet/target/

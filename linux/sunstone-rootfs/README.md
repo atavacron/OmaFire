@@ -62,6 +62,12 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   Also out of the bar's centre group the same evening: `omarchy.indicators`, the toggle icons
   that unfold on hover left of the clock (a stylus or a finger on the bar brought them up); the
   sheet shows and switches those states now.
+* `home/alarm/.config/systemd/user/rqs-tablet.service` (+ `default.target.wants/` link, 2026-11-01):
+  the Quick Share receiver (`packaging/rquickshare-sunstone`, `rqs-tablet serve`). The tablet is
+  visible to Android phones as its hostname; an incoming transfer shows an Omarchy toast with the
+  phone's code, a tap accepts, the files land in `~/Downloads` (a second toast opens them); text
+  goes to the clipboard. Sending: the menu's Share rows (omarchy-arm `omarchy-menu-share` picks a
+  device from `rqs-tablet devices`). The overlay's build rule installs it as 0644, as any file.
 * `home/alarm/.local/state/omarchy/toggles/window-close-button` (2026-10-31): turns on the
   omarchy-arm `omarchy.window-close` plugin, a floating X under the bar's right end that closes
   the active window (apps without their own close control: the image viewer from Files, TUIs).

@@ -1,0 +1,37 @@
+# Fire Max 11 (sunstone) port: rqs-tablet, a headless Quick Share receiver and sender for the
+# tablet, built on rquickshare's core library (github.com/Martichou/rquickshare, GPL-3.0,
+# pinned by git revision in Cargo.toml). The receiver runs as the user service rqs-tablet
+# (linux/sunstone-rootfs/home/alarm/.config/systemd/user/) and talks through Omarchy's
+# notifications; the sender is behind the menu's Share rows (omarchy-menu-share). The
+# library's Bluetooth features are left out (no BlueZ bindings needed for Wi-Fi sharing).
+# Build natively on the tablet: 2 jobs, it has 3.6 GB RAM and no swap.
+pkgname=rquickshare-sunstone
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Quick Share (Android Nearby Share) receiver and sender for the sunstone tablet, over rquickshare's core"
+arch=('aarch64' 'x86_64')
+url="https://github.com/Martichou/rquickshare"
+license=('GPL-3.0-only')
+depends=('glibc' 'gcc-libs' 'wl-clipboard')
+makedepends=('rust' 'cargo' 'protobuf' 'git')
+# The crate lives beside this file in rqs-tablet/ (Cargo.toml, Cargo.lock, src/main.rs); it is
+# copied into $srcdir rather than listed as sources so the lockfile pins every crate.
+source=()
+sha256sums=()
+
+prepare() {
+  rm -rf "$srcdir/build"
+  cp -r "$startdir/rqs-tablet" "$srcdir/build"
+  rm -rf "$srcdir/build/target"
+  cd "$srcdir/build"
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  cd "$srcdir/build"
+  CARGO_BUILD_JOBS=2 CARGO_NET_OFFLINE=true cargo build --release --frozen
+}
+
+package() {
+  install -Dm0755 "$srcdir/build/target/release/rqs-tablet" "$pkgdir/usr/bin/rqs-tablet"
+}

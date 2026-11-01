@@ -1,0 +1,24 @@
+[package]
+name = "rqs-tablet"
+version = "0.1.0"
+edition = "2021"
+description = "Quick Share for the sunstone tablet: a headless receiver with Omarchy notifications, and a sender, over rquickshare's core library"
+license = "GPL-3.0-only"
+
+[[bin]]
+name = "rqs-tablet"
+path = "src/main.rs"
+
+[dependencies]
+# rquickshare's core: discovery, the Quick Share protocol, inbound and outbound transfers.
+# The experimental Bluetooth features are left out: they need BlueZ bindings the tablet does
+# not need for Wi-Fi sharing, and the Pixel finds an mDNS-visible receiver without them.
+rqs_lib = { git = "https://github.com/Martichou/rquickshare", rev = "378d8ae", default-features = false }
+anyhow = "1.0"
+serde_json = "1.0"
+tokio = { version = "1.43", features = ["macros", "rt-multi-thread", "net", "sync", "time", "signal", "process", "io-util", "fs"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+log = "0.4"
+
+[profile.release]
+opt-level = 2
