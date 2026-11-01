@@ -115,7 +115,9 @@ a search line on the menu page (the list menu's filter), images for theme/backgr
 tiles and of menu tiles, Apps scrolling); every size is in `Style.space` units and the card
 follows the panel width; the menu page scrolls within the window, the quick page needs ~440 px
 of height below the bar (a 600 px landscape tablet fits). `{"menu":"<id>"}` as the summon
-payload opens straight onto that menu. Image on this pin: see `docs/CHECKPOINT.md`'s NEWEST line.
+payload opens straight onto that menu. Image on `020fcafd`: tarball `75f67c2a…`, release
+userdata.img `be072445…`, both QEMU tests PASS (`build/*-20261031g.log`). Image on this pin:
+see `docs/CHECKPOINT.md`'s NEWEST line.
 
 ## Open
 
