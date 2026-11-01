@@ -161,8 +161,9 @@ Found and fixed (fork `4640ab6e` = pin, main):
   restart (a Keyboard style change) left the session without one, and any reboot since 10-29
   would have. Stopgap now: started with `LD_LIBRARY_PATH=~/.cache/osk-compat` (an alias .so.20 ->
   .so.21; squeekboard uses only gnome_xkb_info_new / _get_layout_info, both present). Fix:
-  `squeekboard-sunstone` 6.4 rebuilt against 51 (building on the tablet; install pending the
-  operator). The image is internally consistent but breaks the same way on its first -Syu.
+  `squeekboard-sunstone` 6.4 rebuilt against 51 on the tablet and installed (`pacman -U`, operator's
+  go-ahead; NEEDED libgnome-desktop-3.so.21); stopgap removed; two back-to-back restarts through
+  `sunstone-osk` keep it up. The image is internally consistent but breaks the same way on its first -Syu.
 - `sunstone-osk` (main): the restart raced the old keyboard's D-Bus name and skipped starting
   when none ran; it now waits for the name and always starts one.
 - Share (Clipboard / File / Folder / Receive) needs LocalSend, which has no aarch64 package:
