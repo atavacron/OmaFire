@@ -204,8 +204,10 @@ checked with synthetic touches and screenshots:
 Not done from the list: a share tool (warpinator and kdeconnect exist for aarch64, LocalSend
 does not; a package install, the operator's call), split view, stylus, text scaling, screenshot
 markup, agent prompt, widgets. The floating close button no longer shows over the screensaver (`97a2d430`). Image on `896d660e`: tarball `73ed19fa…`,
-release userdata.img `57372c5c…`, both QEMU tests PASS (`build/*-20261101a.log`). Image on
-`97a2d430`: see `docs/CHECKPOINT.md`'s NEWEST line.
+release userdata.img `57372c5c…`, both QEMU tests PASS (`build/*-20261101a.log`). **Image on `97a2d430` (the final pin):** tarball `build/sunstone-rootfs.tar.zst` sha256
+`dee177937646a43fe00d639932c75ca9e94df55bb7861b1c3b85ddb1e4de1d59`, release `build/release/userdata.img` sha256
+`ccff93a74761c6aa08de2d5b59a6aa55eceb9d0373d013b3b818feb8afe4fd9d`, boot.img `19147974…` unchanged; both QEMU tests PASS
+(`build/*-20261101b.log`). Nothing flashed.
 
 ## Open
 
