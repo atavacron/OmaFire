@@ -127,7 +127,12 @@ the tile). Image on `561697cb`: tarball `38b49390…`, release userdata.img `ffe
 `shell/plugins/window-close/` (service, `omarchy.window-close`) draws a round X under the bar's
 right end while a window is active and `toggles/window-close-button` exists (overlay ships it;
 deployed and touched on the tablet). It closes the *active* window: tap the window first when a
-floating one (imv) is not focused. Image on this pin: see `docs/CHECKPOINT.md`'s NEWEST line.
+floating one (imv) is not focused. Image on `f88adbe0`: tarball `aebbd20e…`, release userdata.img
+`005cb7d7…`, both QEMU tests PASS (`build/*-20261031j.log`). **Search line on the menu page**
+(`64f1b9a8`, = pin now): a field under the header brings squeekboard up (the sheet ends above it),
+narrows the tiles to matches anywhere below the current menu, deeper hits show their path; back
+clears it first (checked: "bright" finds Brightness under Setup). Image on this pin: see
+`docs/CHECKPOINT.md`'s NEWEST line.
 
 **Bar (tablet state, 2026-10-31 end):** the five tablet buttons (full screen, close, keyboard,
 rotation lock, gear) were taken out of the bar's right group in both profiles and the live
