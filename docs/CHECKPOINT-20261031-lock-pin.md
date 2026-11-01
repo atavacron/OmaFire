@@ -97,7 +97,21 @@ from the top edge opens it, a tile toggles its backend (Stay awake on/off read b
 the gear module in the bar profiles and shell.json (README), the hyprgrass bind in
 `sunstone-tablet.lua` (overlay, main). Known cosmetic: a finger starting the top-edge swipe
 crosses the bar, so a bar widget under it (the clock) may show its popup for a moment. Image on
-this pin: see `docs/CHECKPOINT.md`'s NEWEST line.
+`b02f4285`: tarball `20478d56…`, release userdata.img `4075c661…`, both QEMU tests PASS
+(`build/*-20261031f.log`).
+
+## Touch menu system (last on 2026-10-31)
+
+Fork **`020fcafd`** (= `image/omarchy.pin`), deployed and walked by synthetic touch (screenshots:
+root "Go", Setup, swipe-right back, Apps with icons). The swipe-down sheet is now the whole menu:
+Lock / Apps / Menu / Power along its bottom open a **menu page** that draws Omarchy's menu tree
+as tiles (back chevron + title; scrolls; submenu tiles drill in; action tiles run and close;
+swipe right / chevron / Escape go up, and from the first menu back to the quick page). The rows,
+guards, providers and actions are the list menu's own: `Menu.qml` gains `touchRows` and
+`touchActivate`, called in-process through `shell.callIfLoaded`, so the JSONC stays the single
+source of truth (`shell/plugins/quick-settings/MenuTile.qml`, `Sheet.qml` menu page). Not yet:
+a search line on the menu page (the list menu's filter), images for theme/background rows.
+Image on this pin: see `docs/CHECKPOINT.md`'s NEWEST line.
 
 ## Open
 

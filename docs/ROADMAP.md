@@ -221,6 +221,8 @@ tools/tablet-test (uinput touch, screenshots).
   with a number pad in place of the password (done 2026-10-31, deployed; CHECKPOINT-20261030 addendum).
   Touch notifications and menus (menu back button and swipe, toast close button, touch phrasing)
   and the quick-settings sheet (top-edge swipe, bar gear): done 2026-10-31, CHECKPOINT-20261031.
+  The sheet is also a touch menu system: Apps / Menu / Power open the menu tree as tiles (same
+  JSONC, guards and actions through the menu plugin); done 2026-10-31. Open: a search line there.
 * **Grok CLI on the tablet**: installed natively (`docs/lab/grok-install.sh`). Sign-in and
   access (SSH key, privileges) are still to be decided.
 * **p26 ext4 errors**: offline `fsck`, and a clean filesystem in the image.
