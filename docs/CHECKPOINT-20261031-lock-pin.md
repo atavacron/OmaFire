@@ -116,8 +116,16 @@ tiles and of menu tiles, Apps scrolling); every size is in `Style.space` units a
 follows the panel width; the menu page scrolls within the window, the quick page needs ~440 px
 of height below the bar (a 600 px landscape tablet fits). `{"menu":"<id>"}` as the summon
 payload opens straight onto that menu. Image on `020fcafd`: tarball `75f67c2a…`, release
-userdata.img `be072445…`, both QEMU tests PASS (`build/*-20261031g.log`). Image on this pin:
-see `docs/CHECKPOINT.md`'s NEWEST line.
+userdata.img `be072445…`, both QEMU tests PASS (`build/*-20261031g.log`). **Image on `c04a6a9c`
+(the final pin of the day): tarball `build/sunstone-rootfs.tar.zst` sha256
+`7f94dbf09306a45e…`, release `build/release/userdata.img` sha256 `5e7ff9fe77f872b7…`, boot.img
+`19147974…` unchanged; both QEMU tests PASS (`build/*-20261031h.log`). Nothing flashed.**
+
+**Bar (tablet state, 2026-10-31 end):** the five tablet buttons (full screen, close, keyboard,
+rotation lock, gear) were taken out of the bar's right group in both profiles and the live
+`shell.json` (backups `~/bar-bak-20261031/`), since the sheet and the three-finger gestures cover
+them; the bar is workspaces, indicators, clock, weather, update, then Bluetooth / Wi-Fi / volume /
+monitor / battery. README notes it.
 
 ## Open
 

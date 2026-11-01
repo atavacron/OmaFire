@@ -13,7 +13,8 @@
 > toast close button, touch phrasing; image `4c7ea52c…`/`f6214e34…` PASS) and the quick-settings
 > sheet (top-edge swipe, bar gear; image `20478d56…`/`4075c661…` PASS) and the touch menu system
 > (the sheet's Apps/Menu/Power open the menu tree as tiles; portrait checked), fork `c04a6a9c` = pin;
-> image on it pending. Previous:
+> **image on it: tarball `7f94dbf0…`, release userdata.img `5e7ff9fe…`, both QEMU PASS; nothing
+> flashed**. The tablet's bar lost its five tablet buttons (the sheet covers them). Previous:
 >
 > `docs/CHECKPOINT-20261030-lock-touch.md` (2026-10-30, nothing
 > flashed): touch lock screen (squeekboard above the lock), tablet power key, Qt 6.12 shell

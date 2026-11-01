@@ -53,7 +53,12 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   edge (`sunstone-tablet.lua`, hyprgrass) or the bar's gear button opens a sheet of brightness and
   volume sliders and toggle tiles. The gear is a command module `sunstone.quick` in the tablet's
   bar profiles (`~/.config/sunstone/bar-{landscape,portrait}.json` and the live
-  `~/.config/omarchy/shell.json`, state on the tablet, not in this overlay).
+  `~/.config/omarchy/shell.json`, state on the tablet, not in this overlay). **Removed again the
+  same day, with the other four tablet buttons** (full screen, close window, keyboard, rotation
+  lock; the operator's call once the sheet existed): the sheet has keyboard and rotation lock,
+  swipe down replaces the gear, and three-finger swipes down / up close / maximize the window
+  (`sunstone-tablet.lua`). The command modules below and `sunstone-rotation.qml` stay in the
+  tree for anyone who wants them back in a bar profile. Backups: `~/bar-bak-20261031/`.
 * sudo (2026-10-21): `etc/sudoers.d/10-sunstone-wheel` (install 0440) — `%wheel ALL=(ALL:ALL)
   ALL`. Stock `/etc/sudoers` leaves wheel commented out and Omarchy's drop-ins assume the
   installer enabled it, so `alarm` had no sudo at all.
