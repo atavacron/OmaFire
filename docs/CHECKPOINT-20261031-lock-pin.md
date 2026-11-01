@@ -122,7 +122,12 @@ userdata.img `be072445…`, both QEMU tests PASS (`build/*-20261031g.log`). **Im
 `19147974…` unchanged; both QEMU tests PASS (`build/*-20261031h.log`). Nothing flashed.**
 **Fix after that (`561697cb`, = pin now):** an Apps tile launched nothing — the sheet closed
 before calling the menu, and closing unloads it; it runs the row first now (Chromium opened from
-the tile). Image on this pin: see `docs/CHECKPOINT.md`'s NEWEST line.
+the tile). Image on `561697cb`: tarball `38b49390…`, release userdata.img `ffe1f2fb…`, both QEMU tests PASS
+(`build/*-20261031i.log`). **Floating window close button** (`f88adbe0`, = pin now):
+`shell/plugins/window-close/` (service, `omarchy.window-close`) draws a round X under the bar's
+right end while a window is active and `toggles/window-close-button` exists (overlay ships it;
+deployed and touched on the tablet). It closes the *active* window: tap the window first when a
+floating one (imv) is not focused. Image on this pin: see `docs/CHECKPOINT.md`'s NEWEST line.
 
 **Bar (tablet state, 2026-10-31 end):** the five tablet buttons (full screen, close, keyboard,
 rotation lock, gear) were taken out of the bar's right group in both profiles and the live

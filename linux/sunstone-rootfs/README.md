@@ -62,6 +62,10 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   Also out of the bar's centre group the same evening: `omarchy.indicators`, the toggle icons
   that unfold on hover left of the clock (a stylus or a finger on the bar brought them up); the
   sheet shows and switches those states now.
+* `home/alarm/.local/state/omarchy/toggles/window-close-button` (2026-10-31): turns on the
+  omarchy-arm `omarchy.window-close` plugin, a floating X under the bar's right end that closes
+  the active window (apps without their own close control: the image viewer from Files, TUIs).
+  Tap the window first if it is not the focused one. Remove the file to turn it off.
 * sudo (2026-10-21): `etc/sudoers.d/10-sunstone-wheel` (install 0440) — `%wheel ALL=(ALL:ALL)
   ALL`. Stock `/etc/sudoers` leaves wheel commented out and Omarchy's drop-ins assume the
   installer enabled it, so `alarm` had no sudo at all.
