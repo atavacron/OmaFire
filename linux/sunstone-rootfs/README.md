@@ -49,6 +49,11 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   Lock PIN): with a PIN set the lock shows a number pad instead and folds squeekboard, and
   `sunstone-power-key` does not call it up ("ABC" on the pad brings the password and keyboard
   back).
+  Quick settings (2026-10-31, omarchy-arm `omarchy.quick-settings`): a swipe down from the top
+  edge (`sunstone-tablet.lua`, hyprgrass) or the bar's gear button opens a sheet of brightness and
+  volume sliders and toggle tiles. The gear is a command module `sunstone.quick` in the tablet's
+  bar profiles (`~/.config/sunstone/bar-{landscape,portrait}.json` and the live
+  `~/.config/omarchy/shell.json`, state on the tablet, not in this overlay).
 * sudo (2026-10-21): `etc/sudoers.d/10-sunstone-wheel` (install 0440) — `%wheel ALL=(ALL:ALL)
   ALL`. Stock `/etc/sudoers` leaves wheel commented out and Omarchy's drop-ins assume the
   installer enabled it, so `alarm` had no sudo at all.

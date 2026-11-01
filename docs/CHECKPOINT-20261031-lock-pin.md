@@ -84,7 +84,20 @@ restarted unlocked, checked with synthetic touches and screenshots):
   touch seat (`OMARCHY_NOTIFICATION_PHRASING=touch|desktop` overrides; after 0020).
 - Tests: `notification-touch-close-test.sh` (offscreen), `notification-touch-phrasing-test.sh`.
 - Not taken: 0019 (forget one notification by IPC; it serves their quick-settings sheet).
-- Image: not yet rebuilt on this pin (see `docs/CHECKPOINT.md`'s NEWEST line).
+- Image on `1f2ac2fe`: tarball `4c7ea52c…`, release userdata.img `f6214e34…`, both QEMU tests
+  PASS (`build/*-20261031e.log`).
+
+## Quick-settings sheet (later still on 2026-10-31, omarchy-mobile idea 6)
+
+Fork **`b02f4285`** (= `image/omarchy.pin`), deployed and checked by synthetic touch: a swipe down
+from the top edge opens it, a tile toggles its backend (Stay awake on/off read back through
+`omarchy-toggle-idle status`), a swipe up closes it. `shell/plugins/quick-settings/`
+(`QuickSettings.qml` overlay, `Sheet.qml` content, `Tile.qml`, `SliderRow.qml`) +
+`bin/omarchy-quick-settings-state`; test `quick-settings-test.sh` (offscreen). Tablet-side state:
+the gear module in the bar profiles and shell.json (README), the hyprgrass bind in
+`sunstone-tablet.lua` (overlay, main). Known cosmetic: a finger starting the top-edge swipe
+crosses the bar, so a bar widget under it (the clock) may show its popup for a moment. Image on
+this pin: see `docs/CHECKPOINT.md`'s NEWEST line.
 
 ## Open
 

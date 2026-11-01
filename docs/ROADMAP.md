@@ -219,6 +219,8 @@ tools/tablet-test (uinput touch, screenshots).
   lock-screen keypad (done), the on-screen keyboard on text focus and in Omarchy's pickers
   (tablet experience #4, done 2026-10-22), touch gestures (#3, done 2026-10-22), a lock PIN
   with a number pad in place of the password (done 2026-10-31, deployed; CHECKPOINT-20261030 addendum).
+  Touch notifications and menus (menu back button and swipe, toast close button, touch phrasing)
+  and the quick-settings sheet (top-edge swipe, bar gear): done 2026-10-31, CHECKPOINT-20261031.
 * **Grok CLI on the tablet**: installed natively (`docs/lab/grok-install.sh`). Sign-in and
   access (SSH key, privileges) are still to be decided.
 * **p26 ext4 errors**: offline `fsck`, and a clean filesystem in the image.

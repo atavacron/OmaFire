@@ -58,6 +58,8 @@ if hyprgrass_loaded() then
 	hg.bind({ pattern = { kind = "edge", origin = "right", direction = "left" }, action = hl.dsp.focus({ workspace = "e+1" }) })
 	hg.bind({ pattern = { kind = "edge", origin = "left", direction = "right" }, action = hl.dsp.focus({ workspace = "e-1" }) })
 	hg.bind({ pattern = { kind = "edge", origin = "down", direction = "up" }, action = hl.dsp.exec_cmd("omarchy-menu toggle apps") })
+	-- swipe down from the top edge: the quick-settings sheet (omarchy-arm shell/plugins/quick-settings)
+	hg.bind({ pattern = { kind = "edge", origin = "up", direction = "down" }, action = hl.dsp.exec_cmd("omarchy-shell shell toggle omarchy.quick-settings '{}'") })
 	hg.gesture({ pattern = { kind = "swipe", fingers = 3, direction = "horizontal" }, action = "workspace" })
 	hg.bind({ pattern = { kind = "swipe", fingers = 3, direction = "down" }, action = hl.dsp.window.close() })
 	hg.bind({ pattern = { kind = "swipe", fingers = 3, direction = "up" }, action = hl.dsp.window.fullscreen({ mode = "maximized" }) })

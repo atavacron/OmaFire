@@ -10,7 +10,8 @@
 > brought into the fork; fork `3061c10c` = `image/omarchy.pin`. **Image on that pin: tarball
 > `d8f22b50…`, release userdata.img `506bf444…` (boot.img `19147974…` unchanged), both QEMU
 > boot PASS; nothing flashed.** Later: touch notifications and menus (menu back button + swipe,
-> toast close button, touch phrasing), fork `1f2ac2fe` = pin; image on it pending. Previous:
+> toast close button, touch phrasing; image `4c7ea52c…`/`f6214e34…` PASS) and the quick-settings
+> sheet (top-edge swipe, bar gear), fork `b02f4285` = pin; image on it pending. Previous:
 >
 > `docs/CHECKPOINT-20261030-lock-touch.md` (2026-10-30, nothing
 > flashed): touch lock screen (squeekboard above the lock), tablet power key, Qt 6.12 shell
