@@ -4,7 +4,7 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261105-update-omarchy.md`** (2026-11-05, nothing
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261105-microphones.md`** (2026-11-05, nothing flashed): microphones. The SoC uplink works (AFE UL loopback captures a tone on UL4); UL_SRC_BE had no codec (patched live, DT fix pending); the MT6359 → SoC MTKAIF link still delivers exact zeros with both ends enabled. Next: the vendor AFE module's MTKAIF RX bring-up, or a Fire OS register comparison. Same day, earlier: **`docs/CHECKPOINT-20261105-update-omarchy.md`** (2026-11-05, nothing
 > flashed, nothing deployed): Menu > Update > Omarchy made to work on the ARM install, which has no
 > omarchy package: the fork (`9fad4bc5` = `image/omarchy.pin`) pulls the clone at
 > `/usr/share/omarchy`, replays settings.sh, skips omarchy-keyring/yay, no false kernel reboot, no

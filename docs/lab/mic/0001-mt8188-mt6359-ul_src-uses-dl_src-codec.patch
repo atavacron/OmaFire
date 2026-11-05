@@ -1,0 +1,35 @@
+--- a/sound/soc/mediatek/mt8188/mt8188-mt6359.c
++++ b/sound/soc/mediatek/mt8188/mt8188-mt6359.c
+@@ -1330,9 +1330,32 @@
+ 	bool init_dumb = false;
+ 	int i;
+ 
++	struct snd_soc_dai_link *dl_src = NULL;
++
+ 	if (legacy)
+ 		return -EINVAL;
+ 
++	/*
++	 * Fire Max 11 (sunstone): the board's device tree only names the MT6359 on
++	 * DL_SRC_BE, so UL_SRC_BE keeps its dummy codec and the codec's uplink
++	 * (MTKAIF capture) is never started. The ADDA uplink and downlink are the
++	 * same MT6359 AIF, so give UL_SRC_BE the codec DL_SRC_BE has.
++	 */
++	for_each_card_prelinks(card, i, dai_link) {
++		if (strcmp(dai_link->name, "DL_SRC_BE") == 0 && dai_link->num_codecs &&
++		    !snd_soc_dlc_is_dummy(dai_link->codecs))
++			dl_src = dai_link;
++	}
++	for_each_card_prelinks(card, i, dai_link) {
++		if (dl_src && strcmp(dai_link->name, "UL_SRC_BE") == 0 &&
++		    (!dai_link->num_codecs || snd_soc_dlc_is_dummy(dai_link->codecs))) {
++			dai_link->codecs = dl_src->codecs;
++			dai_link->num_codecs = dl_src->num_codecs;
++			dev_info(card->dev, "UL_SRC_BE: using DL_SRC_BE's codec %s\n",
++				 dl_src->codecs->dai_name ? dl_src->codecs->dai_name : "(of)");
++		}
++	}
++
+ 	for_each_card_prelinks(card, i, dai_link) {
+ 		if (strcmp(dai_link->name, "DPTX_BE") == 0) {
+ 			if (dai_link->num_codecs &&
