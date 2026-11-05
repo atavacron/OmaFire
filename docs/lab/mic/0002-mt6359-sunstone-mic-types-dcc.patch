@@ -1,0 +1,24 @@
+--- a/sound/soc/codecs/mt6359.c
++++ b/sound/soc/codecs/mt6359.c
+@@ -2938,6 +2938,21 @@
+ 		return ret;
+ 	}
+ 
++	/*
++	 * Fire Max 11 (sunstone): the board's device tree lists every mic as
++	 * IDLE. Fire OS's mt6359codec node has the built-in mics on AIN0/AIN2
++	 * as DCC (3) and the headset mic on AIN1 as ACC (1); use those until
++	 * the device tree carries them.
++	 */
++	if (priv->mux_select[MUX_MIC_TYPE_0] == MIC_TYPE_MUX_IDLE &&
++	    priv->mux_select[MUX_MIC_TYPE_1] == MIC_TYPE_MUX_IDLE &&
++	    priv->mux_select[MUX_MIC_TYPE_2] == MIC_TYPE_MUX_IDLE) {
++		priv->mux_select[MUX_MIC_TYPE_0] = MIC_TYPE_MUX_DCC;
++		priv->mux_select[MUX_MIC_TYPE_1] = MIC_TYPE_MUX_ACC;
++		priv->mux_select[MUX_MIC_TYPE_2] = MIC_TYPE_MUX_DCC;
++		dev_info(&pdev->dev, "sunstone: mic types IDLE in DT, using 3/1/3\n");
++	}
++
+ 	return devm_snd_soc_register_component(&pdev->dev,
+ 					       &mt6359_soc_component_driver,
+ 					       mt6359_dai_driver,

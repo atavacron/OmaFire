@@ -31,3 +31,18 @@ So the software that drives the link is the same on Fire OS and on our kernel. W
 3. Once data flows: put UL_SRC_BE in the DT (`dai-link-1 { link-name = "UL_SRC_BE"; codec { sound-dai = <&mt6359codec 0>; }; }`), add a UCM capture device so PipeWire gets a source, then Voxtype.
 
 Bluetooth headset mics are a separate route: bluetoothd reports RFCOMM "Protocol not supported" (kernel without `CONFIG_BT_RFCOMM`), so HFP needs a kernel config change.
+
+## SOLVED (same day): the mic type
+
+The Fire OS device tree (`docs/lab/dtb/live/base/pwrap@10024000/mt6359/mt6359codec/`) sets `mediatek,mic-type-0 = 3`, `mic-type-1 = 1`, `mic-type-2 = 3`, `dmic-mode = 0`: the built-in mics on AIN0/AIN2 are **DCC** (DC-coupled), the headset mic on AIN1 is ACC. Our DT's `pmic/audio-codec` node sets all three to **0 (IDLE)**. Found by reading Fire OS's audio HAL (`audio.primary.mt8188.so` from vendor.img: `setMicType`, `UPLINK_SET_AMICDCC_BUFFER_TIME_MS`), then the vendor codec's DT properties. With mic types IDLE the PMIC sent a valid MTKAIF stream of zero samples.
+
+Fix, running on the tablet and surviving reboots (the initramfs carries no modules, depmod searches `updates` first):
+
+- `/usr/lib/modules/7.2.3-sunstone29-dirty/updates/sunstone/snd-soc-mt6359.ko` (sha256 `2db263cc…`): `docs/lab/mic/0002-mt6359-sunstone-mic-types-dcc.patch`, all-IDLE mic types become 3/1/3.
+- `…/updates/sunstone/mt8188-mt6359.ko` (sha256 `73fc0c14…`): patch 0001, UL_SRC_BE gets DL_SRC_BE's MT6359 codec.
+- Built out of tree against `_k20/build29` (`make -C _k20/src O=build29 M=<dir>`, host GCC 16.2.0 vs 16.1.0 as for the other extra modules), `strip --strip-debug`. Undo: delete `updates/sunstone/` and `depmod -a 7.2.3-sunstone29-dirty`.
+- UCM `HiFi.conf` gains `SectionDevice."Mic"` (Fire OS's builtin_Mic_DualMic path; PCM 10 = UL4; PGA1/2 = 12 dB). PipeWire: `alsa_input.platform-sound.HiFi__Mic__source`, the default source. Backups `/root/deploy-mic-20261105/`.
+
+Verified: steady room noise ~-70 dBFS after a 0.25 s DCC start-up surge; a 1 kHz tone from the speaker rises -120 → -59 dBFS only while it plays (700 Hz reference stays ~-105); `spd-say` speech recorded through PipeWire and `voxtype transcribe` returned "The quick-from-fox jumps over the lazy dog. Microphones are working on the fire tablet."
+
+Left: put both fixes in the DT (`audio-codec` mic types 3/1/3, a `dai-link-1` UL_SRC_BE → `<&mt6359 0>`) with the next boot image, then drop the two modules; until then the image needs them too (it ships kernel #29's packaged modules: add them to `linux-sunstone29-modules` pkgrel 4 or the overlay). Not yet verified across a reboot on the tablet. Mic gain tuning; the headset mic (AIN1, ACC) untested.
