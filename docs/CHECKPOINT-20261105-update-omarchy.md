@@ -152,3 +152,13 @@ tablet. Once yay exists, Update runs `yay -Sua` over the port's local packages, 
 collide with the AUR (`optee-client` 4.10 vs our 3.14 for OP-TEE 3.14, `ttfx` 0.5.1 vs 0.5.0): the
 tablet's `/etc/pacman.conf` now has `IgnorePkg = optee-client ttfx` (backup in
 `/root/deploy-hyprgrass-20261105/`), and the image build writes the same line.
+
+**First full Update > Omarchy on the tablet: PASS** (2026-11-05, rebooted 10:26). Hyprland v0.57.1
+running, hyprgrass v0.8.2 loaded (rebuilt for 0.57.1 by the post-update hook), no config errors,
+kernel still #29 (`7.2.3-sunstone29-dirty`; the stock linux-aarch64 upgrade only wrote an unused
+/boot initramfs), WiFi connected, Bluetooth powered, squeekboard 6.4 and both `sunstone-osk`
+followers running, shell up, no failed units. Orphans glm/meson/rust removed (user said yes; the
+gesture rebuild reinstalls glm/meson when needed). Boot errors are the same as the boots before
+(mt8188 ETDM1_IN "bck rate 36864000 not support", 20 lines; bluetoothd RFCOMM HFP). Hyprland showed
+its once-per-version "Support Hyprland" dialog. The pacman icon-cache hook printed "The generated
+cache was invalid" (cosmetic, not chased). Not yet tried: Voxtype install with the yay bootstrap.
