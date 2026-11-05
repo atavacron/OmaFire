@@ -102,3 +102,23 @@ Either way, then (as root, over `ssh sunstone-root`; the script is in `image/`, 
 
 Beyond: a shareable image must point `omarchy.pin`'s repo at something public (GitHub); the
 fork branch is only on Gitea.
+
+## Later the same day: the tablet adopted, then "App Failure: Invalid arguments"
+
+Done on the tablet: `xdg-terminal-exec` explicit; read-only deploy key "sunstone tablet
+omarchy-update (read-only)" (Gitea key id 1) as `~/.ssh/omarchy-arm-update` for root and alarm (ssh
+refuses a group-readable key, so not `/etc/omarchy-arm/update-key`); Gitea host key in
+`/etc/omarchy-arm/known_hosts`; `/root/adopt-omarchy-checkout.sh` ran: `/usr/share/omarchy` is the
+clone, old tree at `/usr/share/omarchy.omarchy-arm.bak`. `omarchy-update-dev` then pulled
+`9fad4bc5..aeedf954` (fork fix: channel-current under `set -u`; the two 644 commands executable in
+git, since settings.sh's chmod dirtied the clone and blocked the pull). `omarchy-update-available`
+as alarm: pending commit by ls-remote, then "up to date". Pin `aeedf954`.
+
+Then every menu action, Update included, failed with "App Failure: Invalid arguments". Cause: a
+Quickshell `SystemClock` bug in the repeated 01:00 hour of the DST fall-back (2026-11-01) spun a
+1 ms timer and its warning filled `/run/user/1000` (359 MB `log.log`, 363 MB tmpfs) on Nov 1;
+uwsm's app daemon has failed with ENOSPC since. Emptied the log (nothing restarted), `uwsm-app --
+true` works again. Patch and reproducer: `packaging/quickshell-sunstone/` (not built; upstream
+master has the same code; next fall-back 2027-11-07).
+
+Next: user runs Menu > Update > Omarchy again; the first full run is the 87-package `-Syu`.

@@ -1,0 +1,57 @@
+From 82af1108cb03b4e6b2b186ea194ce64f538b1913 Mon Sep 17 00:00:00 2001
+From: user <you@example.com>
+Date: Thu, 5 Nov 2026 09:43:51 -0500
+Subject: [PATCH] core/clock: schedule ticks across DST fall-back
+
+In the repeated hour after a fall-back, QDateTime::setTime() resolves the
+ambiguous local time to its first occurrence, an hour in the past, so the
+delay is negative, QTimer clamps it to 1ms, and SystemClock spins for the
+whole hour (about 1500 warnings a second; on a tablet the log filled
+$XDG_RUNTIME_DIR). Round up in local seconds instead.
+---
+ src/core/clock.cpp | 22 +++++++++++-----------
+ 1 file changed, 11 insertions(+), 11 deletions(-)
+
+diff --git a/src/core/clock.cpp b/src/core/clock.cpp
+index 90938d2..2e1d977 100644
+--- a/src/core/clock.cpp
++++ b/src/core/clock.cpp
+@@ -61,7 +61,6 @@ void SystemClock::setTime(const QDateTime& targetTime) {
+ void SystemClock::schedule(const QDateTime& targetTime) {
+ 	auto secondPrecision = this->mPrecision >= SystemClock::Seconds;
+ 	auto minutePrecision = this->mPrecision >= SystemClock::Minutes;
+-	auto hourPrecision = this->mPrecision >= SystemClock::Hours;
+ 
+ 	auto currentTime = QDateTime::currentDateTime();
+ 
+@@ -70,16 +69,17 @@ void SystemClock::schedule(const QDateTime& targetTime) {
+ 	// timer skew
+ 	auto nextTime = offset > 0 && offset < 500 ? targetTime : currentTime;
+ 
+-	auto baseTimeT = nextTime.time();
+-	nextTime.setTime(QTime(
+-	    hourPrecision ? baseTimeT.hour() : 0,
+-	    minutePrecision ? baseTimeT.minute() : 0,
+-	    secondPrecision ? baseTimeT.second() : 0
+-	));
+-
+-	if (secondPrecision) nextTime = nextTime.addSecs(1);
+-	else if (minutePrecision) nextTime = nextTime.addSecs(60);
+-	else if (hourPrecision) nextTime = nextTime.addSecs(3600);
++	// Round up to the next wall-clock boundary in local seconds rather than
++	// with setTime(): in the repeated hour after a DST fall-back, setTime()
++	// resolves the ambiguous time to its first occurrence, an hour in the
++	// past, and the timer then spins at 1ms for the whole hour.
++	qint64 unit = secondPrecision ? 1 : minutePrecision ? 60 : 3600;
++	auto utcOffset = nextTime.offsetFromUtc();
++	auto localSecs = nextTime.toSecsSinceEpoch() + utcOffset;
++	nextTime = QDateTime::fromSecsSinceEpoch(
++	    (localSecs / unit + 1) * unit - utcOffset,
++	    nextTime.timeZone()
++	);
+ 
+ 	auto delay = currentTime.msecsTo(nextTime);
+ 
+-- 
+2.56.0
+
