@@ -46,6 +46,9 @@ fcitx5-qt
 fd
 ffmpegthumbnailer
 foot
+# The floating terminal every menu action runs in (omarchy-launch-floating-terminal-with-presentation).
+# Explicit: as a dependency it is an orphan, and omarchy-update offers to remove orphans.
+xdg-terminal-exec
 fzf
 git
 glmark2

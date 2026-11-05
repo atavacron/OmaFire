@@ -91,7 +91,8 @@ This exercises the userland/systemd, not the tablet kernel (QEMU virt does not m
 
 **Stage 1 addendum (2026-10-22).** The `omarchy` phase now runs Omarchy's own install steps
 for `alarm` (`image/omarchy-install.sh`: settings.sh, seed-home, apply-system, provision-user)
-and clones the exact pin at depth 1; before, the image had the Omarchy tree but none of its
+and clones the exact pin at depth 1, on the pin's branch tracking `origin/<branch>` so `omarchy
+update` can pull it (2026-11-05); before, the image had the Omarchy tree but none of its
 setup, and booted to a login rather than the desktop. QEMU boot test PASS on the result
 (`docs/CHECKPOINT-20261022-battery-clock-osk.md` item 8).
 

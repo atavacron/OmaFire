@@ -185,13 +185,18 @@ if want omarchy; then
 		git init -q "$ROOTFS/usr/share/omarchy"
 		git -C "$ROOTFS/usr/share/omarchy" remote add origin "$OMARCHY_REPO"
 		git -C "$ROOTFS/usr/share/omarchy" fetch -q --depth 1 "file://$LOCAL_OMARCHY" "$full"
-		git -C "$ROOTFS/usr/share/omarchy" -c advice.detachedHead=false checkout -q FETCH_HEAD
+		# On the pin's branch, tracking origin's: omarchy-update pulls the clone (omarchy-update-dev
+		# needs an upstream; a detached HEAD has none) and omarchy-update-available compares HEAD with
+		# origin's branch head. The tracking ref starts at the pin, so the first check is "up to date".
+		git -C "$ROOTFS/usr/share/omarchy" checkout -q -B "$OMARCHY_BRANCH" FETCH_HEAD
+		git -C "$ROOTFS/usr/share/omarchy" update-ref "refs/remotes/origin/$OMARCHY_BRANCH" FETCH_HEAD
+		git -C "$ROOTFS/usr/share/omarchy" branch -q --set-upstream-to="origin/$OMARCHY_BRANCH"
 		echo "  omarchy-arm $(git -C "$ROOTFS/usr/share/omarchy" rev-parse --short HEAD) (pin $OMARCHY_COMMIT)"
 		rm -f "$GIT_CONFIG_GLOBAL"; unset GIT_CONFIG_GLOBAL
 	else
 		in_chroot "rm -rf /usr/share/omarchy
 			git clone --branch $OMARCHY_BRANCH '$OMARCHY_REPO' /usr/share/omarchy
-			git -C /usr/share/omarchy checkout $OMARCHY_COMMIT"
+			git -C /usr/share/omarchy reset -q --hard $OMARCHY_COMMIT"
 	fi
 	# Omarchy's own install steps after its package step, for the image's user (alarm): its /etc
 	# and /usr files, alarm's home, system and user setup. Without them the image booted to a

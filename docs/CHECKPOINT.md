@@ -4,7 +4,15 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261031-lock-pin.md`** (2026-10-31, nothing
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261105-update-omarchy.md`** (2026-11-05, nothing
+> flashed, nothing deployed): Menu > Update > Omarchy made to work on the ARM install, which has no
+> omarchy package: the fork (`9fad4bc5` = `image/omarchy.pin`) pulls the clone at
+> `/usr/share/omarchy`, replays settings.sh, skips omarchy-keyring/yay, no false kernel reboot, no
+> Channel menu on aarch64. The tablet's tree is still a copy without `.git`: run
+> `image/adopt-omarchy-checkout.sh` on it once user has chosen how it authenticates to the private
+> Gitea repo (public repo or read-only deploy key). Image not rebuilt. Previous:
+>
+> **`docs/CHECKPOINT-20261031-lock-pin.md`** (2026-10-31, nothing
 > flashed): lock-screen PIN on a number pad (`omarchy-lock-pin`, "ABC" password fallback), the
 > Lock PIN overlay that sets/changes/removes it on the same pad, the tablet's first-boot overlay
 > brought into the fork; fork `3061c10c` = `image/omarchy.pin`. **Image on that pin: tarball

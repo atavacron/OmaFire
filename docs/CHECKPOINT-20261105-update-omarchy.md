@@ -1,0 +1,104 @@
+# Checkpoint — 2026-11-05 (Update > Omarchy on the ARM install)
+
+Fork `sunstone-touch-notifications` **`9fad4bc5`** (= `image/omarchy.pin`, pushed to Gitea).
+Nothing flashed, nothing deployed to the tablet yet: it went to sleep during the survey and the
+USB console cannot wake it (`/dev/ttyACM0` on the host is the Seeed XIAO, not the tablet; the
+tablet's gadget is soft-disconnected across sleep). Image not rebuilt on the new pin.
+
+## What was wrong
+
+Menu > Update > Omarchy runs `omarchy-launch-floating-terminal-with-presentation omarchy-update`.
+Upstream Omarchy 4.0 updates itself as the `omarchy` pacman package from pkgs.omarchy.org, which
+has no aarch64 tree. On the tablet `/usr/share/omarchy` is a plain copy (no `.git`, no package;
+install.sh copied it 2026-09-05, hand-deployed since), so the pipeline would have:
+
+- skipped the Omarchy tree entirely (`omarchy-update-dev` only pulls a dev link),
+- died in `omarchy-update-keyring` (`omarchy-pkg-add omarchy-keyring`: no aarch64 build) and,
+  past that, in `omarchy-update-aur-pkgs` (`yay` is not installed; the port's own packages show
+  up as foreign), each tripping the `set -e` "Something went wrong" trap,
+- asked to reboot after every run (`omarchy-update-restart` takes "no pacman-owned vmlinuz
+  matches the running kernel" as a kernel update; our kernel is a flashed boot.img),
+- offered Update > Channel, whose `omarchy-channel-set` runs `omarchy-refresh-pacman` and
+  would overwrite the Arch Linux ARM `pacman.conf` with the x86 one.
+
+The arm64-port.md note said as much: "omarchy update is untested on ARM".
+
+## Done (fork `9fad4bc5`)
+
+- `bin/omarchy-source-checkout`: prints the checkout Omarchy runs from when no package owns it
+  (a dev link, or `/usr/share/omarchy` with a real `.git` and no `omarchy`/`omarchy-dev`
+  package). Exit 1 on a package-backed install or a copy without `.git`.
+- `omarchy-update-dev`: pulls that clone (`sudo git pull --ff-only` when root owns it) and, if
+  commits arrived and it is `/usr/share/omarchy`, replays `install/arm/settings.sh` under the
+  Hyprland reload guard (the omarchy-settings package transaction's equivalent: /usr/bin links,
+  /etc drop-ins, units, /etc/skel). Dev-link behaviour unchanged.
+- `omarchy-update-available`: fetch, and when the fetch fails (the user cannot write root's
+  `.git`) compare HEAD with `git ls-remote` of the upstream branch; a head the clone does not
+  contain is "omarchy-dev-checkout new commits on origin/BRANCH (hash)". The bar's update icon
+  (`SystemUpdate.qml`, every 6 h) runs this.
+- `omarchy-update-keyring`: the omarchy-keyring block only with an `[omarchy]` repository in
+  `pacman.conf` (`OMARCHY_PACMAN_CONF` overridable); refreshes `archlinuxarm-keyring` beside
+  `archlinux-keyring` (both installed on the tablet, both in [core]).
+- `omarchy-update-aur-pkgs`: skips with a note when yay is missing.
+- `omarchy-update-restart`: kernel "updated" only if a pacman-owned vmlinuz exists and none
+  matches the running kernel.
+- `omarchy-update-confirm`: "What's new" shows the clone's remote (credentials stripped) and
+  branch. `omarchy-version`: `4.0.0.alpha (hash)`. `omarchy-channel-current`: `checkout`.
+  `omarchy-channel-set`: refuses on aarch64. Menu `update.channel` hidden on aarch64.
+- `install/arm/settings.sh`: adds the clone as `safe.directory` in `/etc/gitconfig` (git refuses
+  to read a root-owned repository as another user otherwise).
+- Tests: `test/shell.d/update-source-checkout-test.sh` (11 checks); `update-available-test`
+  and `update-dev-test` get `$ROOT/bin` on PATH. Full suite: 6 pre-existing failures only
+  (bin-style, config, qtquick-color-pin, snapper, unowned-system-paths: missing omarchy-pkgs
+  checkout / older style offenders; identical on the untouched HEAD), everything else passes.
+- Docs: `docs/arm64-port.md` (the "untested" bullet replaced), `manual/30-updates.md` ("On ARM").
+
+Main repo: `image/omarchy.pin` → `9fad4bc5`; `image/build-rootfs.sh` puts the image's clone on
+the pin's branch tracking `origin/<branch>` (a detached HEAD has no upstream, so the old image
+could never pull) and `reset --hard` in the network fallback; `image/packages.txt` +
+`xdg-terminal-exec` (on the tablet it is an orphan, and `omarchy-update-orphan-pkgs` offers to
+remove orphans; the floating terminal needs it); `image/adopt-omarchy-checkout.sh` (below).
+
+## Left: the tablet (needs it awake, and a decision)
+
+The Gitea repo `user/omarchy-arm` is **private** (anonymous `ls-remote` fails; API says
+`private: true`, SSH on `ssh://git@gitea.invalid:30009/user/omarchy-arm.git`). The tablet can
+only pull with credentials. Options, user's call:
+
+1. Make the repo public on Gitea (LAN-only server; the content is a fork of a public project).
+   Then: `adopt-omarchy-checkout.sh http://gitea.invalid:30008/user/omarchy-arm.git`.
+2. A read-only deploy key: on the tablet as root
+   `install -d -m755 /etc/omarchy-arm; ssh-keygen -t ed25519 -N '' -f /etc/omarchy-arm/update-key;
+   chgrp wheel /etc/omarchy-arm/update-key; chmod 640 /etc/omarchy-arm/update-key;
+   ssh-keyscan -p 30009 gitea.invalid > /etc/omarchy-arm/known_hosts`, add `update-key.pub` under
+   the repo's Settings > Deploy Keys (read-only), then
+   `OMARCHY_SSH_KEY=/etc/omarchy-arm/update-key adopt-omarchy-checkout.sh ssh://git@gitea.invalid:30009/user/omarchy-arm.git`.
+   (The session tried to add the key through the API; auto mode declined that.)
+
+Either way, then (as root, over `ssh sunstone-root`; the script is in `image/`, copy it over):
+
+1. `pacman -D --asexplicit xdg-terminal-exec` (orphan otherwise; also rust, meson, glm are
+   orphans from builds and can go).
+2. `adopt-omarchy-checkout.sh REMOTE` — clones at depth 1, lists what the old tree has that the
+   clone lacks (expected: only `test/shell.d/hw-fingerprint-test.sh` and `idle-test.sh`, older on
+   the tablet), swaps under the reload guard, runs settings.sh. Old tree kept at
+   `/usr/share/omarchy.omarchy-arm.bak`.
+3. As alarm: `omarchy-version` → `4.0.0.alpha (9fad4bc5)`; `omarchy-channel-current` →
+   `checkout`; `omarchy-update-available` → "Omarchy is up to date" (exit 1). Push a trivial
+   commit to the fork and check it flips to "new commits on origin/sunstone-touch-notifications".
+4. Then Menu > Update > Omarchy on the glass. **The first full run is a real `pacman -Syu`**:
+   `checkupdates` listed 87 packages on 2026-11-05, among them hyprland 0.57.0→0.57.1,
+   aquamarine 0.15.1→0.16.0, hyprgraphics, mesa 26.2.5→26.2.6, linux-firmware-mediatek
+   20260916→20261019 (the mt7921s WiFi/BT firmware the tablet runs is the stock one from that
+   package), linux-aarch64 7.3→7.3.1 (irrelevant: we boot a flashed boot.img; consider
+   `IgnorePkg = linux-aarch64`). squeekboard-sunstone/gnome-desktop are not in the list (the
+   custom builds are newer). No snapper, no btrfs: no snapshot, no rollback but the pacman cache
+   (`paccache -rk2` keeps two). sudo asks alarm's password in the floating terminal (foot);
+   squeekboard should come up for it. Treat the run as the one-time ABI-matched set upgrade it is;
+   verify the shell, touch, WiFi, BT and the keyboard afterwards, before rebuilding the image.
+5. Rebuild the image on the pin (`image/build-rootfs-docker.sh`, then `qemu-boot-test.sh`,
+   `make-release.sh`); the image's own first `-Syu` still breaks the keyboard until
+   `packaging/squeekboard-sunstone` 6.4 is in it (checkpoint 10-31).
+
+Beyond: a shareable image must point `omarchy.pin`'s repo at something public (GitHub); the
+fork branch is only on Gitea.
