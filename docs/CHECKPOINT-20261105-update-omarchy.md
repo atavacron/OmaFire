@@ -162,3 +162,14 @@ gesture rebuild reinstalls glm/meson when needed). Boot errors are the same as t
 (mt8188 ETDM1_IN "bck rate 36864000 not support", 20 lines; bluetoothd RFCOMM HFP). Hyprland showed
 its once-per-version "Support Hyprland" dialog. The pacman icon-cache hook printed "The generated
 cache was invalid" (cosmetic, not chased). Not yet tried: Voxtype install with the yay bootstrap.
+
+Dictation by touch: fork `ac516009` (= pin). Omarchy starts Voxtype from F9 or Super+Ctrl+X only,
+and Hyprland ignores keybinds from squeekboard, so the bar's mic (`shell/plugins/bar/indicators/
+Dictation.qml`) now toggles recording on a tap (`voxtype record toggle`; right click keeps opening
+the settings), stays lit while transcribing, and hides when Voxtype is not installed
+(`omarchy-voxtype-status` says "unavailable"); indicator-contract test updated and passing in a live
+session. The tablet's bar had no indicator group since 10-31: `~/.config/omarchy/shell.json` gets
+`{"id":"omarchy.indicators","items":["Dictation"],"alwaysShow":true}` after omarchy.agents (backup
+`shell.json.bak-dictation-20261105`; tablet-local, not in the overlay or image). Shell restarted,
+no QML errors; the mic is hidden until Voxtype is installed, then `omarchy-voxtype-install`
+restarts the shell and it appears. Tap-to-record itself not yet seen on the glass.
