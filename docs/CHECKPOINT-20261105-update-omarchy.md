@@ -173,3 +173,19 @@ session. The tablet's bar had no indicator group since 10-31: `~/.config/omarchy
 `shell.json.bak-dictation-20261105`; tablet-local, not in the overlay or image). Shell restarted,
 no QML errors; the mic is hidden until Voxtype is installed, then `omarchy-voxtype-install`
 restarts the shell and it appears. Tap-to-record itself not yet seen on the glass.
+
+Voxtype installed (10:46): the first AUR install built yay 13.1.0 (base-devel git go via sudo),
+then voxtype-bin 1.1.1 failed on a GitHub 504 for `voxtype-1.1.1-linux-aarch64-osd-gtk4`
+(intermittent: host 504, tablet 200); the six aarch64 release files were fetched into
+`~/.cache/yay/voxtype-bin/` with retries (all "Good signature" from Voxtype Release Signing) and
+the retry installed it, model `ggml-base.en.bin` (loads in 0.26 s), `voxtype.service` active, the
+bar mic visible. Fork `b3e6a138` (= pin): the AUR question is a `gum confirm` defaulting to yes
+(two attempts had ended on a bare Enter = No under the old `[y/N]` read).
+
+**Dictation cannot work yet: the tablet has no microphone.** `voxtype record start` → "Audio
+connection failed: The requested device is no longer available". PipeWire has no source at all
+(UCM HiFi profile: speaker only); ALSA lists UL1-UL4 capture PCMs, and the boot's ETDM1_IN/UL8_FE
+"bck rate 36864000 not support" errors are that capture path failing. Microphones are ROADMAP row
+2 (AFE uplink zeros, parked 2026-10-12); a Bluetooth headset mic would need HFP, and bluetoothd
+reports RFCOMM "Protocol not supported" (kernel without RFCOMM). Also: voxtype's OSD child exits 127
+three times at start and is given up (`voxtype-osd-gtk4` not on PATH; cosmetic).
