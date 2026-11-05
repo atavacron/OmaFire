@@ -142,3 +142,13 @@ On the tablet: built natively for 0.57.0 and installed (the old .so kept in
 the plugin stayed loaded; `pacman -Sup` now resolves all 87 packages including hyprland 0.57.1.
 Next: user runs Update > Omarchy again; the hook should rebuild for 0.57.1 before the reboot prompt
 (it may ask the sudo password again if the upgrade outlasts sudo's timeout).
+
+Then (during the update, from the post-update hook's "Install Dictation with Voxtype" notification):
+`omarchy-voxtype-install` failed at "omarchy-pkg-aur-add: yay: command not found". voxtype-bin
+ships aarch64 binaries (AUR arch x86_64 aarch64; deps alsa-lib curl gcc-libs glibc, all present),
+so only the helper was missing. Fork `29cbcfce` (= pin): `omarchy-pkg-aur-add` builds yay first
+(base-devel git go, AUR clone, makepkg -si), test `pkg-aur-add-bootstrap-test.sh`; pulled on the
+tablet. Once yay exists, Update runs `yay -Sua` over the port's local packages, and two names
+collide with the AUR (`optee-client` 4.10 vs our 3.14 for OP-TEE 3.14, `ttfx` 0.5.1 vs 0.5.0): the
+tablet's `/etc/pacman.conf` now has `IgnorePkg = optee-client ttfx` (backup in
+`/root/deploy-hyprgrass-20261105/`), and the image build writes the same line.

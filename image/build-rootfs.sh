@@ -252,6 +252,11 @@ if want finish; then
 		if id -u builder >/dev/null 2>&1; then userdel -r builder; fi
 		rm -rf /home/builder /root/build-one-pkg.sh /root/omarchy-install.sh /root/prebuilt /etc/pacman.d/gnupg
 		sed -i "/^DisableSandbox$/d; s/^#CheckSpace/CheckSpace/" /etc/pacman.conf
+		# Locally built packages that share a name with an AUR package: once yay exists (the first
+		# AUR install builds it), Update > Omarchy runs yay -Sua, which would swap the AUR build in.
+		# optee-client must stay 3.14 for the tablet secure world (OP-TEE 3.14).
+		grep -q "^IgnorePkg" /etc/pacman.conf ||
+			sed -i "s/^#IgnorePkg   =\$/IgnorePkg   = optee-client ttfx/" /etc/pacman.conf
 		rm -f /boot/initramfs-qemu.img   # left by image/qemu-boot-test.sh
 	'
 	# The host resolv.conf in_chroot copied in; ALARM links it to systemd-resolved.
