@@ -6,6 +6,9 @@
 # gets modules from linux-sunstone29-modules. linux-aarch64 is kept only as a dependency anchor;
 # it is never booted. See docs/IMAGE.md.
 alsa-utils
+# ALSA clients (Voxtype, arecord/aplay "default") reach PipeWire only through this plugin; it
+# came in on the tablet by hand, and without it the mic was unusable from ALSA apps (2026-11-05).
+pipewire-alsa
 aquamarine
 archlinuxarm-keyring
 base
