@@ -129,3 +129,16 @@ floating window above the keyboard while it is up and puts it back when it hides
 `/root/deploy-oskfit-20261105/`), started in the running session, checked with the menu's own
 floating terminal: 875x600 at y 18 became 875x353 at y 41, ending 6 px above the keyboard (top 400
 of 600); screenshot showed the prompt line visible. Restored on hide.
+
+Then: the first real run stopped at pacman's dependency check: "installing hyprland (0.57.1-1)
+breaks dependency 'hyprland=0.57.0' required by hyprgrass-sunstone". Nothing was upgraded (only
+`paccache -rk2` ran: 62 old packages, 509 MB). Fix: `packaging/hyprgrass-sunstone` 0.8.2-3 builds
+for the installed Hyprland (prepare() takes hyprgrass's own hyprpm.toml pin for that release: 0.57.0
+-> 8ca1af71, 0.57.1 -> 355ee6e6; newest pin as a fallback), records it in
+`/usr/share/hyprgrass-sunstone/hyprland-version` and depends on `hyprland>=` it.
+`sunstone-hyprgrass-rebuild --if-needed` + the post-update hook rebuild it inside Update > Omarchy.
+On the tablet: built natively for 0.57.0 and installed (the old .so kept in
+`/root/deploy-hyprgrass-20261105/`; the 0.8.2-2 package itself had been pruned from the cache);
+the plugin stayed loaded; `pacman -Sup` now resolves all 87 packages including hyprland 0.57.1.
+Next: user runs Update > Omarchy again; the hook should rebuild for 0.57.1 before the reboot prompt
+(it may ask the sudo password again if the upgrade outlasts sudo's timeout).

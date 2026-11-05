@@ -1,0 +1,4 @@
+# Update > Omarchy: after the packages are upgraded, rebuild the touch-gesture plugin if Hyprland
+# moved (it only loads a plugin built for its own version). omarchy-hook runs this with bash and
+# reports a failure without stopping the update.
+sunstone-hyprgrass-rebuild --if-needed

@@ -1,0 +1,66 @@
+# Fire Max 11 (sunstone) port: hyprgrass, Hyprland's touchscreen gesture plugin (edge swipes,
+# multi-finger swipes, long press), for the tablet's touch gestures (sunstone-tablet.lua).
+#
+# A plugin is built against one Hyprland's headers and ABI, and Hyprland refuses to load one built
+# for another version (no crash: the gestures are simply off). So this builds for whatever Hyprland
+# is installed: prepare() checks out the hyprgrass commit that hyprgrass's own hyprpm.toml pins for
+# that Hyprland release ("# vX.Y.Z" rows), and the package records the version it was built for in
+# /usr/share/hyprgrass-sunstone/hyprland-version. It depends on hyprland >= that version, not on
+# exactly it: an exact pin made every Hyprland release block the whole system upgrade
+# (2026-11-05, 0.57.0 -> 0.57.1). sunstone-hyprgrass-rebuild (overlay) rebuilds it after an
+# upgrade, from the post-update hook that Update > Omarchy runs.
+#
+# Build natively on the tablet (sunstone-hyprgrass-rebuild), or in the image's aarch64 chroot.
+
+pkgname=hyprgrass-sunstone
+_pkgname=hyprgrass
+pkgver=0.8.2
+pkgrel=3
+_hyprland=$(pacman -Q hyprland 2>/dev/null | awk '{ print $2 }')
+_hyprland=${_hyprland%-*}
+pkgdesc="Touchscreen gestures plugin for Hyprland${_hyprland:+ $_hyprland} (built for the Fire Max 11 port)"
+arch=(aarch64)
+url='https://github.com/horriblename/hyprgrass'
+license=(BSD-3-Clause)
+depends=("hyprland${_hyprland:+>=$_hyprland}" gcc-libs glibc)
+makedepends=(cmake git glm meson ninja pixman libinput wayland libxkbcommon libdrm lua)
+provides=(hyprgrass)
+conflicts=(hyprgrass)
+# The branch heads: prepare() picks the commit, and the submodule follows what that commit records.
+source=("git+https://github.com/horriblename/hyprgrass.git"
+        "git+https://github.com/WayfireWM/wf-touch.git")
+b2sums=('SKIP' 'SKIP')
+
+prepare() {
+  [[ -n $_hyprland ]] || { echo "hyprland is not installed; nothing to build against" >&2; return 1; }
+  cd $_pkgname
+
+  local pin
+  pin=$(sed -nE "s/^[[:space:]]*\[\"[0-9a-f]+\",[[:space:]]*\"([0-9a-f]+)\"\],?[[:space:]]*#[[:space:]]*v${_hyprland//./\\.}[[:space:]]*$/\1/p" hyprpm.toml | tail -n 1)
+  if [[ -z $pin ]]; then
+    # A Hyprland newer than hyprgrass's last release row: the newest pin is the closest guess, and
+    # a header change will stop the compile rather than load a broken plugin.
+    pin=$(sed -nE 's/^[[:space:]]*\["[0-9a-f]+",[[:space:]]*"([0-9a-f]+)"\].*/\1/p' hyprpm.toml | tail -n 1)
+    echo "warning: hyprgrass has no pin for Hyprland $_hyprland yet; trying its newest, $pin" >&2
+  fi
+  echo "hyprgrass $pin for Hyprland $_hyprland"
+  git -c advice.detachedHead=false checkout -q "$pin"
+
+  git submodule init
+  git config submodule.wf-touch.url "$srcdir/wf-touch"
+  git -c protocol.file.allow=always submodule update
+}
+
+build() {
+  arch-meson $_pkgname build -Dtests=disabled -Dwf-touch:tests=disabled
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+  # wf-touch is linked in statically; its library and header are build-only.
+  rm -r "$pkgdir/usr/include" "$pkgdir/usr/lib/libwftouch.a"
+  install -Dm644 $_pkgname/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -d "$pkgdir/usr/share/$pkgname"
+  echo "$_hyprland" > "$pkgdir/usr/share/$pkgname/hyprland-version"
+}

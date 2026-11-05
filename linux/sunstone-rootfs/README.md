@@ -146,6 +146,13 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
     natively on the tablet with makepkg; provides/conflicts squeekboard, rebuild when the repo
     version moves), which reserves none when `SQUEEKBOARD_OVERLAY=1` - except for terminal text fields
     (patch 0101) unless `SQUEEKBOARD_TERMINAL_RESERVE=0` (patch 0102, pkgrel 6.2; mode overlay).
+  - Touch gestures (hyprgrass-sunstone) only load into the Hyprland they were built for.
+    `usr/local/bin/sunstone-hyprgrass-rebuild [--if-needed]` rebuilds and installs them for the
+    installed Hyprland from `usr/local/share/sunstone/hyprgrass-sunstone/PKGBUILD` (a copy of
+    `packaging/hyprgrass-sunstone/PKGBUILD`: keep the two identical), run as alarm.
+    `home/alarm/.config/omarchy/hooks/post-update.d/sunstone-hyprgrass` runs it from Update >
+    Omarchy after the package upgrade. The package used to depend on exactly one Hyprland, which
+    made the 0.57.0 -> 0.57.1 upgrade refuse the whole transaction (2026-11-05).
   - `sunstone-osk fit` (session start, one per session, `sunstone-tablet.lua`) follows
     squeekboard's `Visible` property: while the keyboard is up, the focused floating window it
     would cover is moved and if need be shrunk to end above it (below the bar), and put back when

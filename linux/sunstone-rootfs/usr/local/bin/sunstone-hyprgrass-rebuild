@@ -1,0 +1,35 @@
+#!/bin/bash
+# sunstone-hyprgrass-rebuild [--if-needed] - rebuild the touch-gesture plugin (hyprgrass-sunstone)
+# for the installed Hyprland, and install it.
+#
+# Hyprland only loads a plugin built for its own version, so every Hyprland upgrade needs this.
+# Update > Omarchy runs it with --if-needed from the post-update hook
+# (~/.config/omarchy/hooks/post-update.d/sunstone-hyprgrass), right after the package upgrade
+# and before the reboot prompt; the new Hyprland then starts with gestures. Run it by hand after a
+# direct pacman upgrade. Recipe: /usr/local/share/sunstone/hyprgrass-sunstone/PKGBUILD
+# (packaging/hyprgrass-sunstone in the port's repo). Runs as the desktop user: makepkg refuses
+# root, and installing asks sudo.
+set -euo pipefail
+
+recipe=/usr/local/share/sunstone/hyprgrass-sunstone/PKGBUILD
+(( EUID != 0 )) || { echo "run as your user, not root (makepkg refuses root)" >&2; exit 1; }
+[[ -r $recipe ]] || { echo "missing $recipe" >&2; exit 1; }
+
+hyprland=$(pacman -Q hyprland | awk '{ print $2 }')
+hyprland=${hyprland%-*}
+built=$(cat /usr/share/hyprgrass-sunstone/hyprland-version 2>/dev/null || true)
+
+if [[ ${1:-} == --if-needed ]]; then
+  pacman -Q hyprgrass-sunstone &>/dev/null || exit 0
+  [[ $built != "$hyprland" ]] || exit 0
+fi
+
+echo -e "\e[32m\nRebuild touch gestures (hyprgrass) for Hyprland $hyprland (built for ${built:-an unrecorded version})\e[0m"
+work=$(mktemp -d "${TMPDIR:-/tmp}/hyprgrass-rebuild.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+cp "$recipe" "$work/PKGBUILD"
+cd "$work"
+# -s installs any missing build dependency; -r removes what it installed again.
+makepkg -s -r --noconfirm
+sudo pacman -U --noconfirm "$work"/hyprgrass-sunstone-*.pkg.tar.*
+echo "Touch gestures are built for Hyprland $hyprland; they load when Hyprland next starts."
