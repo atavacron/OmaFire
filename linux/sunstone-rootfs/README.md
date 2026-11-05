@@ -146,6 +146,11 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
     natively on the tablet with makepkg; provides/conflicts squeekboard, rebuild when the repo
     version moves), which reserves none when `SQUEEKBOARD_OVERLAY=1` - except for terminal text fields
     (patch 0101) unless `SQUEEKBOARD_TERMINAL_RESERVE=0` (patch 0102, pkgrel 6.2; mode overlay).
+  - `sunstone-osk fit` (session start, one per session, `sunstone-tablet.lua`) follows
+    squeekboard's `Visible` property: while the keyboard is up, the focused floating window it
+    would cover is moved and if need be shrunk to end above it (below the bar), and put back when
+    it hides. Without it, Omarchy's floating terminal (Update, Install...) ran under the overlay
+    keyboard with its lower half hidden (2026-11-05); a reserved zone only pushes tiled windows.
   - A row of tablet keys on squeekboard sending F13-F19 was tried and dropped: Hyprland ignores
     keybinds from the input method's virtual keyboard (squeekboard is the IME), so window actions
     must not depend on on-screen keys. The layouts are kept in `/root/lab/squeekboard-tablet-row/`.

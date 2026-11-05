@@ -15,6 +15,12 @@
 #                                          ~/.config/sunstone/osk-noautoshow (one per line;
 #                                          default TUI.float and the screensaver) get auto-show
 #                                          off; the bar's keyboard button still opens it.
+#   sunstone-osk fit                     follow the keyboard (session start-up): while it is up,
+#                                        the focused floating window it would cover (Omarchy's
+#                                        floating terminal: Update, Install...) is moved and, if
+#                                        need be, shrunk to end above it; put back when it hides.
+#                                        Overlay mode floats the keyboard over windows, and a
+#                                        reserved zone only pushes tiled ones.
 #   sunstone-osk style [dark|light]      keyboard style (Setup > Keyboard); no argument prints
 #                                        the current one. Saved in ~/.config/sunstone/osk-style,
 #                                        applied by regenerating the CSS and restarting squeekboard.
@@ -185,6 +191,56 @@ watch)
 	done
 	exit 0
 	;;
+fit)
+	# One follower per session, like watch.
+	exec 8> "$XDG_RUNTIME_DIR/sunstone-osk-fit.lock"
+	flock -n 8 || exit 0
+	saved="$XDG_RUNTIME_DIR/sunstone-osk-fit"	# "address x y w h" of the window moved
+	gap=6
+	move() { hyprctl eval "hl.dispatch(hl.dsp.window.move({ window = \"address:$1\", x = $2, y = $3 }))" >/dev/null; }
+	size() { hyprctl eval "hl.dispatch(hl.dsp.window.resize({ window = \"address:$1\", x = $2, y = $3 }))" >/dev/null; }
+	fit_window() {
+		# The keyboard layer settles a moment after Visible flips.
+		top=""
+		for _ in 1 2 3 4 5 6 7 8 9 10; do
+			top=$(hyprctl -j layers | jq -r '[.[].levels[][] | select(.namespace == "osk") | .y] | first // empty')
+			[ -n "$top" ] && break
+			sleep 0.1
+		done
+		[ -n "$top" ] || return 0
+		win=$(hyprctl -j activewindow) || return 0
+		set -- $(printf '%s' "$win" | jq -r 'select(.floating == true and (.fullscreen // 0) == 0) | "\(.address) \(.at[0]) \(.at[1]) \(.size[0]) \(.size[1]) \(.monitor)"')
+		[ $# -eq 6 ] || return 0
+		addr=$1 x=$2 y=$3 w=$4 h=$5
+		[ $((y + h)) -gt $((top - gap)) ] || return 0
+		# Below the bar: the monitor's reserved top edge.
+		mtop=$(hyprctl -j monitors | jq -r --argjson id "$6" '.[] | select(.id == $id) | .y + .reserved[1]')
+		mtop=$(( ${mtop:-0} + gap ))
+		avail=$((top - gap - mtop))
+		[ "$avail" -gt 100 ] || return 0
+		echo "$addr $x $y $w $h" > "$saved"
+		nh=$h; [ "$nh" -gt "$avail" ] && nh=$avail
+		ny=$((top - gap - nh))
+		[ "$nh" != "$h" ] && size "$addr" "$w" "$nh"
+		move "$addr" "$x" "$ny"
+	}
+	restore_window() {
+		[ -s "$saved" ] || return 0
+		read -r addr x y w h < "$saved"
+		rm -f "$saved"
+		# Only if it still exists and is still floating where fit_window left it.
+		hyprctl -j clients | jq -e --arg a "$addr" '.[] | select(.address == $a and .floating == true)' >/dev/null || return 0
+		size "$addr" "$w" "$h"
+		move "$addr" "$x" "$y"
+	}
+	gdbus monitor --session --dest sm.puri.OSK0 --object-path /sm/puri/OSK0 | while read -r line; do
+		case "$line" in
+		*"'Visible': <true>"*) restore_window; fit_window ;;
+		*"'Visible': <false>"*) restore_window ;;
+		esac
+	done
+	exit 0
+	;;
 start)
 	style_write $(style_get) || exit 1
 	start_keyboard
@@ -221,7 +277,7 @@ toggle)
 	cur=$(busctl --user get-property sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 Visible 2>/dev/null)
 	[ "$cur" = "b true" ] && want=false || want=true
 	;;
-*) echo "usage: sunstone-osk [show|hide|toggle|icon|start|watch|style [dark|light]|mode [overlay|reserve]|autoshow on|off]" >&2; exit 2 ;;
+*) echo "usage: sunstone-osk [show|hide|toggle|icon|start|watch|fit|style [dark|light]|mode [overlay|reserve]|autoshow on|off]" >&2; exit 2 ;;
 esac
 pgrep -u "$(id -u)" -x squeekboard >/dev/null || { setsid -f sunstone-osk start </dev/null >/dev/null 2>&1; sleep 1; }
 exec busctl --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 SetVisible b "$want"

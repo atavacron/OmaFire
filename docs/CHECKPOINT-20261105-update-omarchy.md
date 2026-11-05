@@ -122,3 +122,10 @@ true` works again. Patch and reproducer: `packaging/quickshell-sunstone/` (not b
 master has the same code; next fall-back 2027-11-07).
 
 Next: user runs Menu > Update > Omarchy again; the first full run is the 87-package `-Syu`.
+
+Then: the update terminal opened under the overlay keyboard, its lower half hidden (user
+cancelled at the confirm prompt; nothing installed). `sunstone-osk fit` now moves the focused
+floating window above the keyboard while it is up and puts it back when it hides; deployed (backups
+`/root/deploy-oskfit-20261105/`), started in the running session, checked with the menu's own
+floating terminal: 875x600 at y 18 became 875x353 at y 41, ending 6 px above the keyboard (top 400
+of 600); screenshot showed the prompt line visible. Restored on hide.

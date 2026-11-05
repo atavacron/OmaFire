@@ -11,6 +11,8 @@ o.launch_on_start("sunstone-osk start")
 hl.env("QT_IM_MODULE", "wayland")
 -- Hides the keyboard when focus leaves every window (closed window, empty workspace).
 o.launch_on_start("sunstone-osk watch")
+-- Floating windows (Omarchy's Update/Install terminal) move above the keyboard while it is up.
+o.launch_on_start("sunstone-osk fit")
 -- The keyboard over the lock screen, so it can be unlocked by touch: squeekboard's layer
 -- ("osk") is drawn above the session lock and takes input there (above_lock = 2; 1 would only
 -- draw it). From omarchy-mobile's phone.lua.
