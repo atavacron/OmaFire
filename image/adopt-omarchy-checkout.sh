@@ -8,11 +8,13 @@
 # install/arm/settings.sh; omarchy-update-available compares HEAD with the remote's branch head.
 #
 #   adopt-omarchy-checkout.sh ssh://git@gitea.invalid:30009/user/omarchy-arm.git
-#   OMARCHY_SSH_KEY=/etc/omarchy-arm/update-key adopt-omarchy-checkout.sh ssh://... branch
+#   OMARCHY_SSH_KEY=omarchy-arm-update adopt-omarchy-checkout.sh ssh://... branch
 #
-# OMARCHY_SSH_KEY: a read-only deploy key for a private remote; its host key must already be in
-# /etc/omarchy-arm/known_hosts (ssh-keyscan -p PORT HOST). The key file should be readable by
-# the desktop user's group (0640 root:wheel) so the bar's update check can ask the remote too.
+# OMARCHY_SSH_KEY: the file name of a read-only deploy key for a private remote, kept as
+# ~/.ssh/NAME (0600) by every user who runs git on the clone: root (omarchy-update pulls) and the
+# desktop user (omarchy-update-available asks the remote for the bar's update icon). ssh refuses a
+# group-readable key, so one shared file is not an option. Gitea's host key must already be in
+# /etc/omarchy-arm/known_hosts (ssh-keyscan -p PORT HOST).
 #
 # The swap is two renames under Omarchy's Hyprland reload guard, as install.sh does it: the
 # session reads the tree the whole time, and a config reload landing on a half-copied tree drops
@@ -29,9 +31,11 @@ if [[ -e $target/.git ]]; then echo "$target is already a git checkout"; exit 0;
 
 ssh_command=""
 if [[ -n ${OMARCHY_SSH_KEY:-} ]]; then
-	[[ -r $OMARCHY_SSH_KEY ]] || { echo "$OMARCHY_SSH_KEY unreadable" >&2; exit 1; }
+	[[ $OMARCHY_SSH_KEY == */* ]] && { echo "OMARCHY_SSH_KEY is a file name under ~/.ssh, not a path" >&2; exit 1; }
+	[[ -r ~/.ssh/$OMARCHY_SSH_KEY ]] || { echo "~/.ssh/$OMARCHY_SSH_KEY unreadable" >&2; exit 1; }
 	[[ -s /etc/omarchy-arm/known_hosts ]] || { echo "/etc/omarchy-arm/known_hosts missing (ssh-keyscan)" >&2; exit 1; }
-	ssh_command="ssh -i $OMARCHY_SSH_KEY -o IdentitiesOnly=yes -o UserKnownHostsFile=/etc/omarchy-arm/known_hosts -o StrictHostKeyChecking=yes"
+	# Unexpanded ~: git runs this through the shell, so each user gets their own copy.
+	ssh_command='ssh -i ~/.ssh/'"$OMARCHY_SSH_KEY"' -o IdentitiesOnly=yes -o UserKnownHostsFile=/etc/omarchy-arm/known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes'
 	export GIT_SSH_COMMAND=$ssh_command
 fi
 
