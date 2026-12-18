@@ -14,8 +14,9 @@
 #                              list the builder checks. `--firmware DIR` copies them.
 #
 # A fresh clone runs:
-#     tools/provision-initramfs.py --firmware <dir-with-the-blobs>
+#     tools/provision-initramfs.py --snapshot --firmware <dir-with-the-blobs>
 #     tools/build-initramfs.sh initramfs.cpio.gz
+# (--snapshot pins Debian busybox to the exact -b1 upload; without it the live -b2 is fetched.)
 #
 # `source` is the path inside the package; `dest` is where the initramfs wants it
 # (the tree flattens multiarch dirs: usr/lib/aarch64-linux-gnu/ and /usr/lib/ -> usr/lib/).
@@ -65,9 +66,8 @@ files    = [
 [[package]]                      # Debian (busybox only)
 name     = "busybox-static"
 repo     = "debian"
-version  = "1:1.38.0-3+b1"       # the build the tablet's binary names; on snapshot.debian.org
-snapshot_version = "1:1.38.0-3+b1"
-live_version      = "1:1.38.0-3+b2"
+version  = "1:1.38.0-3+b2"       # live forky (rebuilt; works, not byte-identical)
+snapshot_version = "1:1.38.0-3+b1"  # the build the tablet's binary names; byte-identical. use --snapshot
 files    = [ { source = "/usr/bin/busybox", dest = "/bin/busybox" } ]   # /init is '#!/bin/busybox sh'
 applets  = ["ash","cat","chmod","cttyhack","dmesg","echo","getty","hostname","ln","ls","mdev","mkdir","mknod","mount","poweroff","reboot","setsid","sh","sleep","switch_root","umount"]
 
