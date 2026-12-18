@@ -4,7 +4,16 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261218-kernel-buildable.md`** (2026-12-18,
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261218-kaeru-step0-initramfs.md`** (2026-12-18,
+> nothing flashed): **the kaeru entry is a script, step 0 is green on the real tablet,
+> initramfs provisioning is in progress.** The volume keys boot the recovery partition
+> (a GrokOS stub, not TWRP); kaeru = `tools/boot-fastboot.sh` (preloader `FACTFACT` then
+> `reboot -f`, `0E8D:2000`, ~60 ms). Step 0: product/unlocked/sizes/`fetch` all pass;
+> boot (p20) holds Omarchy v2-AQ; undo-kit gained `boot-omarchy-v2aq-k29.img` and
+> `recovery-grokos-stub.img`. Initramfs: provenance proven (ALARM e2fsprogs+glibc,
+> Debian busybox `1:1.38.0-3+b1` byte-identical), `PROVENANCE.toml` + `provision-initramfs.py`
+> in; ALARM fetch path next. Earlier today:
+> **`docs/CHECKPOINT-20261218-kernel-buildable.md`** (2026-12-18,
 > nothing flashed): **the repo builds the tablet's kernel byte for byte.** `0000` is
 > `git diff v7.2.3` of the tree that built #29 (`~/AI/_k20/src`, 48 files; `0001-0004`
 > are folded in). With the kernel's own toolchain (GCC 16.1.0 + binutils 2.47, recovered
