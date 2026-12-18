@@ -70,10 +70,11 @@ def main():
     # ---- declared files: present / missing ----
     present, missing = 0, []
     for pkg in m['package']:
+        ver = pkg.get('snapshot_version', pkg['version']) if a.snapshot else pkg['version']
         for f in pkg['files']:
             dst = os.path.join(SRC, f['dest'].lstrip('/'))
             if os.path.exists(dst): present += 1
-            else: missing.append((pkg['name'], pkg['version'], f['source'], dst, f['dest']))
+            else: missing.append((pkg['name'], ver, f['source'], dst, f['dest']))
     log(f'declared files: {present + len(missing)}, present: {present}, missing: {len(missing)}')
 
     # ---- firmware (device-provided) ----

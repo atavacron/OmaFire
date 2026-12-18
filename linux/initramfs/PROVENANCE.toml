@@ -33,6 +33,7 @@ snapshot    = "https://snapshot.debian.org/archive/debian/20261001T000000Z"
 [[package]]
 name     = "busybox-static"
 version  = "1:1.38.0-3+b2"
+snapshot_version = "1:1.38.0-3+b1"
 files    = [ { source = "/usr/bin/busybox", dest = "/bin/busybox" } ]   # /init is '#!/bin/busybox sh'
 # applet symlinks -> busybox, created by the provisioner
 applets  = ["ash","cat","chmod","cttyhack","dmesg","echo","getty","hostname","ln","ls","mdev","mkdir","mknod","mount","poweroff","reboot","setsid","sh","sleep","switch_root","umount"]
@@ -40,6 +41,7 @@ applets  = ["ash","cat","chmod","cttyhack","dmesg","echo","getty","hostname","ln
 [[package]]
 name     = "e2fsprogs"
 version  = "1.47.4-1+b3"
+snapshot_version = "1.47.4-1+b1"
 files    = [
   { source = "/usr/sbin/e2fsck",  dest = "/sbin/e2fsck" },     # init calls /sbin/e2fsck
   { source = "/usr/sbin/tune2fs", dest = "/sbin/tune2fs" },
@@ -49,6 +51,7 @@ files    = [
 [[package]]
 name     = "libext2fs2t64"   # t64 rename of libext2fs2 (Debian time64 transition)
 version  = "1.47.4-1+b3"
+snapshot_version = "1.47.4-1+b1"
 files    = [
   { source = "/usr/lib/aarch64-linux-gnu/libe2p.so.2",    dest = "/usr/lib/libe2p.so.2" },
   { source = "/usr/lib/aarch64-linux-gnu/libext2fs.so.2", dest = "/usr/lib/libext2fs.so.2" },
@@ -57,26 +60,31 @@ files    = [
 [[package]]
 name     = "libblkid1"
 version  = "2.42.4-1"
+snapshot_version = "2.42.4-1"
 files    = [ { source = "/usr/lib/aarch64-linux-gnu/libblkid.so.1", dest = "/usr/lib/libblkid.so.1" } ]
 
 [[package]]
 name     = "libuuid1"
 version  = "2.42.4-1"
+snapshot_version = "2.42.4-1"
 files    = [ { source = "/usr/lib/aarch64-linux-gnu/libuuid.so.1", dest = "/usr/lib/libuuid.so.1" } ]
 
 [[package]]
 name     = "libss2"
 version  = "1.47.4-1+b3"
+snapshot_version = "1.47.4-1+b1"
 files    = [ { source = "/usr/lib/aarch64-linux-gnu/libss.so.2", dest = "/usr/lib/libss.so.2" } ]
 
 [[package]]
 name     = "libcom-err2"
 version  = "1.47.4-1+b3"
+snapshot_version = "1.47.4-1+b1"
 files    = [ { source = "/usr/lib/aarch64-linux-gnu/libcom_err.so.2", dest = "/usr/lib/libcom_err.so.2" } ]
 
 [[package]]
 name     = "libc6"
 version  = "2.43-9"
+snapshot_version = "2.43-7"
 files    = [
   { source = "/usr/lib/aarch64-linux-gnu/libc.so.6",         dest = "/usr/lib/libc.so.6" },
   { source = "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1", dest = "/lib/ld-linux-aarch64.so.1" },
