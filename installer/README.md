@@ -22,10 +22,11 @@ README's "Start here" section links Rortiz2's threads (temp root, then unlock/TW
 ## Install
 
 1. Put the tablet in **fastboot mode**. From a running system (Omarchy, or the
-   TWRP shell), run `tools/boot-fastboot.sh` in the repo: it sends the preloader
+   recovery shell), run `tools/boot-fastboot.sh` in the repo: it sends the preloader
    the `FACTFACT` command during a reboot and the tablet comes up in kaeru
    fastboot (`product: sunstone`, `unlocked: yes`). **Do not use the volume
-   keys**: on this unit Volume Down + Power boots *recovery* (TWRP), not fastboot.
+   keys**: on this unit Volume Down + Power boots *recovery* (a GrokOS stub shell),
+   not fastboot.
 2. Connect it to the computer.
 3. In this folder run `./install.sh --dry-run` to check everything without writing.
 4. Run `./install.sh`. It checks the files and the tablet, saves the tablet's
