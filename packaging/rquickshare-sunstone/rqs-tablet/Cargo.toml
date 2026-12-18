@@ -11,9 +11,9 @@ path = "src/main.rs"
 
 [dependencies]
 # rquickshare's core: discovery, the Quick Share protocol, inbound and outbound transfers.
-# The experimental Bluetooth features are left out: they need BlueZ bindings the tablet does
-# not need for Wi-Fi sharing, and the Pixel finds an mDNS-visible receiver without them.
-rqs_lib = { git = "https://github.com/Martichou/rquickshare", rev = "378d8ae", default-features = false }
+# The core's Bluetooth features are behind this crate's `ble` feature (below).
+# A copy of upstream core_lib at rev 378d8ae with one fix (rqs_lib/SUNSTONE-PATCHES.md).
+rqs_lib = { path = "../rqs_lib", default-features = false }
 anyhow = "1.0"
 serde_json = "1.0"
 tokio = { version = "1.43", features = ["macros", "rt-multi-thread", "net", "sync", "time", "signal", "process", "io-util", "fs"] }
@@ -22,3 +22,10 @@ log = "0.4"
 
 [profile.release]
 opt-level = 2
+
+[features]
+default = []
+# The core's BLE advertiser and listener (BlueZ through bluer): phones scan Bluetooth LE for
+# nearby senders before they look on the network, so without it a phone may never list the
+# receiver. Needs libdbus (vendored on aarch64) to build.
+ble = ["rqs_lib/experimental"]

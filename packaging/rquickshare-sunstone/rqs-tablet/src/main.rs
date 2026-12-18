@@ -8,6 +8,7 @@
 //!   rqs-tablet send <device> <file>...  send files to a device by name or id (discovery first)
 //!
 //! Everything protocol-side is rquickshare's core library (rqs_lib); this is the tablet's glue.
+//! The receiver listens on TCP 41337 (fixed, for the firewall) and answers mDNS on 5353/udp.
 //! The receiver listens on a Unix datagram socket, $XDG_RUNTIME_DIR/rqs-tablet.sock, for the
 //! accept/reject answers. Received text goes to the clipboard (wl-copy) with a notification.
 
@@ -72,10 +73,20 @@ fn describe(files: &[String]) -> String {
     }
 }
 
+/// The receiver's TCP port, fixed so a firewall rule can name it (the tablet's ufw denies
+/// incoming by default): allow this port and mDNS (5353/udp) from the local network.
+pub const PORT: u32 = 41337;
+
 async fn serve(auto_accept: bool) -> anyhow::Result<()> {
-    let mut rqs = RQS::new(Visibility::Visible, None, Some(download_dir()));
+    let mut rqs = RQS::new(Visibility::Visible, Some(PORT), Some(download_dir()));
     let (_send_tx, _ble) = rqs.run().await?;
     let mut messages = rqs.message_sender.subscribe();
+    // Discovery runs in the receiver too: with the `ble` feature it is what starts the BLE
+    // advertiser, and phones look for that advertisement before they scan the network.
+    let (endpoints_tx, _endpoints_rx) = broadcast::channel::<EndpointInfo>(16);
+    if let Err(e) = rqs.discovery(endpoints_tx) {
+        log::warn!("discovery (and the BLE advertiser) could not start: {e}");
+    }
 
     let sock_path = socket_path();
     let _ = std::fs::remove_file(&sock_path);
