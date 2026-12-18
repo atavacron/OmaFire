@@ -47,7 +47,7 @@ files    = [
 ]
 
 [[package]]
-name     = "libext2fs2"
+name     = "libext2fs2t64"   # t64 rename of libext2fs2 (Debian time64 transition)
 version  = "1.47.4-1+b3"
 files    = [
   { source = "/usr/lib/aarch64-linux-gnu/libe2p.so.2",    dest = "/usr/lib/libe2p.so.2" },
