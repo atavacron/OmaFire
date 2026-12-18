@@ -13,11 +13,31 @@ uncommitted edits in a scratch tree; `0000` is that tree, made reproducible.
 
 | Patch | What | Origin |
 |---|---|---|
-| `0000-sunstone-base-v7.2.3.patch` | **Every change the #19-era build tree carried against v7.2.3** (27 files): the three `drivers/firmware/` sunstone drivers (kmsg-cache, LED, splash) and their Makefile line, the `dd.c`/`driver.h` deferral tweaks, MT8188 clock (`infra_ao`, `peri_ao`, `topckgen`), the panfrost sunstone fixes (7 files), `pwrseq_simple`/`mtk-sd` (eMMC + WiFi), `phy-mtk-tphy`, `mtk-pm-domains`, `mt6359-regulator`, `mtk-pmic-wrap`, `lvts_thermal`, the mtu3 gadget fixes (`mtu3.h`, `mtu3_plat.c`, `serial.c`), and the stock-node fallbacks in `tcpci_rt1711h.c`. | `git diff v7.2.3` of the live `linux/upstream` tree, litter (`.orig/.rej/.bak`) excluded. Its 27 files are byte-identical to that tree (verified 2026-12-18). It deliberately does **not** add the stale in-tree DTS skeleton: the real board file is `linux/arch/.../mt8188-amazon-sunstone.dts`, compiled separately. |
-| `0001` | memory: mtk-smi legacy TF-A IOMMU SMC layout (video decode stage) | #25 |
-| `0002` | media: vcodec mt8188 extended VSI for the geralt SCP firmware | #25 |
-| `0003` | tee: optee MediaTek REE clock control (RPC 16); new `clk_ctrl.c` | #27 |
-| `0004` | usb: typec tcpci_rt1711h re-read CC once after probe (sink-only HUSB311) | #28; a `format-patch` mailbox, and the one file it shares with `0000` — its hunks ride on `0000`'s version without colliding |
+| `0000-sunstone-base-v7.2.3.patch` | **The kernel, complete.** `git diff v7.2.3` of the tree that built #29 (`~/AI/_k20/src`, gitignored): 48 files — the three `drivers/firmware/` sunstone drivers (kmsg-cache, LED, splash) and their Makefile line, the display pipeline (`mtk_drm_drv`, `mtk_dsi`, `mtk_disp_{aal,ccorr,color,gamma,merge,ovl,ovl_adaptor,rdma}`), clocks (`clk-mtk`, `imp_iic_wrap`, `infra_ao`, `peri_ao`, `topckgen`), `ltrf216a` light sensor and its binding, `phy-mtk-mipi-dsi`, `phy-mtk-tphy`, `pwrseq_simple`/`mtk-sd` (eMMC + WiFi), `mtk-pm-domains`, `mt6359-regulator`, `mtk-pmic-wrap`, `lvts_thermal`, `mtu3` gadget fixes, `tcpci_rt1711h` (with the CC re-read), the OP-TEE REE clock control (`clk_ctrl.c`), the mtk-smi SMC layout, the vcodec VSI, `dd.c`/`core.c`/`driver.h` deferral tweaks, and the soundcard driver. It **reproduces the tablet's kernel byte for byte** with the original toolchain (below). It omits the stale in-tree DTS skeleton: the board file is `linux/arch/.../mt8188-amazon-sunstone.dts`, compiled separately. | Regenerated 2026-12-18 from `_k20/src` after a rebuild from the scratch tree `linux/upstream` came out 17.5 MB different (it carried 7 panfrost edits the build never had and lacked 20 build files). 48/48 files byte-identical to `_k20/src`. |
+| `0001` | memory: mtk-smi legacy TF-A IOMMU SMC layout (video decode stage) | #25 — **already folded into `0000`**; kept as the record |
+| `0002` | media: vcodec mt8188 extended VSI for the geralt SCP firmware | #25 — folded |
+| `0003` | tee: optee MediaTek REE clock control (RPC 16); new `clk_ctrl.c` | #27 — folded |
+| `0004` | usb: typec tcpci_rt1711h re-read CC once after probe (sink-only HUSB311) | #28 — folded; a `format-patch` mailbox |
+
+`build-kernel.sh` applies **only `0000`** and refuses to build if any `0001+` patch
+still applies on top (each one fails to: it is already there).
+
+**Toolchain.** The tablet's kernel names its own: `aarch64-linux-gnu-gcc (GCC) 16.1.0,
+GNU ld (Binutils) 2.47`. With that, the build is byte-identical to the kernel in
+`boot-v2-AP-typec-k29-p20.img` (sha256 `414f525f…`, 38,134,272 B). With a newer GCC
+(the host now has 16.2.0) it is the same kernel, same size, same version string, but
+not the same bytes. The 16.1.0-1 package is in the Arch Linux Archive
+(`archive.archlinux.org/packages/a/aarch64-linux-gnu-gcc/`); extract it, give it the
+host's cross binutils with `-B/usr/aarch64-linux-gnu/bin` and the cross glibc with
+`--sysroot=/usr/aarch64-linux-gnu` (kconfig's `CC_CAN_LINK` test needs `crt1.o`), and
+pass that wrapper as `CROSS_COMPILE=`. Only `PAHOLE_VERSION` differs after `oldconfig`
+(a probe stamp; `DEBUG_INFO_BTF` is off).
+
+**Modules.** 1,458 of 1,460 `.ko` byte-identical to the package's tar. The two that
+differ are `extra/goodix_fp_tee.ko` and `extra/sunstone_battery.ko`: the ones the
+record below says were hand-rebuilt on the host with GCC 16.2.0 (one a 16.2.0/16.1.0
+mix) while the kernel they load into is 16.1.0. A clean build produces the consistent
+artefact; the PKGBUILD's pin stays at the package the tablet runs.
 
 `k29.config` = `k28.config` with `CONFIG_LOCALVERSION="-sunstone29"`. With
 `CONFIG_LOCALVERSION_AUTO=y` on a patched (uncommitted) tree the build reports

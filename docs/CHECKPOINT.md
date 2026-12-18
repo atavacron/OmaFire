@@ -5,12 +5,12 @@
 > forensic log).
 >
 > **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261218-kernel-buildable.md`** (2026-12-18,
-> nothing flashed): **the kernel is buildable from the repo.** The #19-era build tree's
-> 27 uncommitted sunstone changes are now `linux/kernel-29/0000-sunstone-base-v7.2.3.patch`
-> (byte-identical to the live tree), and `tools/build-kernel.sh` applies 0000–0004 to a
-> pristine v7.2.3, builds Image + the four shipped modules + the PKGBUILD's tar. Rebuilt
-> Image: same size to the byte as the one p20 runs; only the compiler differs (host
-> 16.2.0 vs the original 16.1.0). Same day: the rootfs drift audit (voxtype vendored,
+> nothing flashed): **the repo builds the tablet's kernel byte for byte.** `0000` is
+> `git diff v7.2.3` of the tree that built #29 (`~/AI/_k20/src`, 48 files; `0001-0004`
+> are folded in). With the kernel's own toolchain (GCC 16.1.0 + binutils 2.47, recovered
+> from the Arch archive) `tools/build-kernel.sh` produces an `Image` identical to p20's,
+> sha256 `414f525f…`. Modules: 1,458/1,460 identical; the two hand-rebuilt with 16.2.0
+> differ only in the compiler banner. Same day: the rootfs drift audit (voxtype vendored,
 > rqs_lib committed, pen udev + zswap overlaid). Previous:
 > **`docs/CHECKPOINT-20261105-microphones.md`** (2026-11-05, nothing flashed): **microphones working**: our DT had every MT6359 mic type IDLE (Fire OS: DCC) and no UL_SRC_BE codec; two patched modules in `updates/`, a UCM Mic device, PipeWire source, Voxtype transcribes. DT fix pending. Same day, earlier: **`docs/CHECKPOINT-20261105-update-omarchy.md`** (2026-11-05, nothing
 > flashed, nothing deployed): Menu > Update > Omarchy made to work on the ARM install, which has no

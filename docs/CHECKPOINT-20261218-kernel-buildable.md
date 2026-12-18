@@ -1,7 +1,14 @@
-# Checkpoint — 2026-12-18: the kernel is buildable from the repo
+# Checkpoint — 2026-12-18: the kernel is buildable from the repo, byte for byte
 
 > **Standalone note:** `tools/build-kernel.sh` + `linux/kernel-29/0000-sunstone-base-v7.2.3.patch`
-> (commit `2e397c1`). Nothing flashed. The tablet is unchanged.
+> (commits `2e397c1`, `a1128f2`). Nothing flashed. The tablet is unchanged.
+>
+> **Result:** with the toolchain the tablet's kernel names (GCC 16.1.0 + binutils
+> 2.47), the repo builds an `Image` **byte-identical** to the one on p20 —
+> sha256 `414f525f…`, 38,134,272 B — and to `_k20/build29/Image`. 1,458 of 1,460
+> modules byte-identical; the two that differ are the two hand-rebuilt with 16.2.0
+> (below). **This supersedes the "same size, not same bytes" verdict of the first
+> draft of this file**, which was written from a scratch tree that was not the build tree.
 
 ## What was wrong
 
@@ -30,23 +37,37 @@ eMMC/WiFi fixes. A clone could not build the kernel the tablet boots.
 
 | Check | Result |
 |---|---|
-| 0000 applies to a fresh v7.2.3 worktree | clean; 27 files **byte-identical** to the live tree |
-| 0004 shares `tcpci_rt1711h.c` with 0000 | its hunks ride on 0000's version; `rt1711h_cc_kick_work` lands exactly once |
-| oldconfig vs `k29.config` | **zero symbol changes**; only `CC_VERSION_TEXT`/`GCC_VERSION`/`PAHOLE_VERSION` move |
-| Full `build-kernel.sh patch,config,kernel,extra,tar` | exit 0; `Image` 38,134,272 B; `extra/` = the tablet's four `.ko`; tar 1,850 entries |
-| Rebuilt `Image` vs the one in `boot-v2-AP-typec-k29-p20.img` (what p20 runs) | **same size to the byte**; same version string in every field except the compiler |
-| Ad-hoc verification of the script | 38/38 (real patch+config phases on a pristine worktree) |
+| 0000 (from `_k20/src`) applies to a fresh v7.2.3 worktree | clean; **48 files byte-identical to `_k20/src`** |
+| 0001–0004 on top of 0000 | each **fails to apply: already folded in** (the script now refuses to build if one does) |
+| oldconfig vs `k29.config` | **zero symbol changes**; only `PAHOLE_VERSION` (131→132, a probe; BTF is off). `CC_VERSION_TEXT` now matches exactly: 16.1.0 |
+| Full `build-kernel.sh patch,config,kernel,extra,tar` with GCC 16.1.0 | exit 0; `Image` 38,134,272 B; `extra/` = the tablet's four `.ko`; tar 1,460 files |
+| **Rebuilt `Image` vs `_k20/build29/Image`** | **IDENTICAL — sha256 `414f525f2a4cdab6347b8b10e0ef4fd2d59ebdaca62bc34a77c05e4dd0d81775`, byte for byte** |
+| **Rebuilt `Image` vs the kernel inside `boot-v2-AP-typec-k29-p20.img`** (p20's kernel, gunzipped from the boot image) | **IDENTICAL** |
+| Modules vs the package's tar (`_k20/modules-…-dirty.tar` = PKGBUILD pin `b6862c96…`) | **1,458 of 1,460 `.ko` byte-identical**; all 1,456 in-tree modules + `panel_sunstone.ko` + `mc3416.ko` match |
+| The two differing modules | `extra/goodix_fp_tee.ko` (tablet's: `GCC 16.2.0`), `extra/sunstone_battery.ko` (tablet's: `16.2.0` + `16.1.0` mixed) — the two the README records as hand-rebuilt on 2026-10-19/22 with the host's then-new GCC. Same size, same code; only the compiler banner differs. A clean 16.1.0 build is the consistent artefact. |
 
-The binaries are not byte-identical (25.8 MB of 38 MB differ) and cannot be on this
-host: the original was built with **GCC 16.1.0**, this host has **16.2.0** only
-(`/usr/lib/gcc/aarch64-linux-gnu/16.2.0`). Same source (proven), same config (proven),
-same build identity (`builder@buildhost`, `#1 … Mon Oct 12 03:00:00 EDT 2026`),
-same binutils 2.47 — the delta is the compiler point release. The modules tar's sha
-(`23e147d0…`) therefore differs from the PKGBUILD's pinned `b6862c96…` for the same
-reason; **the pin is not changed**: it is the package the tablet runs. A 16.1.0 host
-reproduces it.
+### The detour that mattered
 
-## Two bugs the verifier caught in the new script (both fixed in `2e397c1`)
+The first `0000` (commit `2e397c1`) was made from `linux/upstream`, a scratch tree.
+With the correct toolchain it rebuilt to the same size and version string as the
+tablet's kernel but 17.5 MB different; the symbol table named the cause
+(`panfrost_clk_put`, absent from the tablet's kernel). The real build tree is
+`~/AI/_k20/src`: it has 48 modified files, the scratch tree's 7 panfrost edits were
+never in it, and it has 20 files no patch carried (display pipeline, clocks,
+`ltrf216a`, `core.c`, MIPI-DSI phy, soundcard). Diffing the wrong tree was the
+error; `_k20/src` was the thing the kernel-29 README's "the patches are applied in
+`_k20/src`" was pointing at all along.
+
+### The toolchain, recovered
+
+`/proc/version` on the tablet names it. The 16.1.0-1 cross package is in the Arch
+Linux Archive; extracted under `/tmp` (not installed — the host stays on 16.2.0),
+paired with the host's cross binutils 2.47 via `-B/usr/aarch64-linux-gnu/bin` and
+the cross glibc via `--sysroot=/usr/aarch64-linux-gnu` (kconfig's `CC_CAN_LINK`
+test needs `crt1.o`; the kernel itself is freestanding). Passed as
+`CROSS_COMPILE=`. Recipe in `linux/kernel-29/README.md`.
+
+## Two bugs the verifier caught in the new script (both fixed)
 
 - `KVER` was derived from `CONFIG_LOCALVERSION` alone → `7.2.3-sunstone29`. But
   `CONFIG_LOCALVERSION_AUTO=y` on a patched tree makes the build report
@@ -54,15 +75,19 @@ reproduces it.
   `_kver` names. The `tar` phase would have looked in a directory that never exists.
   `KVER()` now reads the build's `include/config/kernel.release`.
 - `[[ -d .git ]]` rejected a `git worktree` (its `.git` is a file). Now `git rev-parse`.
-  Also: `yes '' | make oldconfig` dies of SIGPIPE under `pipefail` (rc 141).
+  Also: `yes '' | make oldconfig` dies of SIGPIPE under `pipefail` (rc 141); `extra`
+  now refuses without `Module.symvers` with the reason; the tar phase drops the
+  `build` symlink `modules_install` leaves (a host path the package never had).
 
 ## Not done
 
-- The full build was run on a **16.2.0** host; a byte-identical `Image` needs the
-  16.1.0 cross toolchain (not installed). Nothing was flashed; the tablet still runs
-  the October 16.1.0 build, which the pin keeps.
+- Nothing was flashed; the tablet still runs the October build. The byte-identical
+  `Image` proves the repo *can* produce it, not that it has been re-flashed.
 - `image/build-rootfs.sh`'s full rootfs build (hours) was not re-run after the
-  manifest changes of today; the custom-phase loop was verified by executing its own
-  lines (34/34), not by a chroot build.
-- The stale DTS skeleton still sits in `linux/upstream` (gitignored); it is not in the
-  repo and not in the patch.
+  manifest changes of today; the custom-phase loop was verified by executing its
+  own lines (34/34), not by a chroot build. The rootfs layer is proven by the drift
+  audit (packages, overlay hashes, pin), not by a rebuild.
+- The stale DTS skeleton still sits in both scratch trees (gitignored); it is in
+  neither the repo nor the patch.
+- The modules tar's sha (`28159ae2…`) is not the PKGBUILD's pin (`b6862c96…`) for the
+  two-module reason above; the pin is deliberately unchanged.
