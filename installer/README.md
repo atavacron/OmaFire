@@ -21,16 +21,28 @@ README's "Start here" section links Rortiz2's threads (temp root, then unlock/TW
 
 ## Install
 
-1. Turn the tablet off. Hold **Volume Down** and press **Power** until the bootloader screen shows.
+1. Put the tablet in **fastboot mode**. From a running system (Omarchy, or the
+   TWRP shell), run `tools/boot-fastboot.sh` in the repo: it sends the preloader
+   the `FACTFACT` command during a reboot and the tablet comes up in kaeru
+   fastboot (`product: sunstone`, `unlocked: yes`). **Do not use the volume
+   keys**: on this unit Volume Down + Power boots *recovery* (TWRP), not fastboot.
 2. Connect it to the computer.
 3. In this folder run `./install.sh --dry-run` to check everything without writing.
-4. Run `./install.sh`. It checks the files and the tablet, saves the tablet's own boot partition to
-   `backup/` (**keep that file**), asks you to type `erase`, writes Omarchy and restarts.
+4. Run `./install.sh`. It checks the files and the tablet, saves the tablet's
+   current boot partition to `backup/` (**keep that file**), asks you to type
+   `erase`, writes Omarchy and restarts.
 
 The first start takes a minute or two. Log in as `alarm` (password `alarm`; root's is `root`) and
 change both with `passwd`.
 
 ## Put Fire OS back
 
-Start the tablet in the bootloader as above and run `./install.sh --restore-fireos`. It writes the
-saved boot partition back and erases userdata; Fire OS then starts as after a factory reset.
+`./install.sh --restore-fireos` writes the **saved boot partition** back and erases
+userdata. Note what that backup is: if Omarchy was already installed when you ran
+`install.sh`, the backup is Omarchy's own boot image, and `--restore-fireos` refuses
+it. Fire OS's own boot image is `docs/lab/undo-kit/boot.img` (32 MiB, with the
+rest of the undo kit beside it); pass it explicitly:
+
+    ./install.sh --restore-fireos docs/lab/undo-kit/boot.img
+
+Fire OS then starts as after a factory reset.
