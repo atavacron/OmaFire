@@ -112,15 +112,40 @@ are `usr/bin/*` (not sbin); the libs are `usr/lib/*.so.N`; `glibc` carries
 the `%NAME%` text format — parse `<name>-<ver>/desc`); `mirror.archlinuxarm.org` is
 http-only → use `https://mirrors.tuna.tsinghua.edu.cn/archlinuxarm`.
 
-## 3. What is next
+## 3. Gaps 2 and 3 — done
 
-- **gap 2** — `mk-boot-v2.py` from-scratch mode: write the v2 header itself instead of
-  `--from` an existing image (removes the proprietary template).
-- **gap 3** — dtbo LK check: opt-in + documented (or commit the 2 MiB reference).
-- Then a fresh clone can produce a flashable `boot.img`; first real flash (only sparse
-  `flash userdata` unproven).
+**gap 2 — `mk-boot-v2.py` from-scratch.** `--from` is optional. With `--kernel`
+(Image.gz) and `--ramdisk` (gzip cpio) and no `--from`, the script uses the p20
+defaults: `P20_CMDLINE` (412 B, the exact text from the AQ image) and
+`P20_OS_VERSION = 0x16000194`; `--dtb` as before.
+Proof: `--kernel ~/AI/_k20/k29-Image.gz --ramdisk linux/initramfs-25.cpio.gz
+--dtb linux/dtb-out/AQ-clkgroups-k29.dtb` → 17,371,136 B, sha256 `1914797476daa267…`
+— **byte-identical** to `boot-v2-AQ-clkgroups-k29-p20.img` (what is in the tablet's
+boot partition, the image `docs/IMAGE.md` names).
 
-## 4. State
+**gap 3 — the LK DT check is opt-in.** `lk-dt-check.py` needs inputs that are device
+artefacts, not in the repo: the p10 dtbo (`docs/lab/dtb/work/p10-touch3.img`), LK's
+`lk_main_dtb`, and `ufdt_apply` (built from `tools/libufdt`, docs/DTB-PORT.md).
+`mk-boot-v2.py` runs it when they exist and otherwise prints the missing list and
+writes the image anyway. Proof: a fresh clone (no artefacts) → the note names the
+three missing inputs → output still `1914797476daa…` byte-identical.
+
+**What a fresh clone can do now.** provision + build the initramfs (gap 1); build
+the kernel (`build-kernel.sh`, toolchain 16.1.0 recipe); build the DTB; pack the
+boot image from scratch (gap 2). One caveat: the tree's `init` is newer than the
+flashed image's (10,785 → 11,882 B, `1d4d7c8`), so a boot image built from the
+current tree differs from `v2-AQ` in `init` only — expected; `v2-AQ` reproduces
+byte-for-byte when the inputs are `initramfs-25.cpio.gz` + the k29 Image.gz.
+
+## 4. What is next
+
+- **First real flash** — the only thing left: `installer/install.sh` on kaeru
+  (all its gates proven in step 0; the one untested piece is the multi-chunk sparse
+  `flash userdata`).
+- Optional: make `tools/build-sunstone-dtb.sh`'s KSRC default work from a clone
+  (it wants a v7.2.3 tree; `build-kernel.sh fetch` provides it).
+
+## 5. State
 
 - Commits since `9a1ac9b` (boot-fastboot.sh): `1319315` … `037661c` (WIP series),
   `ec51343`, `c8ce8ba` (this checkpoint), `f9025c0`, `647e6f6` (ALARM path),
