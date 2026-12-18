@@ -28,11 +28,11 @@
 
 [alarm]
 # Arch Linux ARM aarch64 — the repo image/build-rootfs.sh already uses.
-mirror = "http://mirror.archlinuxarm.org"
+mirror = "https://mirrors.tuna.tsinghua.edu.cn/archlinuxarm"   # https; mirror.archlinuxarm.org is http-only
 
 [[package]]                      # ALARM
 name     = "e2fsprogs"
-repo     = "alarm"
+repo     = "core"
 version  = "1.47.4-1"
 files    = [
   { source = "/usr/sbin/e2fsck",     dest = "/sbin/e2fsck" },     # init calls /sbin/e2fsck
@@ -46,7 +46,7 @@ files    = [
 
 [[package]]                      # ALARM
 name     = "util-linux-libs"
-repo     = "alarm"
+repo     = "core"
 version  = "2.42.4-1"
 files    = [
   { source = "/usr/lib/libblkid.so.1", dest = "/usr/lib/libblkid.so.1" },
@@ -55,7 +55,7 @@ files    = [
 
 [[package]]                      # ALARM
 name     = "glibc"
-repo     = "alarm"
+repo     = "core"
 version  = "2.43+r22+g8362e8ce10b2-2"
 files    = [
   { source = "/usr/lib/libc.so.6",            dest = "/usr/lib/libc.so.6" },
