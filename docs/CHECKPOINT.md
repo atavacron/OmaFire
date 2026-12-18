@@ -116,7 +116,7 @@
 > **Own-DTB work (2026-10-06): `docs/DTB-PORT.md`**: how LK builds the kernel DT, the
 > requirements for our own base DTB, and the staged plan.
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20260928-1000-coldboot-touch-grok.md`**: cold boot
+> **Older (2026-09-28): `docs/CHECKPOINT-20260928-1000-coldboot-touch-grok.md`**: cold boot
 > reaches the desktop (panel init write retry, CTP re-probe retry), touch is real multitouch and
 > taps work in Omarchy, the Grok CLI is installed natively. Open: cold-boot reliability,
 > swipe-to-dismiss notifications, Grok sign-in. Planned features: **`docs/ROADMAP.md`** (battery
