@@ -6,13 +6,14 @@
 >
 > **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261218-kaeru-step0-initramfs.md`** (2026-12-18,
 > nothing flashed): **the kaeru entry is a script, step 0 is green on the real tablet,
-> initramfs provisioning is in progress.** The volume keys boot the recovery partition
+> initramfs provisioning (gap 1) is done.** The volume keys boot the recovery partition
 > (a GrokOS stub, not TWRP); kaeru = `tools/boot-fastboot.sh` (preloader `FACTFACT` then
 > `reboot -f`, `0E8D:2000`, ~60 ms). Step 0: product/unlocked/sizes/`fetch` all pass;
 > boot (p20) holds Omarchy v2-AQ; undo-kit gained `boot-omarchy-v2aq-k29.img` and
-> `recovery-grokos-stub.img`. Initramfs: provenance proven (ALARM e2fsprogs+glibc,
-> Debian busybox `1:1.38.0-3+b1` byte-identical), `PROVENANCE.toml` + `provision-initramfs.py`
-> in; ALARM fetch path next. Earlier today:
+> `recovery-grokos-stub.img`. Initramfs: `PROVENANCE.toml` + `provision-initramfs.py`
+> (ALARM core + Debian busybox `--snapshot` + `--firmware`); a fresh clone provisions and
+> builds **byte-identical** (`81447c30…`). Next: gap 2 (`mk-boot-v2.py` from-scratch),
+> gap 3 (dtbo opt-in). Earlier today:
 > **`docs/CHECKPOINT-20261218-kernel-buildable.md`** (2026-12-18,
 > nothing flashed): **the repo builds the tablet's kernel byte for byte.** `0000` is
 > `git diff v7.2.3` of the tree that built #29 (`~/AI/_k20/src`, 48 files; `0001-0004`
