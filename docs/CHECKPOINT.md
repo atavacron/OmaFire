@@ -4,7 +4,15 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261105-microphones.md`** (2026-11-05, nothing flashed): **microphones working**: our DT had every MT6359 mic type IDLE (Fire OS: DCC) and no UL_SRC_BE codec; two patched modules in `updates/`, a UCM Mic device, PipeWire source, Voxtype transcribes. DT fix pending. Same day, earlier: **`docs/CHECKPOINT-20261105-update-omarchy.md`** (2026-11-05, nothing
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261218-kernel-buildable.md`** (2026-12-18,
+> nothing flashed): **the kernel is buildable from the repo.** The #19-era build tree's
+> 27 uncommitted sunstone changes are now `linux/kernel-29/0000-sunstone-base-v7.2.3.patch`
+> (byte-identical to the live tree), and `tools/build-kernel.sh` applies 0000–0004 to a
+> pristine v7.2.3, builds Image + the four shipped modules + the PKGBUILD's tar. Rebuilt
+> Image: same size to the byte as the one p20 runs; only the compiler differs (host
+> 16.2.0 vs the original 16.1.0). Same day: the rootfs drift audit (voxtype vendored,
+> rqs_lib committed, pen udev + zswap overlaid). Previous:
+> **`docs/CHECKPOINT-20261105-microphones.md`** (2026-11-05, nothing flashed): **microphones working**: our DT had every MT6359 mic type IDLE (Fire OS: DCC) and no UL_SRC_BE codec; two patched modules in `updates/`, a UCM Mic device, PipeWire source, Voxtype transcribes. DT fix pending. Same day, earlier: **`docs/CHECKPOINT-20261105-update-omarchy.md`** (2026-11-05, nothing
 > flashed, nothing deployed): Menu > Update > Omarchy made to work on the ARM install, which has no
 > omarchy package: the fork (`9fad4bc5` = `image/omarchy.pin`) pulls the clone at
 > `/usr/share/omarchy`, replays settings.sh, skips omarchy-keyring/yay, no false kernel reboot, no
