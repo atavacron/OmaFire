@@ -102,6 +102,11 @@ prepare() {
 
 build() {
   arch-meson $_pkgname-v$pkgver build --buildtype=release
+  # meson writes its own Cargo.toml into build/ (paths rewritten) but not the lock. Without it
+  # cargo re-resolves from the index and fails offline when the newest allowed crate has been
+  # yanked (pin-project-lite 0.2.15, 2026-12-18: "failed to select a version for ^0.2").
+  # The repo's Cargo.lock is the upstream tag's own: copy it in so resolution is exact.
+  cp $_pkgname-v$pkgver/Cargo.lock build/Cargo.lock
 
   CARGO_BUILD_JOBS=2 \
     CARGO_PROFILE_RELEASE_DEBUG=0 \
