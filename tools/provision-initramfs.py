@@ -106,7 +106,10 @@ def main():
                     die(f'{name} {ver} not in the {suite} index' + ('' if a.snapshot else ' (try --snapshot)'))
                 deb = os.path.join(tmp, f'{name}_{ver}.deb')
                 log(f'{name} {ver}'); fetch(idx[(name, ver)], deb)
-                x = os.path.join(tmp, 'x'); os.makedirs(x, exist_ok=False); extract_deb(deb, x)
+                x = os.path.join(tmp, 'x')
+                if os.path.exists(x):
+                    import shutil; shutil.rmtree(x)
+                os.makedirs(x); extract_deb(deb, x)
                 for n, v, source, dst, _ in missing:
                     if (n, v) != (name, ver): continue
                     s = os.path.join(x, source.lstrip('/'))
