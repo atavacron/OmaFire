@@ -1,5 +1,31 @@
 # Kernel #29
 
+**Rebuild it:** `tools/build-kernel.sh` (phases `fetch,patch,config,kernel,extra,tar`;
+see its header). It applies `0000` then `0001-0004` to a pristine Linux **v7.2.3**
+tree, builds `Image` + modules with `k29.config`, builds the four out-of-tree
+drivers the package ships, and stages the modules tar the `linux-sunstone29-modules`
+PKGBUILD consumes. The DTB is not built here: it is compiled from the repo's own
+board file by `tools/build-sunstone-dtb.sh`, and `tools/mk-boot-v2.py` packs the
+boot image (`docs/DTB-PORT.md`). Until 2026-12-18 the base changes existed only as
+uncommitted edits in a scratch tree; `0000` is that tree, made reproducible.
+
+## The patch stack
+
+| Patch | What | Origin |
+|---|---|---|
+| `0000-sunstone-base-v7.2.3.patch` | **Every change the #19-era build tree carried against v7.2.3** (27 files): the three `drivers/firmware/` sunstone drivers (kmsg-cache, LED, splash) and their Makefile line, the `dd.c`/`driver.h` deferral tweaks, MT8188 clock (`infra_ao`, `peri_ao`, `topckgen`), the panfrost sunstone fixes (7 files), `pwrseq_simple`/`mtk-sd` (eMMC + WiFi), `phy-mtk-tphy`, `mtk-pm-domains`, `mt6359-regulator`, `mtk-pmic-wrap`, `lvts_thermal`, the mtu3 gadget fixes (`mtu3.h`, `mtu3_plat.c`, `serial.c`), and the stock-node fallbacks in `tcpci_rt1711h.c`. | `git diff v7.2.3` of the live `linux/upstream` tree, litter (`.orig/.rej/.bak`) excluded. Its 27 files are byte-identical to that tree (verified 2026-12-18). It deliberately does **not** add the stale in-tree DTS skeleton: the real board file is `linux/arch/.../mt8188-amazon-sunstone.dts`, compiled separately. |
+| `0001` | memory: mtk-smi legacy TF-A IOMMU SMC layout (video decode stage) | #25 |
+| `0002` | media: vcodec mt8188 extended VSI for the geralt SCP firmware | #25 |
+| `0003` | tee: optee MediaTek REE clock control (RPC 16); new `clk_ctrl.c` | #27 |
+| `0004` | usb: typec tcpci_rt1711h re-read CC once after probe (sink-only HUSB311) | #28; a `format-patch` mailbox, and the one file it shares with `0000` — its hunks ride on `0000`'s version without colliding |
+
+`k29.config` = `k28.config` with `CONFIG_LOCALVERSION="-sunstone29"`. With
+`CONFIG_LOCALVERSION_AUTO=y` on a patched (uncommitted) tree the build reports
+`7.2.3-sunstone29-dirty`, which is the directory name the PKGBUILD's `_kver` and the
+tablet use; `build-kernel.sh` reads it from the build's `kernel.release`, not the config.
+
+## Record
+
 #28 (`../kernel-28/`, patches 0001-0004, copied here) with one config change:
 `CONFIG_TYPEC_RT1711H=m` (was `=y`), and `CONFIG_LOCALVERSION="-sunstone29"`.
 

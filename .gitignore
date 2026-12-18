@@ -49,6 +49,9 @@ Module.symvers
 modules.order
 .module-common.o
 .tmp_versions/
+# tools/build-kernel.sh's out-of-tree build and staging dirs (per kernel number)
+linux/build[0-9]*/
+linux/stage[0-9]*/
 
 # ---- Compiled device trees (sources and the kernel-view .dts are kept) ----
 *.dtb
