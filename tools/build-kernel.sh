@@ -110,7 +110,11 @@ fi
 
 if want extra; then
 	log "extra: the four out-of-tree drivers the package ships -> $BUILD/extra/"
+	# M= builds need the kernel's Module.symvers (modpost resolves every exported
+	# symbol against it); only the kernel phase produces it. `make prepare` alone
+	# gives headers but a flood of "undefined!" modpost errors.
 	[[ -s $BUILD/.config ]] || die "no build yet (run the kernel phase)"
+	[[ -s $BUILD/Module.symvers ]] || die "no $BUILD/Module.symvers: the kernel phase has not built modules here (prepare is not enough)"
 	mkdir -p "$BUILD/extra"
 	# Only these four: they are what linux-sunstone29-modules carries (and what the
 	# tablet has under /usr/lib/modules/<kver>/extra/). The other ~30 dirs under
