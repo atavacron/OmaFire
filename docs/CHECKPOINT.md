@@ -12,7 +12,7 @@
 > boot (p20) holds Omarchy v2-AQ; undo-kit gained `boot-omarchy-v2aq-k29.img` and
 > `recovery-grokos-stub.img`. Initramfs: `PROVENANCE.toml` + `provision-initramfs.py`
 > (ALARM core + Debian busybox `--snapshot` + `--firmware`); a fresh clone provisions and
-> builds **byte-identical** (`81447c30…`). Next: gap 2 (`mk-boot-v2.py` from-scratch),
+> builds **byte-identical** (sha follows the HEAD commit time). Next: gap 2 (`mk-boot-v2.py` from-scratch),
 > gap 3 (dtbo opt-in). Earlier today:
 > **`docs/CHECKPOINT-20261218-kernel-buildable.md`** (2026-12-18,
 > nothing flashed): **the repo builds the tablet's kernel byte for byte.** `0000` is

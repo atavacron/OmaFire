@@ -98,7 +98,8 @@ Still unproven: kaeru's multi-chunk sparse `flash userdata` (the one unknown lef
   12/12 declared files + 8/8 firmware verified; `--check` green.
 - All 12 files byte-identical to the tree's (busybox, e2fsck/tune2fs/debugfs, 8 libs).
 - `build-initramfs.sh` from the fresh clone vs the tree: **identical** —
-  4,148,819 B, sha `81447c30bdf127d6…` (with no env; `SOURCE_DATE_EPOCH` also works).
+  4,148,819 B; the sha follows the HEAD commit time (`81447c30…` at `a1aac10`,
+  `b37a37c7…` at `aae6aa8`) — with no env; `SOURCE_DATE_EPOCH` overrides.
 - vs the flashed image: the boot image on the tablet (and `linux/initramfs-25.cpio.gz`,
   `24cd5417…`, 4,153,691 B) differs **only in `init`** (10,785 vs 11,882 B — the tree is
   ahead: commit `1d4d7c8`, Oct 19, nodelalloc mount + checked handoff). Everything else
