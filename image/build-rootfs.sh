@@ -138,7 +138,9 @@ if want custom; then
 	# Every packaging/ entry declared in packages-custom.txt, so a package added to the
 	# manifest is built without a second edit here (rquickshare-sunstone was declared but
 	# never built until 2026-12-18, when this list was still hand-written).
-	for p in $(awk '$1!~/^#/{print $2}' "$IMAGE/packages-custom.txt" | xargs -n1 basename | grep -v '^linux-sunstone'); do
+	# `|| true`: grep -v exits 1 when it filters everything (empty or modules-only
+	# manifest), and under pipefail that would abort the script at this line.
+	for p in $(awk '$1!~/^#/{print $2}' "$IMAGE/packages-custom.txt" | xargs -r -n1 basename | grep -v '^linux-sunstone' || true); do
 		[[ -d "$ROOT/packaging/$p" ]] || { echo "  skip $p (no packaging dir)"; continue; }
 		install -d -m0755 "$ROOTFS/home/builder"
 		# Refresh the PKGBUILD and patches every run (a kept copy would build an old version);
