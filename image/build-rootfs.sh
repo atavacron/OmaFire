@@ -135,7 +135,10 @@ if want custom; then
 	declare -A ONLY=(
 		[piper-tts-sunstone]="piper-tts-sunstone piper-voice-en-us-ljspeech-medium"
 	)
-	for p in optee-client piper-tts-sunstone squeekboard-sunstone hyprgrass-sunstone ttfx; do
+	# Every packaging/ entry declared in packages-custom.txt, so a package added to the
+	# manifest is built without a second edit here (rquickshare-sunstone was declared but
+	# never built until 2026-12-18, when this list was still hand-written).
+	for p in $(awk '$1!~/^#/{print $2}' "$IMAGE/packages-custom.txt" | xargs -n1 basename | grep -v '^linux-sunstone'); do
 		[[ -d "$ROOT/packaging/$p" ]] || { echo "  skip $p (no packaging dir)"; continue; }
 		install -d -m0755 "$ROOTFS/home/builder"
 		# Refresh the PKGBUILD and patches every run (a kept copy would build an old version);

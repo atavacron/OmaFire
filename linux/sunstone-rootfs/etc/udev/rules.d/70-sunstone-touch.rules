@@ -1,0 +1,24 @@
+# sunstone-touch rules
+#
+# sunstone-pen is the NT36523N CTP republished by sunstone_mt_fix as a relative
+# pointer (see docs/CHECKPOINT-20260927-touch-works.md). Its REL deltas are already
+# in the panel's own pixel units - 1:1 with the glass - so libinput's pointer
+# acceleration only makes the cursor drift away from the finger, faster the faster you
+# move. Disabling it for this one device makes the cursor track the finger exactly.
+#
+# Scoped by ATTRS{name} rather than by device number on purpose: the event number moves
+# every time the module is reloaded, the name does not. Note KERNEL matches the evdev
+# node ("eventN"), not the parent input device, which is why this matches KERNEL=="event*"
+# and reaches the name through ATTRS.
+#
+# "none" is libinput's identity profile. If a future libinput rejects it, "flat" is the
+# same thing spelled the other way.
+KERNEL=="event*", ATTRS{name}=="sunstone-pen", ENV{LIBINPUT_CONFIG_ACCEL_PROFILE}="none"
+
+# ...and the same device's physical size. libinput refuses a tablet outright when it
+# can work out neither the axes' resolution nor a physical size ("libinput bug: missing
+# tablet capabilities: resolution. Ignoring this device."), and 133 x 222 mm is what
+# the controller's own report descriptor declares, so this is the panel's real size
+# rather than a fudge. Rule 70 runs after 60-input-id.rules, which is what lets it
+# override what input_id computed.
+KERNEL=="event*", ATTRS{name}=="sunstone-pen", ENV{ID_INPUT_WIDTH_MM}="133", ENV{ID_INPUT_HEIGHT_MM}="222"

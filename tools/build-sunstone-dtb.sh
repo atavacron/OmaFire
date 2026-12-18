@@ -10,7 +10,8 @@
 #    tools/lk-dt-check.py against the dtbo in p10 and writes nothing if LK would hang.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-KSRC="${KSRC:-~/AI/_wifi-scratch/verify}"     # kernel #19 source tree
+KSRC="${KSRC:-$ROOT/linux/upstream}"                 # Linux source tree (gitignore'd, see README)
+[[ -d $KSRC ]] || { echo "kernel tree not found: $KSRC (set KSRC=/path/to/linux-7.2.3)" >&2; exit 1; }
 DTS="$ROOT/linux/arch/arm64/boot/dts/mediatek/mt8188-amazon-sunstone.dts"
 DTBO="${DTBO:-$ROOT/docs/lab/dtb/work/p10-touch3.img}"   # what p10 holds
 OUT="${1:-$ROOT/linux/dtb-out}"
