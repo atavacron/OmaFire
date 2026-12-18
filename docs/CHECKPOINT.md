@@ -4,17 +4,20 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261218-kaeru-step0-initramfs.md`** (2026-12-18,
-> nothing flashed): **the kaeru entry is a script, step 0 is green on the real tablet,
-> initramfs provisioning (gap 1) is done.** The volume keys boot the recovery partition
-> (a GrokOS stub, not TWRP); kaeru = `tools/boot-fastboot.sh` (preloader `FACTFACT` then
-> `reboot -f`, `0E8D:2000`, ~60 ms). Step 0: product/unlocked/sizes/`fetch` all pass;
-> boot (p20) holds Omarchy v2-AQ; undo-kit gained `boot-omarchy-v2aq-k29.img` and
-> `recovery-grokos-stub.img`. Initramfs: `PROVENANCE.toml` + `provision-initramfs.py`
-> (ALARM core + Debian busybox `--snapshot` + `--firmware`); a fresh clone provisions and
-> builds **byte-identical** (sha follows the HEAD commit time). Gaps 2+3 done: `mk-boot-v2.py`
-> from-scratch reproduces `boot-v2-AQ` byte-for-byte (sha `1914797476daa267…`); the LK DT check is
-> opt-in (skipped with a note on a fresh clone). Next: the first real flash. Earlier today:
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261218-reflash-head-release.md`** (2026-12-18,
+> after the first flash): **the first real flash worked (installer exit 0, 82 sparse chunks) but
+> it flashed the stale Nov-1 release (`72cb2d2`) → p26 wiped, no WiFi, everything since Nov 1
+> gone.** The rootfs was rebuilt at HEAD (`f55b597`: omarchy `b3e6a138`, voxtype-bin,
+> rquickshare-sunstone, mic/pipewire-alsa, pen udev, zswap) with the host's `home-wifi` WiFi
+> profile baked into `build/rootfs` (local only, never committed) and `make-release.sh` re-run:
+> `build/release` ready, `BUILD-INFO` "from f55b597", `userdata.img` sha `0f52fe13…`, boot =
+> v2-AQ, `sha256sum -c` OK. Two squeekboard PKGBUILD fixes on the way: source is the Debian
+> orig tarball of v1.43.1 (`gitlab.gnome.org` 406s) and `build()` copies the tag's `Cargo.lock`
+> into meson's build dir (crate `pin-project-lite 0.2.15` is yanked). **Next: restart the tablet
+> from its desktop (power menu → Restart) while `tools/boot-fastboot.sh --no-reboot` is armed,
+> then `printf 'erase\n' | ./install.sh --fastboot ../../tools/platform-tools/fastboot` in
+> `build/release`.** The flashed image ships no ttyGS0 getty, so the serial console is silent —
+> the panel is the only entry. Earlier today:
 > **`docs/CHECKPOINT-20261218-kernel-buildable.md`** (2026-12-18,
 > nothing flashed): **the repo builds the tablet's kernel byte for byte.** `0000` is
 > `git diff v7.2.3` of the tree that built #29 (`~/AI/_k20/src`, 48 files; `0001-0004`
