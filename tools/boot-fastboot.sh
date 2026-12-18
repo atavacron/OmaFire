@@ -41,7 +41,9 @@ while (($#)); do
 		*) echo "usage: $0 [--serial /dev/ttyACM0] [--no-reboot]" >&2; exit 2 ;;
 	esac
 done
-[[ -f /dev/ttyACM0 ]] || REBOOT=0
+# /dev/ttyACM0 is a character device (NOT -f); use -e. Without it, REBOOT stays 0
+# and the script only arms the handshake, waiting for a reboot that never comes.
+[[ -e /dev/ttyACM0 ]] || REBOOT=0
 command -v python3 >/dev/null || { echo "python3 not found" >&2; exit 1; }
 python3 -c 'import serial' 2>/dev/null || { echo "python-pyserial not installed (pacman -S python-pyserial)" >&2; exit 1; }
 
