@@ -122,6 +122,9 @@ def main():
             link = os.path.join(SRC, 'bin', app)
             if not (os.path.islink(link) or os.path.exists(link)): os.symlink('busybox', link)
     log('applet symlinks in place')
+    # mountpoints git cannot track (empty dirs); /init mounts proc/sys/dev here, tmp is scratch
+    for d in ('dev', 'proc', 'sys', 'tmp'):
+        os.makedirs(os.path.join(SRC, d), exist_ok=True)
     if fw_need: log(f'NOTE: {len(fw_need)} firmware blob(s) still missing; extract them from your own Fire OS and re-run with --firmware DIR')
 
 if __name__ == '__main__':
