@@ -39,6 +39,8 @@ fi
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 cp -a "$SRC/." "$STAGE/"
+# The provenance manifests are for provisioning, not for the booted initramfs.
+rm -f "$STAGE/PROVENANCE.toml" "$STAGE/firmware.sha256"
 chmod 0755 "$STAGE/init" "$STAGE/bin/busybox" "$STAGE"/sbin/*  # an agent umask writes 0600
 EPOCH=$(find "$SRC" -mindepth 1 -printf '%T@\n' | sort -n | tail -n1 | cut -d. -f1)
 find "$STAGE" -mindepth 1 -exec touch -h -d "@$EPOCH" {} +
