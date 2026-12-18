@@ -35,9 +35,9 @@ name     = "e2fsprogs"
 repo     = "core"
 version  = "1.47.4-1"
 files    = [
-  { source = "/usr/sbin/e2fsck",     dest = "/sbin/e2fsck" },     # init calls /sbin/e2fsck
-  { source = "/usr/sbin/tune2fs",    dest = "/sbin/tune2fs" },
-  { source = "/usr/sbin/debugfs",    dest = "/sbin/debugfs" },
+  { source = "/usr/bin/e2fsck",      dest = "/sbin/e2fsck" },     # init calls /sbin/e2fsck
+  { source = "/usr/bin/tune2fs",     dest = "/sbin/tune2fs" },
+  { source = "/usr/bin/debugfs",     dest = "/sbin/debugfs" },
   { source = "/usr/lib/libe2p.so.2",    dest = "/usr/lib/libe2p.so.2" },
   { source = "/usr/lib/libext2fs.so.2", dest = "/usr/lib/libext2fs.so.2" },
   { source = "/usr/lib/libss.so.2",     dest = "/usr/lib/libss.so.2" },
