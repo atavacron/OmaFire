@@ -33,7 +33,7 @@ snapshot    = "https://snapshot.debian.org/archive/debian/20261001T000000Z"
 [[package]]
 name     = "busybox-static"
 version  = "1:1.38.0-3+b2"
-files    = [ { source = "/bin/busybox", dest = "/bin/busybox" } ]
+files    = [ { source = "/usr/bin/busybox", dest = "/bin/busybox" } ]   # /init is '#!/bin/busybox sh'
 # applet symlinks -> busybox, created by the provisioner
 applets  = ["ash","cat","chmod","cttyhack","dmesg","echo","getty","hostname","ln","ls","mdev","mkdir","mknod","mount","poweroff","reboot","setsid","sh","sleep","switch_root","umount"]
 
