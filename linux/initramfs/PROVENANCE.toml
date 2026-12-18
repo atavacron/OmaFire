@@ -3,89 +3,75 @@
 # The tree is ASSEMBLED, not all tracked. Three kinds of content:
 #
 #   1. tracked, ours:         init, bin/sunstone-provision-p24, etc/e2fsck.conf
-#   2. fetched (Debian, GPL):  bin/busybox + applet symlinks, sbin/{e2fsck,tune2fs,debugfs},
-#                              usr/lib/*.so, lib/ld-linux — from Debian arm64 .debs, pinned
-#                              below. `tools/provision-initramfs.py` installs them.
+#   2. fetched, pinned:        bin/busybox (Debian), sbin/{e2fsck,tune2fs,debugfs} + usr/lib/*.so
+#                              + lib/ld-linux (Arch Linux ARM). `tools/provision-initramfs.py`
+#                              installs them; every file was verified byte-identical to the
+#                              tablet's (2026-12-18).
 #   3. device-provided:       lib/firmware/* — vendor blobs (MediaTek MT7902 WiFi/BT, Novatek
 #                              touch). NOT redistributable; never bundled in the public repo.
 #                              Extracted from the owner's own Fire OS (/vendor/firmware, or
-#                              /usr/lib/firmware on a running sunstone). firmware.sha256 is
-#                              the list the builder checks. `--firmware DIR` copies them.
+#                              /usr/lib/firmware on a running sunstone). firmware.sha256 is the
+#                              list the builder checks. `--firmware DIR` copies them.
 #
 # A fresh clone runs:
 #     tools/provision-initramfs.py --firmware <dir-with-the-blobs>
 #     tools/build-initramfs.sh initramfs.cpio.gz
 #
-# `source` is the path inside the Debian package; `dest` is where the initramfs
-# wants it (the tree flattens Debian's multiarch dir: usr/lib/aarch64-linux-gnu/
-# -> usr/lib/, and lib/aarch64-linux-gnu/ -> lib/).
+# `source` is the path inside the package; `dest` is where the initramfs wants it
+# (the tree flattens multiarch dirs: usr/lib/aarch64-linux-gnu/ and /usr/lib/ -> usr/lib/).
+#
+# WHY ALARM for e2fsprogs and glibc, Debian for busybox: the e2fsck the tablet boots
+# is byte-identical to its own ALARM e2fsprogs 1.47.4-1 (crosstool-NG gcc 15.2.1),
+# and the libs likewise; busybox is Debian's static build (busybox-static 1:1.38.0-3+b1).
+# Using the same ALARM packages as image/packages.txt keeps one distro for the rootfs
+# and its initramfs.
 
-[debian]
-# The binaries in the p20 initramfs are Debian forky arm64 (glibc 2.43). Debian
-# rebuilds packages without changing the source; the exact uploads the tree was
-# assembled from (busybox 1:1.38.0-3+b1, libc6 2.43-7) are preserved on
-# snapshot.debian.org. `mirror` is the live suite (current rebuilds, same
-# source); `--snapshot` pins the exact ones.
-suite       = "forky"
-mirror      = "https://deb.debian.org/debian"
-snapshot    = "https://snapshot.debian.org/archive/debian/20261005T000000Z"
+[alarm]
+# Arch Linux ARM aarch64 — the repo image/build-rootfs.sh already uses.
+mirror = "http://mirror.archlinuxarm.org"
 
-[[package]]
+[[package]]                      # ALARM
+name     = "e2fsprogs"
+repo     = "alarm"
+version  = "1.47.4-1"
+files    = [
+  { source = "/usr/sbin/e2fsck",     dest = "/sbin/e2fsck" },     # init calls /sbin/e2fsck
+  { source = "/usr/sbin/tune2fs",    dest = "/sbin/tune2fs" },
+  { source = "/usr/sbin/debugfs",    dest = "/sbin/debugfs" },
+  { source = "/usr/lib/libe2p.so.2",    dest = "/usr/lib/libe2p.so.2" },
+  { source = "/usr/lib/libext2fs.so.2", dest = "/usr/lib/libext2fs.so.2" },
+  { source = "/usr/lib/libss.so.2",     dest = "/usr/lib/libss.so.2" },
+  { source = "/usr/lib/libcom_err.so.2", dest = "/usr/lib/libcom_err.so.2" },
+]
+
+[[package]]                      # ALARM
+name     = "util-linux-libs"
+repo     = "alarm"
+version  = "2.42.4-1"
+files    = [
+  { source = "/usr/lib/libblkid.so.1", dest = "/usr/lib/libblkid.so.1" },
+  { source = "/usr/lib/libuuid.so.1",  dest = "/usr/lib/libuuid.so.1" },
+]
+
+[[package]]                      # ALARM
+name     = "glibc"
+repo     = "alarm"
+version  = "2.43+r22+g8362e8ce10b2-2"
+files    = [
+  { source = "/usr/lib/libc.so.6",            dest = "/usr/lib/libc.so.6" },
+  { source = "/usr/lib/ld-linux-aarch64.so.1", dest = "/lib/ld-linux-aarch64.so.1" },
+]
+
+[[package]]                      # Debian (busybox only)
 name     = "busybox-static"
-version  = "1:1.38.0-3+b2"
+repo     = "debian"
+version  = "1:1.38.0-3+b1"       # the build the tablet's binary names; on snapshot.debian.org
 snapshot_version = "1:1.38.0-3+b1"
+live_version      = "1:1.38.0-3+b2"
 files    = [ { source = "/usr/bin/busybox", dest = "/bin/busybox" } ]   # /init is '#!/bin/busybox sh'
-# applet symlinks -> busybox, created by the provisioner
 applets  = ["ash","cat","chmod","cttyhack","dmesg","echo","getty","hostname","ln","ls","mdev","mkdir","mknod","mount","poweroff","reboot","setsid","sh","sleep","switch_root","umount"]
 
-[[package]]
-name     = "e2fsprogs"
-version  = "1.47.4-1+b3"
-snapshot_version = "1.47.4-1+b1"
-files    = [
-  { source = "/usr/sbin/e2fsck",  dest = "/sbin/e2fsck" },     # init calls /sbin/e2fsck
-  { source = "/usr/sbin/tune2fs", dest = "/sbin/tune2fs" },
-  { source = "/usr/sbin/debugfs", dest = "/sbin/debugfs" },
-]
-
-[[package]]
-name     = "libext2fs2t64"   # t64 rename of libext2fs2 (Debian time64 transition)
-version  = "1.47.4-1+b3"
-snapshot_version = "1.47.4-1+b1"
-files    = [
-  { source = "/usr/lib/aarch64-linux-gnu/libe2p.so.2",    dest = "/usr/lib/libe2p.so.2" },
-  { source = "/usr/lib/aarch64-linux-gnu/libext2fs.so.2", dest = "/usr/lib/libext2fs.so.2" },
-]
-
-[[package]]
-name     = "libblkid1"
-version  = "2.42.4-1"
-snapshot_version = "2.42.4-1"
-files    = [ { source = "/usr/lib/aarch64-linux-gnu/libblkid.so.1", dest = "/usr/lib/libblkid.so.1" } ]
-
-[[package]]
-name     = "libuuid1"
-version  = "2.42.4-1"
-snapshot_version = "2.42.4-1"
-files    = [ { source = "/usr/lib/aarch64-linux-gnu/libuuid.so.1", dest = "/usr/lib/libuuid.so.1" } ]
-
-[[package]]
-name     = "libss2"
-version  = "1.47.4-1+b3"
-snapshot_version = "1.47.4-1+b1"
-files    = [ { source = "/usr/lib/aarch64-linux-gnu/libss.so.2", dest = "/usr/lib/libss.so.2" } ]
-
-[[package]]
-name     = "libcom-err2"
-version  = "1.47.4-1+b3"
-snapshot_version = "1.47.4-1+b1"
-files    = [ { source = "/usr/lib/aarch64-linux-gnu/libcom_err.so.2", dest = "/usr/lib/libcom_err.so.2" } ]
-
-[[package]]
-name     = "libc6"
-version  = "2.43-9"
-snapshot_version = "2.43-7"
-files    = [
-  { source = "/usr/lib/aarch64-linux-gnu/libc.so.6",         dest = "/usr/lib/libc.so.6" },
-  { source = "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1", dest = "/lib/ld-linux-aarch64.so.1" },
-]
+[debian]
+suite       = "forky"
+mirror      = "https://deb.debian.org/debian"
+snapshot    = "https://snapshot.debian.org/archive/debian/20261001T000000Z"   # has busybox-static -b1
