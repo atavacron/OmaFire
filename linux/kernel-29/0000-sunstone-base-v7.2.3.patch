@@ -1,3 +1,320 @@
+diff --git a/Documentation/devicetree/bindings/iio/light/liteon,ltrf216a.yaml b/Documentation/devicetree/bindings/iio/light/liteon,ltrf216a.yaml
+index 877e955d4..78d9bc65d 100644
+--- a/Documentation/devicetree/bindings/iio/light/liteon,ltrf216a.yaml
++++ b/Documentation/devicetree/bindings/iio/light/liteon,ltrf216a.yaml
+@@ -16,6 +16,7 @@ properties:
+   compatible:
+     enum:
+       - liteon,ltr308
++      - liteon,ltr578
+       - liteon,ltrf216a
+ 
+   reg:
+diff --git a/arch/arm64/boot/dts/mediatek/Makefile b/arch/arm64/boot/dts/mediatek/Makefile
+index a86fb313b..51d4793f0 100644
+--- a/arch/arm64/boot/dts/mediatek/Makefile
++++ b/arch/arm64/boot/dts/mediatek/Makefile
+@@ -188,3 +188,5 @@ DTC_FLAGS_mt7988a-bananapi-bpi-r4-2g5 := -@
+ DTC_FLAGS_mt7988a-bananapi-bpi-r4-pro-4e := -@
+ DTC_FLAGS_mt7988a-bananapi-bpi-r4-pro-8x := -@
+ DTC_FLAGS_mt8395-radxa-nio-12l := -@
++
++dtb-$(CONFIG_ARCH_MEDIATEK) += mt8188-amazon-sunstone.dtb
+diff --git a/arch/arm64/boot/dts/mediatek/mt8188-amazon-sunstone.dts b/arch/arm64/boot/dts/mediatek/mt8188-amazon-sunstone.dts
+new file mode 100644
+index 000000000..e7343adf0
+--- /dev/null
++++ b/arch/arm64/boot/dts/mediatek/mt8188-amazon-sunstone.dts
+@@ -0,0 +1,251 @@
++// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
++/*
++ * Amazon Fire Max 11 (2023) — sunstone / KFSNWI
++ *
++ * Skeleton for a mainline port. Drop into a kernel tree next to mt8188.dtsi.
++ * Do NOT copy Ciri's panel, audio, Chrome EC, or DP. Same SoC, different board.
++ *
++ * Grounded in dumps from SUNSTONE-SERIAL, Fire OS 8.3.3.5, dtbo_idx=3:
++ *   docs/lab/dtb/HARDWARE.md
++ *   docs/lab/dmesg-2026-09-05.txt
++ *   docs/lab/dtb/live/base/  (merged vendor DT)
++ *
++ * First boot goal: UART or USB gadget shell. Picture/touch/Wi-Fi are later.
++ * RAM-boot only (kaeru fastboot boot). Never flash an untested Image.
++ */
++
++/dts-v1/;
++
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/input/input.h>
++#include <dt-bindings/interrupt-controller/irq.h>
++
++#include "mt8188.dtsi"
++#include "mt6359.dtsi"
++
++/ {
++	model = "Amazon Fire Max 11 (sunstone)";
++	compatible = "amazon,sunstone", "mediatek,mt8188";
++	chassis-type = "tablet";
++
++	aliases {
++		serial0 = &uart0;
++		mmc0 = &mmc0;
++		mmc2 = &mmc2;
++		i2c0 = &i2c0;
++	};
++
++	chosen {
++		/* No stdout-path on the vendor tree. Enable uart0 once pads are found. */
++		stdout-path = "serial0:115200n8";
++	};
++
++	memory@40000000 {
++		device_type = "memory";
++		/*
++		 * Vendor DT listed only ~1 GiB here; Fire OS MemTotal was ~3.63 GiB
++		 * of a 4 GiB SKU (mblock). Bootloader/kaeru may rewrite this.
++		 * 4 GiB window starting at DRAM base 0x40000000:
++		 */
++		reg = <0x0 0x40000000 0x1 0x00000000>;
++	};
++
++	reserved-memory {
++		#address-cells = <2>;
++		#size-cells = <2>;
++		ranges;
++
++		/* From vendor reserved-memory; do not let Linux map these. */
++		aee_debug_kinfo: memory@5fca0000 {
++			compatible = "mediatek,aee_debug_kinfo";
++			reg = <0x0 0x5fca0000 0x0 0x10000>;
++			no-map;
++		};
++
++		sspm_share: memory-sspm-share {
++			compatible = "mediatek,reserve-memory-sspm_share";
++			size = <0x0 0x110000>;
++			alignment = <0x0 0x10000>;
++			alloc-ranges = <0x1 0x30000000 0x0 0x10000000>;
++			no-map;
++		};
++
++		wifi_mem: memory-wifi {
++			compatible = "mediatek,wifi-reserved-memory";
++			size = <0x0 0x500000>;
++			alignment = <0x0 0x1000>;
++			alloc-ranges = <0x1 0x30000000 0x0 0x10000000>;
++			reusable;
++		};
++
++		secure_wfd: memory@c0000000 {
++			compatible = "shared-dma-pool";
++			reg = <0x0 0xc0000000 0x0 0x5000000>;
++			reusable;
++		};
++
++		secure_svp: memory@138800000 {
++			compatible = "shared-dma-pool";
++			reg = <0x1 0x38800000 0x0 0x7400000>;
++			reusable;
++		};
++	};
++
++	/* Panel AVDD/AVEE GPIOs from live merged DT (pio phandle, pins 130/129). */
++	ppvar_mipi_disp_avdd: regulator-ppvar-mipi-disp-avdd {
++		compatible = "regulator-fixed";
++		regulator-name = "ppvar_mipi_disp_avdd";
++		enable-active-high;
++		gpio = <&pio 130 GPIO_ACTIVE_HIGH>;
++		vin-supply = <&ppvar_sys>;
++	};
++
++	ppvar_mipi_disp_avee: regulator-ppvar-mipi-disp-avee {
++		compatible = "regulator-fixed";
++		regulator-name = "ppvar_mipi_disp_avee";
++		enable-active-high;
++		gpio = <&pio 129 GPIO_ACTIVE_HIGH>;
++		vin-supply = <&ppvar_sys>;
++	};
++
++	ppvar_sys: regulator-ppvar-sys {
++		compatible = "regulator-fixed";
++		regulator-name = "ppvar_sys";
++		regulator-always-on;
++		regulator-boot-on;
++	};
++
++	gpio-keys {
++		compatible = "gpio-keys";
++		/* TODO: volume/power from vendor gpio-keys once pins are named. */
++	};
++};
++
++/* UART0: vendor serial@11001100. First debug path if pads exist. */
++&uart0 {
++	status = "okay";
++};
++
++/*
++ * eMMC: vendor mmc@11230000 / aliases mmc0.
++ * Copy bus-width/hs400 from a working RAM-boot; values below are Ciri-like defaults.
++ */
++&mmc0 {
++	bus-width = <8>;
++	cap-mmc-highspeed;
++	non-removable;
++	no-sd;
++	no-sdio;
++	status = "okay";
++};
++
++/*
++ * Wi-Fi SDIO: vendor mmc@11250000, MT7902, firmware
++ * WIFI_RAM_CODE_MT7902_1.bin / WIFI_MT7902_patch_mcu_1_1_hdr.bin
++ * under /lib/firmware (copied from /vendor/firmware). Enable after USB shell.
++ */
++&mmc2 {
++	bus-width = <4>;
++	cap-sd-highspeed;
++	cap-sdio-irq;
++	keep-power-in-suspend;
++	non-removable;
++	no-mmc;
++	no-sd;
++	status = "disabled";
++};
++
++/*
++ * Touch + (unused) other TP SKUs sit on i2c@11280000 = i2c0, 400 kHz.
++ * Live bind: Novatek I2C-HID 0603:6E0C at 0x01, FW novatek_ts_fw_hid_inx.bin.
++ */
++&i2c0 {
++	clock-frequency = <400000>;
++	status = "okay";
++
++	touchscreen@1 {
++		compatible = "hid-over-i2c";
++		reg = <0x01>;
++		hid-descr-addr = <0x0000>;
++		interrupts-extended = <&pio 6 IRQ_TYPE_LEVEL_LOW>;
++		reset-gpios = <&pio 5 GPIO_ACTIVE_LOW>;
++		post-power-on-delay-ms = <50>;
++		/* TODO: pinctrl for IRQ/reset; confirm ACTIVE_LOW vs vendor flags=0. */
++	};
++};
++
++/*
++ * Display: vendor disp_dsi0@1c008000. This unit bound
++ *   panel,nt36523b_wuxga_dsi_vdo  (Innolux "nt36523n tg inx", pll 533)
++ * after ft8205 and ili9882t rejected vendor_id=0.
++ *
++ * Mainline panel-novatek-nt36523.c only knows Xiaomi elish dual-DSI 1600x2560
++ * panels. This 2000x1200 single-DSI Innolux needs a new compatible + init
++ * sequence ported from the Fire OS LCM driver. Do not claim elish compat.
++ */
++&disp_dsi0 {
++	#address-cells = <1>;
++	#size-cells = <0>;
++	status = "okay";
++
++	ports {
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		port@1 {
++			reg = <1>;
++			dsi0_out: endpoint {
++				remote-endpoint = <&dsi_panel_in>;
++			};
++		};
++	};
++
++	panel@0 {
++		compatible = "amazon,sunstone-inx-nt36523b";
++		reg = <0>;
++		enable-gpios = <&pio 25 GPIO_ACTIVE_HIGH>;
++		/* leden-gpios = <&pio 144 GPIO_ACTIVE_HIGH>; */
++		reset-gpios = <&pio 5 GPIO_ACTIVE_HIGH>;
++		vddio-supply = <&ppvar_mipi_disp_avdd>;
++		status = "okay";
++
++		ports {
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			port@0 {
++				reg = <0>;
++				dsi_panel_in: endpoint {
++					remote-endpoint = <&dsi0_out>;
++				};
++			};
++		};
++	};
++};
++
++&gpu {
++	status = "okay";
++};
++
++/*
++ * USB-C gadget (first console if UART pads are missing).
++ *
++ * Vendor aliases (dtbo3, this unit): ssusb = usb@112b1000 = mainline ssusb0.
++ * fragment@75: dr_mode=otg, maximum-speed=high-speed, usb-role-switch, status=okay.
++ * u3phy0 only has u2port0 — USB2-only, matches vendor maximum-speed=high-speed.
++ * ssusb1 (usb1@11201000) is the pogo/keyboard (extcon_pogo_pin); leave off.
++ *
++ * Forced peripheral: no TCPC/role-switch (husb311 / rt1711 not bound). xhci0
++ * stays disabled. Do not copy vendor-only props (mediatek,force-vbus, …).
++ */
++&u3phy0 {
++	status = "okay";
++};
++
++&ssusb0 {
++	dr_mode = "peripheral";
++	maximum-speed = "high-speed";
++	status = "okay";
++};
++
++/* TEE / M-TEE: present in vendor DT. Do not enable. */
+diff --git a/drivers/base/core.c b/drivers/base/core.c
+index 4d0266829..2581f9e12 100644
+--- a/drivers/base/core.c
++++ b/drivers/base/core.c
+@@ -26,6 +26,7 @@
+ #include <linux/of.h>
+ #include <linux/of_device.h>
+ #include <linux/pm_runtime.h>
++#include <linux/property.h>
+ #include <linux/sched/mm.h>
+ #include <linux/sched/signal.h>
+ #include <linux/slab.h>
+@@ -1097,8 +1098,23 @@ static struct fwnode_handle *fwnode_links_check_suppliers(
+ 		return NULL;
+ 
+ 	list_for_each_entry(link, &fwnode->suppliers, c_hook)
+-		if (!(link->flags &
+-		      (FWLINK_FLAG_CYCLE | FWLINK_FLAG_IGNORE)))
++		if (!(link->flags & (FWLINK_FLAG_CYCLE | FWLINK_FLAG_IGNORE)) &&
++		    /*
++		     * sunstone (Fire Max 11): a supplier node with no
++		     * "compatible" cannot ever be bound by a driver, so
++		     * waiting for it defers the consumer forever. The WiFi
++		     * SDIO host's dvfsrc-vcore-supply points at exactly such
++		     * a stub: regulator-name and phandle, nothing else, with
++		     * no driver in this tree claiming "dvfsrc-vcore" and the
++		     * DVFSRC regulator driver not even matching the node's
++		     * mediatek,mt8188-dvfsrc compatible. Observed as
++		     *   platform 11250000.mmc: deferred probe pending:
++		     *   wait for supplier /dvfsrc@10012000/dvfsrc-vcore
++		     * and no mmc host, so the MT7902 stayed invisible. Wait
++		     * only for suppliers that can actually bind; the MMC
++		     * probe itself already tolerates a missing rail.
++		     */
++		    fwnode_property_present(link->supplier, "compatible"))
+ 			return link->supplier;
+ 
+ 	return NULL;
 diff --git a/drivers/base/dd.c b/drivers/base/dd.c
 index 60c005223..8774daa28 100644
 --- a/drivers/base/dd.c
@@ -36,6 +353,22 @@ index 60c005223..8774daa28 100644
  /**
   * device_block_probing() - Block/defer device's probes
   *
+diff --git a/drivers/clk/mediatek/clk-mt8188-imp_iic_wrap.c b/drivers/clk/mediatek/clk-mt8188-imp_iic_wrap.c
+index efbd9168e..80a22ca88 100644
+--- a/drivers/clk/mediatek/clk-mt8188-imp_iic_wrap.c
++++ b/drivers/clk/mediatek/clk-mt8188-imp_iic_wrap.c
+@@ -62,8 +62,11 @@ static const struct mtk_clk_desc imp_iic_wrap_en_desc = {
+ 
+ static const struct of_device_id of_match_clk_mt8188_imp_iic_wrap[] = {
+ 	{ .compatible = "mediatek,mt8188-imp-iic-wrap-c", .data = &imp_iic_wrap_c_desc },
++	{ .compatible = "mediatek,mt8188-imp_iic_wrap_c", .data = &imp_iic_wrap_c_desc },
+ 	{ .compatible = "mediatek,mt8188-imp-iic-wrap-w", .data = &imp_iic_wrap_w_desc },
++	{ .compatible = "mediatek,mt8188-imp_iic_wrap_w", .data = &imp_iic_wrap_w_desc },
+ 	{ .compatible = "mediatek,mt8188-imp-iic-wrap-en", .data = &imp_iic_wrap_en_desc },
++	{ .compatible = "mediatek,mt8188-imp_iic_wrap_en", .data = &imp_iic_wrap_en_desc },
+ 	{ /* sentinel */ }
+ };
+ MODULE_DEVICE_TABLE(of, of_match_clk_mt8188_imp_iic_wrap);
 diff --git a/drivers/clk/mediatek/clk-mt8188-infra_ao.c b/drivers/clk/mediatek/clk-mt8188-infra_ao.c
 index b9bc8fcc2..6d1a571c5 100644
 --- a/drivers/clk/mediatek/clk-mt8188-infra_ao.c
@@ -108,8 +441,84 @@ index 694d894aa..0f5854111 100644
  	if (r)
  		goto unregister_gates;
  
+diff --git a/drivers/clk/mediatek/clk-mtk.c b/drivers/clk/mediatek/clk-mtk.c
+index 3dfdd3a42..5043f1c98 100644
+--- a/drivers/clk/mediatek/clk-mtk.c
++++ b/drivers/clk/mediatek/clk-mtk.c
+@@ -464,6 +464,61 @@ void mtk_clk_unregister_dividers(const struct mtk_clk_divider *mcds, int num,
+ }
+ EXPORT_SYMBOL_GPL(mtk_clk_unregister_dividers);
+ 
++/*
++ * sunstone (Fire Max 11): the mmsys chassis creates these clock devices with an
++ * auto instance suffix in the name. The kobject is "clk-mt8188-vdo0.2.auto"
++ * while the driver's id_table entry is "clk-mt8188-vdo0", and platform_match()
++ * needs an exact match, so the device never binds. The probe then fell through
++ * to a bare "return -EINVAL" with no dev_err(), which means: no bind, no dmesg
++ * line, and nothing on /sys/kernel/debug/devices_deferred - the exact
++ * fingerprint this board showed for clk-mt8188-vdo0.2.auto and
++ * clk-mt8188-vpp1.1.auto.
++ *
++ * Because mtk_clk_pdev_probe() registers the provider under
++ * dev->parent->of_node, an unbound clock pdev means no provider on the mmsys
++ * node, so any consumer referencing a clock on that node starves. The DSI is
++ * one: its "hs" clock phandle points at 1c01d000.syscon (mediatek,mt8188-vdosys0)
++ * and its device-link supplier list is literally that node, so
++ *
++ *   platform 1c008000.disp_dsi0: deferred probe pending:
++ *   mtk-dsi: Failed to get hs clock
++ *
++ * and the DSI component stays dead for the whole boot: deferred-probe timeout,
++ * then unrevivable (writing 1c008000.disp_dsi0 to the mtk-dsi bind store returns
++ * 1). No card1-DSI-1, so the panel is backlit and dark.
++ *
++ * This is pre-existing, not a regression from the WiFi work: the stock donor
++ * kernel fails identically. The only thing that ever masked it was
++ * sunstone_drm_gate.ko, loaded at ~110s to rewrite mmsys_dev_num, racing the
++ * ~29s DSI probe.
++ *
++ * So match the id_table by prefix. Written without strlen/strncmp to avoid
++ * pulling in <linux/string.h> for two calls.
++ */
++static const struct mtk_clk_desc *mtk_clk_desc_by_name(struct platform_device *pdev)
++{
++	const struct platform_device_id *id;
++	const struct platform_driver *pdrv;
++	const char *name = dev_name(&pdev->dev);
++
++	pdrv = to_platform_driver(pdev->dev.driver);
++	if (!pdrv || !pdrv->id_table)
++		return NULL;
++
++	for (id = pdrv->id_table; id->name[0]; id++) {
++		const char *a = name, *b = id->name;
++
++		while (*a && *a == *b) {
++			a++;
++			b++;
++		}
++		if (!*b)
++			return (const struct mtk_clk_desc *)id->driver_data;
++	}
++
++	return NULL;
++}
++
+ static int __mtk_clk_simple_probe(struct platform_device *pdev,
+ 				  struct device_node *node)
+ {
+@@ -480,6 +535,9 @@ static int __mtk_clk_simple_probe(struct platform_device *pdev,
+ 		if (id)
+ 			mcd = (const struct mtk_clk_desc *)id->driver_data;
+ 
++		if (!mcd)
++			mcd = mtk_clk_desc_by_name(pdev);
++
+ 		if (!mcd)
+ 			return -EINVAL;
+ 	}
 diff --git a/drivers/firmware/Makefile b/drivers/firmware/Makefile
-index 4ddec2820..354e8caa6 100644
+index 4ddec2820..e290d6c97 100644
 --- a/drivers/firmware/Makefile
 +++ b/drivers/firmware/Makefile
 @@ -9,7 +9,7 @@ obj-$(CONFIG_DMI_SYSFS)		+= dmi-sysfs.o
@@ -121,7 +530,7 @@ index 4ddec2820..354e8caa6 100644
  obj-$(CONFIG_ISCSI_IBFT_FIND)	+= iscsi_ibft_find.o
  obj-$(CONFIG_ISCSI_IBFT)	+= iscsi_ibft.o
  obj-$(CONFIG_FIRMWARE_MEMMAP)	+= memmap.o
-@@ -23,18 +23,21 @@ obj-$(CONFIG_TI_SCI_PROTOCOL)	+= ti_sci.o
+@@ -23,18 +23,22 @@ obj-$(CONFIG_TI_SCI_PROTOCOL)	+= ti_sci.o
  obj-$(CONFIG_TRUSTED_FOUNDATIONS) += trusted_foundations.o
  obj-$(CONFIG_TURRIS_MOX_RWTM)	+= turris-mox-rwtm.o
  
@@ -155,7 +564,8 @@ index 4ddec2820..354e8caa6 100644
 +obj-y			+= tegra/
 +obj-y			+= xilinx/
 +obj-y			+= sunstone-kmsg-cache.o
-+obj-y			+= sunstone-led.o
++# sunstone-led.o (early bring-up scaffolding: WDT disarm + a CPU1 busy-pet thread, a 14 s
++# boot busy-wait, LCM GPIO25 yank, g_serial reprobe) is no longer built from kernel #20 on.
 +obj-y			+= sunstone-splash.o
 diff --git a/drivers/firmware/sunstone-kmsg-cache.c b/drivers/firmware/sunstone-kmsg-cache.c
 new file mode 100644
@@ -644,535 +1054,353 @@ index 000000000..b04dcde94
 +	return 0;
 +}
 +early_initcall(sunstone_fb_init);
-diff --git a/drivers/gpu/drm/panfrost/panfrost_devfreq.c b/drivers/gpu/drm/panfrost/panfrost_devfreq.c
-index b51c30778..a7bca96d4 100644
---- a/drivers/gpu/drm/panfrost/panfrost_devfreq.c
-+++ b/drivers/gpu/drm/panfrost/panfrost_devfreq.c
-@@ -140,13 +140,15 @@ int panfrost_devfreq_init(struct panfrost_device *pfdev)
- 	if (ret)
- 		return ret;
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_aal.c b/drivers/gpu/drm/mediatek/mtk_disp_aal.c
+index abc9e5525..4b4aa3979 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_aal.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_aal.c
+@@ -212,6 +212,7 @@ static const struct mtk_disp_aal_data mt8173_aal_driver_data = {
+ static const struct of_device_id mtk_disp_aal_driver_dt_match[] = {
+ 	{ .compatible = "mediatek,mt8173-disp-aal", .data = &mt8173_aal_driver_data },
+ 	{ .compatible = "mediatek,mt8183-disp-aal" },
++	{ .compatible = "mediatek,mt8188-disp-aal" },
+ 	{ /* sentinel */ }
+ };
+ MODULE_DEVICE_TABLE(of, mtk_disp_aal_driver_dt_match);
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c b/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c
+index 6d7bf4afa..c300bb51a 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_ccorr.c
+@@ -182,6 +182,8 @@ static const struct of_device_id mtk_disp_ccorr_driver_dt_match[] = {
+ 	  .data = &mt8183_ccorr_driver_data},
+ 	{ .compatible = "mediatek,mt8192-disp-ccorr",
+ 	  .data = &mt8192_ccorr_driver_data},
++	{ .compatible = "mediatek,mt8188-disp-ccorr",
++	  .data = &mt8192_ccorr_driver_data},
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, mtk_disp_ccorr_driver_dt_match);
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_color.c b/drivers/gpu/drm/mediatek/mtk_disp_color.c
+index 39c7de4cd..cc0a2ae0f 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_color.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_color.c
+@@ -151,6 +151,8 @@ static const struct of_device_id mtk_disp_color_driver_dt_match[] = {
+ 	  .data = &mt8167_color_driver_data},
+ 	{ .compatible = "mediatek,mt8173-disp-color",
+ 	  .data = &mt8173_color_driver_data},
++	{ .compatible = "mediatek,mt8188-disp-color",
++	  .data = &mt8173_color_driver_data},
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, mtk_disp_color_driver_dt_match);
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_gamma.c b/drivers/gpu/drm/mediatek/mtk_disp_gamma.c
+index 8afd15006..c49c7700c 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_gamma.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_gamma.c
+@@ -321,6 +321,8 @@ static const struct of_device_id mtk_disp_gamma_driver_dt_match[] = {
+ 	  .data = &mt8183_gamma_driver_data},
+ 	{ .compatible = "mediatek,mt8195-disp-gamma",
+ 	  .data = &mt8195_gamma_driver_data},
++	{ .compatible = "mediatek,mt8188-disp-gamma",
++	  .data = &mt8195_gamma_driver_data},
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, mtk_disp_gamma_driver_dt_match);
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_merge.c b/drivers/gpu/drm/mediatek/mtk_disp_merge.c
+index b174dda09..98475c794 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_merge.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_merge.c
+@@ -361,6 +361,7 @@ static void mtk_disp_merge_remove(struct platform_device *pdev)
  
--	ret = devm_pm_opp_set_regulators(dev, pfdev->comp->supply_names);
--	if (ret) {
--		/* Continue if the optional regulator is missing */
--		if (ret != -ENODEV) {
--			if (ret != -EPROBE_DEFER)
--				DRM_DEV_ERROR(dev, "Couldn't set OPP regulators\n");
--			return ret;
-+	if (pfdev->comp->num_supplies > 0 && pfdev->comp->supply_names) {
-+		ret = devm_pm_opp_set_regulators(dev, pfdev->comp->supply_names);
-+		if (ret) {
-+			/* Continue if the optional regulator is missing */
-+			if (ret != -ENODEV) {
-+				if (ret != -EPROBE_DEFER)
-+					DRM_DEV_ERROR(dev, "Couldn't set OPP regulators\n");
-+				return ret;
-+			}
- 		}
+ static const struct of_device_id mtk_disp_merge_driver_dt_match[] = {
+ 	{ .compatible = "mediatek,mt8195-disp-merge", },
++	{ .compatible = "mediatek,mt8188-disp-merge", },
+ 	{},
+ };
+ 
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_ovl.c b/drivers/gpu/drm/mediatek/mtk_disp_ovl.c
+index 97a899e4b..9ee823db6 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_ovl.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_ovl.c
+@@ -766,6 +766,8 @@ static const struct of_device_id mtk_disp_ovl_driver_dt_match[] = {
+ 	  .data = &mt8192_ovl_2l_driver_data},
+ 	{ .compatible = "mediatek,mt8195-disp-ovl",
+ 	  .data = &mt8195_ovl_driver_data},
++	{ .compatible = "mediatek,mt8188-disp-ovl",
++	  .data = &mt8195_ovl_driver_data},
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, mtk_disp_ovl_driver_dt_match);
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_ovl_adaptor.c b/drivers/gpu/drm/mediatek/mtk_disp_ovl_adaptor.c
+index 6a259872b..3e6700b06 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_ovl_adaptor.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_ovl_adaptor.c
+@@ -488,6 +488,7 @@ static const struct of_device_id mtk_ovl_adaptor_comp_dt_ids[] = {
+ 	{ .compatible = "mediatek,mt8188-disp-padding", .data = (void *)OVL_ADAPTOR_TYPE_PADDING },
+ 	{ .compatible = "mediatek,mt8195-disp-ethdr", .data = (void *)OVL_ADAPTOR_TYPE_ETHDR },
+ 	{ .compatible = "mediatek,mt8195-disp-merge", .data = (void *)OVL_ADAPTOR_TYPE_MERGE },
++	{ .compatible = "mediatek,mt8188-disp-merge", .data = (void *)OVL_ADAPTOR_TYPE_MERGE },
+ 	{ .compatible = "mediatek,mt8195-vdo1-rdma", .data = (void *)OVL_ADAPTOR_TYPE_MDP_RDMA },
+ 	{ /* sentinel */ }
+ };
+diff --git a/drivers/gpu/drm/mediatek/mtk_disp_rdma.c b/drivers/gpu/drm/mediatek/mtk_disp_rdma.c
+index c9d41d75e..ce7e8073a 100644
+--- a/drivers/gpu/drm/mediatek/mtk_disp_rdma.c
++++ b/drivers/gpu/drm/mediatek/mtk_disp_rdma.c
+@@ -409,6 +409,8 @@ static const struct of_device_id mtk_disp_rdma_driver_dt_match[] = {
+ 	  .data = &mt8183_rdma_driver_data},
+ 	{ .compatible = "mediatek,mt8195-disp-rdma",
+ 	  .data = &mt8195_rdma_driver_data},
++	{ .compatible = "mediatek,mt8188-disp-rdma",
++	  .data = &mt8195_rdma_driver_data},
+ 	{},
+ };
+ MODULE_DEVICE_TABLE(of, mtk_disp_rdma_driver_dt_match);
+diff --git a/drivers/gpu/drm/mediatek/mtk_drm_drv.c b/drivers/gpu/drm/mediatek/mtk_drm_drv.c
+index c86a3f54f..302ad9a5e 100644
+--- a/drivers/gpu/drm/mediatek/mtk_drm_drv.c
++++ b/drivers/gpu/drm/mediatek/mtk_drm_drv.c
+@@ -708,6 +708,8 @@ static const struct of_device_id mtk_ddp_comp_dt_ids[] = {
+ 	  .data = (void *)MTK_DISP_AAL},
+ 	{ .compatible = "mediatek,mt8183-disp-aal",
+ 	  .data = (void *)MTK_DISP_AAL},
++	{ .compatible = "mediatek,mt8188-disp-aal",
++	  .data = (void *)MTK_DISP_AAL},
+ 	{ .compatible = "mediatek,mt8192-disp-aal",
+ 	  .data = (void *)MTK_DISP_AAL},
+ 	{ .compatible = "mediatek,mt8167-disp-ccorr",
+@@ -716,16 +718,22 @@ static const struct of_device_id mtk_ddp_comp_dt_ids[] = {
+ 	  .data = (void *)MTK_DISP_CCORR },
+ 	{ .compatible = "mediatek,mt8192-disp-ccorr",
+ 	  .data = (void *)MTK_DISP_CCORR },
++	{ .compatible = "mediatek,mt8188-disp-ccorr",
++	  .data = (void *)MTK_DISP_CCORR },
+ 	{ .compatible = "mediatek,mt2701-disp-color",
+ 	  .data = (void *)MTK_DISP_COLOR },
+ 	{ .compatible = "mediatek,mt8167-disp-color",
+ 	  .data = (void *)MTK_DISP_COLOR },
+ 	{ .compatible = "mediatek,mt8173-disp-color",
+ 	  .data = (void *)MTK_DISP_COLOR },
++	{ .compatible = "mediatek,mt8188-disp-color",
++	  .data = (void *)MTK_DISP_COLOR },
+ 	{ .compatible = "mediatek,mt8167-disp-dither",
+ 	  .data = (void *)MTK_DISP_DITHER },
+ 	{ .compatible = "mediatek,mt8183-disp-dither",
+ 	  .data = (void *)MTK_DISP_DITHER },
++	{ .compatible = "mediatek,mt8188-disp-dither",
++	  .data = (void *)MTK_DISP_DITHER },
+ 	{ .compatible = "mediatek,mt8195-disp-dsc",
+ 	  .data = (void *)MTK_DISP_DSC },
+ 	{ .compatible = "mediatek,mt8167-disp-gamma",
+@@ -736,8 +744,12 @@ static const struct of_device_id mtk_ddp_comp_dt_ids[] = {
+ 	  .data = (void *)MTK_DISP_GAMMA, },
+ 	{ .compatible = "mediatek,mt8195-disp-gamma",
+ 	  .data = (void *)MTK_DISP_GAMMA, },
++	{ .compatible = "mediatek,mt8188-disp-gamma",
++	  .data = (void *)MTK_DISP_GAMMA, },
+ 	{ .compatible = "mediatek,mt8195-disp-merge",
+ 	  .data = (void *)MTK_DISP_MERGE },
++	{ .compatible = "mediatek,mt8188-disp-merge",
++	  .data = (void *)MTK_DISP_MERGE },
+ 	{ .compatible = "mediatek,mt2701-disp-mutex",
+ 	  .data = (void *)MTK_DISP_MUTEX },
+ 	{ .compatible = "mediatek,mt2712-disp-mutex",
+@@ -772,12 +784,16 @@ static const struct of_device_id mtk_ddp_comp_dt_ids[] = {
+ 	  .data = (void *)MTK_DISP_OVL },
+ 	{ .compatible = "mediatek,mt8195-disp-ovl",
+ 	  .data = (void *)MTK_DISP_OVL },
++	{ .compatible = "mediatek,mt8188-disp-ovl",
++	  .data = (void *)MTK_DISP_OVL },
+ 	{ .compatible = "mediatek,mt8183-disp-ovl-2l",
+ 	  .data = (void *)MTK_DISP_OVL_2L },
+ 	{ .compatible = "mediatek,mt8192-disp-ovl-2l",
+ 	  .data = (void *)MTK_DISP_OVL_2L },
+ 	{ .compatible = "mediatek,mt8192-disp-postmask",
+ 	  .data = (void *)MTK_DISP_POSTMASK },
++	{ .compatible = "mediatek,mt8188-disp-postmask",
++	  .data = (void *)MTK_DISP_POSTMASK },
+ 	{ .compatible = "mediatek,mt2701-disp-pwm",
+ 	  .data = (void *)MTK_DISP_BLS },
+ 	{ .compatible = "mediatek,mt8167-disp-pwm",
+@@ -794,6 +810,8 @@ static const struct of_device_id mtk_ddp_comp_dt_ids[] = {
+ 	  .data = (void *)MTK_DISP_RDMA },
+ 	{ .compatible = "mediatek,mt8195-disp-rdma",
+ 	  .data = (void *)MTK_DISP_RDMA },
++	{ .compatible = "mediatek,mt8188-disp-rdma",
++	  .data = (void *)MTK_DISP_RDMA },
+ 	{ .compatible = "mediatek,mt8173-disp-ufoe",
+ 	  .data = (void *)MTK_DISP_UFOE },
+ 	{ .compatible = "mediatek,mt8173-disp-wdma",
+diff --git a/drivers/gpu/drm/mediatek/mtk_dsi.c b/drivers/gpu/drm/mediatek/mtk_dsi.c
+index 49dfc0f82..f81cfe3d1 100644
+--- a/drivers/gpu/drm/mediatek/mtk_dsi.c
++++ b/drivers/gpu/drm/mediatek/mtk_dsi.c
+@@ -710,10 +710,12 @@ static int mtk_dsi_poweron(struct mtk_dsi *dsi)
+ 	dsi->data_rate = DIV_ROUND_UP_ULL(dsi->vm.pixelclock * bit_per_pixel,
+ 					  dsi->lanes);
+ 
+-	ret = clk_set_rate(dsi->hs_clk, dsi->data_rate);
+-	if (ret < 0) {
+-		dev_err(dev, "Failed to set data rate: %d\n", ret);
+-		goto err_refcount;
++	if (dsi->hs_clk) {		/* optional on sunstone, see mtk_dsi_probe() */
++		ret = clk_set_rate(dsi->hs_clk, dsi->data_rate);
++		if (ret < 0) {
++			dev_err(dev, "Failed to set data rate: %d\n", ret);
++			goto err_refcount;
++		}
  	}
  
-diff --git a/drivers/gpu/drm/panfrost/panfrost_device.c b/drivers/gpu/drm/panfrost/panfrost_device.c
-index 7fed22d55..aa7b48a47 100644
---- a/drivers/gpu/drm/panfrost/panfrost_device.c
-+++ b/drivers/gpu/drm/panfrost/panfrost_device.c
-@@ -3,6 +3,10 @@
- /* Copyright 2019 Linaro, Ltd, Rob Herring <robh@kernel.org> */
+ 	phy_power_on(dsi->phy);
+@@ -1224,9 +1226,34 @@ static int mtk_dsi_probe(struct platform_device *pdev)
+ 		return dev_err_probe(dev, PTR_ERR(dsi->digital_clk),
+ 				     "Failed to get digital clock\n");
  
- #include <linux/clk.h>
-+#include <linux/ctype.h>
-+#include <linux/of.h>
-+#include <dt-bindings/clock/mediatek,mt8188-clk.h>
-+#include <linux/slab.h>
- #include <linux/reset.h>
- #include <linux/platform_device.h>
- #include <linux/pm_domain.h>
-@@ -19,6 +23,8 @@
- #include "panfrost_mmu.h"
- #include "panfrost_perfcnt.h"
- 
-+void sunstone_kmsg_dump_now(void);
-+
- static int panfrost_reset_init(struct panfrost_device *pfdev)
- {
- 	pfdev->rstc = devm_reset_control_array_get_optional_exclusive(pfdev->base.dev);
-@@ -35,12 +41,82 @@ static void panfrost_reset_fini(struct panfrost_device *pfdev)
- 	reset_control_assert(pfdev->rstc);
- }
- 
-+static void panfrost_clk_put(void *data)
-+{
-+	clk_put(data);
-+}
-+
-+int panfrost_platform_irq_byname(struct panfrost_device *pfdev, const char *name)
-+{
-+	struct platform_device *pdev = to_platform_device(pfdev->base.dev);
-+	char upper[16];
-+	size_t i, n;
-+	int irq;
-+
-+	irq = platform_get_irq_byname_optional(pdev, name);
-+	if (irq >= 0)
-+		return irq;
-+
-+	/* Amazon vendor_boot: interrupt-names are "GPU", "MMU", "JOB". */
-+	n = strlen(name);
-+	if (!n || n >= sizeof(upper))
-+		return -EINVAL;
-+	for (i = 0; i < n; i++)
-+		upper[i] = toupper(name[i]);
-+	upper[n] = '\0';
-+	return platform_get_irq_byname(pdev, upper);
-+}
-+
- static int panfrost_clk_init(struct panfrost_device *pfdev)
- {
- 	int err;
- 	unsigned long rate;
- 
- 	pfdev->clock = devm_clk_get(pfdev->base.dev, NULL);
-+	if (IS_ERR(pfdev->clock) && pfdev->comp->clk_from_mfgcfg) {
-+		struct device_node *mfg;
-+		struct clk *bg3d;
-+
-+		mfg = of_find_compatible_node(NULL, NULL, "mediatek,mt8188-mfgcfg");
-+		if (!mfg) {
-+			dev_err(pfdev->base.dev, "get clock failed %ld (no mfgcfg)\n",
-+				PTR_ERR(pfdev->clock));
-+			return PTR_ERR(pfdev->clock);
-+		}
-+		/*
-+		 * sunstone: of_clk_get() parses the node's clocks= consumer
-+		 * property. Amazon mfgcfg has none (it is the provider).
-+		 * Look up CLK_MFGCFG_BG3D from that provider instead (§165).
-+		 */
-+		{
-+			struct of_phandle_args clkspec = {
-+				.np = mfg,
-+				.args_count = 1,
-+			};
-+
-+			clkspec.args[0] = CLK_MFGCFG_BG3D;
-+			bg3d = of_clk_get_from_provider(&clkspec);
-+		}
-+		of_node_put(mfg);
-+		if (IS_ERR(bg3d)) {
-+			err = PTR_ERR(bg3d);
-+			/*
-+			 * sunstone: mfgcfg clock provider not up yet: -ENOENT,
-+			 * not -EPROBE_DEFER (§163).
-+			 */
-+			if (err == -ENOENT)
-+				err = -EPROBE_DEFER;
-+			if (err != -EPROBE_DEFER)
-+				dev_err(pfdev->base.dev,
-+					"mfgcfg bg3d clock failed %d\n", err);
-+			return err;
-+		}
-+		err = devm_add_action_or_reset(pfdev->base.dev, panfrost_clk_put, bg3d);
-+		if (err)
-+			return err;
-+		pfdev->clock = bg3d;
-+		dev_info(pfdev->base.dev, "using mfgcfg bg3d (Amazon mali node has no clocks)\n");
-+	}
- 	if (IS_ERR(pfdev->clock)) {
- 		dev_err(pfdev->base.dev, "get clock failed %ld\n", PTR_ERR(pfdev->clock));
- 		return PTR_ERR(pfdev->clock);
-@@ -102,6 +178,9 @@ static int panfrost_regulator_init(struct panfrost_device *pfdev)
- {
- 	int ret, i;
- 
-+	if (pfdev->comp->num_supplies <= 0)
-+		return 0;
-+
- 	pfdev->regulators = devm_kcalloc(pfdev->base.dev, pfdev->comp->num_supplies,
- 					 sizeof(*pfdev->regulators),
- 					 GFP_KERNEL);
-@@ -150,15 +229,223 @@ static void panfrost_pm_domain_fini(struct panfrost_device *pfdev)
- 		if (pfdev->pm_domain_links[i])
- 			device_link_del(pfdev->pm_domain_links[i]);
- 
-+		pm_runtime_put(pfdev->pm_domain_devs[i]);
-+
- 		dev_pm_domain_detach(pfdev->pm_domain_devs[i], true);
-+		pfdev->pm_domain_devs[i] = NULL;
-+		pfdev->pm_domain_links[i] = NULL;
- 	}
- }
- 
-+static int __maybe_unused panfrost_pm_domain_init_gpufreq(struct panfrost_device *pfdev)
-+{
-+	struct device_node *np;
-+	int i, num, err;
-+
-+	np = of_find_compatible_node(NULL, NULL, "mediatek,gpufreq");
-+	if (!np) {
-+		dev_err(pfdev->base.dev, "Amazon FDT: no gpufreq node for power-domains\n");
-+		return -ENODEV;
-+	}
-+
-+	num = of_count_phandle_with_args(np, "power-domains", "#power-domain-cells");
-+	if (num < 1 || num > ARRAY_SIZE(pfdev->pm_domain_devs)) {
-+		dev_err(pfdev->base.dev, "Amazon FDT: gpufreq power-domains=%d\n", num);
-+		of_node_put(np);
-+		return -EINVAL;
-+	}
-+
-+	for (i = 0; i < num; i++) {
-+		struct of_phandle_args args;
-+		struct platform_device *vdev;
-+
-+		err = of_parse_phandle_with_args(np, "power-domains",
-+						 "#power-domain-cells", i, &args);
-+		if (err) {
-+			of_node_put(np);
-+			goto err;
-+		}
-+
-+		vdev = platform_device_alloc("panfrost-pd", i);
-+		if (!vdev) {
-+			of_node_put(args.np);
-+			of_node_put(np);
-+			err = -ENOMEM;
-+			goto err;
-+		}
-+		vdev->dev.parent = pfdev->base.dev;
-+
-+		err = platform_device_add(vdev);
-+		if (err) {
-+			platform_device_put(vdev);
-+			of_node_put(args.np);
-+			of_node_put(np);
-+			goto err;
-+		}
-+
-+		err = of_genpd_add_device(&args, &vdev->dev);
-+		of_node_put(args.np);
-+		if (err) {
-+			platform_device_unregister(vdev);
-+			of_node_put(np);
-+			if (err != -EPROBE_DEFER)
-+				dev_err(pfdev->base.dev,
-+					"gpufreq pd %d attach failed: %d\n", i, err);
-+			goto err;
-+		}
-+
-+		pm_runtime_enable(&vdev->dev);
-+		pfdev->pm_domain_devs[i] = &vdev->dev;
-+		/*
-+		 * sunstone: pm_runtime_get_sync before device_link_add —
-+		 * power MFG2 so link can succeed (§152: 0022 insufficient).
-+		 */
-+		err = pm_runtime_get_sync(&vdev->dev);
-+		if (err < 0) {
-+			dev_err(&vdev->dev,
-+				"sunstone: pm_runtime_get_sync failed: %d\n", err);
-+			of_node_put(np);
-+			goto err;
-+		}
-+		pfdev->pm_domain_links[i] =
-+			/*
-+			 * sunstone: drop DL_FLAG_RPM_ACTIVE — MFG2 not active
-+			 * yet; RPM_ACTIVE makes device_link_add fail (§149).
-+			 */
-+			device_link_add(pfdev->base.dev, &vdev->dev,
-+					DL_FLAG_PM_RUNTIME | DL_FLAG_STATELESS);
-+		if (!pfdev->pm_domain_links[i]) {
-+			dev_err(&vdev->dev, "adding device link failed!\n");
-+			of_node_put(np);
-+			err = -ENODEV;
-+			goto err;
-+		}
-+	}
-+
-+	of_node_put(np);
-+	return 0;
-+err:
-+	panfrost_pm_domain_fini(pfdev);
-+	return err;
-+}
-+
-+static int sunstone_dup_of_prop(struct device_node *from, struct device_node *to,
-+				const char *name)
-+{
-+	const struct property *src;
-+	struct property *dst;
-+	int err;
-+
-+	if (of_find_property(to, name, NULL))
-+		return 0;
-+	src = of_find_property(from, name, NULL);
-+	if (!src)
-+		return -ENOENT;
-+	dst = kzalloc(sizeof(*dst), GFP_KERNEL);
-+	if (!dst)
-+		return -ENOMEM;
-+	dst->name = kstrdup(name, GFP_KERNEL);
-+	dst->value = kmemdup(src->value, src->length, GFP_KERNEL);
-+	dst->length = src->length;
-+	if (!dst->name || !dst->value) {
-+		kfree(dst->name);
-+		kfree(dst->value);
-+		kfree(dst);
-+		return -ENOMEM;
-+	}
-+	err = of_add_property(to, dst);
-+	if (err) {
-+		kfree(dst->name);
-+		kfree(dst->value);
-+		kfree(dst);
-+	}
-+	return err;
-+}
-+
-+static int sunstone_add_pd_names(struct device_node *np)
-+{
-+	static const char names[] = "core0\0core1";
-+	struct property *dst;
-+	int err;
-+
-+	if (of_find_property(np, "power-domain-names", NULL))
-+		return 0;
-+	dst = kzalloc(sizeof(*dst), GFP_KERNEL);
-+	if (!dst)
-+		return -ENOMEM;
-+	dst->name = kstrdup("power-domain-names", GFP_KERNEL);
-+	dst->value = kmemdup(names, sizeof(names), GFP_KERNEL);
-+	dst->length = sizeof(names);
-+	if (!dst->name || !dst->value) {
-+		kfree(dst->name);
-+		kfree(dst->value);
-+		kfree(dst);
-+		return -ENOMEM;
-+	}
-+	err = of_add_property(np, dst);
-+	if (err) {
-+		kfree(dst->name);
-+		kfree(dst->value);
-+		kfree(dst);
-+	}
-+	return err;
-+}
-+
-+static int panfrost_pm_domain_copy_gpufreq(struct panfrost_device *pfdev)
-+{
-+	struct device_node *mali = pfdev->base.dev->of_node;
-+	struct device_node *gpu;
-+	int n, err;
-+
-+	n = of_count_phandle_with_args(mali, "power-domains",
-+				       "#power-domain-cells");
-+	if (n >= 1)
-+		return 0;
-+	gpu = of_find_compatible_node(NULL, NULL, "mediatek,gpufreq");
-+	if (!gpu)
-+		return -ENODEV;
-+	err = sunstone_dup_of_prop(gpu, mali, "power-domains");
-+	if (err) {
-+		of_node_put(gpu);
-+		return err;
-+	}
+-	dsi->hs_clk = devm_clk_get(dev, "hs");
+-	if (IS_ERR(dsi->hs_clk))
+-		return dev_err_probe(dev, PTR_ERR(dsi->hs_clk), "Failed to get hs clock\n");
 +	/*
-+	 * Fire OS gpuinfo: "Mali-G57 2 cores r0p0 0x9093". gpufreq still
-+	 * lists MFG2/3/4; MFG4 get_sync timed out (-110) (§169).
-+	 */
-+	{
-+		struct property *p = of_find_property(mali, "power-domains", NULL);
-+		const int keep_bytes = 2 * 2 * (int)sizeof(__be32);
-+
-+		if (!p || p->length < keep_bytes) {
-+			of_node_put(gpu);
-+			return -EINVAL;
-+		}
-+		if (p->length > keep_bytes)
-+			p->length = keep_bytes;
-+	}
-+	err = sunstone_add_pd_names(mali);
-+	of_node_put(gpu);
-+	if (err)
-+		return err;
-+	dev_info(pfdev->base.dev,
-+		 "sunstone: copied gpufreq power-domains onto mali (stock attach)\n");
-+	dev_info(pfdev->base.dev,
-+		 "sunstone: 2-core SKU, skip MFG4 (gpufreq listed 3)\n");
-+	return 0;
-+}
-+
- static int panfrost_pm_domain_init(struct panfrost_device *pfdev)
- {
- 	int err;
- 	int i, num_domains;
- 
-+	if (pfdev->comp->pm_from_gpufreq) {
-+		err = panfrost_pm_domain_copy_gpufreq(pfdev);
-+		if (err)
-+			return err;
-+	}
-+
- 	num_domains = of_count_phandle_with_args(pfdev->base.dev->of_node,
- 						 "power-domains",
- 						 "#power-domain-cells");
-@@ -194,10 +481,30 @@ static int panfrost_pm_domain_init(struct panfrost_device *pfdev)
- 			goto err;
- 		}
- 
-+		/*
-+		 * sunstone: 0026 dropped RPM_ACTIVE so the link no longer
-+		 * resumes the PD. GPU reset then times out (-110) because
-+		 * MFG2/3/4 (parents MFG0/MFG1) stay off (§167).
-+		 */
-+		err = pm_runtime_get_sync(pfdev->pm_domain_devs[i]);
-+		if (err < 0) {
-+			dev_err(pfdev->base.dev,
-+				"sunstone: pm_runtime_get_sync on stock PD %s failed: %d\n",
-+				pfdev->comp->pm_domain_names[i], err);
-+			goto err;
-+		}
-+		dev_info(pfdev->base.dev,
-+			 "sunstone: powered stock PD %s via pm_runtime_get_sync\n",
-+			 pfdev->comp->pm_domain_names[i]);
-+
- 		pfdev->pm_domain_links[i] =
-+			/*
-+			 * sunstone: drop DL_FLAG_RPM_ACTIVE on stock attach —
-+			 * genpd:2:13000000.mali link failed with RPM_ACTIVE (§161).
-+			 */
- 			device_link_add(pfdev->base.dev,
--					pfdev->pm_domain_devs[i], DL_FLAG_PM_RUNTIME |
--					DL_FLAG_STATELESS | DL_FLAG_RPM_ACTIVE);
-+					pfdev->pm_domain_devs[i],
-+					DL_FLAG_PM_RUNTIME | DL_FLAG_STATELESS);
- 		if (!pfdev->pm_domain_links[i]) {
- 			dev_err(pfdev->pm_domain_devs[i],
- 				"adding device link failed!\n");
-@@ -234,6 +541,24 @@ int panfrost_device_init(struct panfrost_device *pfdev)
- 	if (err)
- 		return err;
- 
-+	/*
-+	 * sunstone: 0031 dump sat after clk_init+ioremap; hang never
-+	 * reached it (§173 leftover 0029 kmsg). Dump here, after PD
-+	 * get_sync, then continue exactly as upstream does.
++	 * sunstone (Fire Max 11): treat the DSI "hs" clock as optional.
 +	 *
-+	 * DO NOT reintroduce the early `err = -ENODEV; goto out_pm_domain`
-+	 * bail that briefly lived here. Measured on 2026-09-10:
-+	 *   kernel A (13:11) this dump, no bail            -> booted, gadget t=14s
-+	 *   kernel B (21:19) this dump + bail              -> USB-dark
-+	 *   kernel C (21:50) bail, §68 late-init gated off -> USB-dark
-+	 * The bail was the only variable correlating with the dark boots; it
-+	 * powers the MFG domains down via panfrost_pm_domain_fini() and returns
-+	 * -ENODEV before reset/clk init ever runs.
++	 * The node's clocks property is 5 cells against 3 clock-names
++	 * (engine,digital,hs), and its phandles resolve to syscon and cpu nodes, so
++	 * the "hs" entry can never be satisfied on this board. A hard devm_clk_get()
++	 * turns that into a probe failure:
++	 *
++	 *   platform 1c008000.disp_dsi0: deferred probe pending:
++	 *   mtk-dsi: Failed to get hs clock
++	 *
++	 * and once the deferred-probe timeout expires the DSI component is dead for
++	 * the whole boot and cannot be revived (writing 1c008000.disp_dsi0 to the
++	 * mtk-dsi bind store returns 1). No card1-DSI-1, so the panel is backlit and
++	 * dark. Pre-existing: the stock donor kernel fails identically, and it only
++	 * ever got masked by sunstone_drm_gate.ko loading at ~110s to rewrite
++	 * mmsys_dev_num, which loses the race against the ~29s DSI probe.
++	 *
++	 * The only user of this clock is clk_set_rate() in the mode-set path, which
++	 * the panel driver supersedes: it loads with drm=1 vdo_mode=1 and programs the
++	 * DSI itself. An absent "hs" clock must not stop the component from probing.
 +	 */
-+	dev_info(pfdev->base.dev,
-+		 "sunstone: kmsg dump after PD get, before clk init\n");
-+	sunstone_kmsg_dump_now();
-+
- 	err = panfrost_reset_init(pfdev);
- 	if (err) {
- 		dev_err(pfdev->base.dev, "reset init failed %d\n", err);
-diff --git a/drivers/gpu/drm/panfrost/panfrost_device.h b/drivers/gpu/drm/panfrost/panfrost_device.h
-index ec55c136b..bc8024259 100644
---- a/drivers/gpu/drm/panfrost/panfrost_device.h
-+++ b/drivers/gpu/drm/panfrost/panfrost_device.h
-@@ -115,6 +115,11 @@ struct panfrost_compatible {
++	dsi->hs_clk = devm_clk_get_optional(dev, "hs");
++	if (IS_ERR(dsi->hs_clk)) {
++		dev_err(dev, "no hs clock (%d); panel driver sets the rate\n",
++			(int)PTR_ERR(dsi->hs_clk));
++		dsi->hs_clk = NULL;
++	}
  
- 	/* GPU configuration quirks */
- 	u8 gpu_quirks;
+ 	dsi->regs = devm_platform_ioremap_resource(pdev, 0);
+ 	if (IS_ERR(dsi->regs))
+diff --git a/drivers/iio/light/ltrf216a.c b/drivers/iio/light/ltrf216a.c
+index 3f34ddc91..9f162ba99 100644
+--- a/drivers/iio/light/ltrf216a.c
++++ b/drivers/iio/light/ltrf216a.c
+@@ -549,8 +549,15 @@ static const struct ltr_chip_info ltrf216a_chip_info = {
+ 	.lux_multiplier		= 45,
+ };
+ 
++/* LTR-578ALS: the LTR-308 register map plus clear data and a proximity sensor (unused). */
++static const struct ltr_chip_info ltr578_chip_info = {
++	.has_clear_data		= true,
++	.lux_multiplier		= 80,
++};
 +
-+	/* Amazon sunstone vendor_boot: mali@13000000 has no clocks. */
-+	bool clk_from_mfgcfg;
-+	/* Amazon sunstone vendor_boot: power-domains live on gpufreq. */
-+	bool pm_from_gpufreq;
+ static const struct i2c_device_id ltrf216a_id[] = {
+ 	{ .name = "ltr308", .driver_data = (kernel_ulong_t)&ltr308_chip_info },
++	{ .name = "ltr578", .driver_data = (kernel_ulong_t)&ltr578_chip_info },
+ 	{ .name = "ltrf216a", .driver_data = (kernel_ulong_t)&ltrf216a_chip_info },
+ 	{ }
+ };
+@@ -558,6 +565,7 @@ MODULE_DEVICE_TABLE(i2c, ltrf216a_id);
+ 
+ static const struct of_device_id ltrf216a_of_match[] = {
+ 	{ .compatible = "liteon,ltr308", .data = &ltr308_chip_info },
++	{ .compatible = "liteon,ltr578", .data = &ltr578_chip_info },
+ 	{ .compatible = "liteon,ltrf216a", .data = &ltrf216a_chip_info },
+ 	/* For Valve's Steamdeck device, an ACPI platform using PRP0001 */
+ 	{ .compatible = "ltr,ltrf216a", .data = &ltrf216a_chip_info },
+diff --git a/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c b/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c
+index e936ed8df..3fd2f6458 100644
+--- a/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c
++++ b/drivers/media/platform/mediatek/vcodec/decoder/mtk_vcodec_dec_drv.c
+@@ -263,6 +263,19 @@ static int fops_vcodec_open(struct file *file)
+ 		dev->dec_capability =
+ 			mtk_vcodec_fw_get_vdec_capa(dev->fw_handler);
+ 
++		/*
++		 * The MT8188 SCP firmware in linux-firmware (geralt_scp_v2.0.27748,
++		 * 2025-03-19) exchanges the extended VSI with the host but reports
++		 * dec_capability 0x41f20, without MTK_VDEC_IS_SUPPORT_EXT. With the
++		 * plain VSI the firmware reads the bitstream address from the slot
++		 * that holds the error-map buffer, the LAT VLD streams off the end of
++		 * that buffer (IOMMU faults on larb 23) and every picture times out.
++		 * Forcing the extended layout on MT8188 decodes correctly.
++		 */
++		if (of_device_is_compatible(dev->plat_dev->dev.of_node,
++					    "mediatek,mt8188-vcodec-dec"))
++			dev->dec_capability |= MTK_VDEC_IS_SUPPORT_EXT;
++
+ 		mtk_v4l2_vdec_dbg(0, ctx, "decoder capability %x", dev->dec_capability);
+ 	}
+ 
+diff --git a/drivers/media/platform/mediatek/vcodec/decoder/vdec/vdec_h264_req_multi_if.c b/drivers/media/platform/mediatek/vcodec/decoder/vdec/vdec_h264_req_multi_if.c
+index 10359ce9b..980a1a0b3 100644
+--- a/drivers/media/platform/mediatek/vcodec/decoder/vdec/vdec_h264_req_multi_if.c
++++ b/drivers/media/platform/mediatek/vcodec/decoder/vdec/vdec_h264_req_multi_if.c
+@@ -170,9 +170,16 @@ struct vdec_h264_slice_info_ext {
+ 	u64 wdma_end_addr_offset;
+ 	u16 nal_info;
+ 	u16 timeout;
+-	u32 reserved;
+ 	u64 vdec_fb_va;
+ 	u32 crc[8];
++	/*
++	 * After crc, as in the ChromeOS driver the MT8188 SCP firmware was built
++	 * against: the structure is then 64 bytes and h264_slice_params follows
++	 * where the firmware reads it. With reserved before vdec_fb_va (56 bytes)
++	 * the firmware reads the slice parameters 8 bytes early and the LAT
++	 * stage decodes garbage.
++	 */
++	u32 reserved;
  };
  
  /**
-@@ -252,6 +257,7 @@ int panfrost_unstable_ioctl_check(void);
- int panfrost_device_init(struct panfrost_device *pfdev);
- void panfrost_device_fini(struct panfrost_device *pfdev);
- void panfrost_device_reset(struct panfrost_device *pfdev, bool enable_job_int);
-+int panfrost_platform_irq_byname(struct panfrost_device *pfdev, const char *name);
+diff --git a/drivers/memory/mtk-smi.c b/drivers/memory/mtk-smi.c
+index aaeba8ab2..f3f239ed4 100644
+--- a/drivers/memory/mtk-smi.c
++++ b/drivers/memory/mtk-smi.c
+@@ -25,6 +25,9 @@
  
- extern const struct dev_pm_ops panfrost_pm_ops;
- 
-diff --git a/drivers/gpu/drm/panfrost/panfrost_drv.c b/drivers/gpu/drm/panfrost/panfrost_drv.c
-index 784e36d72..b8f765f7c 100644
---- a/drivers/gpu/drm/panfrost/panfrost_drv.c
-+++ b/drivers/gpu/drm/panfrost/panfrost_drv.c
-@@ -1134,6 +1134,21 @@ static const struct panfrost_compatible mediatek_mt8188_data = {
- 	.gpu_quirks = BIT(GPU_QUIRK_FORCE_AARCH64_PGTABLE),
- };
- 
-+/*
-+ * Amazon sunstone vendor_boot mali@13000000: no clocks, no mali-supply,
-+ * no power-domains (those live on gpufreq / mfgcfg). Isolation uses that
-+ * FDT, not mt8188-amazon-sunstone.dts.
-+ */
-+static const struct panfrost_compatible amazon_sunstone_mali_data = {
-+	.num_supplies = 0,
-+	.supply_names = NULL,
-+	.num_pm_domains = 2,
-+	.pm_domain_names = mediatek_pm_domains,
-+	.clk_from_mfgcfg = true,
-+	.pm_from_gpufreq = true,
-+	.gpu_quirks = BIT(GPU_QUIRK_FORCE_AARCH64_PGTABLE),
-+};
+ #define SMI_L1_ARB			0x200
+ #define SMI_BUS_SEL			0x220
++/* MTK_SIP_KERNEL_IOMMU_CONTROL command in the legacy (vendor) a1 layout. */
++#define MTK_SMI_ATF_LEGACY_CMD_CONFIG_LARB	3
 +
- static const struct panfrost_compatible mediatek_mt8192_data = {
- 	.num_supplies = ARRAY_SIZE(default_supplies) - 1,
- 	.supply_names = default_supplies,
-@@ -1174,6 +1189,13 @@ static const struct of_device_id dt_match[] = {
- 	{ .compatible = "mediatek,mt8183-mali", .data = &mediatek_mt8183_data },
- 	{ .compatible = "mediatek,mt8183b-mali", .data = &mediatek_mt8183_b_data },
- 	{ .compatible = "mediatek,mt8186-mali", .data = &mediatek_mt8186_data },
-+	/*
-+	 * Amazon sunstone vendor_boot DTB: mali@13000000 compatible
-+	 * "mediatek,mali", "arm,mali-valhall". Recovery isolation uses that
-+	 * FDT, not our board DTS.
-+	 */
-+	{ .compatible = "mediatek,mali", .data = &amazon_sunstone_mali_data },
-+	{ .compatible = "arm,mali-valhall", .data = &amazon_sunstone_mali_data },
- 	{ .compatible = "mediatek,mt8188-mali", .data = &mediatek_mt8188_data },
- 	{ .compatible = "mediatek,mt8192-mali", .data = &mediatek_mt8192_data },
- 	{ .compatible = "mediatek,mt8370-mali", .data = &mediatek_mt8370_data },
-diff --git a/drivers/gpu/drm/panfrost/panfrost_gpu.c b/drivers/gpu/drm/panfrost/panfrost_gpu.c
-index 7d555e63e..5d19c8059 100644
---- a/drivers/gpu/drm/panfrost/panfrost_gpu.c
-+++ b/drivers/gpu/drm/panfrost/panfrost_gpu.c
-@@ -532,7 +532,7 @@ int panfrost_gpu_init(struct panfrost_device *pfdev)
- 
- 	dma_set_max_seg_size(pfdev->base.dev, UINT_MAX);
- 
--	pfdev->gpu_irq = platform_get_irq_byname(to_platform_device(pfdev->base.dev), "gpu");
-+	pfdev->gpu_irq = panfrost_platform_irq_byname(pfdev, "gpu");
- 	if (pfdev->gpu_irq < 0)
- 		return pfdev->gpu_irq;
- 
-diff --git a/drivers/gpu/drm/panfrost/panfrost_job.c b/drivers/gpu/drm/panfrost/panfrost_job.c
-index d59b4863b..ce9e61f68 100644
---- a/drivers/gpu/drm/panfrost/panfrost_job.c
-+++ b/drivers/gpu/drm/panfrost/panfrost_job.c
-@@ -875,7 +875,7 @@ int panfrost_jm_init(struct panfrost_device *pfdev)
- 	INIT_WORK(&pfdev->reset.work, panfrost_reset_work);
- 	spin_lock_init(&js->job_lock);
- 
--	js->irq = platform_get_irq_byname(to_platform_device(pfdev->base.dev), "job");
-+	js->irq = panfrost_platform_irq_byname(pfdev, "job");
- 	if (js->irq < 0)
- 		return js->irq;
- 
-diff --git a/drivers/gpu/drm/panfrost/panfrost_mmu.c b/drivers/gpu/drm/panfrost/panfrost_mmu.c
-index 4a3162c3b..88b387401 100644
---- a/drivers/gpu/drm/panfrost/panfrost_mmu.c
-+++ b/drivers/gpu/drm/panfrost/panfrost_mmu.c
-@@ -955,7 +955,7 @@ int panfrost_mmu_init(struct panfrost_device *pfdev)
- {
- 	int err;
- 
--	pfdev->mmu_irq = platform_get_irq_byname(to_platform_device(pfdev->base.dev), "mmu");
-+	pfdev->mmu_irq = panfrost_platform_irq_byname(pfdev, "mmu");
- 	if (pfdev->mmu_irq < 0)
- 		return pfdev->mmu_irq;
- 
+ #define SMI_BUS_LARB_SHIFT(larbid)	((larbid) << 1)
+ /* All are MMU0 defaultly. Only specialize mmu1 here. */
+ #define F_MMU1_LARB(larbid)		(0x1 << SMI_BUS_LARB_SHIFT(larbid))
+@@ -268,6 +271,23 @@ static int mtk_smi_larb_config_port_gen2_general(struct device *dev)
+ 	if (MTK_SMI_CAPS(flags_general, MTK_SMI_FLAG_CFG_PORT_SEC_CTL)) {
+ 		arm_smccc_smc(MTK_SIP_KERNEL_IOMMU_CONTROL, IOMMU_ATF_CMD_CONFIG_SMI_LARB,
+ 			      larb->larbid, *larb->mmu, 0, 0, 0, 0, &res);
++		if (res.a0 == SMCCC_RET_NOT_SUPPORTED) {
++			/*
++			 * Older MediaTek TF-A builds (for one, the firmware Amazon ships
++			 * on the MT8188 Fire Max 11) only know the vendor kernel's
++			 * argument layout: a1 = (command << 8) | larb id, a2 = the port
++			 * MMU mask, command 3 = configure the SMI larb.
++			 */
++			arm_smccc_smc(MTK_SIP_KERNEL_IOMMU_CONTROL,
++				      (MTK_SMI_ATF_LEGACY_CMD_CONFIG_LARB << 8) | larb->larbid,
++				      *larb->mmu, 0, 0, 0, 0, 0, &res);
++			if (res.a0 != 0) {
++				/* Fall through to LARB_NONSEC_CON: the larb may not be secure-controlled. */
++				dev_warn(dev, "legacy iommu SMC for larb %d: ret %ld\n",
++					 larb->larbid, res.a0);
++				res.a0 = 0;
++			}
++		}
+ 		if (res.a0 != 0) {
+ 			dev_err(dev, "Enable iommu fail, ret %ld\n", res.a0);
+ 			return -EINVAL;
 diff --git a/drivers/mmc/core/pwrseq_simple.c b/drivers/mmc/core/pwrseq_simple.c
 index 4b47e6c3b..a329bdfbb 100644
 --- a/drivers/mmc/core/pwrseq_simple.c
@@ -1516,6 +1744,41 @@ index b2680cc05..dfb404af0 100644
  		enable_irq(host->irq);
  	}
  
+diff --git a/drivers/phy/mediatek/phy-mtk-mipi-dsi.c b/drivers/phy/mediatek/phy-mtk-mipi-dsi.c
+index 065ea6260..0d7a91202 100644
+--- a/drivers/phy/mediatek/phy-mtk-mipi-dsi.c
++++ b/drivers/phy/mediatek/phy-mtk-mipi-dsi.c
+@@ -183,6 +183,30 @@ static const struct of_device_id mtk_mipi_tx_match[] = {
+ 	{ .compatible = "mediatek,mt2701-mipi-tx", .data = &mt2701_mipitx_data },
+ 	{ .compatible = "mediatek,mt8173-mipi-tx", .data = &mt8173_mipitx_data },
+ 	{ .compatible = "mediatek,mt8183-mipi-tx", .data = &mt8183_mipitx_data },
++	/*
++	 * sunstone (Fire Max 11): the vendor_boot DTB declares the DSI D-PHY as
++	 * "mediatek,mt8188-mipi-tx", with "mediatek,mt8195-mipi-tx" as its second
++	 * compatible, and neither string was in this table. With
++	 * CONFIG_PHY_MTK_MIPI_DSI=y the driver registers, but nothing matches
++	 * 11c80000.mipi_dphy0, so no PHY provider exists, and mtk_dsi_probe() then
++	 * stops at
++	 *
++	 *   platform 1c008000.disp_dsi0: deferred probe pending:
++	 *   mtk-dsi: Failed to get MIPI-DPHY
++	 *
++	 * (devm_phy_get(dev, "dphy")). That is the second link in the same chain
++	 * as the DSI "hs" clock: the probe is abandoned after the deferred-probe
++	 * timeout, cannot be revived from userspace, so no card1-DSI-1 and the
++	 * panel is backlit and dark. Verified unbound on the tablet:
++	 *   /sys/devices/platform/11c80000.mipi_dphy0/driver -> (none)
++	 *
++	 * MT8188 and MT8195 use the same generation-2 DSI D-PHY as MT8183, which
++	 * is the only gen2 data this driver carries (alongside gen1 for mt8173).
++	 * This mirrors the mt8188-sdio -> mt8183_compat aliasing that mtk-sd.c
++	 * already needs on this board for the WiFi SDIO host.
++	 */
++	{ .compatible = "mediatek,mt8188-mipi-tx", .data = &mt8183_mipitx_data },
++	{ .compatible = "mediatek,mt8195-mipi-tx", .data = &mt8183_mipitx_data },
+ 	{ /* sentinel */ }
+ };
+ MODULE_DEVICE_TABLE(of, mtk_mipi_tx_match);
 diff --git a/drivers/phy/mediatek/phy-mtk-tphy.c b/drivers/phy/mediatek/phy-mtk-tphy.c
 index acf506529..c7d8df816 100644
 --- a/drivers/phy/mediatek/phy-mtk-tphy.c
@@ -1708,6 +1971,273 @@ index 0bcd85826..d82255ac5 100644
  	{ .compatible = "mediatek,mt8195-pwrap", .data = &pwrap_mt8195 },
  	{ .compatible = "mediatek,mt8365-pwrap", .data = &pwrap_mt8365 },
  	{ .compatible = "mediatek,mt8516-pwrap", .data = &pwrap_mt8516 },
+diff --git a/drivers/tee/optee/Makefile b/drivers/tee/optee/Makefile
+index ad7049c1c..8edb6a472 100644
+--- a/drivers/tee/optee/Makefile
++++ b/drivers/tee/optee/Makefile
+@@ -4,6 +4,7 @@ optee-objs += core.o
+ optee-objs += call.o
+ optee-objs += notif.o
+ optee-objs += rpc.o
++optee-objs += clk_ctrl.o
+ optee-objs += protmem.o
+ optee-objs += supp.o
+ optee-objs += device.o
+diff --git a/drivers/tee/optee/clk_ctrl.c b/drivers/tee/optee/clk_ctrl.c
+new file mode 100644
+index 000000000..f7b0130f1
+--- /dev/null
++++ b/drivers/tee/optee/clk_ctrl.c
+@@ -0,0 +1,157 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * MediaTek "REE clock control" for OP-TEE.
++ *
++ * On MediaTek platforms the secure world asks the normal world to switch clocks it needs (for
++ * example the SPI controller of a fingerprint sensor that only a trusted application uses)
++ * with RPC OPTEE_RPC_CMD_MTK_CLK_CTRL. The clocks are grouped by the child nodes of the
++ * OP-TEE firmware node; the request names a group:
++ *
++ *	firmware {
++ *		optee {
++ *			compatible = "linaro,optee-tz";
++ *			method = "smc";
++ *			spi_fpr {
++ *				clocks = <&infracfg_ao CLK_INFRA_AO_SPI4>;
++ *			};
++ *		};
++ *	};
++ *
++ * [in] value[0].a, .b	group name (up to 16 characters, not necessarily terminated)
++ * [in] value[0].c	1 to enable the group's clocks, 0 to disable them
++ *
++ * Each enable request takes a reference and each disable request drops one, as in MediaTek's
++ * vendor driver, so nested users of a group stay balanced.
++ *
++ * Returns TEEC_SUCCESS, or TEEC_ERROR_NOT_SUPPORTED when the group is unknown or its clocks
++ * fail, as MediaTek's vendor driver does. A platform without such child nodes has no groups,
++ * and every request fails the same way.
++ */
++
++#include <linux/clk.h>
++#include <linux/device.h>
++#include <linux/of.h>
++#include <linux/of_clk.h>
++#include <linux/string.h>
++#include <linux/tee_core.h>
++#include "optee_private.h"
++#include "optee_rpc_cmd.h"
++
++#define OPTEE_CLK_GROUP_NAME_LEN	16
++
++struct optee_clk_group {
++	const char *name;
++	struct clk_bulk_data *clks;
++	int num_clks;
++	unsigned int enabled;	/* enable requests not yet disabled */
++};
++
++int optee_clk_ctrl_init(struct optee *optee, struct device *dev)
++{
++	struct optee_clk_group *groups;
++	struct device_node *child;
++	unsigned int n = 0;
++	int ret;
++
++	mutex_init(&optee->clk_lock);
++	if (!dev->of_node)
++		return 0;
++
++	groups = devm_kcalloc(dev, of_get_available_child_count(dev->of_node), sizeof(*groups),
++			      GFP_KERNEL);
++	if (!groups)
++		return -ENOMEM;
++
++	/* Published as they are acquired: on failure optee_clk_ctrl_release() puts them. */
++	optee->clk_groups = groups;
++	for_each_available_child_of_node(dev->of_node, child) {
++		struct optee_clk_group *g = &groups[n];
++		int i, count = of_clk_get_parent_count(child);
++
++		if (count <= 0)
++			continue;
++		g->clks = devm_kcalloc(dev, count, sizeof(*g->clks), GFP_KERNEL);
++		if (!g->clks) {
++			of_node_put(child);
++			return -ENOMEM;
++		}
++		g->name = child->name;
++		for (i = 0; i < count; i++) {
++			g->clks[i].clk = of_clk_get(child, i);
++			if (IS_ERR(g->clks[i].clk)) {
++				ret = PTR_ERR(g->clks[i].clk);
++				g->clks[i].clk = NULL;
++				g->num_clks = i;
++				optee->num_clk_groups = n + 1;
++				dev_err_probe(dev, ret, "%pOF: clock %d\n", child, i);
++				of_node_put(child);
++				return ret;
++			}
++		}
++		g->num_clks = count;
++		optee->num_clk_groups = ++n;
++	}
++
++	if (n)
++		dev_info(dev, "%u REE clock group(s)\n", n);
++	return 0;
++}
++
++void optee_clk_ctrl_release(struct optee *optee)
++{
++	unsigned int i;
++
++	mutex_lock(&optee->clk_lock);
++	for (i = 0; i < optee->num_clk_groups; i++) {
++		struct optee_clk_group *g = &optee->clk_groups[i];
++
++		while (g->enabled) {
++			clk_bulk_disable_unprepare(g->num_clks, g->clks);
++			g->enabled--;
++		}
++		clk_bulk_put(g->num_clks, g->clks);
++	}
++	optee->num_clk_groups = 0;
++	mutex_unlock(&optee->clk_lock);
++}
++
++void optee_handle_rpc_clk_ctrl(struct optee *optee, struct optee_msg_arg *arg)
++{
++	char name[OPTEE_CLK_GROUP_NAME_LEN + 1] = { };
++	struct optee_clk_group *g = NULL;
++	unsigned int i;
++	bool on;
++
++	arg->ret = TEEC_ERROR_NOT_SUPPORTED;
++	if (arg->num_params != 1 ||
++	    (arg->params[0].attr & OPTEE_MSG_ATTR_TYPE_MASK) != OPTEE_MSG_ATTR_TYPE_VALUE_INPUT)
++		return;
++
++	memcpy(name, &arg->params[0].u.value.a, sizeof(u64));
++	memcpy(name + sizeof(u64), &arg->params[0].u.value.b, sizeof(u64));
++	on = arg->params[0].u.value.c;
++
++	mutex_lock(&optee->clk_lock);
++	for (i = 0; i < optee->num_clk_groups; i++) {
++		if (!strcmp(optee->clk_groups[i].name, name)) {
++			g = &optee->clk_groups[i];
++			break;
++		}
++	}
++	if (!g) {
++		pr_warn_ratelimited("REE clock control: unknown group \"%s\"\n", name);
++	} else if (on) {
++		if (!clk_bulk_prepare_enable(g->num_clks, g->clks)) {
++			g->enabled++;
++			arg->ret = TEEC_SUCCESS;
++		}
++	} else if (g->enabled) {
++		clk_bulk_disable_unprepare(g->num_clks, g->clks);
++		g->enabled--;
++		arg->ret = TEEC_SUCCESS;
++	} else {
++		/* Nothing to drop: keep the clock counts balanced. */
++		arg->ret = TEEC_SUCCESS;
++	}
++	mutex_unlock(&optee->clk_lock);
++}
+diff --git a/drivers/tee/optee/optee_private.h b/drivers/tee/optee/optee_private.h
+index aefe1e6f5..02cf6aca4 100644
+--- a/drivers/tee/optee/optee_private.h
++++ b/drivers/tee/optee/optee_private.h
+@@ -276,6 +276,10 @@ struct optee {
+ 	struct work_struct scan_bus_work;
+ 	struct work_struct rpmb_scan_bus_work;
+ 	struct optee_revision revision;
++	/* MediaTek REE clock control (clk_ctrl.c) */
++	struct mutex clk_lock;
++	struct optee_clk_group *clk_groups;
++	unsigned int num_clk_groups;
+ };
+ 
+ struct optee_session {
+@@ -400,6 +404,11 @@ size_t optee_msg_arg_size(size_t rpc_param_count);
+ 
+ struct tee_shm *optee_rpc_cmd_alloc_suppl(struct tee_context *ctx, size_t sz);
+ void optee_rpc_cmd_free_suppl(struct tee_context *ctx, struct tee_shm *shm);
++struct optee_clk_group;
++int optee_clk_ctrl_init(struct optee *optee, struct device *dev);
++void optee_clk_ctrl_release(struct optee *optee);
++void optee_handle_rpc_clk_ctrl(struct optee *optee, struct optee_msg_arg *arg);
++
+ void optee_rpc_cmd(struct tee_context *ctx, struct optee *optee,
+ 		   struct optee_msg_arg *arg);
+ 
+diff --git a/drivers/tee/optee/optee_rpc_cmd.h b/drivers/tee/optee/optee_rpc_cmd.h
+index 87a59cc03..2fc267c72 100644
+--- a/drivers/tee/optee/optee_rpc_cmd.h
++++ b/drivers/tee/optee/optee_rpc_cmd.h
+@@ -97,6 +97,15 @@
+  */
+ #define OPTEE_RPC_CMD_I2C_TRANSFER	21
+ 
++/*
++ * MediaTek REE clock control: enable or disable a named group of normal-world clocks the
++ * secure world needs (see clk_ctrl.c).
++ *
++ * [in]     value[0].a, .b	group name, up to 16 characters
++ * [in]     value[0].c		1 enable, 0 disable
++ */
++#define OPTEE_RPC_CMD_MTK_CLK_CTRL	16
++
+ /* I2C master transfer modes */
+ #define OPTEE_RPC_I2C_TRANSFER_RD	0
+ #define OPTEE_RPC_I2C_TRANSFER_WR	1
+diff --git a/drivers/tee/optee/rpc.c b/drivers/tee/optee/rpc.c
+index b0ed4cb49..36b2520ae 100644
+--- a/drivers/tee/optee/rpc.c
++++ b/drivers/tee/optee/rpc.c
+@@ -424,6 +424,9 @@ void optee_rpc_cmd(struct tee_context *ctx, struct optee *optee,
+ 	case OPTEE_RPC_CMD_I2C_TRANSFER:
+ 		handle_rpc_func_cmd_i2c_transfer(ctx, arg);
+ 		break;
++	case OPTEE_RPC_CMD_MTK_CLK_CTRL:
++		optee_handle_rpc_clk_ctrl(optee, arg);
++		break;
+ 	/*
+ 	 * optee->in_kernel_rpmb_routing true means that OP-TEE supports
+ 	 * in-kernel RPMB routing _and_ that the RPMB subsystem is
+diff --git a/drivers/tee/optee/smc_abi.c b/drivers/tee/optee/smc_abi.c
+index b8a2bdac3..5074d33bf 100644
+--- a/drivers/tee/optee/smc_abi.c
++++ b/drivers/tee/optee/smc_abi.c
+@@ -1528,6 +1528,7 @@ static void optee_smc_remove(struct platform_device *pdev)
+ 	if (optee->smc.memremaped_shm)
+ 		memunmap(optee->smc.memremaped_shm);
+ 
++	optee_clk_ctrl_release(optee);
+ 	kfree(optee);
+ }
+ 
+@@ -1829,6 +1830,10 @@ static int optee_probe(struct platform_device *pdev)
+ 	optee->smc.sec_caps = sec_caps;
+ 	optee->rpc_param_count = rpc_param_count;
+ 
++	rc = optee_clk_ctrl_init(optee, &pdev->dev);
++	if (rc)
++		goto err_free_optee;
++
+ 	if (IS_REACHABLE(CONFIG_RPMB) &&
+ 	    (sec_caps & OPTEE_SMC_SEC_CAP_RPMB_PROBE))
+ 		optee->in_kernel_rpmb_routing = true;
+@@ -1947,6 +1952,7 @@ static int optee_probe(struct platform_device *pdev)
+ err_unreg_teedev:
+ 	tee_device_unregister(optee->teedev);
+ err_free_optee:
++	optee_clk_ctrl_release(optee);
+ 	kfree(optee);
+ err_free_shm_pool:
+ 	tee_shm_pool_free(pool);
 diff --git a/drivers/thermal/mediatek/lvts_thermal.c b/drivers/thermal/mediatek/lvts_thermal.c
 index a9617d5e0..f1985e5e8 100644
 --- a/drivers/thermal/mediatek/lvts_thermal.c
@@ -1880,10 +2410,10 @@ index a9617d5e0..f1985e5e8 100644
  	{ .compatible = "mediatek,mt8188-lvts-ap", .data = &mt8188_lvts_ap_data },
  	{ .compatible = "mediatek,mt8192-lvts-mcu", .data = &mt8192_lvts_mcu_data },
 diff --git a/drivers/usb/gadget/legacy/serial.c b/drivers/usb/gadget/legacy/serial.c
-index 4974bee60..a2d51f374 100644
+index 4974bee60..4b6fc3f6b 100644
 --- a/drivers/usb/gadget/legacy/serial.c
 +++ b/drivers/usb/gadget/legacy/serial.c
-@@ -317,6 +317,19 @@ static int __init gserial_init(void)
+@@ -317,6 +317,30 @@ static int __init gserial_init(void)
  }
  module_init(gserial_init);
  
@@ -1893,6 +2423,17 @@ index 4974bee60..a2d51f374 100644
 +
 +	if (!serial_config_driver.label) {
 +		pr_info("sunstone-gserial: reprobe skipped (not inited)\n");
++		return;
++	}
++	/*
++	 * usb_composite_probe() struct-copies the template over gadget_driver, which wipes
++	 * driver.p of a driver that is already registered (pending or bound); the duplicate
++	 * driver_register() then fails and leaves g_serial in sysfs with p == NULL, so a
++	 * later write to its uevent file oopses in kobject_uevent_env(). The UDC core binds
++	 * a pending gadget driver by itself when the UDC appears, so never re-probe one.
++	 */
++	if (gserial_driver.gadget_driver.driver.p) {
++		pr_info("sunstone-gserial: reprobe skipped (already registered)\n");
 +		return;
 +	}
 +	ret = usb_composite_probe(&gserial_driver);
@@ -2110,7 +2651,7 @@ index cc8a864db..d6be831f6 100644
  
  	if (IS_ENABLED(CONFIG_USB_MTU3_HOST))
 diff --git a/drivers/usb/typec/tcpm/tcpci_rt1711h.c b/drivers/usb/typec/tcpm/tcpci_rt1711h.c
-index af8356df6..b332127ee 100644
+index af8356df6..0746b4e46 100644
 --- a/drivers/usb/typec/tcpm/tcpci_rt1711h.c
 +++ b/drivers/usb/typec/tcpm/tcpci_rt1711h.c
 @@ -16,6 +16,7 @@
@@ -2121,15 +2662,16 @@ index af8356df6..b332127ee 100644
  
  #define RT1711H_PHYCTRL1	0x80
  #define RT1711H_PHYCTRL2	0x81
-@@ -58,6 +59,7 @@ struct rt1711h_chip {
+@@ -58,6 +59,8 @@ struct rt1711h_chip {
  	struct device *dev;
  	struct regulator *vbus;
  	const struct rt1711h_chip_info *info;
 +	struct delayed_work poll;
++	struct delayed_work cc_kick;
  	bool src_en;
  };
  
-@@ -153,6 +155,9 @@ static int rt1711h_set_vbus(struct tcpci *tcpci, struct tcpci_data *tdata,
+@@ -153,6 +156,9 @@ static int rt1711h_set_vbus(struct tcpci *tcpci, struct tcpci_data *tdata,
  	if (chip->src_en == src)
  		return 0;
  
@@ -2139,7 +2681,7 @@ index af8356df6..b332127ee 100644
  	if (src)
  		ret = regulator_enable(chip->vbus);
  	else
-@@ -253,6 +258,17 @@ static int rt1711h_start_drp_toggling(struct tcpci *tcpci,
+@@ -253,6 +259,17 @@ static int rt1711h_start_drp_toggling(struct tcpci *tcpci,
  	return 0;
  }
  
@@ -2157,7 +2699,7 @@ index af8356df6..b332127ee 100644
  static irqreturn_t rt1711h_irq(int irq, void *dev_id)
  {
  	int ret;
-@@ -294,7 +310,57 @@ static int rt1711h_sw_reset(struct rt1711h_chip *chip)
+@@ -294,7 +311,79 @@ static int rt1711h_sw_reset(struct rt1711h_chip *chip)
  	return 0;
  }
  
@@ -2213,14 +2755,37 @@ index af8356df6..b332127ee 100644
 +
 +	cancel_delayed_work_sync(&chip->poll);
 +}
++
++/*
++ * A sink-only port cannot toggle, so after its initial port reset TCPM only sets Rd on
++ * CC1/CC2 and waits for a CC status alert. If a source was already attached when the
++ * driver probed, the CC lines do not change and the HUSB311 raises no alert, so the attach
++ * is never seen until the cable is replugged. Make TCPM read the CC status once after that
++ * reset; without a partner this finds nothing.
++ */
++static void rt1711h_cc_kick_work(struct work_struct *work)
++{
++	struct rt1711h_chip *chip = container_of(to_delayed_work(work),
++						 struct rt1711h_chip, cc_kick);
++
++	tcpm_cc_change(tcpci_get_tcpm_port(chip->tcpci));
++}
++
++static void rt1711h_cancel_cc_kick(void *data)
++{
++	struct rt1711h_chip *chip = data;
++
++	cancel_delayed_work_sync(&chip->cc_kick);
++}
  
  static int rt1711h_probe(struct i2c_client *client)
  {
-@@ -319,54 +385,73 @@ static int rt1711h_probe(struct i2c_client *client)
+@@ -319,54 +408,80 @@ static int rt1711h_probe(struct i2c_client *client)
  
  	chip->dev = &client->dev;
  	i2c_set_clientdata(client, chip);
 +	INIT_DELAYED_WORK(&chip->poll, rt1711h_poll_work);
++	INIT_DELAYED_WORK(&chip->cc_kick, rt1711h_cc_kick_work);
  
  	ret = rt1711h_sw_reset(chip);
  	if (ret < 0)
@@ -2282,6 +2847,12 @@ index af8356df6..b332127ee 100644
 +		if (ret < 0)
 +			return ret;
 +		enable_irq_wake(client->irq);
++
++		ret = devm_add_action_or_reset(chip->dev, rt1711h_cancel_cc_kick, chip);
++		if (ret)
++			return ret;
++		/* After TCPM's PORT_RESET (100 ms) and PORT_RESET_WAIT_OFF (920 ms). */
++		schedule_delayed_work(&chip->cc_kick, msecs_to_jiffies(1500));
 +	} else {
 +		/* Stock husb311 node has interrupt-parent but no interrupts. */
 +		ret = devm_add_action_or_reset(chip->dev, rt1711h_cancel_poll, chip);
@@ -2308,7 +2879,7 @@ index af8356df6..b332127ee 100644
  static const struct rt1711h_chip_info rt1711h = {
  };
  
-@@ -385,6 +470,7 @@ MODULE_DEVICE_TABLE(i2c, rt1711h_id);
+@@ -385,6 +500,7 @@ MODULE_DEVICE_TABLE(i2c, rt1711h_id);
  
  static const struct of_device_id rt1711h_of_match[] = {
  	{ .compatible = "etekmicro,et7304", .data = &rt1715 },
@@ -2329,3 +2900,87 @@ index 768a1334c..97f3d788b 100644
  void driver_init(void);
  
  /**
+diff --git a/sound/soc/mediatek/common/mtk-soundcard-driver.c b/sound/soc/mediatek/common/mtk-soundcard-driver.c
+index 2d39ff23f..4a106d749 100644
+--- a/sound/soc/mediatek/common/mtk-soundcard-driver.c
++++ b/sound/soc/mediatek/common/mtk-soundcard-driver.c
+@@ -180,6 +180,54 @@ const struct snd_soc_ops mtk_soundcard_common_capture_ops = {
+ };
+ EXPORT_SYMBOL_GPL(mtk_soundcard_common_capture_ops);
+ 
++struct mtk_card_links {
++	struct snd_soc_card *card;
++	struct snd_soc_dai_link *dai_link;
++	int num_links;
++};
++
++static void mtk_restore_card_links(void *data)
++{
++	struct mtk_card_links *orig = data;
++
++	orig->card->dai_link = orig->dai_link;
++	orig->card->num_links = orig->num_links;
++}
++
++/*
++ * Without an Audio DSP the AFE_SOF links can never bind (their CPU DAIs come from SOF), and
++ * a single unbound link fails the whole card: leave them out. The card's own table is put
++ * back on unbind.
++ */
++static int mtk_drop_sof_links(struct device *dev, struct snd_soc_card *card)
++{
++	struct snd_soc_dai_link *dai_link, *links;
++	struct mtk_card_links *orig;
++	int i, n = 0, ret;
++
++	orig = devm_kzalloc(dev, sizeof(*orig), GFP_KERNEL);
++	if (!orig)
++		return -ENOMEM;
++	orig->card = card;
++	orig->dai_link = card->dai_link;
++	orig->num_links = card->num_links;
++	ret = devm_add_action_or_reset(dev, mtk_restore_card_links, orig);
++	if (ret)
++		return ret;
++
++	links = devm_kcalloc(dev, card->num_links, sizeof(*links), GFP_KERNEL);
++	if (!links)
++		return -ENOMEM;
++
++	for_each_card_prelinks(card, i, dai_link)
++		if (strncmp(dai_link->name, "AFE_SOF", strlen("AFE_SOF")))
++			links[n++] = *dai_link;
++
++	card->dai_link = links;
++	card->num_links = n;
++	return 0;
++}
++
+ int mtk_soundcard_common_probe(struct platform_device *pdev)
+ {
+ 	struct device_node *platform_node, *adsp_node, *accdet_node;
+@@ -229,6 +277,11 @@ int mtk_soundcard_common_probe(struct platform_device *pdev)
+ 			return ret;
+ 	}
+ 
++	/* Optional auxiliary devices, e.g. a GPIO-controlled speaker amplifier. */
++	ret = snd_soc_of_parse_aux_devs(card, "aux-devs");
++	if (ret)
++		return ret;
++
+ 	soc_card_data = devm_kzalloc(&pdev->dev, sizeof(*soc_card_data), GFP_KERNEL);
+ 	if (!soc_card_data)
+ 		return -ENOMEM;
+@@ -288,6 +341,12 @@ int mtk_soundcard_common_probe(struct platform_device *pdev)
+ 		card->late_probe = mtk_sof_card_late_probe;
+ 
+ 		snd_soc_card_set_topology_name(card, "sof");
++	} else {
++		ret = mtk_drop_sof_links(&pdev->dev, card);
++		if (ret) {
++			of_node_put(platform_node);
++			return ret;
++		}
+ 	}
+ 
+ 	/*

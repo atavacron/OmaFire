@@ -7,9 +7,9 @@
 #
 # Phases (default: all), idempotent, resumable:
 #   fetch   check out v7.2.3 into $KSRC (gitignored linux/upstream/) if absent
-#   patch   apply linux/kernel-29/0000-0004 in order (0000 = the sunstone base:
-#           every change the live #19-era tree carried; 0001-0004 = the later
-#           per-kernel patches, no file overlap). Refuses to patch a dirty tree.
+#   patch   apply linux/kernel-29/0000 (the sunstone base: every change the tree
+#           that built #29 carried against v7.2.3, with 0001-0004 already folded
+#           in — the script refuses to apply those again). Refuses a dirty tree.
 #   config  install k29.config
 #   kernel  make Image modules  (O=$BUILD, the documented reproducible env)
 #   extra   out-of-tree drivers from linux/sunstone-mods/ into $STAGE/extra/
@@ -71,12 +71,21 @@ if want patch; then
 	git -C "$KSRC" rev-parse --git-dir >/dev/null 2>&1 || die "$KSRC is not a git checkout (run the fetch phase)"
 	[[ -z $(git -C "$KSRC" status --porcelain --untracked-files=no) ]] \
 		|| die "$KSRC has local modifications; run 'git -C $KSRC checkout -- .' first (a half-patched tree builds the wrong kernel)"
+	# Only 0000 is applied. It is `git diff v7.2.3` of the tree that BUILT #29
+	# (~/AI/_k20/src), which already has 0001-0004 folded in: each of those fails
+	# to apply on top of 0000 ("patch failed" = already there). They stay in the
+	# directory as the per-feature record of what the base contains.
 	shopt -s nullglob
-	patches=("$K"/000[0-4]-*.patch)
-	[[ ${#patches[@]} -eq 5 ]] || die "expected 5 patches 0000-0004 in $K, found ${#patches[@]}"
+	patches=("$K"/0000-*.patch)
+	[[ ${#patches[@]} -eq 1 ]] || die "expected exactly one 0000-*.patch in $K, found ${#patches[@]}"
 	for p in "${patches[@]}"; do
 		git -C "$KSRC" apply --check "$p" 2>/dev/null && { git -C "$KSRC" apply "$p"; echo "  $(basename "$p")"; } \
-			|| die "$(basename "$p") does not apply: the tree is not pristine $TAG, or the patch stack drifted"
+			|| die "$(basename "$p") does not apply: the tree is not pristine $TAG, or the patch drifted"
+	done
+	# Guard against the old double-apply: every later patch must already be contained.
+	for p in "$K"/000[1-9]-*.patch; do
+		[[ -e $p ]] || continue
+		git -C "$KSRC" apply --check "$p" >/dev/null 2>&1 && die "$(basename "$p") applies on top of 0000: it is NOT folded in as the record claims — fix the stack before building"
 	done
 fi
 
@@ -138,6 +147,9 @@ if want tar; then
 	kver=$(KVER)
 	rm -rf "$STAGE"
 	make -C "$KSRC" O="$BUILD" ARCH=arm64 CROSS_COMPILE="$CROSS" INSTALL_MOD_PATH="$STAGE" INSTALL_MOD_STRIP=1 modules_install >/dev/null
+	# modules_install leaves a `build` symlink to the host build directory; it is a
+	# host path with no meaning on the tablet and the package's tar never had it.
+	rm -f "$STAGE/lib/modules/$(KVER)/build" "$STAGE/lib/modules/$(KVER)/source"
 	mkdir -p "$STAGE/lib/modules/$kver/extra"
 	[[ -d $BUILD/extra ]] && cp "$BUILD/extra"/*.ko "$STAGE/lib/modules/$kver/extra/" || true
 	# depmod runs on the tablet from the package hook; the tar is only the staged tree.
