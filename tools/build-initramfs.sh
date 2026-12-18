@@ -42,7 +42,10 @@ cp -a "$SRC/." "$STAGE/"
 # The provenance manifests are for provisioning, not for the booted initramfs.
 rm -f "$STAGE/PROVENANCE.toml" "$STAGE/firmware.sha256"
 chmod 0755 "$STAGE/init" "$STAGE/bin/busybox" "$STAGE"/sbin/*  # an agent umask writes 0600
-EPOCH=${SOURCE_DATE_EPOCH:-$(find "$SRC" -mindepth 1 -printf '%T@\n' | sort -n | tail -n1 | cut -d. -f1)}
+# Timestamp: SOURCE_DATE_EPOCH, else the HEAD commit time (deterministic across
+# clones of the same commit), else the newest mtime in the tree.
+EPOCH=${SOURCE_DATE_EPOCH:-$(git -C "$ROOT" log -1 --format=%ct 2>/dev/null || true)}
+EPOCH=${EPOCH:-$(find "$SRC" -mindepth 1 -printf '%T@\n' | sort -n | tail -n1 | cut -d. -f1)}
 find "$STAGE" -mindepth 1 -exec touch -h -d "@$EPOCH" {} +
 cd "$STAGE"
 find . -mindepth 1 -printf '%P\n' | LC_ALL=C sort | cpio -o -H newc --reproducible -R 0:0 --quiet | gzip -9n >"$OUT"
