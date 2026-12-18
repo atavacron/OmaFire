@@ -65,14 +65,17 @@ linux/upstream/
 linux/build/
 linux/rootfs/
 linux/dl/
-# p20 initramfs: track the scripts and config; the binaries (busybox, e2fsck + libs copied from
-# the rootfs's e2fsprogs/glibc) and firmware are rebuilt/copied (see init, check_root).
+# p20 initramfs: track the scripts, config and the manifests that declare the rest. The
+# binaries (busybox, e2fsck + libs, from Debian) are installed by tools/provision-initramfs.py
+# per PROVENANCE.toml; the firmware is device-provided (firmware.sha256) and never committed.
 linux/initramfs/*
 !linux/initramfs/init
 !linux/initramfs/etc/
 !linux/initramfs/bin/
 linux/initramfs/bin/*
 !linux/initramfs/bin/sunstone-provision-p24
+!linux/initramfs/PROVENANCE.toml
+!linux/initramfs/firmware.sha256
 docs/lab/firmware/
 docs/lab/sunstone-extract/firmware/
 docs/lab/sunstone-extract/unpacked/
