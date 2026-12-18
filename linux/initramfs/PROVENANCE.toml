@@ -44,6 +44,12 @@ files    = [
   { source = "/usr/sbin/e2fsck",  dest = "/sbin/e2fsck" },     # init calls /sbin/e2fsck
   { source = "/usr/sbin/tune2fs", dest = "/sbin/tune2fs" },
   { source = "/usr/sbin/debugfs", dest = "/sbin/debugfs" },
+]
+
+[[package]]
+name     = "libext2fs2"
+version  = "1.47.4-1+b3"
+files    = [
   { source = "/usr/lib/aarch64-linux-gnu/libe2p.so.2",    dest = "/usr/lib/libe2p.so.2" },
   { source = "/usr/lib/aarch64-linux-gnu/libext2fs.so.2", dest = "/usr/lib/libext2fs.so.2" },
 ]
