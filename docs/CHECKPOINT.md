@@ -13,11 +13,13 @@
 > `build/release` ready, `BUILD-INFO` "from f55b597", `userdata.img` sha `0f52fe13…`, boot =
 > v2-AQ, `sha256sum -c` OK. Two squeekboard PKGBUILD fixes on the way: source is the Debian
 > orig tarball of v1.43.1 (`gitlab.gnome.org` 406s) and `build()` copies the tag's `Cargo.lock`
-> into meson's build dir (crate `pin-project-lite 0.2.15` is yanked). **Next: restart the tablet
-> from its desktop (power menu → Restart) while `tools/boot-fastboot.sh --no-reboot` is armed,
-> then `printf 'erase\n' | ./install.sh --fastboot ../../tools/platform-tools/fastboot` in
-> `build/release`.** The flashed image ships no ttyGS0 getty, so the serial console is silent —
-> the panel is the only entry. Earlier today:
+> into meson's build dir (crate `pin-project-lite 0.2.15` is yanked). **Done 2026-12-19:**
+> reflashed with `da3c34a` (preloader caught on a power-cycle, 85 sparse chunks, boot matches);
+> verified over the new `serial-getty@ttyGS0` + SSH: wifi `home-wifi` at **<lan-ip>**,
+> `DSI-1` transform 1, autorotate/squeekboard/hyprgrass running, custom packages present.
+> Two image fixes on the way (`da3c34a`): `omarchy-install.sh` adds
+> `require("hypr.sunstone-tablet")` to the user's `hyprland.lua`; `build-rootfs.sh` enables
+> `serial-getty@ttyGS0`. Earlier today:
 > **`docs/CHECKPOINT-20261218-kernel-buildable.md`** (2026-12-18,
 > nothing flashed): **the repo builds the tablet's kernel byte for byte.** `0000` is
 > `git diff v7.2.3` of the tree that built #29 (`~/AI/_k20/src`, 48 files; `0001-0004`

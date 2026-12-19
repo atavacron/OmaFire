@@ -1,10 +1,11 @@
-# Checkpoint — 2026-12-18 (later): first flash took the stale Nov-1 release; rootfs rebuilt at HEAD, release ready; reflash pending
+# Checkpoint — 2026-12-18/19: first flash took the stale Nov-1 release; rootfs rebuilt at HEAD; reflashed and verified
 
-> **Standalone note:** the tablet currently runs the **Nov-1 release** (built from `72cb2d2`).
-> A release rebuilt **at HEAD (`f55b597`)** is ready in `build/release` (rootfs rebuilt with the
-> current manifests + the `home-wifi` WiFi profile baked in). What is left: get the tablet into
-> kaeru fastboot (it must be **restarted from its desktop**, while an arming loop listens on
-> the host) and run the installer from that new release.
+> **Standalone note (done 2026-12-19):** the first flash took the stale **Nov-1** release
+> (`72cb2d2`); the rootfs was rebuilt at HEAD and the tablet reflashed with `da3c34a`
+> (`build/release`, omarchy `b3e6a138`, `home-wifi` WiFi baked in). Verified live: wifi connected
+> at **<lan-ip>**, `DSI-1` transform 1 (landscape), `require("hypr.sunstone-tablet")` at
+> `hyprland.lua:22`, squeekboard/autorotate/hyprgrass running, `serial-getty@ttyGS0` works.
+> See §3 for the two image fixes this needed; §5 for the final state.
 
 ## 1. What the first flash did (and the mistake)
 
@@ -65,10 +66,31 @@ Also discovered on the flashed system (expected, not a bug):
 Evidence on disk: `/tmp/hermes-verify-3rb1MT.py` (PKGBUILD fix, 17/17),
 `/tmp/hermes-verify-Jl2gFp.py` (boot-fastboot -e fix, 19/19).
 
-## 3. Resume here
+## 3. How the reflash was done (done 2026-12-19)
 
-Current tablet state: on the Nov-1 image's desktop (autologin), no WiFi, USB gadget
-`0525:a4a7`, not in fastboot. The re-arm loop was stopped for this checkpoint.
+**Outcome:** reflashed 2026-12-19 (preloader caught 23:55:02 → kaeru 23:55:06; 85 sparse chunks;
+boot matches; release `da3c34a`, `userdata.img` sha `ebde0dee…`). Verified over the new serial
+getty + SSH: `home-wifi` wifi connected at **<lan-ip>** (host key alias `.102`; the fresh
+rootfs carries new host keys, so `known_hosts` must accept them, and the host's
+`sunstone_ed25519` key was added to `alarm` over the serial session; `.105` was the tablet all
+along — earlier `.122/.102/.123` probes missed it), `DSI-1` transform 1 + scale 2,
+`sunstone-autorotate`/`sunstone-osk`/`squeekboard` running, `voxtype-bin` `rquickshare-sunstone`
+`squeekboard-sunstone` `hyprgrass-sunstone` `ttfx` installed, pen udev rule + zswap tmpfiles
+present. The user confirmed orientation and the desktop are right.
+
+Two **image fixes** were needed on the way (`da3c34a`):
+- `image/omarchy-install.sh` now inserts `require("hypr.sunstone-tablet")` into the user's
+  `~/.config/hypr/hyprland.lua` after `require("hypr.bindings")`. The declarative image had
+  never carried it (it was hand-added on the tablet), so the first HEAD image came up in
+  native portrait with no on-screen keyboard, no gestures, no power-key binds.
+- `image/build-rootfs.sh` finish now enables `serial-getty@ttyGS0` (the kernel console) so the
+  USB gadget gives a login — it is how the tablet was diagnosed and the SSH key added.
+  The built tree (`build/rootfs`) was patched identically and only `make-release.sh` was
+  re-run — no rootfs rebuild was needed (on a tablet with a shell both fixes are two
+  on-device commands; the tablet had no channel at all, and fastboot can only write
+  `userdata`).
+
+Procedure used (if ever needed again):
 
 1. Arm + catch the preloader (the image's serial console is silent, so the **tablet must
    be restarted from its desktop** — power menu → Restart, or a terminal `sudo reboot` —
