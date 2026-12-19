@@ -87,18 +87,32 @@ with libx264 on the CPU. `/dev/video0` is `mtk-vcodec-dec` (decode only, as expe
   10:48). `libgstv4l2codecs.so` is dated 2026-12-15.
 * No `gst-libav`/`avdec_h264` present; the software H.264 decoder is `openh264dec`.
 
+## Fix (shipped in the overlay, 2026-12-19)
+
+Two files, both overlay-only, no rebuild:
+
+| file | what |
+|---|---|
+| `linux/sunstone-rootfs/home/alarm/.config/environment.d/95-sunstone-video-sink.conf` | `GST_PLUGIN_FEATURE_RANK=waylandsink:300,glimagesink:0` — demotes the GL sink so `autovideosink` picks `waylandsink`, which does not claim the tiled format; GStreamer then inserts a `videoconvert` and the hardware decoder still does the decode. Fixes every autovideosink-based player. |
+| `linux/sunstone-rootfs/usr/local/bin/clapper` | a wrapper that runs `/usr/bin/clapper --video-sink=waylandsink`. Clapper hardcodes `clappersink` and demoting it by rank does not help (it is requested by name), so the flag is the only lever; `usr/local/bin` precedes `/usr/bin` in PATH, so the menu's `Exec=clapper` hits the wrapper. |
+
+Verified on the device:
+
+* `clapper --video-sink=waylandsink FILE` → plays (no SIGSEGV); `--video-sink=gtk4paintablesink` also works.
+* `GST_PLUGIN_FEATURE_RANK=waylandsink:300,glimagesink:0 gst-play-1.0 FILE` → plays.
+* CPU for 10 s of 1080×1920: 10.3 s user via `waylandsink` (hardware decode + CPU convert) vs 12.9 s user with the decoder demoted (software decode) — so the waylandsink route is both working *and* cheaper.
+* `GST_PLUGIN_FEATURE_RANK=v4l2slh264dec:0` also fixes everything by forcing software decode (`openh264dec`); kept as a fallback, not shipped, because it gives up the hardware decoder.
+
+Note the `--video-sink` flag and the env drop-in each need a fresh session (environment.d is read by
+`systemd --user` at login), and the wrapper needs one `sudo install` to `/usr/local/bin`.
+
 ## Next steps
 
-1. **Fix the GL import of `NV12_16L32S`.** That is the single defect: GStreamer's GL sink cannot take
-   MediaTek's tiled NV12 from the v4l2 decoder and recurses in Mesa instead of erroring. Candidates:
-   check whether `v4l2slh264dec` can be told to emit a linear format (a property or a driver-side
-   choice), whether `glupload`/`glimagesink` should reject the tiled format instead of recursing, and
-   whether Mesa's import path has a guard missing. Worth reporting to GStreamer (v4l2codecs +
-   gstgl) and possibly Mesa.
-2. Make the port's players usable meanwhile: a format-conversion step before GL sinks, and either a
-   fix or a documented alternative for Clapper (which uses its own sink and cannot be given a
-   capsfilter).
-3. Symbolized trace for the report: install Mesa debug symbols (or configure `debuginfod`) so the
-   `libgallium` frames resolve; the core is at
-   `/var/lib/systemd/coredump/core.gst-launch-1\ 0.1000.<bootid>.<pid>.<ts>.zst`.
-4. Re-test the README's HEVC / VP9 / AV1 claims once this is fixed — only H.264 was exercised here.
+1. **Fix it properly, upstream.** The single defect is that GL sinks advertise `NV12_16L32S` but
+   cannot import it, and recurse in Mesa instead of failing. Candidates: make `glupload`/`glimagesink`
+   (gst-plugins-base) and `clappersink` (clapper) not claim the format — or handle it; add a guard in
+   Mesa's import path so it errors rather than recursing; or teach `v4l2codecs` to hand out a linear
+   format when the driver offers only tiled. Report to GStreamer and Mesa.
+2. Symbolized trace for that report: install Mesa debug symbols (or configure `debuginfod`) so the
+   `libgallium` frames resolve; the cores are in `/var/lib/systemd/coredump/`.
+3. Re-test the README's HEVC / VP9 / AV1 claims once this is fixed — only H.264 was exercised here.
