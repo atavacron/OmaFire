@@ -246,6 +246,7 @@ if want finish; then
 	log "finish: enable boot services, clean, tar"
 	in_chroot '
 		systemctl enable getty@tty1.service
+		systemctl enable serial-getty@ttyGS0.service    # USB console = kernel console=ttyGS0 (g_serial)
 		systemctl enable NetworkManager.service
 		systemctl enable sunstone-usb-power.service       # 3 A input limit; else 500 mA charging
 		systemctl enable sunstone-vendor-dt-modules.service  # ConditionFirmware-gated

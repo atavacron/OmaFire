@@ -78,4 +78,19 @@ trap - EXIT
 echo "== omarchy-provision-user ($user)"
 as_user "omarchy-provision-user --force"
 
+echo "== $user/.config/hypr/hyprland.lua: load sunstone-tablet.lua"
+# The overlay's ~/.config/hypr/sunstone-tablet.lua (squeekboard, autorotate, hyprgrass
+# gestures, power key, lid, quick settings) must be required from the user's hyprland.lua
+# after hypr.bindings (linux/sunstone-rootfs/README.md). Omarchy's template has no such
+# line: the tablet's own install had it added (by hand, when the overlay was written), so
+# the declarative image adds it here. Found missing 2026-12-18 on the first HEAD image:
+# the desktop came up in native portrait, no auto-rotate, no on-screen keyboard.
+hl="$home/.config/hypr/hyprland.lua"
+[[ -f $hl ]] || { echo "omarchy-install: no $hl" >&2; exit 1; }
+grep -qF 'require("hypr.sunstone-tablet")' "$hl" ||
+	sed -i 's/^require("hypr\.bindings")$/require("hypr.bindings")\nrequire("hypr.sunstone-tablet")/' "$hl"
+grep -qF 'require("hypr.sunstone-tablet")' "$hl" ||
+	{ echo "omarchy-install: could not add the sunstone require to $hl" >&2; exit 1; }
+chown "$user:$user" "$hl"
+
 echo "== done"
