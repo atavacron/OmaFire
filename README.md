@@ -46,7 +46,7 @@ display icons.](docs/media/omarchy-sunstone-hero.webp)
 | Touch, pen | ✅ | Native multi-touch and the pen digitizer; touch tracking survives the panel's orientation changes |
 | Wi-Fi, Bluetooth | ✅ | MT7902 over SDIO (`mt76` / `btmtksdio`), NetworkManager, BlueZ with A2DP through PipeWire |
 | Audio | ✅ | Speakers and microphones through the MT6359 codec and PipeWire (UCM profile) |
-| Video decode | ✅ | H.264 / HEVC / VP9 / AV1 on the SCP co-processor (`mtk-vcodec`), verified bit-exact; 1080p60 in GStreamer players |
+| Video decode | ⚠ | H.264 / HEVC / VP9 / AV1 through the SCP co-processor (`mtk-vcodec`). The decoder works — it plays to `waylandsink` — but **crashes GL-sink players on the current stack**; see `docs/CHECKPOINT-20261219-video-decode-regression.md` |
 | Battery, charging | ✅ | Percentage, status, current, temperature, time-to-empty in the bar; USB input raised from 0.5 A to 15 W |
 | Sensors | ✅ | Accelerometer (MC3416, new driver), ambient light (LTR-578); auto-rotate and auto-brightness |
 | Power key, volume keys, cover switch | ✅ | Lock, power menu, suspend on cover-close |
@@ -60,13 +60,15 @@ display icons.](docs/media/omarchy-sunstone-hero.webp)
 
 Software: the full Omarchy desktop — themes, menu, notification shade, bar, lock screen,
 screensaver — with tty autologin into Hyprland through uwsm; Chromium and the desktop app set;
-Clapper using the hardware decoder; pacman updates from inside Linux (kernel modules are a
+mpv for video; pacman updates from inside Linux (kernel modules are a
 package, `linux-sunstone29-modules`); firewall on. 1,042 packages.
 
 Known rough edges: **a software power-off while USB power is attached turns the tablet back on**
 (the PMIC's charger auto-power-on — see `docs/CHECKPOINT-20261219-shutdown-hang.md`); the fuel
-gauge is voltage-estimated, not coulomb-counted; hardware video decode is wired into GStreamer
-players but not into the browsers or mpv.
+gauge is voltage-estimated, not coulomb-counted; **video playback is currently broken in
+GStreamer players** — the hardware H.264 decoder segfaults inside Mesa's Gallium driver when its
+frames reach a GL sink, so Clapper crashes (mpv plays, but falls back to software decoding); see
+`docs/CHECKPOINT-20261219-video-decode-regression.md`.
 
 ## Try it
 

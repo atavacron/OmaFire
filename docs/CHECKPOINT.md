@@ -4,7 +4,15 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261219-shutdown-hang.md`** (2026-12-19 13:41,
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261219-video-decode-regression.md`** (2026-12-19,
+> nothing flashed): **video playback is broken in GStreamer players.** The hardware H.264 decoder
+> works — `v4l2slh264dec ! videoconvert ! waylandsink` plays — but its frames segfault inside
+> **Mesa 26.3.2 Gallium** when they reach a GL sink (`glimagesink`), by unbounded recursion
+> (core: SEGV_MAPERR, thread `gstglcontext`, repeating frames in `libgallium`). So Clapper and
+> `gst-play` crash; mpv survives but silently software-decodes (`hwdec-current=no`). The README's
+> "1080p60 in Clapper" claim is corrected. Next: test whether a `mesa` downgrade fixes it.
+>
+> **Previous: `docs/CHECKPOINT-20261219-shutdown-hang.md`** (2026-12-19 13:41,
 > nothing flashed, overlay only): **"shutdown reboots" was two things.** (1) On USB the tablet
 > *does* power off — the PMIC then powers it back on because a charger is present
 > (`bootreason=usb`; LK `pmic_charger_auto_on` → "Power Off Charging"; no PMIC power-off hook
