@@ -129,6 +129,40 @@ session (`/proc/<Hyprland>/environ` carries `GST_PLUGIN_FEATURE_RANK=waylandsink
 so apps launched from the menu inherit it. Note `environment.d` feeds the **systemd user manager**,
 not SSH shells — testing it over `ssh` shows nothing and proves nothing.
 
+## Parked 2026-12-19 (owner's call) — where it actually stands
+
+**Verified working:** the env drop-in. After a reboot
+`GST_PLUGIN_FEATURE_RANK=waylandsink:300,glimagesink:0` is present in the desktop session's own
+environment (`/proc/<Hyprland>/environ`), so every `autovideosink`-based GStreamer player now routes
+through `waylandsink` and keeps the hardware decoder. `gst-play` on H.264 goes from SIGSEGV to
+playing.
+
+**Installed but NOT settled:** the Clapper wrapper (`/usr/local/bin/clapper`, installed by the owner;
+staged copy was at `/home/alarm/clapper-staged`). In a clean launch it does what it should — window
+up at 574×574, **0 Gdk/Gst errors**, picture renders. But it is **flaky under rapid kill/relaunch**:
+the same command sometimes leaves `procs=1, clients=[]` (no window at all). Evidence it is not the
+sink string: trials 2 and 3 below ran the *identical* command and disagreed.
+
+| trial (same demo clip) | window | errors |
+|---|---|---|
+| `gtk4paintablesink` alone | yes | `Gdk-CRITICAL: Failed to download … dmabuf texture (format NV12:0xb0…)` every frame — no picture |
+| pipeline sink, direct | **no** | — |
+| the wrapper (same sink) | yes | none |
+| no sink (Clapper default) | yes, then **SIGSEGV** | — |
+
+Suspected cause of the flakiness: Clapper's GApplication single-instance / a stale D-Bus activation
+entry (`busctl --user list` shows `com.github.rafostar.Clapper … activatable`) confusing a launch
+that follows a kill too closely — *not* the sink itself. Not proven.
+
+**Unfinished:** an A/B test (wrapper-with-hardware-decode vs Clapper's own
+`plugin-feature-ranks='v4l2slh264dec:0'`, i.e. software decode, which is root-free and needs no
+wrapper) was interrupted before it ran. That software-decode route is the fallback if the wrapper's
+flakiness turns out to be real in normal use.
+
+**If Clapper misbehaves before this is resumed**, the wrapper can be removed with
+`sudo rm /usr/local/bin/clapper` to get back to stock behaviour (Clapper then crashes on H.264 as it
+did before — the env drop-in still fixes the other players).
+
 ## Next steps
 
 1. **Fix it properly, upstream.** The single defect is that GL sinks advertise `NV12_16L32S` but
