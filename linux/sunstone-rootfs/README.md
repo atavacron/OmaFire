@@ -254,6 +254,11 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   Omarchy's layout edit mode (omarchy-arm `8c61e4da`, Setup > Edit layout), so swipes across it
   never relocate it; `home/alarm/.config/omarchy/hooks/layout-edit.d/sunstone-edge-gestures`
   turns the edge swipes off while editing (a side bar lies in the edge zone).
+* Cursor hidden (2026-12-19): `home/alarm/.config/hypr/sunstone-tablet.lua` sets
+  `cursor:inactive_timeout = 1`, so the pointer vanishes a second after it stops moving. There is no
+  mouse on this tablet, so nothing moves it and it stays gone; `cursor:hide_on_touch` (Hyprland's
+  own default, left alone) keeps a tap from bringing it back. Verified with
+  `hyprctl getoption cursor:inactive_timeout` → `1.000000, set: true` after a reload.
 * Windows: Omarchy's single-window square aspect toggle switched off
   (`omarchy-hyprland-window-single-square-aspect-toggle`); the bar's corners button maximizes
   (keeps the bar) instead of fullscreen (covered the bar; no Esc key to leave it).

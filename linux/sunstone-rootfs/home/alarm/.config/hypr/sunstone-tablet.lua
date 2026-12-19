@@ -37,6 +37,12 @@ o.bind("XF86PowerOff", "Power key (hold: system menu)", "sunstone-power-key down
 o.bind("XF86PowerOff", "Power key (press: lock, screen on/off)", "sunstone-power-key up", { locked = true, release = true })
 hl.config({ misc = { key_press_enables_dpms = false } })
 
+-- No mouse on this tablet, so the pointer is only ever left sitting on screen. Hide it once it
+-- stops moving (Hyprland hides it after `inactive_timeout` seconds of no motion); nothing moves
+-- it here, so it stays gone. Touches keep it hidden as well - cursor:hide_on_touch already
+-- defaults to true - so a tap never brings it back.
+hl.config({ cursor = { inactive_timeout = 1 } })
+
 -- Touch gestures: hyprgrass (packaging/hyprgrass-sunstone, built for this exact Hyprland).
 -- Hyprland's own touch edge swipe (gestures.workspace_swipe_touch) finds the edge from the
 -- outer gap and border, and this layout has neither, so it never fires here.
