@@ -4,14 +4,21 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261219-video-decode-regression.md`** (2026-12-19,
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261219-autorotate-reload.md`** (2026-12-19 20:47 UTC,
+> nothing flashed): **autorotate stuck in portrait after a Hyprland config reload.** Not inverted —
+> sensor `left-up` maps to transform 1; compositor had been reset to native 0 by `monitors.lua`
+> (no transform) and the follower only applies on an orientation *event*. Live correction
+> `sunstone-autorotate set 1` put DSI-1 back to transform 1. Lasting fix (re-apply `rotation-seen`
+> after load/reload) offered, not authorised. Cursor hide is done (`5a511a1`). Video is parked
+> (`docs/CHECKPOINT-20261219-video-decode-regression.md`). `go` = lasting autorotate fix only.
+>
+> **Previous: `docs/CHECKPOINT-20261219-video-decode-regression.md`** (2026-12-19,
 > nothing flashed): **video playback is broken in GStreamer players.** Cause pinned: `v4l2slh264dec`
 > emits MediaTek's *tiled* `NV12_16L32S`, and GStreamer's GL sink recurses infinitely importing it
 > into Mesa 26.3.2 Gallium (core: SEGV_MAPERR, thread `gstglcontext`, repeating frames) → SIGSEGV.
 > Forcing a linear format fixes it (`… ! videoconvert ! video/x-raw,format=I420 ! glimagesink` OK),
-> and decode itself is fine (`… ! videoconvert ! waylandsink` OK). Clapper crashes regardless (its own
-> sink); mpv survives but silently software-decodes. The README's "1080p60 in Clapper" claim is
-> corrected. Next: fix the tiled-NV12 GL import; report to GStreamer/Mesa.
+> and decode itself is fine (`… ! videoconvert ! waylandsink` OK). Env drop-in is live; Clapper
+> wrapper installed but stale vs repo and flaky. Next: tiled-NV12 GL import; report to GStreamer/Mesa.
 >
 > **Previous: `docs/CHECKPOINT-20261219-shutdown-hang.md`** (2026-12-19 13:41,
 > nothing flashed, overlay only): **"shutdown reboots" was two things.** (1) On USB the tablet
