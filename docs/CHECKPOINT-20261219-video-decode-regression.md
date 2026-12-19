@@ -106,6 +106,15 @@ Verified on the device:
 Note the `--video-sink` flag and the env drop-in each need a fresh session (environment.d is read by
 `systemd --user` at login), and the wrapper needs one `sudo install` to `/usr/local/bin`.
 
+Installing the wrapper by hand: stage the file somewhere **persistent** (e.g. the user's home), not
+`/tmp` — `/tmp` is tmpfs on this image, so a staged copy there is gone after a reboot and the
+`install` then fails with "No such file or directory". And run the `install` **on the tablet**: the
+repo path (`/run/media/...`) only exists on the build host, so running it there puts the wrapper on
+the wrong machine. Verified working live: after a reboot the drop-in is present in the desktop
+session (`/proc/<Hyprland>/environ` carries `GST_PLUGIN_FEATURE_RANK=waylandsink:300,glimagesink:0`),
+so apps launched from the menu inherit it. Note `environment.d` feeds the **systemd user manager**,
+not SSH shells — testing it over `ssh` shows nothing and proves nothing.
+
 ## Next steps
 
 1. **Fix it properly, upstream.** The single defect is that GL sinks advertise `NV12_16L32S` but
