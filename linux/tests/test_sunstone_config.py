@@ -34,6 +34,18 @@ AMAZON_MALI = ROOT / "docs/lab/fos-root-2026-09-07/raw/dt/mali@13000000/compatib
 AMAZON_MALI_DIR = ROOT / "docs/lab/fos-root-2026-09-07/raw/dt/mali@13000000"
 VENDOR_DTS = ROOT / "docs/lab/dtb/vendor_boot-fdt0-off3dd040.dtb.dts"
 
+# Some contracts read inputs a fresh clone does not carry: the Fire OS vendor dump
+# (docs/lab/fos-root-2026-09-07: device-provided, never published) and the PATCHED kernel
+# tree (linux/upstream after tools/build-kernel.sh patch; the panfrost changes live in the
+# 0000 patch, not in the repo as files). Those tests skip with a reason instead of erroring;
+# they run in full wherever those inputs exist (the owner's tree).
+PANFROST_DEV = ROOT / "linux/upstream/drivers/gpu/drm/panfrost/panfrost_device.c"
+PANFROST_DRV = ROOT / "linux/upstream/drivers/gpu/drm/panfrost/panfrost_drv.c"
+needs_vendor_dump = unittest.skipUnless(AMAZON_MALI.is_file(), "Fire OS vendor dump not in this tree")
+needs_patched_tree = unittest.skipUnless(
+    PANFROST_DEV.is_file() and "panfrost_pm_domain_copy_gpufreq" in PANFROST_DEV.read_text(encoding="utf-8"),
+    "patched kernel tree (linux/upstream after build-kernel.sh patch) not in this tree")
+
 
 class SunstoneDrmPanfrost(unittest.TestCase):
     def test_fragment_enables_mediatek_drm_and_panfrost(self):
@@ -66,6 +78,7 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         gpu = gpu[: gpu.index("\n};")]
         self.assertIn('status = "okay";', gpu)
 
+    @needs_vendor_dump
     def test_panfrost_matches_amazon_vendor_boot_mali(self):
         self.assertTrue(PATCH10.is_file(), "missing 0010 panfrost amazon compatible patch")
         text = PATCH10.read_text(encoding="utf-8")
@@ -79,6 +92,7 @@ class SunstoneDrmPanfrost(unittest.TestCase):
             self.assertIn("mediatek,mali", amazon)
             self.assertIn("arm,mali-valhall", amazon)
 
+    @needs_vendor_dump
     def test_amazon_mali_node_lacks_panfrost_resources(self):
         """Recovery isolation uses this FDT. 0010 of_match is not enough."""
         names = {p.name for p in AMAZON_MALI_DIR.iterdir()}
@@ -217,6 +231,7 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         build = BUILD.read_text(encoding="utf-8")
         self.assertIn("0023-panfrost-sunstone-pm-get-before-link.patch", build)
 
+    @needs_patched_tree
     def test_panfrost_copies_gpufreq_pd_onto_mali_stock_attach(self):
         """0025: vendor FDT keeps PDs on gpufreq; copy onto mali, drop panfrost-pd parent."""
         self.assertTrue(PATCH25.is_file(), "missing 0025 panfrost copy gpufreq PD onto mali")
@@ -236,6 +251,7 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         build = BUILD.read_text(encoding="utf-8")
         self.assertIn("0025-panfrost-sunstone-copy-gpufreq-pd-onto-mali.patch", build)
 
+    @needs_patched_tree
     def test_panfrost_stock_attach_drops_rpm_active(self):
         """0025: genpd:2:13000000.mali device_link_add failed; stock path still had RPM_ACTIVE."""
         self.assertTrue(PATCH26.is_file(), "missing 0026 panfrost stock drop RPM_ACTIVE")
@@ -255,6 +271,7 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         build = BUILD.read_text(encoding="utf-8")
         self.assertIn("0026-panfrost-sunstone-stock-drop-rpm-active.patch", build)
 
+    @needs_patched_tree
     def test_panfrost_mfgcfg_bg3d_enoent_defers(self):
         """0026: mfgcfg bg3d of_clk_get returned -ENOENT after stock attach succeeded."""
         self.assertTrue(PATCH27.is_file(), "missing 0027 panfrost mfgcfg clk defer")
@@ -273,6 +290,7 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         build = BUILD.read_text(encoding="utf-8")
         self.assertIn("0027-panfrost-sunstone-mfgcfg-clk-defer.patch", build)
 
+    @needs_patched_tree
     def test_panfrost_mfgcfg_bg3d_from_provider(self):
         """0027: of_clk_get(mfg, 0) is a consumer lookup; Amazon mfgcfg has no clocks=."""
         self.assertTrue(PATCH28.is_file(), "missing 0028 panfrost mfgcfg from provider")
@@ -290,6 +308,7 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         build = BUILD.read_text(encoding="utf-8")
         self.assertIn("0028-panfrost-sunstone-mfgcfg-from-provider.patch", build)
 
+    @needs_patched_tree
     def test_panfrost_stock_pd_rpm_get_after_attach(self):
         """0028: GPU reset -110; 0026 dropped RPM_ACTIVE so MFG2/3/4 stay off."""
         self.assertTrue(PATCH29.is_file(), "missing 0029 panfrost stock PD rpm get")
@@ -313,6 +332,7 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         build = BUILD.read_text(encoding="utf-8")
         self.assertIn("0029-panfrost-sunstone-stock-pd-rpm-get.patch", build)
 
+    @needs_patched_tree
     def test_panfrost_sunstone_two_core_skip_mfg4(self):
         """0029: core2/MFG4 get_sync -110. Fire OS gpuinfo: Mali-G57 2 cores."""
         self.assertTrue(PATCH30.is_file(), "missing 0030 panfrost 2-core skip MFG4")
@@ -348,6 +368,7 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         build = BUILD.read_text(encoding="utf-8")
         self.assertIn("0030-panfrost-sunstone-two-core-skip-mfg4.patch", build)
 
+    @needs_patched_tree
     def test_panfrost_kmsg_dump_before_gpu_init(self):
         """0030: USB-dark, leftover 0029 kmsg. Dump cache before GPU MMIO/reset."""
         self.assertTrue(PATCH31.is_file(), "missing 0031 panfrost kmsg dump before GPU init")
@@ -365,6 +386,7 @@ class SunstoneDrmPanfrost(unittest.TestCase):
         build = BUILD.read_text(encoding="utf-8")
         self.assertIn("0031-panfrost-sunstone-kmsg-dump-before-gpu-init.patch", build)
 
+    @needs_patched_tree
     def test_panfrost_kmsg_dump_before_clk_init(self):
         """0031 dump never ran (hang in clk/ioremap). Dump after PD get, then clk_get."""
         self.assertTrue(PATCH32.is_file(), "missing 0032 panfrost kmsg dump before clk init")
