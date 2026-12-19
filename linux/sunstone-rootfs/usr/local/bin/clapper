@@ -6,13 +6,22 @@
 # driver and segfaults. Clapper has no setting for the sink, only the `--video-sink` option, and
 # demoting `clappersink` with GST_PLUGIN_FEATURE_RANK does not help (it is requested by name).
 #
-# `waylandsink` does not claim the tiled format, so GStreamer inserts a videoconvert and playback
-# works with the hardware decoder still doing the decode. `gtk4paintablesink` also works if
-# waylandsink is ever unavailable.
+# The sink is a *pipeline*, not a bare element, because every embeddable sink fails on the tiled
+# format in its own way and none of them converts:
+#   clappersink, glimagesink      -> SIGSEGV (recursion in Mesa)
+#   gtk4paintablesink alone       -> "Gdk-CRITICAL: Failed to download 1080x1920 dmabuf texture
+#                                    (format NV12:0xb00000000000001)" on every frame, no picture
+#   videoconvert ! gtk4paintablesink -> still fails: videoconvert has a fast path for the tiled
+#                                    format, so it passes it through instead of converting
+# Forcing the output format is what makes videoconvert actually convert, after which
+# gtk4paintablesink embeds the frames in Clapper's own window with no errors. waylandsink also
+# accepts the converted stream but is a standalone sink, so Clapper pops the video out into its
+# own window and shows "External video output / Used video sink cannot be embedded within
+# application window" - it plays, but it is not the right sink for this app.
 #
 # The environment drop-in 95-sunstone-video-sink.conf fixes autovideosink-based players; this
 # wrapper covers the one app that ignores it.
 #
 # See docs/CHECKPOINT-20261219-video-decode-regression.md. Remove once clappersink handles the
 # tiled format (or stops advertising it).
-exec /usr/bin/clapper --video-sink=waylandsink "$@"
+exec /usr/bin/clapper --video-sink="videoconvert ! video/x-raw,format=I420 ! gtk4paintablesink" "$@"

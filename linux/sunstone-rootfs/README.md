@@ -36,15 +36,20 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
 * Video sinks (2026-12-19, `docs/CHECKPOINT-20261219-video-decode-regression.md`):
   `home/alarm/.config/environment.d/95-sunstone-video-sink.conf` sets
   `GST_PLUGIN_FEATURE_RANK=waylandsink:300,glimagesink:0`, and `usr/local/bin/clapper` (install
-  0755) wraps `/usr/bin/clapper` with `--video-sink=waylandsink`. Why: the mtk-vcodec decoder can
-  only emit MediaTek's *tiled* NV12 (`NV12_16L32S` — the driver's capture queue offers MM21 and
-  nothing else), and both `glimagesink` and Clapper's `clappersink` advertise that format in their
-  caps without being able to import it: they recurse inside Mesa's Gallium driver and die with
+  0755) wraps `/usr/bin/clapper` with
+  `--video-sink="videoconvert ! video/x-raw,format=I420 ! gtk4paintablesink"`. Why: the mtk-vcodec
+  decoder can only emit MediaTek's *tiled* NV12 (`NV12_16L32S` — the driver's capture queue offers
+  MM21 and nothing else), and `glimagesink` and Clapper's `clappersink` advertise that format in
+  their caps without being able to import it: they recurse inside Mesa's Gallium driver and die with
   SIGSEGV. Because the sinks claim it, autoplugging inserts no converter, so H.264 video crashed
-  every GStreamer player. `waylandsink` does not claim the tiled format, so GStreamer inserts a
-  `videoconvert` and playback works, with the hardware decoder still decoding. Both files come out
-  when gstgl or Mesa handles the tiled format correctly. Note `usr/local/bin` precedes `/usr/bin`
-  in the image's PATH, which is what makes the wrapper effective for the menu's `Exec=clapper`.
+  every GStreamer player. Demoting `glimagesink` makes `autovideosink` choose `waylandsink`, which
+  does not claim the tiled format, so GStreamer inserts a `videoconvert`; the hardware decoder still
+  decodes. Clapper ignores that (it hardcodes `clappersink`) and every embeddable sink fails on the
+  tiled format its own way — `gtk4paintablesink` alone logs `Gdk-CRITICAL: Failed to download …
+  dmabuf texture (format NV12:0xb0…)` per frame, and `videoconvert` passes the tiled format through
+  unless a format is forced — hence the pipeline, which converts and then embeds. Both files come out
+  when gstgl or Mesa handles the tiled format correctly. Note `usr/local/bin` precedes `/usr/bin` in
+  the image's PATH, which is what makes the wrapper effective for the menu's `Exec=clapper`.
 * Clock (2026-10-22; default changed to UTC 2026-12-19): `etc/localtime` → `UTC` (a symlink,
   copied with `cp -P`; the image ships a zone-neutral default — set yours with
   `timedatectl set-timezone`, or at first boot via `sunstone-setup-apply`) and

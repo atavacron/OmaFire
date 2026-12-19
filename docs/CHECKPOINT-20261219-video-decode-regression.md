@@ -94,13 +94,27 @@ Two files, both overlay-only, no rebuild:
 | file | what |
 |---|---|
 | `linux/sunstone-rootfs/home/alarm/.config/environment.d/95-sunstone-video-sink.conf` | `GST_PLUGIN_FEATURE_RANK=waylandsink:300,glimagesink:0` — demotes the GL sink so `autovideosink` picks `waylandsink`, which does not claim the tiled format; GStreamer then inserts a `videoconvert` and the hardware decoder still does the decode. Fixes every autovideosink-based player. |
-| `linux/sunstone-rootfs/usr/local/bin/clapper` | a wrapper that runs `/usr/bin/clapper --video-sink=waylandsink`. Clapper hardcodes `clappersink` and demoting it by rank does not help (it is requested by name), so the flag is the only lever; `usr/local/bin` precedes `/usr/bin` in PATH, so the menu's `Exec=clapper` hits the wrapper. |
+| `linux/sunstone-rootfs/usr/local/bin/clapper` | a wrapper that runs `/usr/bin/clapper --video-sink="videoconvert ! video/x-raw,format=I420 ! gtk4paintablesink"`. Clapper hardcodes `clappersink` and demoting it by rank does not help (it is requested by name), so the flag is the only lever; `usr/local/bin` precedes `/usr/bin` in PATH, so the menu's `Exec=clapper` hits the wrapper. The sink is a **pipeline**, not a bare element — see the sink table below. |
+
+### Choosing Clapper's sink (every embeddable sink fails on the tiled format its own way)
+
+| sink | result |
+|---|---|
+| `clappersink` (Clapper's default) | SIGSEGV — recursion in Mesa Gallium |
+| `glimagesink` | SIGSEGV — same |
+| `gtk4paintablesink` alone | window opens, but `Gdk-CRITICAL: Failed to download 1080x1920 dmabuf texture (format NV12:0xb00000000000001)` on every frame and no picture (that modifier *is* the MTK tiled layout) |
+| `videoconvert ! gtk4paintablesink` | still fails — `videoconvert` has a fast path for the tiled format and passes it through instead of converting |
+| **`videoconvert ! video/x-raw,format=I420 ! gtk4paintablesink`** | **works** — 0 errors, renders inside Clapper's own window |
+| `videoconvert ! video/x-raw,format=I420 ! glimagesink` | 0 errors, but `glimagesink` is standalone: Clapper pops the video into its own window and shows "External video output / Used video sink cannot be embedded within application window" |
+| `waylandsink` (first attempt, wrong for this app) | plays, no crash — but same pop-out plus the same "External video output" error; fine for `autovideosink`-based players, wrong for Clapper |
+
+The lesson: for Clapper the sink must be *both* embeddable *and* fed a linear format, so the fix is a pipeline that forces the conversion, not a bare sink name.
 
 Verified on the device:
 
-* `clapper --video-sink=waylandsink FILE` → plays (no SIGSEGV); `--video-sink=gtk4paintablesink` also works.
+* `clapper --video-sink="videoconvert ! video/x-raw,format=I420 ! gtk4paintablesink" FILE` → window up, **0 Gdk/Gst errors**, fractal renders inside the window; screenshot differs from a bare-desktop baseline by 11.8% of pixels, matching the 574×574 window's area.
 * `GST_PLUGIN_FEATURE_RANK=waylandsink:300,glimagesink:0 gst-play-1.0 FILE` → plays.
-* CPU for 10 s of 1080×1920: 10.3 s user via `waylandsink` (hardware decode + CPU convert) vs 12.9 s user with the decoder demoted (software decode) — so the waylandsink route is both working *and* cheaper.
+* CPU for 10 s of 1080×1920: 10.3 s user via `waylandsink` (hardware decode + CPU convert) vs 12.9 s user with the decoder demoted (software decode) — the convert costs real CPU at 1080p, but the hardware decoder still does the decode.
 * `GST_PLUGIN_FEATURE_RANK=v4l2slh264dec:0` also fixes everything by forcing software decode (`openh264dec`); kept as a fallback, not shipped, because it gives up the hardware decoder.
 
 Note the `--video-sink` flag and the env drop-in each need a fresh session (environment.d is read by
