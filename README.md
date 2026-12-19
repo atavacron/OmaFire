@@ -1,57 +1,170 @@
-# Omarchy on the Amazon Fire Max 11 (sunstone)
+# OmaFire — Omarchy on the Amazon Fire Max 11
 
-Native Omarchy running on an Amazon Fire Max 11: Arch Linux ARM, Hyprland and Omarchy's own
-packages, on a mainline Linux kernel with our own device tree. No Fire OS underneath.
+**A 2023 Android tablet running Arch Linux ARM with Hyprland and [Omarchy](https://omarchy.org),
+on a mainline Linux kernel, with no Android anywhere in the boot path.** Fire OS is kept on its own
+partitions and stays bootable, so the tablet can always go back to stock.
 
-## Progress
+Everything here is built from source and recorded as it was measured: the device tree, the kernel
+patches, the rootfs definition, the installer, and a dated engineering log of how each piece of
+hardware was brought up.
 
-### Hardware working
+## Why this is interesting
 
-- Boots our own mainline kernel (7.2) from the boot slot through Amazon's stock bootloader, with Fire OS fully backed up and restorable
-- Our own device tree, built from scratch, replaces Amazon's vendor one
-- Display (2000×1200 LCD) with backlight control
-- GPU: Mali-G57 MC2 with OpenGL ES 3.1 through Mesa's Panfrost driver, scaling 390 to 950 MHz on demand, and Hyprland renders on it
-- Touchscreen with native multi-touch, plus the pen digitizer
-- Wi-Fi and Bluetooth (MT7902 over SDIO), with SSH over the network
-- Speakers through PipeWire
-- Battery: percentage, charge state, current, temperature and time-to-empty in the status bar
-- USB charging raised from the 500 mA cap to 15 W input
-- Power key, volume keys and the case-cover lid switch
-- Accelerometer with auto-rotate in all four orientations, touch follows
-- Ambient light sensor with auto-brightness
-- CPU frequency scaling, thermal sensors and the hardware watchdog
-- Internal storage (eMMC), with a journaled root filesystem checked at every boot
-- Hardware clock, so the time is right from the first seconds of boot
-- Hardware video decoder (H.264, HEVC, VP9, AV1) through the SCP co-processor and the multimedia IOMMUs, verified bit-exact; 1080p60 plays without drops in GStreamer players such as Clapper, with the GPU untiling the frames
-- USB serial console and zram swap
+- **A mainline kernel on a consumer tablet that never got one.** The Fire Max 11 (`sunstone`,
+  MediaTek MT8188) ships with a 5.4 vendor kernel. This port boots Linux 7.2 with a device tree
+  written from scratch for the board, using mainline drivers wherever they exist
+  (Panfrost, `mt76` SDIO, `btmtksdio`, `rtc-mt6397`, `mtk-vcodec`), and a small, documented set
+  of out-of-tree modules where mainline has nothing yet.
+- **Reproducible, not a prebuilt blob.** The boot image rebuilds byte-for-byte from the repo
+  (the kernel `Image`, the DTB, the initramfs, the boot image). The rootfs is a declarative
+  manifest: a stock Arch Linux ARM base plus 173 packages plus the port's own packages, built
+  by `image/build-rootfs.sh`, pinned to an Omarchy commit.
+- **Installed with the stock bootloader, without touching it.** Only two partitions are written
+  (`boot`, `userdata`). The bootloader is unlocked with the community tooling, never replaced;
+  the installer saves the previous `boot` and restores Fire OS from the undo kit in one command.
+- **It behaves like a tablet, not a desktop with a touchscreen.** Auto-rotate with touch
+  following the panel, auto-brightness, a floating on-screen keyboard that appears only in text
+  fields, tablet bar buttons, a power key that locks and blanks, a cover switch, suspend on
+  cover-close, and battery/charge readout in the bar.
 
-### Software working
+## What works (verified on hardware, December 2026)
 
-- Omarchy themes, menu, notification shade, bar, lock screen and screensaver
-- Standard Omarchy session: tty autologin into Hyprland through uwsm, apps launch from the menu
-- Chromium and the desktop app set, with the system fully updated through pacman
-- Clapper video player using the hardware decoder
-- On-screen keyboard that floats over apps and appears only in text fields, with a Setup page for mode and style
-- Tablet bar buttons: full screen, close, keyboard
-- Power key opens the power menu; reboot is clean and returns to the desktop unattended
-- Notifications: tap and swipe to dismiss
-- Brightness panel with a draggable slider and an Auto switch, screen timeouts in Setup
-- Kernel module trees shipped as pacman packages, so updates come from inside Linux
-- Firewall on, NetworkManager for the Wi-Fi widget
-- Claude Code installed and running on the tablet itself
+| Area | State | Notes |
+|---|---|---|
+| Boot | ✅ | Our kernel + DTB from the boot slot, through Amazon's preloader and LK; initramfs mounts the root; fsck on every boot |
+| Display | ✅ | 2000×1200 DSI panel, backlight, rotation in all four orientations |
+| GPU | ✅ | Mali-G57 via Panfrost, GLES 3.1, DVFS from the SoC's OPP table; Hyprland renders on it |
+| Touch, pen | ✅ | Native multi-touch and the pen digitizer; touch tracking survives the panel's orientation changes |
+| Wi-Fi, Bluetooth | ✅ | MT7902 over SDIO (`mt76` / `btmtksdio`), NetworkManager, BlueZ with A2DP through PipeWire |
+| Audio | ✅ | Speakers and microphones through the MT6359 codec and PipeWire (UCM profile) |
+| Video decode | ✅ | H.264 / HEVC / VP9 / AV1 on the SCP co-processor (`mtk-vcodec`), verified bit-exact; 1080p60 in GStreamer players |
+| Battery, charging | ✅ | Percentage, status, current, temperature, time-to-empty in the bar; USB input raised from 0.5 A to 15 W |
+| Sensors | ✅ | Accelerometer (MC3416, new driver), ambient light (LTR-578); auto-rotate and auto-brightness |
+| Power key, volume keys, cover switch | ✅ | Lock, power menu, suspend on cover-close |
+| Suspend / resume | ✅ | s2idle (the firmware refuses deep); wake on power key and cover |
+| RTC | ✅ | Hardware clock (MT6359); the time is right before the network is up |
+| USB-C | ◐ | TCPM sink, 5 V charging, role/status visible; no PD, no host mode yet |
+| Storage | ✅ | eMMC; zram swap; journalled root |
+| USB console | ✅ | CDC ACM gadget on the USB-C port, `console=ttyGS0`, getty on it |
+| Fingerprint (in the power key) | ⏸ | Goodix GF3626 behind OP-TEE; plumbing complete, paused (see `docs/FINGERPRINT.md`) |
+| Cameras, keyboard cover, AI accelerator | ✗ | Not brought up (no MT8188 camsys upstream; the cover needs the accessory) |
 
-### Next up
+Software: the full Omarchy desktop — themes, menu, notification shade, bar, lock screen,
+screensaver — with tty autologin into Hyprland through uwsm; Chromium and the desktop app set;
+Clapper using the hardware decoder; pacman updates from inside Linux (kernel modules are a
+package, `linux-sunstone29-modules`); firewall on. 1,042 packages.
 
-Microphones and headset audio, suspend and resume, USB-C host mode and PD, a real
-coulomb-counting fuel gauge, hardware video for mpv and the browsers, then a shareable flashable
-image.
+Known rough edges: **a software power-off while USB power is attached turns the tablet back on**
+(the PMIC's charger auto-power-on — see `docs/CHECKPOINT-20261219-shutdown-hang.md`); the fuel
+gauge is voltage-estimated, not coulomb-counted; hardware video decode is wired into GStreamer
+players but not into the browsers or mpv.
 
-## Where to look
+## Try it
 
-- `docs/CHECKPOINT.md` — current state; it points at the newest dated checkpoint
-- `docs/ROADMAP.md` — hardware table and planned work
-- `docs/DTB-PORT.md` — how our own device tree is built and delivered
-- `docs/USB-POWER.md` — the 15 W USB power fix
-- `linux/sunstone-rootfs/` — files the port installs on the tablet
-- `packaging/` — PKGBUILDs (kernel module trees, squeekboard-sunstone, ttfx)
-- `tools/` — device tree checks and the tablet test harness
+**Read this first.** The installer erases the tablet's user data and writes two partitions. It is
+meant for an owner who has already unlocked the bootloader; it does not unlock it. The project
+keeps Fire OS restorable, but you are one command away from a factory-reset tablet, so back up.
+
+Prerequisites, in order: a Fire Max 11 (any storage size), a Linux or macOS computer with
+Android `fastboot` (platform-tools 34+), a USB cable, ~15 GB free, and the bootloader unlocked
+using the community guides linked from `installer/README.md` ("Start there"). Fire OS must be on
+the tablet for the unlock; after that it stays on its own partitions.
+
+Build the boot image from a fresh clone (needs `aarch64-linux-gnu-gcc`, `mkbootimg`, Python 3):
+
+```sh
+tools/build-kernel.sh                 # fetch v7.2.3, apply 0000, config, build Image + modules (~40 min; resumable phases)
+tools/build-sunstone-dtb.sh          # our DTB, compiled from the repo's own board file
+tools/build-initramfs.sh             # initramfs (fetches the 12 declared binaries; firmware comes from YOUR tablet)
+tools/mk-boot-v2.py                  # boot.img, byte-for-byte the one this was developed on
+tools/lk-dt-check.py boot.img        # runs LK's device-tree checks before you flash anything
+```
+
+Build the rootfs (Docker; ~45 min; needs the omarchy-arm fork — see *Status of a fresh clone*):
+
+```sh
+image/build-rootfs-docker.sh && image/make-release.sh       # rootfs → userdata.img + SHA256SUMS
+```
+
+Install (`installer/README.md` has the full procedure, including how to get into fastboot
+without the volume keys):
+
+```sh
+installer/install.sh --dry-run    # checks the files and the tablet, writes nothing
+installer/install.sh              # backs up boot, asks you to type `erase`, writes, reboots
+installer/install.sh --restore-fireos   # writes the saved boot image back and erases userdata
+```
+
+The installer saves the tablet's **current** `boot` partition to `backup/` before writing — that
+is your Fire OS boot image, and `--restore-fireos` uses it. Keep it. (Fire OS's system
+partitions are never touched, so with that boot image restored, Fire OS starts as after a
+factory reset.) Amazon's boot image is not redistributed with this repo.
+
+First boot takes a minute or two. Log in as `alarm` / `alarm` (root: `root`), change both, and
+set your time zone — the image ships UTC.
+
+## Status of a fresh clone (honest)
+
+| You can… | Because |
+|---|---|
+| read how every piece of hardware was brought up, with the measurements | `docs/CHECKPOINT-*.md` (60 dated checkpoints), `docs/lab-log.md` |
+| rebuild `boot.img` from source, byte-for-byte | kernel patches + config in `linux/kernel-29/`, DTB sources, initramfs builder with pinned provenance (`linux/initramfs/PROVENANCE.toml`) |
+| build the rootfs tarball **if** you supply the Omarchy fork | `image/omarchy.pin` points at a private mirror; its `sunstone-touch-notifications` branch carries the tablet changes to Omarchy itself (the power-key menu, tablet bar buttons, the Setup pages). It has no public home yet — the single thing blocking a fresh clone from building the rootfs. Ask, and it is a tarball. |
+| **install it** | yes, on an unlocked tablet, with the boot image you built and a rootfs you built (previous row) |
+| download a prebuilt image | **no release yet** — a release bundle (boot + userdata + checksums) is the next milestone (`docs/IMAGE.md` stage 4) |
+
+Device-provided files that are **not** redistributed here, by design: the firmware blobs
+(Wi-Fi/BT, video, TEE, touchscreen) come from the tablet's own partitions at install time
+(`tools/provision-initramfs.py` fetches them; `linux/initramfs/firmware.sha256` pins them), and
+Fire OS's OP-TEE trusted applications are listed in `image/packages-device-provided.txt` as
+"not bundled".
+
+## How it fits together
+
+```
+preloader → LK (Amazon, locked in place) → boot (p20): our Image + DTB + initramfs
+  initramfs: loads the vendor-DT-only modules, mounts p26 (ext4, fsck), hands over to systemd
+  systemd: Omarchy's units + the port overlay (linux/sunstone-rootfs/) + sunstone-* helpers
+  Hyprland via uwsm: tablet helpers for rotate / brightness / keyboard / power key
+```
+
+- **Kernel**: mainline 7.2.3 plus one squashed patch (`linux/kernel-29/0000-*.patch`, 46 files:
+  the DTS, a few drivers, config). `linux/kernel-29/README.md` records what each change is for.
+  `0001–0004` are kept as the forensic record and are not applied.
+- **Device tree**: `linux/arch/arm64/boot/dts/mediatek/mt8188-amazon-sunstone.dts` — written for
+  this board, with the reasons in comments next to every non-obvious node. `docs/DTB-PORT.md`
+  explains how it is built and why it does not use the vendor blob.
+- **Rootfs overlay**: `linux/sunstone-rootfs/` — the files the port installs, each with a note in
+  its `README.md`.
+- **Packages**: `packaging/` — PKGBUILDs for the module trees, squeekboard-sunstone, voxtype,
+  rquickshare, ttfx, with any upstream patches recorded (`packaging/*/SUNSTONE-PATCHES.md` where one exists).
+- **Installer**: `installer/` — fastboot + sparse image, dry-run, backup, restore.
+
+## Repository map
+
+| Path | What |
+|---|---|
+| `docs/CHECKPOINT.md` | Start here. Its **NEWEST** pointer names the latest dated checkpoint. |
+| `docs/ROADMAP.md` | Per-peripheral hardware table and planned work |
+| `docs/IMAGE.md` | What "the image" is, the staged plan, acceptance criteria |
+| `docs/DTB-PORT.md`, `docs/USB-POWER.md`, `docs/FINGERPRINT.md` | The deep dives |
+| `linux/kernel-29/`, `linux/patches/`, `linux/initramfs/` | Kernel, config, initramfs |
+| `linux/sunstone-rootfs/` | The overlay; `README.md` is the per-file reference |
+| `image/` | Rootfs manifests, builders, release packaging |
+| `installer/` | `install.sh` and its README |
+| `packaging/` | PKGBUILDs |
+| `tools/` | Kernel/DTB/initramfs/boot-image builders, LK DT check, `boot-fastboot.sh`, test harness |
+
+## Caveats and credits
+
+- One device, one owner, one set of measurements. The accelerometer and light sensor parts
+  vary across SKUs (STK8BA58 is described but untested); expect to read logs.
+- The port is a hobby effort, offered as-is. You assume the risk to your tablet. Back up first.
+- Vendor firmware is not included; its licence does not allow redistribution. The undo kit
+  (`docs/lab/undo-kit/`) holds Fire OS's own boot image for restoration.
+- Built on [Omarchy](https://omarchy.org) (Dylan Araps' Omarchy, adapted for ARM in
+  `omarchy-arm`), [Arch Linux ARM](https://archlinuxarm.org), Hyprland, Mesa/Panfrost, and the
+  MediaTek mainline work of many contributors. The bootloader unlock uses the community
+  tooling for sunstone (Rortiz2's threads; see `installer/README.md`).
+- Kernel code and device tree are GPL-2.0-only, as the kernel tree they come from; the
+  rootfs packages keep their own licences.
