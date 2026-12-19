@@ -22,6 +22,17 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   `home/alarm/.config/hypr/sunstone-tablet.lua` (closed → `omarchy-brightness-display off`,
   opened → `on`), keyed on the input device name `switch:on/off:gpio-keys`: Hyprland matches
   switch binds by device name, and Omarchy's "Lid Switch" (the ACPI laptop name) never fires here.
+* Shutdown (2026-12-19, `docs/CHECKPOINT-20261219-shutdown-hang.md`): four drop-ins.
+  `etc/systemd/system/iio-sensor-proxy.service.d/20-stop-after-session.conf` and
+  `etc/systemd/system/bluetooth.service.d/20-stop-after-session.conf` (`After=user@1000.service`,
+  so at shutdown the session stops first and these daemons after it),
+  `etc/systemd/system/iio-sensor-proxy.service.d/30-type-simple.conf` (`Type=simple`: SIGTERM +
+  exit is the stop, no bus-name release), and `etc/systemd/system.conf.d/20-sunstone-shutdown-watchdog.conf`
+  (`ShutdownWatchdogSec=30s`; Omarchy leaves it at 10 min). Cause: `poweroff` on battery hung in
+  PID 1 once while PID 1 and the user manager tore down the session's D-Bus clients and the
+  broker concurrently. `dbus-broker` is deliberately not ordered (`user@1000` is already
+  `After=dbus-broker`). "Reboots when on USB" is a different thing — the PMIC's charger
+  auto-power-on, see the checkpoint.
 * Clock (2026-10-22; default changed to UTC 2026-12-19): `etc/localtime` → `UTC` (a symlink,
   copied with `cp -P`; the image ships a zone-neutral default — set yours with
   `timedatectl set-timezone`, or at first boot via `sunstone-setup-apply`) and

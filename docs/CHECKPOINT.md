@@ -4,7 +4,19 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261218-reflash-head-release.md`** (2026-12-18,
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261219-shutdown-hang.md`** (2026-12-19 13:41,
+> nothing flashed, overlay only): **"shutdown reboots" was two things.** (1) On USB the tablet
+> *does* power off — the PMIC then powers it back on because a charger is present
+> (`bootreason=usb`; LK `pmic_charger_auto_on` → "Power Off Charging"; no PMIC power-off hook
+> exists for MT6359 in mainline). Switch is kaeru's `oem off-mode-charge`, not yet touched.
+> (2) On battery, `poweroff` hung inside PID 1 — a race between PID 1's daemon stops
+> (`iio-sensor-proxy` Type=dbus, bluetooth, the broker) and the user manager still stopping the
+> session's D-Bus clients. Fixed with four overlay drop-ins (`After=user@1000.service` on the
+> proxy and bluetooth, `Type=simple` on the proxy, `ShutdownWatchdogSec=30s`); installed on the
+> device and a full-session shutdown then completed cleanly. Kernel stall detectors are compiled
+> out (`DETECT_HUNG_TASK` off) — worth turning on in the next build.
+>
+> **Previous: `docs/CHECKPOINT-20261218-reflash-head-release.md`** (2026-12-18,
 > after the first flash): **the first real flash worked (installer exit 0, 82 sparse chunks) but
 > it flashed the stale Nov-1 release (`72cb2d2`) → p26 wiped, no WiFi, everything since Nov 1
 > gone.** The rootfs was rebuilt at HEAD (`f55b597`: omarchy `b3e6a138`, voxtype-bin,
