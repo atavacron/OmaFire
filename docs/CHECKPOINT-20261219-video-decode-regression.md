@@ -27,9 +27,25 @@ High 1280×720, High 1080×1920.
 
 Each piece alone works. Only *stateless-V4L2-decoded frames into a GL sink* crashes.
 
-## Root cause (from the captured core)
+## Root cause (pinned)
 
-`coredumpctl` had the cores (`/var/lib/systemd/coredump/`, no root needed to list):
+`v4l2slh264dec` emits **`NV12_16L32S`** — MediaTek's *tiled* NV12 (confirmed from its output caps) —
+and GStreamer's GL sink recurses infinitely trying to import that tiled buffer into Mesa. Proof by
+forcing a linear format before the sink:
+
+| pipeline | result |
+|---|---|
+| `dec ! glimagesink` | SEGV |
+| `dec ! videoconvert ! glimagesink` | SEGV (videoconvert passes the tiled format through) |
+| `dec ! videoconvert ! video/x-raw,format=I420 ! glimagesink` | **OK** |
+| `dec ! videoconvert ! video/x-raw,format=RGBA ! glimagesink` | **OK** |
+| `dec ! glupload ! glcolorconvert ! glimagesink` | SEGV (glupload cannot take `NV12_16L32S`) |
+| `dec ! videoconvert ! waylandsink` | **OK** |
+
+So: *tiled NV12 out of the v4l2 decoder + GL import* is the failing pair. Decode is fine; the sink is
+fine with linear formats; only the tiled buffer breaks the GL path.
+
+### The core, for reference
 
 ```
 PID 13080 (gst-play-1.0)   TID 13092 (gstglcontext)
@@ -38,9 +54,8 @@ Signal: 11 (SEGV)  si_code: SEGV_MAPERR        <- stack overflow
 frames #9-#18 repeat: +0x153b00c -> +0x153ed8c -> +0x158052c  (unbounded recursion)
 ```
 
-Infinite recursion inside **Mesa 26.3.2 Gallium (Panfrost)** on GStreamer's GL-context thread,
-when the GL sink consumes the stateless decoder's frames. `SEGV_MAPERR` (not a bad pointer) plus
-the repeating frame cycle = stack exhaustion.
+`libgallium` is stripped, so `gdb` gives addresses only (`0x17b18d0` at the crash frame). A symbolized
+trace needs Mesa debug symbols (no `debuginfod` configured on the tablet).
 
 ## mpv is a separate, quieter failure
 
@@ -56,9 +71,10 @@ mpv does not crash, but it never engages the hardware decoder:
 
 | want | use |
 |---|---|
-| hardware decode, on screen | `GST_PLUGIN_FEATURE_RANK=waylandsink:300,glimagesink:0 gst-play-1.0 FILE` (prerolls and plays) |
+| hardware decode, on screen (GStreamer) | force a linear format before the sink: `… v4l2slh264dec ! videoconvert ! video/x-raw,format=I420 ! glimagesink` |
+| hardware decode in an app that can't be given a capsfilter | `GST_PLUGIN_FEATURE_RANK=waylandsink:300,glimagesink:0 gst-play-1.0 FILE` (prerolls and plays) |
 | any playback at all | `mpv FILE` (software decode) |
-| Clapper | **broken** — it uses its own GL-based sink, so ranking `waylandsink` first does not help it; it still segfaults |
+| Clapper | **broken** — it uses its own GL-based sink, so neither ranking `waylandsink` first nor a capsfilter reaches it; it still segfaults |
 
 There is **no hardware encoder in use anywhere**: `wf-recorder` (the port's screen recorder) encodes
 with libx264 on the CPU. `/dev/video0` is `mtk-vcodec-dec` (decode only, as expected).
@@ -73,13 +89,16 @@ with libx264 on the CPU. `/dev/video0` is `mtk-vcodec-dec` (decode only, as expe
 
 ## Next steps
 
-1. **Is it Mesa-version-specific?** Downgrade `mesa` to the previous release and re-run
-   `gst-launch-1.0 filesrc location=clip.mp4 ! qtdemux ! h264parse ! v4l2slh264dec ! glimagesink`.
-   Reversible; needs root. (Command handed to the owner.)
-2. If yes → pin/hold Mesa, or report upstream (Mesa Gallium + GStreamer GL + v4l2codecs).
-3. If no → bisect GStreamer (`gst-plugins-bad` 1.28.10 / `libgstv4l2codecs.so`).
-4. Get a symbolized backtrace for an upstream report: the core needs Mesa's debug symbols
-   (`debuginfod` or `mesa` debug package) — `coredumpctl gdb` with them installed.
-5. Workaround to ship in the image meanwhile: rank `waylandsink` above `glimagesink` for
-   GStreamer apps (environment drop-in), and note that Clapper specifically needs its sink fixed.
-6. Fix the README's video claims to match reality until this is resolved.
+1. **Fix the GL import of `NV12_16L32S`.** That is the single defect: GStreamer's GL sink cannot take
+   MediaTek's tiled NV12 from the v4l2 decoder and recurses in Mesa instead of erroring. Candidates:
+   check whether `v4l2slh264dec` can be told to emit a linear format (a property or a driver-side
+   choice), whether `glupload`/`glimagesink` should reject the tiled format instead of recursing, and
+   whether Mesa's import path has a guard missing. Worth reporting to GStreamer (v4l2codecs +
+   gstgl) and possibly Mesa.
+2. Make the port's players usable meanwhile: a format-conversion step before GL sinks, and either a
+   fix or a documented alternative for Clapper (which uses its own sink and cannot be given a
+   capsfilter).
+3. Symbolized trace for the report: install Mesa debug symbols (or configure `debuginfod`) so the
+   `libgallium` frames resolve; the core is at
+   `/var/lib/systemd/coredump/core.gst-launch-1\ 0.1000.<bootid>.<pid>.<ts>.zst`.
+4. Re-test the README's HEVC / VP9 / AV1 claims once this is fixed — only H.264 was exercised here.

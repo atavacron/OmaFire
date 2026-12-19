@@ -5,12 +5,13 @@
 > forensic log).
 >
 > **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261219-video-decode-regression.md`** (2026-12-19,
-> nothing flashed): **video playback is broken in GStreamer players.** The hardware H.264 decoder
-> works — `v4l2slh264dec ! videoconvert ! waylandsink` plays — but its frames segfault inside
-> **Mesa 26.3.2 Gallium** when they reach a GL sink (`glimagesink`), by unbounded recursion
-> (core: SEGV_MAPERR, thread `gstglcontext`, repeating frames in `libgallium`). So Clapper and
-> `gst-play` crash; mpv survives but silently software-decodes (`hwdec-current=no`). The README's
-> "1080p60 in Clapper" claim is corrected. Next: test whether a `mesa` downgrade fixes it.
+> nothing flashed): **video playback is broken in GStreamer players.** Cause pinned: `v4l2slh264dec`
+> emits MediaTek's *tiled* `NV12_16L32S`, and GStreamer's GL sink recurses infinitely importing it
+> into Mesa 26.3.2 Gallium (core: SEGV_MAPERR, thread `gstglcontext`, repeating frames) → SIGSEGV.
+> Forcing a linear format fixes it (`… ! videoconvert ! video/x-raw,format=I420 ! glimagesink` OK),
+> and decode itself is fine (`… ! videoconvert ! waylandsink` OK). Clapper crashes regardless (its own
+> sink); mpv survives but silently software-decodes. The README's "1080p60 in Clapper" claim is
+> corrected. Next: fix the tiled-NV12 GL import; report to GStreamer/Mesa.
 >
 > **Previous: `docs/CHECKPOINT-20261219-shutdown-hang.md`** (2026-12-19 13:41,
 > nothing flashed, overlay only): **"shutdown reboots" was two things.** (1) On USB the tablet
