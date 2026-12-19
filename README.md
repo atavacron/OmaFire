@@ -8,6 +8,15 @@ Everything here is built from source and recorded as it was measured: the device
 patches, the rootfs definition, the installer, and a dated engineering log of how each piece of
 hardware was brought up.
 
+![Omarchy on the Fire Max 11: the Hyprland desktop in portrait, a floating terminal showing
+fastfetch (Device: Amazon Fire Max 11 (sunstone), OS: Arch Linux ARM aarch64, Kernel: Linux
+7.2.3-sunstone29, Display 2000×1200, Session: Hyprland 0.57.2, GPU: mt8370-mali, Battery 100 %
+charging), the on-screen keyboard up, and the Omarchy bar with battery, Bluetooth, speaker and
+display icons.](docs/media/omarchy-sunstone-hero.webp)
+
+<sub>A `grim` capture of the tablet itself (2026-12-19); the native 2000×1200 PNG is
+`docs/media/omarchy-sunstone-native.png`.</sub>
+
 ## Why this is interesting
 
 - **A mainline kernel on a consumer tablet that never got one.** The Fire Max 11 (`sunstone`,
@@ -148,6 +157,7 @@ preloader → LK (Amazon, locked in place) → boot (p20): our Image + DTB + ini
 | `docs/ROADMAP.md` | Per-peripheral hardware table and planned work |
 | `docs/IMAGE.md` | What "the image" is, the staged plan, acceptance criteria |
 | `docs/DTB-PORT.md`, `docs/USB-POWER.md`, `docs/FINGERPRINT.md` | The deep dives |
+| `docs/media/` | The README's hero image (WebP) and its native-resolution capture |
 | `linux/kernel-29/`, `linux/patches/`, `linux/initramfs/` | Kernel, config, initramfs |
 | `linux/sunstone-rootfs/` | The overlay; `README.md` is the per-file reference |
 | `image/` | Rootfs manifests, builders, release packaging |
