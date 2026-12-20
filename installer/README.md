@@ -1,8 +1,8 @@
 # Omarchy for the Amazon Fire Max 11
 
 This puts Omarchy (Arch Linux ARM + Hyprland) on a Fire Max 11 ("sunstone") whose bootloader is
-already unlocked. To get there from a stock tablet, root it and unlock it first: the
-README's "Start here" section links Rortiz2's threads (temp root, then unlock/TWRP/kaeru).
+already unlocked. To get there from a stock tablet, root it and unlock it first: the README's
+*Try it* prerequisites link Rortiz2's XDA threads (temp root, then unlock/TWRP/kaeru).
 
 ## What it changes
 

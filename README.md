@@ -79,9 +79,13 @@ meant for an owner who has already unlocked the bootloader; it does not unlock i
 keeps Fire OS restorable, but you are one command away from a factory-reset tablet, so back up.
 
 Prerequisites, in order: a Fire Max 11 (any storage size), a Linux or macOS computer with
-Android `fastboot` (platform-tools 34+), a USB cable, ~15 GB free, and the bootloader unlocked
-using the community guides linked from `installer/README.md` ("Start there"). Fire OS must be on
-the tablet for the unlock; after that it stays on its own partitions.
+Android `fastboot` (platform-tools 34+), a USB cable, ~15 GB free, and the bootloader unlocked.
+Rooting and unlocking are not covered here — follow Rortiz2's XDA threads, in order:
+
+1. **Temp root** — <https://xdaforums.com/t/temp-root-fire-max-11-2023-sunstone.4798590/>
+2. **Unlock / TWRP / kaeru** — <https://xdaforums.com/t/unlock-root-twrp-unbrick-fire-max-11-2023-sunstone.4800303/>
+
+Fire OS must be on the tablet for the unlock; after that it stays on its own partitions.
 
 Build the boot image from a fresh clone (needs `aarch64-linux-gnu-gcc`, `mkbootimg`, Python 3):
 
@@ -170,8 +174,8 @@ Hard rules — violate none of these:
   - Always run installer/install.sh --dry-run and show the owner the output before
     installer/install.sh. The install script asks the owner to type "erase"; never type
     that for them.
-  - Do not unlock the bootloader. That is the owner's work via the community guides
-    linked from installer/README.md. Refuse if the tablet is still locked.
+  - Do not unlock the bootloader. That is the owner's work via the XDA threads linked
+    under README *Try it* prerequisites. Refuse if the tablet is still locked.
   - Do not use volume keys to enter fastboot (Volume Down + Power is recovery on this
     board). Use tools/boot-fastboot.sh only after the owner agrees.
   - Never change a git remote's visibility. "Publish" is not "make public".
