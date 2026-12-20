@@ -71,6 +71,9 @@ tiled NV12**, so the port routes playback through `waylandsink` (see
 
 ## Try it
 
+**WARNING: FLASHING THIS PORT CAN HARD-BRICK YOUR FIRE TABLET. THE AUTHOR HAS NEVER
+HARD-BRICKED THEIR OWN DEVICE, BUT A HARD BRICK IS POSSIBLE. YOU ASSUME THAT RISK.**
+
 **Read this first.** The installer erases the tablet's user data and writes two partitions. It is
 meant for an owner who has already unlocked the bootloader; it does not unlock it. The project
 keeps Fire OS restorable, but you are one command away from a factory-reset tablet, so back up.
@@ -170,7 +173,7 @@ preloader → LK (Amazon, locked in place) → boot (p20): our Image + DTB + ini
 
 - One device, one owner, one set of measurements. The accelerometer and light sensor parts
   vary across SKUs (STK8BA58 is described but untested); expect to read logs.
-- The port is a hobby effort, offered as-is. You assume the risk to your tablet. Back up first.
+- The port is a hobby effort, offered as-is. See the hard-brick warning under *Try it*. Back up first.
 - Vendor firmware is not included; its licence does not allow redistribution. The undo kit
   (`docs/lab/undo-kit/`) holds Fire OS's own boot image for restoration.
 - Built on [Omarchy](https://omarchy.org) (Dylan Araps' Omarchy, adapted for ARM in
