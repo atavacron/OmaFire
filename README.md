@@ -115,7 +115,8 @@ factory reset.) Amazon's boot image is not redistributed with this repo.
 
 First boot takes a minute or two. Log in as `alarm` / `alarm` (root: `root`), change both, and
 set your time zone — the image ships UTC. A paste-ready prompt for Claude Code, OpenCode, Codex,
-Cursor, and similar is under *Agent prompt* below; it may drive the build, not the flash.
+Cursor, and similar is under *Agent prompt* below — paste it into a new session; the prompt names
+the GitHub repo. It may drive the build, not the flash.
 
 ## Status of a fresh clone (honest)
 
@@ -135,13 +136,21 @@ Fire OS's OP-TEE trusted applications are listed in `image/packages-device-provi
 
 ## Agent prompt (Claude Code, OpenCode, Codex, Cursor, …)
 
-Paste the block below into a **new session** in any coding harness, with this repo as the
-workspace. It does not unlock the bootloader and it must not flash without you. The procedure
-it is allowed to drive is *Try it* above; the files it must read are named in the prompt.
+Paste the block below into a **new session** in any coding harness. You do not need to open the
+repo first — the prompt names https://github.com/atavacron/OmaFire. It does not unlock the
+bootloader and it must not flash without you. The procedure it is allowed to drive is *Try it*
+above; the files it must read are named in the prompt.
 
 ```text
-You are helping the owner of THIS clone install OmaFire (Omarchy on an Amazon Fire Max 11,
-codename sunstone) onto a tablet they physically own.
+You are helping the owner install OmaFire (Omarchy on an Amazon Fire Max 11, codename
+sunstone) onto a tablet they physically own.
+
+Repo: https://github.com/atavacron/OmaFire
+If the current workspace is not that repository, clone it:
+  git clone https://github.com/atavacron/OmaFire.git
+and work inside the clone. If the clone fails because the repo is private, stop and ask
+the owner to grant access or to clone it themselves — do not hunt for a different URL
+and do not change visibility.
 
 WARNING: FLASHING THIS PORT CAN HARD-BRICK THE TABLET. THE AUTHOR HAS NEVER HARD-BRICKED
 THEIR OWN DEVICE, BUT A HARD BRICK IS POSSIBLE. THE OWNER ASSUMES THAT RISK.
