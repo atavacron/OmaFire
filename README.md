@@ -251,3 +251,33 @@ preloader → LK (Amazon, locked in place) → boot (p20): our Image + DTB + ini
   tooling for sunstone (Rortiz2's threads; see `installer/README.md`).
 - Kernel code and device tree are GPL-2.0-only, as the kernel tree they come from; the
   rootfs packages keep their own licences.
+
+## License
+
+The port's own code — the scripts and helpers in `tools/`, `image/`, `installer/`, the overlay in
+`linux/sunstone-rootfs/`, the port's `packaging/*` PKGBUILDs and patches, and the documentation in
+this repository — is released under the MIT License:
+
+Copyright (c) 2026 OmaFire contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Not covered by that: kernel code and the device tree under `linux/` are GPL-2.0-only, as the kernel
+tree they come from; third-party packages under `packaging/` keep their upstream licences; and
+vendor firmware is not included.
