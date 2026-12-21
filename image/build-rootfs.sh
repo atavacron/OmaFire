@@ -161,8 +161,18 @@ if want custom; then
 		mkdir -p "$ROOTFS/root/prebuilt"          # /root is not shadowed by the tmpfs on /tmp
 		cp "$BUILD"/prebuilt-pkgs/*.pkg.tar.* "$ROOTFS/root/prebuilt/"
 		in_chroot 'pacman -U --noconfirm /root/prebuilt/*.pkg.tar.*'
+	elif [[ -f "$ROOT/packaging/linux-sunstone-modules/modules-7.2.3-sunstone29-dirty.tar" ]]; then
+		# build-kernel.sh's tar phase produced the modules tar; the package is only a
+		# wrapper around it, so build+install it in the aarch64 chroot with the tar's
+		# actual sha256 (the PKGBUILD pin is the tablet's hand-built tar).
+		p=linux-sunstone29-modules
+		mkdir -p "$ROOTFS/home/builder/$p"
+		cp -a "$ROOT/packaging/linux-sunstone-modules/." "$ROOTFS/home/builder/$p/"
+		sha=$(sha256sum "$ROOT/packaging/linux-sunstone-modules/modules-7.2.3-sunstone29-dirty.tar" | awk '{print $1}')
+		sed -i -E "/^  29\)/ s/sha256sums=\('[0-9a-f]{64}'\)/sha256sums=('$sha')/" "$ROOTFS/home/builder/$p/PKGBUILD"
+		in_chroot "/root/build-one-pkg.sh $p $p"
 	else
-		echo "  WARNING: no $BUILD/prebuilt-pkgs/ — linux-sunstone29-modules not installed."
+		echo "  WARNING: no $BUILD/prebuilt-pkgs/ and no modules-7.2.3-sunstone29-dirty.tar — linux-sunstone29-modules not installed (run tools/build-kernel.sh first)."
 	fi
 fi
 

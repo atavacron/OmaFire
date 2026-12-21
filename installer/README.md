@@ -15,14 +15,16 @@ already unlocked. To get there from a stock tablet, root it and unlock it first:
 
 - A Linux or macOS computer with Android's `fastboot`
   ([platform-tools](https://developer.android.com/tools/releases/platform-tools), version 34 or
-  newer; or `android-tools` from your package manager).
+  newer; or `android-tools` from your package manager). `boot-fastboot.sh` also needs Python 3
+  with `pyserial` (`python-pyserial`).
 - A USB cable, and the tablet charged above 50 %.
 - About 15 GB free next to this folder (the files plus a backup).
 
 ## Install
 
 1. Put the tablet in **fastboot mode**. From a running system (Omarchy, or the
-   recovery shell), run `tools/boot-fastboot.sh` in the repo: it sends the preloader
+   recovery shell), run `tools/boot-fastboot.sh` in the repo (or `./boot-fastboot.sh`
+   beside this README in a release bundle): it sends the preloader
    the `FACTFACT` command during a reboot and the tablet comes up in kaeru
    fastboot (`product: sunstone`, `unlocked: yes`). **Do not use the volume
    keys**: on this unit Volume Down + Power boots *recovery* (a GrokOS stub shell),
@@ -41,9 +43,11 @@ change both with `passwd`.
 `./install.sh --restore-fireos` writes the **saved boot partition** back and erases
 userdata. Note what that backup is: if Omarchy was already installed when you ran
 `install.sh`, the backup is Omarchy's own boot image, and `--restore-fireos` refuses
-it. Fire OS's own boot image is `docs/lab/undo-kit/boot.img` (32 MiB, with the
-rest of the undo kit beside it); pass it explicitly:
+it. Keep the `backup/` file saved on your **first** (Fire OS → Omarchy) run; that is
+Fire OS's own boot image. Amazon's boot image is not redistributed with this repo, so
+if that backup has been lost, `--restore-fireos` needs a Fire OS boot image you supply
+yourself:
 
-    ./install.sh --restore-fireos docs/lab/undo-kit/boot.img
+    ./install.sh --restore-fireos /path/to/your-fireos-boot.img
 
 Fire OS then starts as after a factory reset.

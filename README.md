@@ -86,21 +86,44 @@ Rooting and unlocking are not covered here — follow Rortiz2's XDA threads, in 
 
 Fire OS must be on the tablet for the unlock; after that it stays on its own partitions.
 
-Build the boot image from a fresh clone (needs `aarch64-linux-gnu-gcc`, `mkbootimg`, Python 3):
+Build prerequisites: Linux (x86_64 or native aarch64) with Python 3 and `libfdt`
+(`python-libfdt` on Arch, `python3-libfdt` on Debian, or `pip install libfdt`), `dtc`, `cpp`,
+`make`, `gzip`, `aarch64-linux-gnu-gcc` + binutils (GCC 16.1.0/binutils 2.47 for a
+byte-identical kernel; see `linux/kernel-29/README.md`), kernel build deps (`bc`, `bison`,
+`flex`, libssl headers), and for the rootfs: Docker plus qemu-aarch64 `binfmt_misc` (F flag)
+and ~15 GB free. Two inputs come from your own tablet and are not in the repo: its **dtbo**
+partition (p10) and the 8 firmware blobs named in `linux/initramfs/firmware.sha256`.
+
+Get the tablet-side inputs while it is unlocked in kaeru fastboot:
 
 ```sh
-tools/build-kernel.sh                 # fetch v7.2.3, apply 0000, config, build Image + modules (~40 min; resumable phases)
-tools/build-sunstone-dtb.sh          # our DTB, compiled from the repo's own board file
-tools/build-initramfs.sh             # initramfs (fetches the 12 declared binaries; firmware comes from YOUR tablet)
-tools/mk-boot-v2.py                  # boot.img, byte-for-byte the one this was developed on
-tools/lk-dt-check.py boot.img        # runs LK's device-tree checks before you flash anything
+fastboot fetch dtbo dtbo.img          # p10 device tree overlay
+mkdir -p firmware                     # put the 8 files named in linux/initramfs/firmware.sha256 here
+#   from a running install: /usr/lib/firmware; from Fire OS (root shell/TWRP): /vendor/firmware
+```
+
+Build the boot image from a fresh clone:
+
+```sh
+tools/provision-initramfs.py --snapshot --firmware firmware/   # fetch 12 pinned binaries + verify 8 firmware blobs
+tools/build-initramfs.sh linux/initramfs.cpio.gz               # initramfs
+tools/build-kernel.sh                                          # fetch v7.2.3, apply 0000, build Image + modules (~40 min)
+gzip -9 -c linux/build29/arch/arm64/boot/Image > linux/build29/Image.gz
+DTBO="$PWD/dtbo.img" tools/build-sunstone-dtb.sh               # DTB (p22 pack skipped if vendor_boot.img is absent)
+python3 tools/mk-boot-v2.py --kernel linux/build29/Image.gz \
+    --ramdisk linux/initramfs.cpio.gz --dtb linux/dtb-out/sunstone.dtb \
+    --out linux/dtb-out/boot.img                               # boot.img; LK check runs if its artefacts exist
 ```
 
 Build the rootfs (Docker; ~45 min; omarchy-arm is vendored under `vendor/omarchy-arm`):
 
 ```sh
-image/build-rootfs-docker.sh && image/make-release.sh       # rootfs → userdata.img + SHA256SUMS
+docker run --privileged --rm tonistiigi/binfmt --install arm64   # once per host, x86_64 only
+image/build-rootfs-docker.sh     # rootfs tree in build/rootfs (timed ~45 min)
+image/make-release.sh            # uses linux/dtb-out/boot.img → build/release/ + SHA256SUMS
 ```
+
+On a native aarch64 host, run `sudo image/build-rootfs.sh` instead of the Docker wrapper.
 
 Install (`installer/README.md` has the full procedure, including how to get into fastboot
 without the volume keys):
@@ -126,16 +149,16 @@ the GitHub repo. It may drive the build, not the flash.
 | You can… | Because |
 |---|---|
 | read how every piece of hardware was brought up, with the measurements | `docs/CHECKPOINT-*.md` (63 dated checkpoints), `docs/lab-log.md` |
-| rebuild `boot.img` from source, byte-for-byte | kernel patches + config in `linux/kernel-29/`, DTB sources, initramfs builder with pinned provenance (`linux/initramfs/PROVENANCE.toml`) |
+| rebuild `boot.img` from source | kernel patches + config in `linux/kernel-29/` (byte-identical with GCC 16.1.0/binutils 2.47), DTB source, initramfs builder with pinned provenance (`linux/initramfs/PROVENANCE.toml`); needs your tablet's dtbo partition and 8 firmware blobs (device artefacts) |
 | build the rootfs tarball | `image/omarchy.pin` points at the vendored `vendor/omarchy-arm` snapshot (upstream commit `b3e6a138`, MIT), whose `sunstone-touch-notifications` branch carries the tablet changes to Omarchy itself (the power-key menu, tablet bar buttons, the Setup pages). It is a frozen snapshot, so menu-driven Omarchy updates from an external fork are not wired. |
 | **install it** | yes, on an unlocked tablet, with the boot image you built and a rootfs you built (previous row) |
 | download a prebuilt image | **no release yet** — a release bundle (boot + userdata + checksums) is the next milestone (`docs/IMAGE.md` stage 4) |
 
 Device-provided files that are **not** redistributed here, by design: the firmware blobs
-(Wi-Fi/BT, video, TEE, touchscreen) come from the tablet's own partitions at install time
-(`tools/provision-initramfs.py` fetches them; `linux/initramfs/firmware.sha256` pins them), and
-Fire OS's OP-TEE trusted applications are listed in `image/packages-device-provided.txt` as
-"not bundled".
+(Wi-Fi/BT, video, TEE, touchscreen) come from the tablet's own partitions
+(`linux/initramfs/firmware.sha256` pins the 8 files you supply to `tools/provision-initramfs.py
+--firmware`; the script itself fetches only the 12 pinned userspace binaries), and Fire OS's
+OP-TEE trusted applications are listed in `image/packages-device-provided.txt` as "not bundled".
 
 ## Agent prompt (Claude Code, OpenCode, Codex, Cursor, …)
 
@@ -183,16 +206,21 @@ Hard rules — violate none of these:
   - Omarchy itself is vendored at `vendor/omarchy-arm`; the rootfs build needs no external
     fork. If a build tries to fetch a URL instead, stop and ask rather than inventing a
     substitute fork.
-  - Firmware blobs are not in the repo; they come from the owner's tablet
-    (tools/provision-initramfs.py). Do not download random firmware.
+  - Firmware blobs are not in the repo; they come from the owner's tablet. Ask the owner for
+    the firmware directory and the tablet's dtbo image (fastboot fetch dtbo) before running the
+    initramfs/DTB steps. Do not download random firmware.
   - If the session gets long, write HANDOFF.md (goal, done, left, key files, open
     questions) before you lose the thread.
 
 What you may automate without extra permission:
   - Inspect the tree, docs, and host toolchain.
-  - Run the build scripts in README.md Try it (kernel, DTB, initramfs, boot.img,
-    lk-dt-check). Tell the owner the time cost before starting a long build.
-  - image/build-rootfs-docker.sh and image/make-release.sh (omarchy-arm is vendored).
+  - Run the build scripts exactly as listed in README.md *Try it*:
+    tools/provision-initramfs.py --snapshot --firmware DIR → tools/build-initramfs.sh →
+    tools/build-kernel.sh → gzip Image → DTBO=dtbo.img tools/build-sunstone-dtb.sh →
+    tools/mk-boot-v2.py → image/build-rootfs-docker.sh → image/make-release.sh.
+    Tell the owner the time cost before starting a long build. On an x86_64 host the rootfs
+    build needs qemu-aarch64 binfmt registered (docker run --privileged --rm tonistiigi/binfmt
+    --install arm64); ask before changing Docker/host configuration.
 
 Stop and ask when: the tablet is not in fastboot, dry-run fails, a write is next, or
 any hard rule would be crossed.

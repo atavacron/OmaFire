@@ -18,7 +18,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD="${BUILD:-$ROOT/build}"
 ROOTFS="${ROOTFS:-$BUILD/rootfs}"
-BOOT_IMG="${BOOT_IMG:-$ROOT/linux/dtb-out/boot-v2-AQ-clkgroups-k29-p20.img}"
+BOOT_IMG="${BOOT_IMG:-$ROOT/linux/dtb-out/boot.img}"
+if [[ ! -f $BOOT_IMG && -f "$ROOT/linux/dtb-out/boot-v2-AQ-clkgroups-k29-p20.img" ]]; then
+	BOOT_IMG="$ROOT/linux/dtb-out/boot-v2-AQ-clkgroups-k29-p20.img"
+fi
 OUT="${OUT:-$BUILD/release}"
 BOOT_PART_SIZE=$((32 * 1024 * 1024))   # getvar partition-size:boot (docs/lab-log.md, section 14)
 
@@ -77,6 +80,7 @@ docker run --rm -v "$ROOT:/work" -v "$ROOTFS:/rootfs:ro" -e KEEP_RAW="${KEEP_RAW
 log "assembling $OUT"
 install -m0644 "$BOOT_IMG" "$OUT/boot.img"
 install -m0755 "$ROOT/installer/install.sh" "$OUT/install.sh"
+install -m0755 "$ROOT/tools/boot-fastboot.sh" "$OUT/boot-fastboot.sh"
 cp "$ROOT/installer/README.md" "$OUT/README.md"
 {
 	echo "built $(date -u +%Y-%m-%dT%H:%MZ) from $(git -C "$ROOT" rev-parse --short HEAD)$(git -C "$ROOT" diff --quiet || echo -dirty)"

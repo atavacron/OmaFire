@@ -16,7 +16,7 @@ A sunstone install is three independent pieces, and the shareable image is their
    too large to ship as a raw `dd` image, and historically hand-grown. The `image/` manifests
    pin it so it rebuilds from a stock Arch Linux ARM base plus this repo.
 3. **Everything left stock** — LK/preloader/TEE/vendor_boot/recovery/super are untouched, so
-   Fire OS stays restorable from `docs/lab/undo-kit/`. The image never writes them.
+   Fire OS stays restorable from the boot backup the installer saves. The image never writes them.
 
 Delivery is therefore **not** a monolithic disk image. It is: a p20 boot image (ship as-is) + a
 rootfs the installer *builds on the device* from the manifests (or lays down as a compressed
@@ -32,7 +32,7 @@ tarball), run once from a recovery/initramfs environment.
   tarball first (reproducible from a reference device) and the declarative build second.
 - **Licensing.** `image/packages-device-provided.txt`: `fireos-optee-tas` (Amazon proprietary TAs)
   and the lessac Piper voice (non-commercial research) are **never bundled**. The device boots and
-  works fully without them; only the fingerprint reader (paused, roadmap row 12) needs the TAs,
+  works fully without them; only the fingerprint reader (in progress, roadmap row 12) needs the TAs,
   and the owner extracts those from their own Fire OS vendor partition.
 - **Kernel/modules must match.** The p20 boot image is kernel #29; the rootfs must carry
   `linux-sunstone29-modules` built from the same tree. The manifest pins #29. `linux-aarch64`
@@ -77,9 +77,7 @@ snapshot), the `linux/sunstone-rootfs/` overlay, and a `zstd -19` tarball
 now in the script: dangling `/etc/resolv.conf`, pacman `DisableSandbox` + `CheckSpace` off
 (Landlock/statvfs unavailable under the emulated chroot), inline package list (tmpfs shadows
 /tmp), deps installed as root before `makepkg` (chroot is nosuid), and conflict removal before
-`pacman -U`. `linux-sunstone29-modules` can't build in the chroot (needs the kernel tree + `_build=29`); it is
-built on the host with `CARCH=aarch64 makepkg` from `_k20/modules-7.2.3-sunstone29-dirty.tar`, dropped
-into `build/prebuilt-pkgs/`, and the `custom` phase installs it (the per-package helper skips any
+`pacman -U`. `linux-sunstone29-modules` can't build in the chroot from packaging/ alone (it needs the kernel build tree + `_build=29`); `tools/build-kernel.sh` produces its modules tar, which the `custom` phase now packages and installs in the aarch64 chroot automatically (or you can drop a prebuilt package into `build/prebuilt-pkgs/`, which takes precedence). The per-package helper skips any
 already-installed package, so re-running is cheap). Rootfs now carries
 `/usr/lib/modules/7.2.3-sunstone29-dirty`; final tarball sha256 `eea99455…`.
 **Boot-tested 2026-10-15 (`image/qemu-boot-test.sh`):** the rootfs boots to a login prompt
@@ -89,12 +87,12 @@ System Initialization → Basic System → Local File Systems → Network → SS
 This exercises the userland/systemd, not the tablet kernel (QEMU virt does not model the device).
 **Stage 1 is complete.**
 
-**Stage 1 addendum (2026-10-22).** The `omarchy` phase now runs Omarchy's own install steps
-for `alarm` (`image/omarchy-install.sh`: settings.sh, seed-home, apply-system, provision-user)
-and clones the exact pin at depth 1, on the pin's branch tracking `origin/<branch>` so `omarchy
-update` can pull it (2026-11-05); before, the image had the Omarchy tree but none of its
-setup, and booted to a login rather than the desktop. QEMU boot test PASS on the result
-(`docs/CHECKPOINT-20261022-battery-clock-osk.md` item 8).
+**Stage 1 addendum (2026-10-22, updated 2026-12-21).** The `omarchy` phase runs Omarchy's own
+install steps for `alarm` (`image/omarchy-install.sh`: settings.sh, seed-home, apply-system,
+provision-user). The Omarchy tree is the vendored `vendor/omarchy-arm` snapshot (upstream commit
+`b3e6a138`), installed as a git checkout on the `sunstone-touch-notifications` branch; it is
+frozen, so it has no upstream remote to pull updates from. Before the overlay and Omarchy phases
+were added, the image booted to a login rather than the desktop.
 
 **Stage 2 — fastboot installer (built 2026-10-23, not yet run on a tablet).** Replaces the
 on-device (TWRP/initramfs) design: the owner's tablet is already unlocked into kaeru fastboot,
