@@ -50,6 +50,12 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   mesa` reports `libgallium` as altered: that is this. Check with `tools/video-check.sh` (on the
   tablet). The 2026-12-19 user drop-in and Clapper wrapper are gone (an installed tablet keeps
   the drop-in until it is deleted; it only costs the GL path).
+* Fingerprint reader (2026-12-20, `docs/FINGERPRINT.md`): `etc/udev/rules.d/71-sunstone-goodix-fp.rules`
+  gives `/dev/goodix_fp` (the power-key sensor's handle: power, reset, interrupt) to the `teeclnt`
+  group, the one that reaches `/dev/tee0`; the sensor's SPI bus belongs to the secure world, so the
+  handle is useless without the TEE. The reader's driver is `packaging/libfprint-sunstone`
+  (libfprint with `goodix-tee`); the Fire OS trusted applications it talks to are
+  `packaging/fireos-optee-tas`, device-provided and not bundled.
 * Clock (2026-10-22; default changed to UTC 2026-12-19): `etc/localtime` → `UTC` (a symlink,
   copied with `cp -P`; the image ships a zone-neutral default — set yours with
   `timedatectl set-timezone`, or at first boot via `sunstone-setup-apply`) and

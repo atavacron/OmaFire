@@ -1,0 +1,8 @@
+# sunstone-fp rules
+#
+# /dev/goodix_fp is the power-key fingerprint sensor's handle (goodix_fp_tee): its power, reset
+# and interrupt lines. The sensor's SPI bus belongs to the secure world and is only reached
+# through /dev/tee0, which optee-client's 60-optee.rules gives to the teeclnt group. The sensor
+# handle is useless without the TEE, so it gets the same group: research tools and a libfprint
+# driver run as a user in it (docs/FINGERPRINT.md).
+KERNEL=="goodix_fp", MODE="0660", GROUP="teeclnt"

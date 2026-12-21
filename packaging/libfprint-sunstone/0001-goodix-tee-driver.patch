@@ -1,0 +1,1289 @@
+diff --git i/libfprint/drivers/goodixtee/goodixtee.c w/libfprint/drivers/goodixtee/goodixtee.c
+new file mode 100644
+index 0000000..b1451f0
+--- /dev/null
++++ w/libfprint/drivers/goodixtee/goodixtee.c
+@@ -0,0 +1,1045 @@
++/*
++ * Goodix fingerprint sensor behind a TEE (power-key sensor of the Fire Max 11).
++ *
++ * The sensor's SPI bus belongs to the secure world: the Goodix trusted application
++ * (OP-TEE <uuid>) captures, enrols and matches. The normal
++ * world only switches the sensor's power and reset lines, sees its interrupt through
++ * /dev/goodix_fp (the kernel's goodix_fp_tee) and talks to the TA with the GP TEE Client API.
++ *
++ * The command set and buffer layouts are the ones Fire OS's libgf_hal uses; every command body
++ * starts 0x60 bytes into the buffer. Enrolment takes 15 accepted swipes; the status of the
++ * GF_CMD_IRQ call that delivers a frame is the sample verdict. ENROLL carries a hw_auth_token_t
++ * whose challenge must echo PRE_ENROLL's; the signature is not checked by this TA. Templates
++ * stay in the TA's secure storage and are referenced by a 32-bit finger id the TA assigns;
++ * that id is kept in the print's description, as "goodix-tee/<group>/<id>".
++ *
++ * Every action runs in a worker thread (the TEE calls block and the sensor is interrupt
++ * driven); progress and results are marshalled to the main loop, as libfprint requires.
++ */
++
++#define FP_COMPONENT "goodix-tee"
++
++#include "fpi-device.h"
++#include "fpi-print.h"
++
++#include <errno.h>
++#include <fcntl.h>
++#include <poll.h>
++#include <sys/ioctl.h>
++#include <tee_client_api.h>
++#include <unistd.h>
++
++#define GF_IOC_RESET          _IO ('g', 2)
++#define GF_IOC_ENABLE_IRQ     _IO ('g', 3)
++#define GF_IOC_DISABLE_IRQ    _IO ('g', 4)
++#define GF_IOC_ENABLE_POWER   _IO ('g', 7)
++#define GF_IOC_DISABLE_POWER  _IO ('g', 8)
++
++enum {
++  CMD_DETECT_SENSOR = 1000,
++  CMD_INIT          = 1001,
++  CMD_INIT_FINISHED = 1005,
++  CMD_PRE_ENROLL    = 1006,
++  CMD_ENROLL        = 1007,
++  CMD_CANCEL        = 1009,
++  CMD_AUTHENTICATE  = 1010,
++  CMD_SAVE          = 1012,
++  CMD_REMOVE        = 1013,
++  CMD_SET_ACTIVE_GROUP = 1014,
++  CMD_ENUMERATE     = 1015,
++  CMD_IRQ           = 1016,
++  CMD_AUTHENTICATE_FINISH = 1086,
++};
++
++/* Status codes the TA answers with. */
++#define ERR_ACQUIRED_PARTIAL       1011
++#define ERR_ACQUIRED_IMAGER_DIRTY  1012
++#define ERR_DUPLICATE_AREA         1045
++#define ERR_FINGER_NOT_EXIST       1047
++#define ERR_MATCH_FAIL_AND_RETRY   1064
++
++#define HDR          0x60    /* command bodies start here */
++#define DETECT_LEN   0x220
++#define INIT_LEN     0x158
++#define SMALL_LEN    0x68
++#define ENROLL_LEN   0xb0
++#define AUTH_LEN     0x78
++#define SAVE_LEN     0x6c
++#define REMOVE_LEN   0xc0
++#define ENUM_LEN     0xb4
++#define IRQ_LEN      0x4ffa8
++
++#define IRQ_MODE       0x4fd65  /* u32 0x02000000, unaligned */
++#define IRQ_MODE_U64   0x4fd69  /* u64 0, unaligned */
++#define IRQ_SIZE       0x4fd94  /* u32 0x200 */
++#define IRQ_ARM        0x4ff9c  /* in: 1; out: continuation (2, 4, 5: call again) */
++#define IRQ_DUMP       0x4fd4c  /* u8 0 */
++#define R_IRQ_TYPE     0x60
++#define R_OP           0x64
++#define R_GROUP        0x4fcc0
++#define R_FINGER       0x4fcc4
++#define R_REMAINING    0x4fcc8  /* u16 */
++#define R_ENUM_COUNT   0x60
++#define R_ENUM_GROUP   0x64
++#define R_ENUM_FINGER  0x8c
++
++#define IRQ_FINGER_DOWN  0x2u
++#define IRQ_FINGER_UP    0x4u
++#define IRQ_IMAGE        0x80u
++#define IRQ_FRAME_DONE   0x400u
++
++#define CLASS_NORMAL     1       /* the TEEC_InvokeCommand function id of the normal commands */
++#define ENROLL_SAMPLES   15
++#define MAX_DRAIN        16
++#define MAX_FINGERS      10
++#define IRQ_POLL_MS      100
++
++static const TEEC_UUID goodix_ta_uuid = {
++  0x8aaaf200, 0x2450, 0x11e4, { 0xab, 0xe2, 0x00, 0x02, 0xa5, 0xd5, 0xc5, 0x1b }
++};
++
++static FpIdEntry id_table[] = {
++  { .udev_types = FPI_DEVICE_UDEV_SUBTYPE_MISC, .misc_name = "goodix_fp" },
++  { .udev_types = 0 }
++};
++
++typedef struct
++{
++  int           fd;          /* /dev/goodix_fp, -1 while closed */
++  TEEC_Context  ctx;
++  TEEC_Session  session;
++  gboolean      session_open;
++  gint          cancelled;   /* set from the main thread by cancel() */
++} FpiDeviceGoodixTeePrivate;
++
++struct _FpiDeviceGoodixTee
++{
++  FpDevice parent;
++};
++
++G_DEFINE_TYPE_WITH_PRIVATE (FpiDeviceGoodixTee, fpi_device_goodixtee, FP_TYPE_DEVICE)
++#define GOODIXTEE_PRIVATE(d) ((FpiDeviceGoodixTeePrivate *) fpi_device_goodixtee_get_instance_private (FPI_DEVICE_GOODIXTEE (d)))
++
++/* A unit of work: a blocking body runs in a thread, then the action completes on the main loop. */
++typedef enum {
++  TASK_OPEN, TASK_CLOSE, TASK_ENROLL, TASK_VERIFY, TASK_IDENTIFY, TASK_LIST,
++  TASK_DELETE, TASK_SUSPEND, TASK_RESUME
++} TaskKind;
++
++typedef struct {
++  FpDevice    *device;
++  TaskKind     kind;
++  FpPrint     *print;    /* the template being enrolled, or the print to verify or delete */
++  GPtrArray   *gallery;  /* identify */
++  /* results */
++  GError      *error;
++  FpPrint     *result;   /* enroll */
++  GPtrArray   *prints;   /* list */
++  guint32      matched;  /* the TA's finger id on a match */
++  gboolean     had_match;
++} Task;
++
++typedef struct {
++  gint     status;      /* the frame verdict */
++  guint32  irq_type;    /* the reply's interrupt mask and op, for AUTHENTICATE_FINISH */
++  guint32  op;
++  guint32  group;
++  guint32  finger;
++  guint16  remaining;
++} Frame;
++
++static void put32 (unsigned char *p, guint32 v) { memcpy (p, &v, 4); }
++static guint32 get32 (const unsigned char *p) { guint32 v; memcpy (&v, p, 4); return v; }
++static guint16 get16 (const unsigned char *p) { guint16 v; memcpy (&v, p, 2); return v; }
++
++static void
++task_free (Task *task)
++{
++  g_clear_object (&task->device);
++  g_clear_object (&task->print);
++  g_clear_pointer (&task->gallery, g_ptr_array_unref);
++  g_clear_error (&task->error);
++  g_clear_object (&task->result);
++  g_clear_pointer (&task->prints, g_ptr_array_unref);
++  g_free (task);
++}
++
++static gboolean task_in_main (gpointer data);
++
++/* ---------- reporting from a worker thread, marshalled to the main loop ---------- */
++
++typedef struct {
++  FpDevice *device;
++  gint      completed;
++  GError   *retry;     /* a FP_DEVICE_RETRY error, or NULL */
++} Progress;
++
++static gboolean
++progress_in_main (gpointer user_data)
++{
++  Progress *p = user_data;
++
++  fpi_device_enroll_progress (p->device, p->completed, NULL, g_steal_pointer (&p->retry));
++  g_object_unref (p->device);
++  g_clear_error (&p->retry);
++  g_free (p);
++  return G_SOURCE_REMOVE;
++}
++
++static void
++report_progress (FpDevice *device, gint completed, GError *retry)
++{
++  Progress *p = g_new0 (Progress, 1);
++
++  p->device = g_object_ref (device);
++  p->completed = completed;
++  p->retry = retry;
++  g_main_context_invoke (NULL, progress_in_main, p);
++}
++
++typedef struct {
++  FpDevice           *device;
++  FpFingerStatusFlags status;
++} FingerStatus;
++
++static gboolean
++finger_status_in_main (gpointer user_data)
++{
++  FingerStatus *f = user_data;
++
++  fpi_device_report_finger_status (f->device, f->status);
++  g_object_unref (f->device);
++  g_free (f);
++  return G_SOURCE_REMOVE;
++}
++
++static void
++report_finger_status (FpDevice *device, FpFingerStatusFlags status)
++{
++  FingerStatus *f = g_new0 (FingerStatus, 1);
++
++  f->device = g_object_ref (device);
++  f->status = status;
++  g_main_context_invoke (NULL, finger_status_in_main, f);
++}
++
++/* ---------- the TA, blocking; worker threads only ---------- */
++
++static GError *
++cancelled_error (void)
++{
++  return g_error_new (FP_DEVICE_ERROR, FP_DEVICE_ERROR_CANCELLED, "Operation was cancelled");
++}
++
++static gboolean
++is_cancelled (FpiDeviceGoodixTee *self)
++{
++  return g_atomic_int_get (&GOODIXTEE_PRIVATE (self)->cancelled);
++}
++
++/* One command; returns the TA's status (0 = success) or -1 with error set. */
++static gint
++gf_invoke (FpiDeviceGoodixTee *self, guint32 cmd, unsigned char *buf, gsize len, GError **error)
++{
++  FpiDeviceGoodixTeePrivate *priv = GOODIXTEE_PRIVATE (self);
++  TEEC_Operation op;
++  guint32 origin = 0;
++  TEEC_Result res;
++
++  memset (&op, 0, sizeof (op));
++  op.paramTypes = TEEC_PARAM_TYPES (TEEC_MEMREF_TEMP_INOUT, TEEC_VALUE_INOUT, TEEC_NONE,
++                                    TEEC_NONE);
++  op.params[0].tmpref.buffer = buf;
++  op.params[0].tmpref.size = len;
++  op.params[1].value.a = cmd;
++
++  res = TEEC_InvokeCommand (&priv->session, CLASS_NORMAL, &op, &origin);
++  if (res != TEEC_SUCCESS)
++    {
++      g_set_error (error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_PROTO,
++                   "Command %u to the Goodix TA failed: TEEC 0x%x, origin %u",
++                   cmd, res, origin);
++      return -1;
++    }
++  return op.params[1].value.b;
++}
++
++/* A zeroed command with a body of at most SMALL_LEN bytes. */
++static gint
++gf_simple (FpiDeviceGoodixTee *self, guint32 cmd, gsize len, GError **error)
++{
++  unsigned char buf[SMALL_LEN];
++
++  memset (buf, 0, sizeof (buf));
++  return gf_invoke (self, cmd, buf, len, error);
++}
++
++/* DETECT_SENSOR, INIT, INIT_FINISHED: what libgf_hal does at open. */
++static gboolean
++gf_bringup (FpiDeviceGoodixTee *self, GError **error)
++{
++  g_autofree unsigned char *buf = g_malloc0 (DETECT_LEN);
++  gint st;
++
++  buf[0x218] = 4;     /* the retries the HAL passes */
++  st = gf_invoke (self, CMD_DETECT_SENSOR, buf, DETECT_LEN, error);
++  if (st < 0)
++    return FALSE;
++  if (st != 0)
++    {
++      g_set_error (error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_PROTO,
++                   "Goodix sensor not detected (status %d)", st);
++      return FALSE;
++    }
++  fp_dbg ("sensor detected: chip type 0x%x, series %u", get16 (buf + HDR), get16 (buf + HDR + 2));
++
++  memset (buf, 0, INIT_LEN);
++  st = gf_invoke (self, CMD_INIT, buf, INIT_LEN, error);
++  if (st < 0)
++    return FALSE;
++  if (st != 0)
++    {
++      g_set_error (error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_PROTO,
++                   "Goodix TA init failed (status %d)", st);
++      return FALSE;
++    }
++
++  st = gf_simple (self, CMD_INIT_FINISHED, 100, error);
++  if (st < 0)
++    return FALSE;
++  if (st != 0)
++    {
++      g_set_error (error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_PROTO,
++                   "Goodix TA init did not finish (status %d)", st);
++      return FALSE;
++    }
++  return TRUE;
++}
++
++static gboolean
++gf_set_group (FpiDeviceGoodixTee *self, guint32 group, GError **error)
++{
++  unsigned char buf[SMALL_LEN];
++
++  memset (buf, 0, sizeof (buf));
++  put32 (buf + HDR, group);
++  return gf_invoke (self, CMD_SET_ACTIVE_GROUP, buf, 100, error) == 0;
++}
++
++/* Block until the sensor interrupts or IRQ_POLL_MS pass: 1 on an interrupt, 0 on a timeout
++ * (nothing is sent to the TA without one: it reports nothing), -1 on error or cancellation. */
++static gint
++irq_wait (FpiDeviceGoodixTee *self, GError **error)
++{
++  FpiDeviceGoodixTeePrivate *priv = GOODIXTEE_PRIVATE (self);
++  struct pollfd pfd = { .fd = priv->fd, .events = POLLIN };
++  unsigned char ev;
++  gint r;
++
++  if (is_cancelled (self))
++    {
++      g_propagate_error (error, cancelled_error ());
++      return -1;
++    }
++  do
++    r = poll (&pfd, 1, IRQ_POLL_MS);
++  while (r < 0 && errno == EINTR);
++  if (r < 0)
++    {
++      g_set_error (error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_GENERAL,
++                   "Waiting for the sensor interrupt: %s", g_strerror (errno));
++      return -1;
++    }
++  if (r > 0)
++    (void) read (priv->fd, &ev, 1);
++  return r;
++}
++
++/* Service one interrupt: GF_CMD_IRQ until the mask is zero or the TA stops asking for more.
++ * One buffer for the whole drain, never cleared in between, the control block armed once.
++ * Returns the status of the last call that carried a frame, -2 when none did, -1 on error. */
++static gint
++gf_irq_service (FpiDeviceGoodixTee *self, unsigned char *buf, Frame *frame, GError **error)
++{
++  gint n, result = -2;
++
++  memset (buf, 0, IRQ_LEN);
++  for (n = 0; n < MAX_DRAIN; n++)
++    {
++      guint32 mask, cont;
++      gint st;
++
++      if (n == 0)
++        {
++          buf[IRQ_DUMP] = 0;
++          put32 (buf + IRQ_MODE, 0x02000000);
++          memset (buf + IRQ_MODE_U64, 0, 8);
++          put32 (buf + IRQ_SIZE, 0x200);
++          put32 (buf + IRQ_ARM, 1);
++        }
++      st = gf_invoke (self, CMD_IRQ, buf, IRQ_LEN, error);
++      if (st < 0)
++        return -1;
++      mask = get32 (buf + R_IRQ_TYPE);
++
++      if (mask & IRQ_FINGER_DOWN)
++        report_finger_status (FP_DEVICE (self), FP_FINGER_STATUS_PRESENT);
++      else if (mask & IRQ_FINGER_UP)
++        report_finger_status (FP_DEVICE (self), FP_FINGER_STATUS_NONE);
++
++      if (mask & (IRQ_IMAGE | IRQ_FRAME_DONE))
++        {
++          result = st;
++          if (frame)
++            {
++              frame->status = st;
++              frame->irq_type = mask;
++              frame->op = get32 (buf + R_OP);
++              frame->group = get32 (buf + R_GROUP);
++              frame->finger = get32 (buf + R_FINGER);
++              frame->remaining = get16 (buf + R_REMAINING);
++            }
++        }
++      if (mask == 0)
++        break;
++      cont = get32 (buf + IRQ_ARM);
++      if (n > 0 && cont != 2 && cont != 4 && cont != 5)
++        break;
++    }
++  return result;
++}
++
++/* End an armed operation after a cancellation; best effort. */
++static void
++gf_cancel (FpiDeviceGoodixTee *self)
++{
++  g_autoptr(GError) error = NULL;
++
++  if (GOODIXTEE_PRIVATE (self)->session_open &&
++      gf_simple (self, CMD_CANCEL, HDR, &error) < 0)
++    fp_dbg ("CANCEL after an interrupted operation failed: %s", error->message);
++}
++
++/* ---------- print references: "goodix-tee/<group>/<finger id>" in the description ---------- */
++
++static gchar *
++describe (guint32 group, guint32 finger)
++{
++  return g_strdup_printf ("goodix-tee/%u/%08x", group, finger);
++}
++
++static gboolean
++parse_reference (FpPrint *print, guint32 *group, guint32 *finger)
++{
++  g_autofree gchar *text = NULL;
++  unsigned long long g, f;
++
++  g_object_get (print, "description", &text, NULL);
++  if (!text || !g_str_has_prefix (text, "goodix-tee/"))
++    return FALSE;
++  if (sscanf (text + 11, "%llu/%llx", &g, &f) != 2)
++    return FALSE;
++  *group = (guint32) g;
++  *finger = (guint32) f;
++  return TRUE;
++}
++
++static FpPrint *
++make_reference (FpDevice *device, guint32 group, guint32 finger)
++{
++  g_autoptr(FpPrint) print = fp_print_new (device);
++
++  fpi_print_set_type (print, FPI_PRINT_RAW);
++  fpi_print_set_device_stored (print, TRUE);
++  fp_print_set_finger (print, FP_FINGER_UNKNOWN);
++  fp_print_set_enroll_date (print, g_date_new ());
++  g_object_set (print, "description", describe (group, finger), NULL);
++  return g_steal_pointer (&print);
++}
++
++/* ---------- task bodies (worker threads) ---------- */
++
++static void
++sensor_off (FpiDeviceGoodixTee *self)
++{
++  FpiDeviceGoodixTeePrivate *priv = GOODIXTEE_PRIVATE (self);
++
++  if (priv->session_open)
++    {
++      TEEC_CloseSession (&priv->session);
++      TEEC_FinalizeContext (&priv->ctx);
++      priv->session_open = FALSE;
++    }
++  if (priv->fd >= 0)
++    {
++      ioctl (priv->fd, GF_IOC_DISABLE_IRQ);
++      ioctl (priv->fd, GF_IOC_DISABLE_POWER);
++      close (priv->fd);
++      priv->fd = -1;
++    }
++}
++
++static void
++do_open (FpiDeviceGoodixTee *self, Task *task)
++{
++  FpiDeviceGoodixTeePrivate *priv = GOODIXTEE_PRIVATE (self);
++  const gchar *path = fpi_device_get_udev_data (FP_DEVICE (self), FPI_DEVICE_UDEV_SUBTYPE_MISC);
++  guint32 origin = 0;
++  TEEC_Result res;
++
++  if (path == NULL)
++    path = "/dev/goodix_fp";
++  priv->fd = open (path, O_RDWR | O_CLOEXEC);
++  if (priv->fd < 0 ||
++      ioctl (priv->fd, GF_IOC_ENABLE_POWER) || ioctl (priv->fd, GF_IOC_RESET) ||
++      ioctl (priv->fd, GF_IOC_ENABLE_IRQ))
++    {
++      g_set_error (&task->error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_OPEN_FAILED,
++                   "Powering the sensor at %s: %s", path, g_strerror (errno));
++      goto out;
++    }
++
++  res = TEEC_InitializeContext (NULL, &priv->ctx);
++  if (res != TEEC_SUCCESS)
++    {
++      g_set_error (&task->error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_OPEN_FAILED,
++                   "No TEE context: TEEC 0x%x", res);
++      goto out;
++    }
++  res = TEEC_OpenSession (&priv->ctx, &priv->session, &goodix_ta_uuid, TEEC_LOGIN_PUBLIC,
++                          NULL, NULL, &origin);
++  if (res != TEEC_SUCCESS)
++    {
++      g_set_error (&task->error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_OPEN_FAILED,
++                   "Opening a session with the Goodix TA: TEEC 0x%x, origin %u "
++                   "(are the Fire OS trusted applications installed?)", res, origin);
++      TEEC_FinalizeContext (&priv->ctx);
++      goto out;
++    }
++  priv->session_open = TRUE;
++  gf_bringup (self, &task->error);
++
++out:
++  if (task->error)
++    sensor_off (self);
++}
++
++static void
++do_close (FpiDeviceGoodixTee *self, Task *task)
++{
++  gf_cancel (self);
++  sensor_off (self);
++}
++
++/* PRE_ENROLL, ENROLL with the challenge, then the swipes; SAVE when the TA has all samples. */
++static void
++do_enroll (FpiDeviceGoodixTee *self, Task *task)
++{
++  FpDevice *device = FP_DEVICE (self);
++  g_autofree unsigned char *buf = g_malloc0 (IRQ_LEN);
++  g_autoptr(GError) error = NULL;
++  FpPrint *print = task->print;
++  Frame frame = { 0 };
++  guint64 challenge = 0;
++  gint completed = 0, st;
++  guint32 group, finger;
++
++  if (!gf_set_group (self, 0, &error))
++    goto out;
++
++  memset (buf, 0, SMALL_LEN);
++  st = gf_invoke (self, CMD_PRE_ENROLL, buf, SMALL_LEN, &error);
++  if (st < 0)
++    goto out;
++  if (st != 0)
++    {
++      g_set_error (&error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_PROTO, "PRE_ENROLL refused (%d)", st);
++      goto out;
++    }
++  memcpy (&challenge, buf + HDR, 8);
++
++  /* hw_auth_token_t at HDR + 10: version 0, the challenge, nothing else */
++  memset (buf, 0, ENROLL_LEN);
++  put32 (buf + HDR, 0);
++  memcpy (buf + HDR + 10, &challenge, 8);
++  st = gf_invoke (self, CMD_ENROLL, buf, ENROLL_LEN, &error);
++  if (st < 0)
++    goto out;
++  if (st != 0)
++    {
++      g_set_error (&error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_PROTO, "ENROLL refused (%d)", st);
++      goto out;
++    }
++
++  while (!error)
++    {
++      if (irq_wait (self, &error) != 1)
++        continue;
++      st = gf_irq_service (self, buf, &frame, &error);
++      if (st == -1 || st == -2)
++        continue;
++
++      if (st == 0)
++        {
++          completed = ENROLL_SAMPLES - frame.remaining;
++          g_info ("goodix-tee: sample accepted remaining=%u", frame.remaining);
++          report_progress (device, completed, NULL);
++          if (frame.remaining == 0 && frame.finger != 0)
++            break;
++          continue;
++        }
++
++      /* a rejected swipe: coach, and keep going */
++      g_info ("goodix-tee: sample rejected: %s",
++              st == ERR_DUPLICATE_AREA ? "duplicate-area" :
++              st == ERR_ACQUIRED_IMAGER_DIRTY ? "dirty" :
++              st == ERR_ACQUIRED_PARTIAL ? "partial" : "other");
++      report_progress (device, completed,
++                       fpi_device_retry_new (st == ERR_DUPLICATE_AREA ? FP_DEVICE_RETRY_REMOVE_FINGER :
++                                             st == ERR_ACQUIRED_PARTIAL ? FP_DEVICE_RETRY_CENTER_FINGER :
++                                             FP_DEVICE_RETRY_GENERAL));
++    }
++  if (error)
++    goto out;
++
++  group = frame.group;
++  finger = frame.finger;
++  memset (buf, 0, SAVE_LEN);
++  put32 (buf + HDR, group);
++  put32 (buf + HDR + 4, finger);
++  st = gf_invoke (self, CMD_SAVE, buf, SAVE_LEN, &error);
++  if (st < 0)
++    goto out;
++  if (st != 0)
++    {
++      g_set_error (&error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_DATA_FULL,
++                   "The Goodix TA could not store the template (status %d)", st);
++      goto out;
++    }
++
++  fpi_print_set_type (print, FPI_PRINT_RAW);
++  fpi_print_set_device_stored (print, TRUE);
++  fp_print_set_enroll_date (print, g_date_new ());
++  g_object_set (print, "description", describe (group, finger), NULL);
++  task->result = g_object_ref (print);
++
++out:
++  if (error)
++    {
++      if (error->code == FP_DEVICE_ERROR_CANCELLED)
++        gf_cancel (self);
++      g_propagate_error (&task->error, g_steal_pointer (&error));
++    }
++}
++
++/* AUTHENTICATE against the group's enrolled fingers, one swipe's verdict. */
++static void
++authenticate (FpiDeviceGoodixTee *self, Task *task, guint32 group)
++{
++  g_autofree unsigned char *buf = g_malloc0 (IRQ_LEN);
++  g_autoptr(GError) error = NULL;
++  Frame frame = { 0 };
++  gint st;
++
++  if (!gf_set_group (self, group, &error))
++    goto out;
++
++  memset (buf, 0, AUTH_LEN);
++  put32 (buf + HDR, group);
++  put32 (buf + HDR + 16, 0xffffffff);
++  st = gf_invoke (self, CMD_AUTHENTICATE, buf, AUTH_LEN, &error);
++  if (st < 0)
++    goto out;
++  if (st != 0)
++    {
++      g_set_error (&error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_PROTO, "AUTHENTICATE refused (%d)", st);
++      goto out;
++    }
++
++  while (!error)
++    {
++      if (irq_wait (self, &error) != 1)
++        continue;
++      st = gf_irq_service (self, buf, &frame, &error);
++      if (st == -1 || st == -2)
++        continue;
++
++      if (st == 0)
++        {
++          task->matched = frame.finger;
++          task->had_match = TRUE;
++          g_info ("goodix-tee: match finger=%08x", frame.finger);
++          /* AUTHENTICATE_FINISH closes the match; a failure here does not undo it */
++          memset (buf, 0, AUTH_LEN);
++          put32 (buf + HDR + 4, GUINT32_TO_BE (frame.irq_type));
++          put32 (buf + HDR + 8, GUINT32_TO_BE (frame.op));
++          memcpy (buf + HDR + 12, &frame.group, 4);
++          memcpy (buf + HDR + 16, &frame.finger, 4);
++          st = gf_invoke (self, CMD_AUTHENTICATE_FINISH, buf, AUTH_LEN, &error);
++          if (st < 0)
++            {
++              fp_dbg ("AUTHENTICATE_FINISH: %s", error->message);
++              g_clear_error (&error);
++            }
++          break;
++        }
++      if (st == ERR_MATCH_FAIL_AND_RETRY)
++        {
++          g_info ("goodix-tee: no match");
++          break;
++        }
++    }
++
++out:
++  if (error)
++    {
++      if (error->code == FP_DEVICE_ERROR_CANCELLED)
++        gf_cancel (self);
++      g_propagate_error (&task->error, g_steal_pointer (&error));
++    }
++}
++
++static void
++do_list (FpiDeviceGoodixTee *self, Task *task)
++{
++  g_autofree unsigned char *buf = g_malloc0 (ENUM_LEN);
++  g_autoptr(GPtrArray) prints = g_ptr_array_new_with_free_func (g_object_unref);
++  g_autoptr(GError) error = NULL;
++  guint32 i, n;
++  gint st;
++
++  if (!gf_set_group (self, 0, &error))
++    goto out;
++  st = gf_invoke (self, CMD_ENUMERATE, buf, ENUM_LEN, &error);
++  if (st < 0)
++    goto out;
++  if (st != 0)
++    {
++      g_set_error (&error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_PROTO, "ENUMERATE refused (%d)", st);
++      goto out;
++    }
++  n = get32 (buf + R_ENUM_COUNT);
++  for (i = 0; i < n && i < MAX_FINGERS; i++)
++    if (get32 (buf + R_ENUM_FINGER + 4 * i) != 0)
++      g_ptr_array_add (prints, make_reference (FP_DEVICE (self), get32 (buf + R_ENUM_GROUP + 4 * i),
++                                               get32 (buf + R_ENUM_FINGER + 4 * i)));
++  task->prints = g_steal_pointer (&prints);
++
++out:
++  if (error)
++    g_propagate_error (&task->error, g_steal_pointer (&error));
++}
++
++static void
++do_delete (FpiDeviceGoodixTee *self, Task *task)
++{
++  g_autofree unsigned char *buf = g_malloc0 (REMOVE_LEN);
++  g_autoptr(GError) error = NULL;
++  guint32 group, finger;
++  gint st;
++
++  if (!parse_reference (task->print, &group, &finger))
++    {
++      g_set_error (&error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_NOT_SUPPORTED,
++                   "The print was not enrolled through the Goodix TA");
++      goto out;
++    }
++  if (!gf_set_group (self, group, &error))
++    goto out;
++  put32 (buf + HDR, group);
++  put32 (buf + HDR + 4, finger);
++  st = gf_invoke (self, CMD_REMOVE, buf, REMOVE_LEN, &error);
++  if (st < 0)
++    goto out;
++  if (st == ERR_FINGER_NOT_EXIST)
++    st = 0;    /* gone already */
++  if (st != 0)
++    {
++      g_set_error (&error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_DATA_FULL,
++                   "The Goodix TA could not delete the template (status %d)", st);
++      goto out;
++    }
++
++out:
++  if (error)
++    g_propagate_error (&task->error, g_steal_pointer (&error));
++}
++
++static gpointer
++task_thread (gpointer data)
++{
++  Task *task = data;
++  FpiDeviceGoodixTee *self = FPI_DEVICE_GOODIXTEE (task->device);
++  FpiDeviceGoodixTeePrivate *priv = GOODIXTEE_PRIVATE (self);
++
++  switch (task->kind)
++    {
++    case TASK_OPEN:
++      priv->fd = -1;
++      priv->session_open = FALSE;
++      do_open (self, task);
++      break;
++    case TASK_CLOSE:
++      do_close (self, task);
++      break;
++    case TASK_ENROLL:
++      do_enroll (self, task);
++      break;
++    case TASK_VERIFY:
++      {
++        guint32 group, finger;
++
++        if (!parse_reference (task->print, &group, &finger))
++          {
++            g_set_error (&task->error, FP_DEVICE_ERROR, FP_DEVICE_ERROR_NOT_SUPPORTED,
++                         "The print was not enrolled through the Goodix TA");
++            break;
++          }
++        authenticate (self, task, group);
++        if (!task->error && task->had_match && task->matched != finger)
++          {
++            /* the TA matched another enrolled finger, not the one asked about */
++            task->had_match = FALSE;
++            g_info ("goodix-tee: no match");
++          }
++      }
++      break;
++    case TASK_IDENTIFY:
++      authenticate (self, task, 0);
++      break;
++    case TASK_LIST:
++      do_list (self, task);
++      break;
++    case TASK_DELETE:
++      do_delete (self, task);
++      break;
++    case TASK_SUSPEND:
++      /* the sensor goes off with the TEE session; resume brings both back */
++      do_close (self, task);
++      break;
++    case TASK_RESUME:
++      do_open (self, task);
++      break;
++    }
++  g_main_context_invoke (NULL, task_in_main, g_steal_pointer (&task));
++  return NULL;
++}
++
++static gboolean
++task_in_main (gpointer data)
++{
++  Task *task = data;
++  FpDevice *device = task->device;
++  FpPrint *match = NULL;
++  guint i;
++
++  if (task->error)
++    {
++      fpi_device_action_error (device, g_steal_pointer (&task->error));
++      goto out;
++    }
++
++  switch (task->kind)
++    {
++    case TASK_OPEN:
++      fpi_device_open_complete (device, NULL);
++      break;
++    case TASK_CLOSE:
++      fpi_device_close_complete (device, NULL);
++      break;
++    case TASK_ENROLL:
++      fpi_device_enroll_complete (device, g_steal_pointer (&task->result));
++      break;
++    case TASK_VERIFY:
++      fpi_device_verify_report (device, task->had_match ? FPI_MATCH_SUCCESS : FPI_MATCH_FAIL,
++                                NULL, NULL);
++      fpi_device_verify_complete (device, NULL);
++      break;
++    case TASK_IDENTIFY:
++      if (task->had_match)
++        for (i = 0; i < task->gallery->len; i++)
++          {
++            guint32 group, finger;
++
++            if (parse_reference (g_ptr_array_index (task->gallery, i), &group, &finger) &&
++                finger == task->matched)
++              {
++                match = g_ptr_array_index (task->gallery, i);
++                break;
++              }
++          }
++      fpi_device_identify_report (device, match, NULL, NULL);
++      fpi_device_identify_complete (device, NULL);
++      break;
++    case TASK_LIST:
++      fpi_device_list_complete (device, g_steal_pointer (&task->prints), NULL);
++      break;
++    case TASK_DELETE:
++      fpi_device_delete_complete (device, NULL);
++      break;
++    case TASK_SUSPEND:
++      fpi_device_suspend_complete (device, NULL);
++      break;
++    case TASK_RESUME:
++      fpi_device_resume_complete (device, NULL);
++      break;
++    }
++
++out:
++  task_free (task);
++  return G_SOURCE_REMOVE;
++}
++
++/* ---------- device class ---------- */
++
++static Task *
++new_task (FpDevice *device, TaskKind kind)
++{
++  Task *task = g_new0 (Task, 1);
++
++  task->device = g_object_ref (device);
++  task->kind = kind;
++  g_atomic_int_set (&GOODIXTEE_PRIVATE (device)->cancelled, 0);
++  return task;
++}
++
++static void
++run_task (FpDevice *device, TaskKind kind)
++{
++  Task *task = new_task (device, kind);
++
++  g_thread_unref (g_thread_new ("goodix-tee", task_thread, task));
++}
++
++static void
++goodixtee_probe (FpDevice *device)
++{
++  fpi_device_set_nr_enroll_stages (device, ENROLL_SAMPLES);
++  fpi_device_set_scan_type (device, FP_SCAN_TYPE_SWIPE);
++  fpi_device_probe_complete (device, NULL, NULL, NULL);
++}
++
++static void
++goodixtee_open (FpDevice *device)
++{
++  run_task (device, TASK_OPEN);
++}
++
++static void
++goodixtee_close (FpDevice *device)
++{
++  run_task (device, TASK_CLOSE);
++}
++
++static void
++goodixtee_enroll (FpDevice *device)
++{
++  run_print_task (device, TASK_ENROLL);
++}
++
++static void
++goodixtee_verify (FpDevice *device)
++{
++  run_print_task (device, TASK_VERIFY);
++}
++
++static void
++goodixtee_delete (FpDevice *device)
++{
++  run_print_task (device, TASK_DELETE);
++}
++
++static void
++goodixtee_list (FpDevice *device)
++{
++  run_task (device, TASK_LIST);
++}
++
++static void
++goodixtee_suspend (FpDevice *device)
++{
++  run_task (device, TASK_SUSPEND);
++}
++
++static void
++goodixtee_resume (FpDevice *device)
++{
++  run_task (device, TASK_RESUME);
++}
++
++/* enroll, verify and delete all hand the action a print from the main thread */
++static void
++run_print_task (FpDevice *device, TaskKind kind)
++{
++  FpPrint *print = NULL;
++  Task *task = new_task (device, kind);
++
++  if (kind == TASK_ENROLL)
++    fpi_device_get_enroll_data (device, &print);
++  else if (kind == TASK_VERIFY)
++    fpi_device_get_verify_data (device, &print);
++  else
++    fpi_device_get_delete_data (device, &print);
++  task->print = g_object_ref (print);
++  g_thread_unref (g_thread_new ("goodix-tee", task_thread, task));
++}
++
++static void
++goodixtee_identify (FpDevice *device)
++{
++  GPtrArray *gallery = NULL;
++  Task *task = new_task (device, TASK_IDENTIFY);
++
++  fpi_device_get_identify_data (device, &gallery);
++  task->gallery = g_ptr_array_ref (gallery);
++  g_thread_unref (g_thread_new ("goodix-tee", task_thread, task));
++}
++
++static void
++goodixtee_cancel (FpDevice *device)
++{
++  /* the worker notices at its next wait on the interrupt line (100 ms at most)
++   * and finishes the action with CANCELLED */
++  g_atomic_int_set (&GOODIXTEE_PRIVATE (device)->cancelled, 1);
++}
++
++static void
++fpi_device_goodixtee_init (FpiDeviceGoodixTee *self)
++{
++  FpiDeviceGoodixTeePrivate *priv = GOODIXTEE_PRIVATE (self);
++
++  priv->fd = -1;
++  priv->session_open = FALSE;
++}
++
++static void
++fpi_device_goodixtee_class_init (FpiDeviceGoodixTeeClass *klass)
++{
++  FpDeviceClass *dev_class = FP_DEVICE_CLASS (klass);
++
++  dev_class->id = "goodix-tee";
++  dev_class->full_name = "Goodix fingerprint sensor behind OP-TEE (power key)";
++  dev_class->type = FP_DEVICE_TYPE_UDEV;
++  dev_class->id_table = id_table;
++  dev_class->nr_enroll_stages = ENROLL_SAMPLES;
++  dev_class->scan_type = FP_SCAN_TYPE_SWIPE;
++
++  fpi_device_class_auto_initialize_features (dev_class);
++  dev_class->features |= FP_DEVICE_FEATURE_VERIFY;
++  dev_class->features |= FP_DEVICE_FEATURE_IDENTIFY;
++  dev_class->features |= FP_DEVICE_FEATURE_STORAGE;
++  dev_class->features |= FP_DEVICE_FEATURE_STORAGE_LIST;
++  dev_class->features |= FP_DEVICE_FEATURE_STORAGE_DELETE;
++
++  dev_class->probe = goodixtee_probe;
++  dev_class->open = goodixtee_open;
++  dev_class->close = goodixtee_close;
++  dev_class->enroll = goodixtee_enroll;
++  dev_class->verify = goodixtee_verify;
++  dev_class->identify = goodixtee_identify;
++  dev_class->list = goodixtee_list;
++  dev_class->delete = goodixtee_delete;
++  dev_class->suspend = goodixtee_suspend;
++  dev_class->resume = goodixtee_resume;
++  dev_class->cancel = goodixtee_cancel;
++}
+diff --git i/libfprint/fp-context.c w/libfprint/fp-context.c
+index 70d4062..696abc0 100644
+--- i/libfprint/fp-context.c
++++ w/libfprint/fp-context.c
+@@ -479,6 +479,7 @@ fp_context_enumerate (FpContext *context)
+ 
+     g_autoptr(GList) spidev_devices = g_udev_client_query_by_subsystem (udev_client, "spidev");
+     g_autoptr(GList) hidraw_devices = g_udev_client_query_by_subsystem (udev_client, "hidraw");
++    g_autoptr(GList) misc_devices = g_udev_client_query_by_subsystem (udev_client, "misc");
+ 
+     /* for each potential driver, try to match all requested resources. */
+     for (i = 0; i < priv->drivers->len; i++)
+@@ -492,8 +493,17 @@ fp_context_enumerate (FpContext *context)
+ 
+         for (entry = cls->id_table; entry->udev_types; entry++)
+           {
+-            GList *matched_spidev = NULL, *matched_hidraw = NULL;
++            GList *matched_spidev = NULL, *matched_hidraw = NULL, *matched_misc = NULL;
+ 
++            if (entry->udev_types & FPI_DEVICE_UDEV_SUBTYPE_MISC)
++              {
++                for (matched_misc = misc_devices; matched_misc; matched_misc = matched_misc->next)
++                  if (g_strcmp0 (g_udev_device_get_name (matched_misc->data), entry->misc_name) == 0)
++                    break;
++                /* If match was not found exit */
++                if (matched_misc == NULL)
++                  continue;
++              }
+             if (entry->udev_types & FPI_DEVICE_UDEV_SUBTYPE_SPIDEV)
+               {
+                 for (matched_spidev = spidev_devices; matched_spidev; matched_spidev = matched_spidev->next)
+@@ -539,6 +549,7 @@ fp_context_enumerate (FpContext *context)
+                                         "fpi-driver-data", entry->driver_data,
+                                         "fpi-udev-data-spidev", (matched_spidev ? g_udev_device_get_device_file (matched_spidev->data) : NULL),
+                                         "fpi-udev-data-hidraw", (matched_hidraw ? g_udev_device_get_device_file (matched_hidraw->data) : NULL),
++                                        "fpi-udev-data-misc", (matched_misc ? g_udev_device_get_device_file (matched_misc->data) : NULL),
+                                         NULL);
+             /* remove entries from list to avoid conflicts */
+             if (matched_spidev)
+@@ -551,12 +562,18 @@ fp_context_enumerate (FpContext *context)
+                 g_object_unref (matched_hidraw->data);
+                 hidraw_devices = g_list_delete_link (hidraw_devices, matched_hidraw);
+               }
++            if (matched_misc)
++              {
++                g_object_unref (matched_misc->data);
++                misc_devices = g_list_delete_link (misc_devices, matched_misc);
++              }
+           }
+       }
+ 
+-    /* free all unused elemnts in both lists */
++    /* free all unused elemnts in the lists */
+     g_list_foreach (spidev_devices, (GFunc) g_object_unref, NULL);
+     g_list_foreach (hidraw_devices, (GFunc) g_object_unref, NULL);
++    g_list_foreach (misc_devices, (GFunc) g_object_unref, NULL);
+   }
+ #endif
+ 
+diff --git i/libfprint/fp-device-private.h w/libfprint/fp-device-private.h
+index 1c3702f..c8253c6 100644
+--- i/libfprint/fp-device-private.h
++++ w/libfprint/fp-device-private.h
+@@ -49,6 +49,7 @@ typedef struct
+   {
+     gchar *spidev_path;
+     gchar *hidraw_path;
++    gchar *misc_path;
+   } udev_data;
+ 
+   gboolean        is_removed;
+diff --git i/libfprint/fp-device.c w/libfprint/fp-device.c
+index 115063d..d08fc77 100644
+--- i/libfprint/fp-device.c
++++ w/libfprint/fp-device.c
+@@ -53,6 +53,7 @@ enum {
+   PROP_FPI_USB_DEVICE,
+   PROP_FPI_UDEV_DATA_SPIDEV,
+   PROP_FPI_UDEV_DATA_HIDRAW,
++  PROP_FPI_UDEV_DATA_MISC,
+   PROP_FPI_DRIVER_DATA,
+   N_PROPS
+ };
+@@ -307,6 +308,13 @@ fp_device_get_property (GObject    *object,
+         g_value_set_string (value, NULL);
+       break;
+ 
++    case PROP_FPI_UDEV_DATA_MISC:
++      if (cls->type == FP_DEVICE_TYPE_UDEV)
++        g_value_set_string (value, priv->udev_data.misc_path);
++      else
++        g_value_set_string (value, NULL);
++      break;
++
+     default:
+       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+     }
+@@ -353,6 +361,13 @@ fp_device_set_property (GObject      *object,
+         g_assert (g_value_get_string (value) == NULL);
+       break;
+ 
++    case PROP_FPI_UDEV_DATA_MISC:
++      if (cls->type == FP_DEVICE_TYPE_UDEV)
++        priv->udev_data.misc_path = g_value_dup_string (value);
++      else
++        g_assert (g_value_get_string (value) == NULL);
++      break;
++
+     case PROP_FPI_DRIVER_DATA:
+       priv->driver_data = g_value_get_uint64 (value);
+       break;
+@@ -583,6 +598,19 @@ fp_device_class_init (FpDeviceClass *klass)
+                          "Private: The path to /dev/hidrawN",
+                          NULL,
+                          G_PARAM_STATIC_STRINGS | G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY);
++  /**
++   * FpDevice::fpi-udev-data-misc: (skip)
++   *
++   * This property is only for internal purposes.
++   *
++   * Stability: private
++   */
++  properties[PROP_FPI_UDEV_DATA_MISC] =
++    g_param_spec_string ("fpi-udev-data-misc",
++                         "Udev data: misc device path",
++                         "Private: The path to a misc character device, e.g. /dev/goodix_fp",
++                         NULL,
++                         G_PARAM_STATIC_STRINGS | G_PARAM_READWRITE | G_PARAM_CONSTRUCT_ONLY);
+ 
+   /**
+    * FpDevice::fpi-driver-data: (skip)
+diff --git i/libfprint/fpi-device.c w/libfprint/fpi-device.c
+index 9500b3a..dd823a9 100644
+--- i/libfprint/fpi-device.c
++++ w/libfprint/fpi-device.c
+@@ -503,7 +503,7 @@ fpi_device_get_usb_device (FpDevice *device)
+  * Get a subtype-specific hardware resource for this #FpDevice. Only permissible to call if the
+  * #FpDevice is of type %FP_DEVICE_TYPE_UDEV.
+  *
+- * Returns: Depends on @subtype; for SPIDEV/HIDRAW returns a path to the relevant device.
++ * Returns: Depends on @subtype; for SPIDEV/HIDRAW/MISC returns a path to the relevant device.
+  */
+ gpointer
+ fpi_device_get_udev_data (FpDevice *device, FpiDeviceUdevSubtypeFlags subtype)
+@@ -521,6 +521,9 @@ fpi_device_get_udev_data (FpDevice *device, FpiDeviceUdevSubtypeFlags subtype)
+     case FPI_DEVICE_UDEV_SUBTYPE_SPIDEV:
+       return priv->udev_data.spidev_path;
+ 
++    case FPI_DEVICE_UDEV_SUBTYPE_MISC:
++      return priv->udev_data.misc_path;
++
+     default:
+       g_return_val_if_reached (NULL);
+       return NULL;
+diff --git i/libfprint/fpi-device.h w/libfprint/fpi-device.h
+index b17c10d..0ae0747 100644
+--- i/libfprint/fpi-device.h
++++ w/libfprint/fpi-device.h
+@@ -28,12 +28,14 @@
+  * FpiDeviceUdevSubtypeFlags:
+  * @FPI_DEVICE_UDEV_SUBTYPE_SPIDEV: The device requires an spidev node
+  * @FPI_DEVICE_UDEV_SUBTYPE_HIDRAW: The device requires a hidraw node
++ * @FPI_DEVICE_UDEV_SUBTYPE_MISC: The device requires a misc character device, by name
+  *
+  * Bitfield of required hardware resources for a udev-backed device.
+  */
+ typedef enum {
+   FPI_DEVICE_UDEV_SUBTYPE_SPIDEV = 1 << 0,
+   FPI_DEVICE_UDEV_SUBTYPE_HIDRAW = 1 << 1,
++  FPI_DEVICE_UDEV_SUBTYPE_MISC = 1 << 2,
+ } FpiDeviceUdevSubtypeFlags;
+ 
+ /**
+@@ -44,6 +46,7 @@ typedef enum {
+  * @driver_data: Optional driver-specific data, defaults to 0
+  * @udev_types: Subtypes for udev-based devices
+  * @spi_acpi_id: ACPI ID (for SPI devices)
++ * @misc_name: Kernel device name (for misc character devices)
+  * @hid_id: HID device identifier (for HID devices)
+  *
+  * An entry in the table of supported hardware. For USB devices, the product ID
+@@ -66,6 +69,7 @@ struct _FpIdEntry
+     {
+       FpiDeviceUdevSubtypeFlags udev_types;
+       const gchar              *spi_acpi_id;
++      const gchar              *misc_name;
+       struct
+       {
+         guint pid;
+diff --git i/libfprint/meson.build w/libfprint/meson.build
+index f11533c..d0f041e 100644
+--- i/libfprint/meson.build
++++ w/libfprint/meson.build
+@@ -139,6 +139,7 @@ driver_sources = {
+     'focaltech_moc' : files('drivers/focaltech_moc/focaltech_moc.c'),
+     'mafpmoc' : files('drivers/mafpmoc/mafpmoc.c'),
+     'secugen' : files('drivers/secugen.c'),
++    'goodixtee' : files('drivers/goodixtee/goodixtee.c'),
+ }
+ 
+ helper_sources = {
+@@ -148,6 +149,7 @@ helper_sources = {
+     'openssl': files(),
+     'pixman': files(),
+     'udev': files(),
++    'teec': files(),
+     'virtual': files('drivers/virtual-device-listener.c'),
+ }
+ 
+diff --git i/meson.build w/meson.build
+index ab09dc1..74e6801 100644
+--- i/meson.build
++++ w/meson.build
+@@ -147,6 +147,7 @@ drivers_info = {
+     'focaltech_moc': {},
+     'mafpmoc': {},
+     'secugen': {},
++    'goodixtee': { 'helper': ['udev', 'teec'] },
+ 
+     # SPI driver (non-optional if SPI is available)
+     'elanspi': { 'spi': true, 'helper': ['udev'], 'optional': not have_spi },
+@@ -243,6 +244,16 @@ foreach i : driver_helpers
+         endif
+ 
+         optional_deps += openssl_dep
++    elif i == 'teec'
++        teec_dep = dependency('libteec', required: false)
++        if not teec_dep.found()
++            teec_dep = cc.find_library('teec', required: false)
++            if not teec_dep.found() or not cc.has_header('tee_client_api.h', dependencies: teec_dep)
++                error('libteec (optee-client) is required for @0@'.format(driver))
++            endif
++        endif
++
++        optional_deps += teec_dep
+     elif i == 'udev'
+         install_udev_rules = true
+ 

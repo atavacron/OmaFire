@@ -4,7 +4,20 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261220-video-decode-fix.md`** (2026-12-20,
+> **NEWEST / RESUME HERE: `docs/FINGERPRINT.md` (section 2026-12-20)** (parked 2026-12-20
+> 22:50 local, nothing flashed): **the power-key fingerprint reader works at the TA level; the
+> Linux stack on top is half built.** The Goodix TA is driven the way Fire OS's HAL drives it
+> (one IRQ buffer per interrupt, continuations followed); `ENROLL` needs only the `PRE_ENROLL`
+> challenge in its token. One finger is enrolled (15 swipes, `SAVE` 0, listed again in a fresh
+> session, so the TEE's secure storage works) and the TA matches it (14 of 14 swipes
+> `AUTHENTICATE_FINISH` 0; another finger 1064). Unprivileged: the Fire OS TAs are a package
+> again, `/dev/goodix_fp` is group `teeclnt`. Tool: `tools/gf-probe.c`. In flight: a libfprint
+> driver `goodix-tee` (written, in `packaging/libfprint-sunstone/0001-goodix-tee-driver.patch`,
+> never compiled) and its package (staged on the tablet in `~/lab/fp/pkg/`, three build-option
+> fixes in, one clean `makepkg` run is the resume point); then fprintd, the onboarding panel
+> (planned, not started), Omarchy's setup scripts. Nothing of this committed yet.
+>
+> **Previous: `docs/CHECKPOINT-20261220-video-decode-fix.md`** (2026-12-20,
 > nothing flashed): **video decode is fixed and live.** The GL-sink crash was Mesa 26.3.2's:
 > panfrost's compute detile of the decoder's tiled NV12 recurses (upstream `19022985a132`, still
 > in `main`). One instruction in `libgallium`, applied by SHA-256 at boot and after every mesa
@@ -12,7 +25,7 @@
 > Mesa. `tools/video-check.sh` passes (H.264 720p/1080p60, HEVC, VP9, AV1: luma bit-exact on
 > both paths); stock Clapper and glimagesink play 1080p60 with 0 dropped frames at a quarter of a
 > core. mpv and browsers decode in software (real time at 1080p); hardware decode there is a
-> project of its own. Next: send the Mesa fix upstream.
+> project of its own. Committed (`614f543`, on GitHub as `29b9f3b`).
 >
 > **Previous: `docs/CHECKPOINT-20261219-autorotate-reload.md`** (2026-12-19 20:47 UTC,
 > nothing flashed): **autorotate stuck in portrait after a Hyprland config reload.** Not inverted —

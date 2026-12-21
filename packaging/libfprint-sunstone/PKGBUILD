@@ -1,0 +1,74 @@
+# Fire Max 11 (sunstone) port: Arch's libfprint 1.94.100 plus a driver for the power-key
+# fingerprint sensor (Goodix GF3626ZS1 behind the OP-TEE trusted application), installed in
+# place of libfprint. The sensor is matched on its /dev/goodix_fp misc device, which the core
+# learns to do in the same patch. docs/FINGERPRINT.md in the port has the protocol.
+#
+# Build on the tablet (aarch64): BUILDDIR=/tmp/mkpkg makepkg
+# Install: pacman -U --ask 4 libfprint-sunstone-*.pkg.tar.zst   (replaces libfprint, if installed)
+pkgname=libfprint-sunstone
+pkgver=1.94.100
+pkgrel=1
+pkgdesc='Library for fingerprint readers, with the Goodix TEE driver of the Fire Max 11'
+url='https://fprint.freedesktop.org/'
+arch=(aarch64)
+license=(LGPL-2.1-or-later)
+depends=(
+  optee-client
+  libgcc
+  glib2
+  glibc
+  libgudev
+  libgusb
+  openssl
+  pixman
+)
+makedepends=(
+  git
+  glib2-devel
+  meson
+  systemd
+)
+provides=("libfprint=$pkgver" libfprint-2.so)
+conflicts=(libfprint)
+replaces=(libfprint)
+groups=(fprint)
+source=(https://gitlab.freedesktop.org/libfprint/libfprint/-/archive/v$pkgver/libfprint-v$pkgver.tar.gz
+        0001-goodix-tee-driver.patch)
+sha256sums=('edc90e02f330a7595ceaf37f2c6ec32ed43541347fe936d3273b0bb2524fd19c'
+            '5f41e091f6b1ed21224d85e9c92d4787ebe9a2634278565ef3f231d4c538fca1')
+
+prepare() {
+  cd libfprint-v$pkgver
+  patch -p1 < ../0001-goodix-tee-driver.patch
+}
+
+build() {
+  local meson_options=(
+    # every in-tree driver, ours included; no gobject-introspection on this image
+    -D drivers=all
+    -D installed-tests=false
+    -D introspection=false
+    -D doc=false
+    -D gtk-examples=false
+  )
+
+  arch-meson libfprint-v$pkgver build "${meson_options[@]}"
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+
+  # Omarchy's omarchy-hw-fingerprint reports this reader once the marker exists, so its
+  # fingerprint setup is never offered for a reader fprintd cannot drive.
+  install -Dm644 /dev/null "$pkgdir/usr/share/libfprint/goodix-tee.ready"
+
+  # The driver logs one coaching line per swipe at info level ("goodix-tee: sample rejected:
+  # duplicate-area"), which fprintd only passes to the journal with G_MESSAGES_DEBUG set for its
+  # log domain. The onboarding panel reads them from there.
+  install -Dm644 /dev/stdin "$pkgdir/etc/systemd/system/fprintd.service.d/70-sunstone-fingerprint.conf" <<'CONF'
+[Service]
+# Fire Max 11: let the Goodix TEE driver's per-swipe lines reach the journal.
+Environment=G_MESSAGES_DEBUG=libfprint-goodix-tee
+CONF
+}

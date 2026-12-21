@@ -1,6 +1,144 @@
 # Fingerprint sensor (power key)
 
-State as of 2026-10-13. The sensor is a Goodix GF3626ZS1 (Milan family) whose SPI bus belongs to the secure world: the Goodix trusted application in OP-TEE 3.14 (`<uuid>`, from Fire OS) drives the sensor, and Linux only switches power, reset and its interrupt.
+**State as of 2026-12-20: the reader works. A finger is enrolled through the Goodix TA and the
+TA matches it, as the unprivileged user, on the mainline kernel.** What is left is the Linux
+side: a libfprint driver, fprintd, and Omarchy's lock screen. Read "2026-12-20" first; the
+2026-10-13 text below is the earlier plumbing record.
+
+## 2026-12-20: what the HAL really does, and the way past the token
+
+The work of 2026-10-14 stopped at "ENROLL does not arm the sensor without a gatekeeper token".
+Three things undo that, all from reading Fire OS's own client (`work-super/fp/lib64/libgf_hal.so`,
+full symbol table in `.gnu_debugdata`, decompiled with Ghidra through REA) and one public
+port of the same sensor elsewhere:
+
+* **The IRQ loop was wrong, not the sensor.** `hal_milan_irq()` keeps *one* 0x4ffa8 buffer for a
+  whole interrupt and never clears it between the calls of one drain; the control block near the
+  end is armed once (`+0x4fd65` = 0x02000000, `+0x4fd94` = 0x200, `+0x4ff9c` = 1) and the TA's
+  answer in `+0x4ff9c` (2, 4, 5 = "call again") is then left alone. `gf-enroll` zeroed the buffer
+  and forced 1 every call, so every touch ended after the first reply. Reply: `+0x60` irq_type
+  (0x2 FINGER_DOWN, 0x4 FINGER_UP, 0x80 IMAGE, 0x400 ONE_FRAME_DONE, 0x4000 FDT), `+0x64` op
+  (0 enroll, 1/2 authenticate), `+0x4fcc0` group, `+0x4fcc4` finger, `+0x4fcc8` (u16) samples
+  remaining. The return status of the call that carries a frame is the sample verdict (1064
+  `MATCH_FAIL_AND_RETRY`, 0 = accepted / matched).
+* **The enroll gate is the challenge, not the signature.** [wrobelda/goodix-fp-spi-linux](https://github.com/wrobelda/goodix-fp-spi-linux)
+  runs the same GF3626ZS1 (Xiaomi Pad 5 Pro, QSEE) on Linux with fprintd: `PRE_ENROLL` returns a
+  nonce; an `ENROLL` token carrying that nonce and nothing else is accepted. The buffers are
+  identical to ours minus 4 bytes of header (their command bodies start at +100, ours at +0x60).
+  Templates are then written by the TA into its own secure storage, `SAVE` (1012) with the group
+  and finger the enrolment reported; `AUTHENTICATE_FINISH` (1086, 0x78) closes a match.
+* **The TA has four command classes** (the first `TEEC_InvokeCommand` function id): 1 normal, 2
+  client, 3 factory test, 4 dump. Command ids are the HAL's `cmd_id_table` values minus one.
+  Probed live on this TA: class 3 knows `TEST_UNTRUSTED_ENROLL` (1060), `TEST_UNTRUSTED_AUTHENTICATE`
+  (1061), `TEST_DELETE_UNTRUSTED_ENROLLED_FINGER` (1062), `TEST_POLLING_IMAGE` (1098),
+  `TEST_GET_VERSION` (1037), `TEST_CANCEL` (1066), `TEST_RESET_CLEAR` (1100) and more; it does
+  **not** know `TEST_DATA_NOISE_BASE` (1097), so the public project's "no finger, no enrolment"
+  raw-frame capture does not transfer as it stands. Class 1: `LOCKOUT` 1090, `PAUSE_ENROLL` 1091,
+  `UPDATE_CONFIG` 1109, `SCREEN_ON/OFF` 1017/1018 exist; `UNTRUSTED_PAUSE_ENROLL` 1092,
+  `ESD_CHECK` 1019 do not. Unknown ids answer 1070, wrong buffer lengths TEEC BAD_PARAMETERS.
+
+Live state on the tablet (2026-12-20 22:13): the nine Fire OS TAs are installed again as the
+`fireos-optee-tas` package (the December reflash had dropped the hand-copied files),
+`/dev/goodix_fp` is group `teeclnt` (`etc/udev/rules.d/71-sunstone-goodix-fp.rules` in the
+overlay) and `alarm` is in that group, so the research runs unprivileged over SSH.
+`tools/gf-probe.c` (build on the tablet: `gcc -O2 -Wall -o gf-probe gf-probe.c -lteec`, copy in
+`~/lab/fp/`) replaces `gf-enroll`: `info`, `raw`, `scan` (finds accepted buffer lengths),
+`poll`, `enroll [secs] [--bad-challenge]`, `auth [secs]`, `save`, `remove`, `cancel`, with
+`-S DIR` keeping every IRQ payload.
+
+### Enrolment and unlock, proven 2026-12-20 22:20-22:27
+
+With the owner swiping the key, `gf-probe -S out enroll 150`:
+
+* `ENROLL` with the challenge arms the sensor (op 0 in every reply). Each swipe: FINGER_DOWN
+  (`irq_type` 0x2, cont 2), then the continuation call returns IMAGE (0x80) whose status is the
+  sample verdict: 0 accepted, 1045 `DUPLICATE_AREA` (same spot of the finger), 1012
+  `ACQUIRED_IMAGER_DIRTY`, 1011 `ACQUIRED_PARTIAL`. An accepted frame carries the assigned finger
+  id at `+0x4fcc4` and `samples remaining` at `+0x4fcc8`: 15 samples, counting down. Run 1 took
+  20 swipes for 11 samples and the window ended at 4 left; run 2 finished with 14 of ~18 accepted.
+  The in-progress enrolment lives in the TA session: it must finish in one run.
+* `remaining == 0` with the finger id set: `SAVE` (1012, group 0 and the id at +0x60/+0x64)
+  returned 0, `ENUMERATE` listed `group 0 finger 0x898c777a`, and a fresh session listed it
+  again. So the TA's secure storage works here (REE FS plus RPMB through the stock
+  tee-supplicant; nothing had to be set up for it).
+* `gf-probe -S out auth 120`: `AUTHENTICATE` (op 1), each swipe with the enrolled finger: IMAGE
+  status 0 with the finger id; `AUTHENTICATE_FINISH` (1086, body +4 byte-swapped irq_type, +8
+  byte-swapped op, +12 group and finger) returned 0 on 14 of 14 swipes; another finger: 1064
+  `MATCH_FAIL_AND_RETRY`. `AUTHENTICATE` is one-shot: re-arm after every verdict.
+* No image data reaches the normal world in either mode (only per-frame metrics at
+  `+0x4fcc4..+0x4fd01`), so matching on host is not an option with this TA build; the driver is
+  match-on-device.
+
+Each swipe raises 3-4 sensor interrupts: finger down, then idle `irq_type` 0 replies, finger up
+(0x4); FDT (0x4000) appears between swipes. Polling `GF_CMD_IRQ` without an interrupt reports
+nothing; a fresh interrupt always starts a new drain with the control block re-armed.
+
+### The Linux stack, in progress (2026-12-20 22:50): driver written, package not yet built
+
+**libfprint driver `goodix-tee`**: written, compiles only on paper so far (the build on the
+tablet has not got past `makepkg`'s own checks yet). It lives in the patch
+`packaging/libfprint-sunstone/0001-goodix-tee-driver.patch`, applied to the upstream 1.94.100
+tarball, and adds:
+
+* `libfprint/drivers/goodixtee/goodixtee.c`: a match-on-device driver in the shape of
+  `goodixmoc`. Every action runs in a worker thread (the TEE calls block, the sensor is
+  interrupt driven); progress and results go back to the main loop with
+  `g_main_context_invoke`; `cancel()` sets a flag the worker sees at its next 100 ms poll of
+  the interrupt line and then sends `GF_CMD_CANCEL` and completes with `CANCELLED`.
+  open: `/dev/goodix_fp` power, reset, IRQ, then the TEE session and DETECT/INIT/INIT_FINISHED;
+  close and suspend power the sensor off. enroll: `PRE_ENROLL`, `ENROLL` with the challenge,
+  the IRQ drain per interrupt, `fpi_device_enroll_progress` (15 stages; a rejected swipe is a
+  retry error: duplicate area -> REMOVE_FINGER, dirty -> GENERAL, partial -> CENTER_FINGER),
+  `SAVE`, and the print gets `description` "goodix-tee/<group>/<id>". verify and identify:
+  `AUTHENTICATE` against the group, one swipe's verdict, `AUTHENTICATE_FINISH`; identify finds
+  the gallery print whose description carries the TA's matched id. list: `ENUMERATE`. delete:
+  `REMOVE`. The driver logs `goodix-tee: sample accepted remaining=N`, `... rejected:
+  duplicate-area|dirty|partial|other`, `... match finger=...` and `... no match` at info level,
+  for the onboarding panel to read from the journal.
+* a small core change: udev devices can be matched by a misc character device's kernel name
+  (`FPI_DEVICE_UDEV_SUBTYPE_MISC`, `FpIdEntry.misc_name`, `fpi_device_get_udev_data`),
+  because libfprint only knew spidev and hidraw before; the driver's table names `goodix_fp`.
+* meson: a `teec` helper (`libteec`, with `tee_client_api.h`) and the driver in the list.
+
+**`packaging/libfprint-sunstone/`**: PKGBUILD (`arch=(aarch64)`, `provides=(libfprint=1.94.100
+libfprint-2.so)`, `conflicts=(libfprint)`, depends on `optee-client`), the patch and a README.
+It also installs `/usr/share/libfprint/goodix-tee.ready` (what Omarchy's
+`omarchy-hw-fingerprint` waits for) and a `fprintd.service` drop-in setting
+`G_MESSAGES_DEBUG=libfprint-goodix-tee`, without which fprintd drops the driver's info lines.
+
+State of the build (staged on the tablet in `~/lab/fp/pkg/libfprint-sunstone/`, tarball,
+patch and PKGBUILD in place, checksums right): three `makepkg` runs failed on option names
+(`introspection` and `doc` are booleans: now `false`), one on the missing `teec` helper entry
+(fixed); the last one only on the patch's checksum after that fix (fixed). **The next step is
+one clean run**:
+
+    rm -rf /tmp/mkpkg/libfprint-sunstone
+    cd ~/lab/fp/pkg/libfprint-sunstone && BUILDDIR=/tmp/mkpkg makepkg -f
+
+Expect compile errors in the driver on the first real build (it has not been through a
+compiler). Then, as root: `pacman -U --ask 4 libfprint-sunstone-*.pkg.tar.zst` and
+`pacman -S fprintd` (ALARM has 1.94.5; its `libfprint-2.so=2-64` is satisfied by ours). Check:
+`fprintd-list alarm` lists the reader, `journalctl -u fprintd` shows the device.
+
+**Onboarding panel (not started)**: the plan is a first-party Quickshell plugin
+`omarchy.fingerprint` under `tools/omarchy-arm/shell/plugins/fingerprint/` (manifest, a
+`Backend.qml` wrapping `Quickshell.Io` processes for `fprintd-list/-enroll/-delete/-verify` plus
+a `journalctl -u fprintd -f -o cat` tail for the coaching lines, a hand picker, an enrol view
+with a 15-segment ring, a list with delete and test, and "Use fingerprint to unlock", which runs
+`omarchy-apply-lock`). Summoned with `omarchy-shell shell summon omarchy.fingerprint`. The
+subagent given this brief was cut off by a usage limit before writing anything. Two fork
+scripts need a change for the tablet: `omarchy-setup-security-fingerprint` installs
+`libfprint-git` from omarchy-pkgs (no such repo on the tablet; skip when our package provides
+libfprint, and add `--skip-enroll` so the panel can call it for the sudo/polkit PAM lines).
+
+After that: reboot (owner) and suspend/resume checks (template still listed, sensor back).
+
+The raw-frame routes (class 3 `TEST_UNTRUSTED_ENROLL`, whose buffer length is still unknown, and
+`TEST_POLLING_IMAGE`) are no longer needed for unlock and stay unexplored.
+
+## 2026-10-13 record
+
+The sensor is a Goodix GF3626ZS1 (Milan family) whose SPI bus belongs to the secure world: the Goodix trusted application in OP-TEE 3.14 (`<uuid>`, from Fire OS) drives the sensor, and Linux only switches power, reset and its interrupt.
 
 ## Working
 
