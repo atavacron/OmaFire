@@ -193,6 +193,8 @@ if want omarchy; then
 		cp -a "$OMARCHY_VENDOR" "$ROOTFS/usr/share/omarchy"
 		rm -rf "$ROOTFS/usr/share/omarchy/.git"
 		rm -rf "$ROOTFS/usr/share/omarchy/"*.pkg.tar.*
+		# cp -a preserves the host user; root then runs git init/commit, so make it root-owned.
+		chown -R root:root "$ROOTFS/usr/share/omarchy"
 		git -C "$ROOTFS/usr/share/omarchy" init -q
 		git -C "$ROOTFS/usr/share/omarchy" checkout -q -B "$OMARCHY_BRANCH"
 		git -C "$ROOTFS/usr/share/omarchy" add -A
