@@ -284,6 +284,7 @@ preloader → LK (Amazon, locked in place) → boot (p20): our Image + DTB + ini
 | `installer/` | `install.sh` and its README |
 | `packaging/` | PKGBUILDs |
 | `vendor/omarchy-arm/` | Vendored omarchy-arm snapshot (upstream commit `b3e6a138`, MIT) copied into the rootfs |
+| `vendor/ttfx/` | Vendored `omacom/ttfx` v0.5.0 static aarch64 build (MIT) used by `packaging/ttfx` |
 | `tools/` | Kernel/DTB/initramfs/boot-image builders, LK DT check, `boot-fastboot.sh`, test harness |
 
 ## Caveats and credits
