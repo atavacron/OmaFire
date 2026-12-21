@@ -300,7 +300,8 @@ preloader → LK (Amazon, locked in place) → boot (p20): our Image + DTB + ini
   tooling for sunstone (Rortiz2's threads; see `installer/README.md`).
 - Kernel code and device tree are GPL-2.0-only, as the kernel tree they come from; the
   rootfs packages keep their own licences; the vendored `vendor/omarchy-arm` tree keeps its
-  MIT licence (© David Heinemeier Hansson).
+  MIT licence (© David Heinemeier Hansson); `vendor/ttfx/` is the MIT-licensed upstream
+  `omacom/ttfx` static aarch64 build (see its `README.md`).
 
 ## License
 

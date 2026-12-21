@@ -147,6 +147,11 @@ if want custom; then
 		# packages already built in the directory stay for build-one-pkg.sh to reuse.
 		mkdir -p "$ROOTFS/home/builder/$p"
 		cp -a "$ROOT/packaging/$p/." "$ROOTFS/home/builder/$p/"
+		if [[ $p == ttfx ]]; then
+			ttfx_bin="$ROOT/vendor/ttfx/ttfx-0.5.0-aarch64-musl"
+			[[ -f $ttfx_bin ]] || die "missing vendored $ttfx_bin"
+			cp "$ttfx_bin" "$ROOTFS/home/builder/$p/ttfx-0.5.0-aarch64-musl"
+		fi
 		in_chroot "/root/build-one-pkg.sh $p ${ONLY[$p]:-}"
 	done
 	in_chroot '
