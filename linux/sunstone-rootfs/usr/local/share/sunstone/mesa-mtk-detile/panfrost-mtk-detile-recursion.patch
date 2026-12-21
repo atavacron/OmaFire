@@ -1,0 +1,49 @@
+diff --git a/src/gallium/drivers/panfrost/pan_cmdstream.c b/src/gallium/drivers/panfrost/pan_cmdstream.c
+index 926aa09..f86a885 100644
+--- a/src/gallium/drivers/panfrost/pan_cmdstream.c
++++ b/src/gallium/drivers/panfrost/pan_cmdstream.c
+@@ -4110,7 +4110,11 @@ panfrost_mtk_detile_compute(struct panfrost_context *ctx, struct pipe_blit_info
+       goto out_restore_res;
+    }
+ 
++   /* The source planes are still MTK tiled at this point; they are bound
++    * as images on purpose. */
++   ctx->in_mtk_detile = true;
+    pipe->set_shader_images(pipe, MESA_SHADER_COMPUTE, 0, 4, 0, image);
++   ctx->in_mtk_detile = false;
+ 
+    /* launch the compute shader */
+    struct pan_mod_convert_shader_data *shader =
+diff --git a/src/gallium/drivers/panfrost/pan_context.c b/src/gallium/drivers/panfrost/pan_context.c
+index b2eb81a..8cf67ed 100644
+--- a/src/gallium/drivers/panfrost/pan_context.c
++++ b/src/gallium/drivers/panfrost/pan_context.c
+@@ -243,9 +243,11 @@ panfrost_set_shader_images(struct pipe_context *pctx,
+       struct panfrost_resource *rsrc = pan_resource(image->resource);
+ 
+       /* Images don't work with AFBC/AFRC/tiled, since they require
+-       * pixel-level granularity */
++       * pixel-level granularity. The MTK detile pass is the one exception:
++       * it binds the tiled planes themselves as images to read them raw, and
++       * converting them here would call back into the detile, forever. */
+       if (drm_is_afbc(rsrc->modifier) || drm_is_afrc(rsrc->modifier) ||
+-          drm_is_mtk_tiled(rsrc->modifier)) {
++          (drm_is_mtk_tiled(rsrc->modifier) && !ctx->in_mtk_detile)) {
+          pan_resource_modifier_convert(
+             ctx, rsrc, DRM_FORMAT_MOD_ARM_16X16_BLOCK_U_INTERLEAVED, true,
+             "Shader image");
+diff --git a/src/gallium/drivers/panfrost/pan_context.h b/src/gallium/drivers/panfrost/pan_context.h
+index fdb750b..53baf4b 100644
+--- a/src/gallium/drivers/panfrost/pan_context.h
++++ b/src/gallium/drivers/panfrost/pan_context.h
+@@ -199,6 +199,10 @@ struct panfrost_context {
+    struct pipe_image_view images[MESA_SHADER_STAGES][PIPE_MAX_SHADER_IMAGES];
+    uint32_t image_mask[MESA_SHADER_STAGES];
+ 
++   /* Set while the MTK detile pass binds the still-tiled source planes as
++    * shader images, so panfrost_set_shader_images() leaves them alone. */
++   bool in_mtk_detile;
++
+    struct panfrost_sampler_state *samplers[MESA_SHADER_STAGES][PIPE_MAX_SAMPLERS];
+    unsigned sampler_count[MESA_SHADER_STAGES];
+    uint32_t valid_samplers[MESA_SHADER_STAGES];

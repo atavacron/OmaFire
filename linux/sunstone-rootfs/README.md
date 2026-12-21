@@ -33,23 +33,23 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   broker concurrently. `dbus-broker` is deliberately not ordered (`user@1000` is already
   `After=dbus-broker`). "Reboots when on USB" is a different thing — the PMIC's charger
   auto-power-on, see the checkpoint.
-* Video sinks (2026-12-19, `docs/CHECKPOINT-20261219-video-decode-regression.md`):
-  `home/alarm/.config/environment.d/95-sunstone-video-sink.conf` sets
-  `GST_PLUGIN_FEATURE_RANK=waylandsink:300,glimagesink:0`, and `usr/local/bin/clapper` (install
-  0755) wraps `/usr/bin/clapper` with
-  `--video-sink="videoconvert ! video/x-raw,format=I420 ! gtk4paintablesink"`. Why: the mtk-vcodec
-  decoder can only emit MediaTek's *tiled* NV12 (`NV12_16L32S` — the driver's capture queue offers
-  MM21 and nothing else), and `glimagesink` and Clapper's `clappersink` advertise that format in
-  their caps without being able to import it: they recurse inside Mesa's Gallium driver and die with
-  SIGSEGV. Because the sinks claim it, autoplugging inserts no converter, so H.264 video crashed
-  every GStreamer player. Demoting `glimagesink` makes `autovideosink` choose `waylandsink`, which
-  does not claim the tiled format, so GStreamer inserts a `videoconvert`; the hardware decoder still
-  decodes. Clapper ignores that (it hardcodes `clappersink`) and every embeddable sink fails on the
-  tiled format its own way — `gtk4paintablesink` alone logs `Gdk-CRITICAL: Failed to download …
-  dmabuf texture (format NV12:0xb0…)` per frame, and `videoconvert` passes the tiled format through
-  unless a format is forced — hence the pipeline, which converts and then embeds. Both files come out
-  when gstgl or Mesa handles the tiled format correctly. Note `usr/local/bin` precedes `/usr/bin` in
-  the image's PATH, which is what makes the wrapper effective for the menu's `Exec=clapper`.
+* Video decode (2026-12-20, `docs/CHECKPOINT-20261220-video-decode-fix.md`): Mesa 26.3.2's
+  panfrost imports the decoder's tiled NV12 (MediaTek 16L32) and detiles it with a compute pass,
+  but that pass recurses forever and takes every GL sink down with SIGSEGV (upstream `19022985a132`).
+  `usr/local/bin/sunstone-mesa-mtk-detile` flips the one instruction responsible, by SHA-256 of
+  `libgallium` (copy, patch, verify, rename), so `glimagesink`, Clapper and anything else that
+  imports the frame into GL get the hardware decode directly. It runs from
+  `etc/systemd/system/sunstone-mesa-mtk-detile.service` (enabled at image build; before the
+  autologin getty, every boot) and from `etc/pacman.d/hooks/sunstone-mesa-mtk-detile.hook` (after
+  every mesa transaction). A Mesa build it does not recognise is left untouched and gets the
+  fallback instead: `/etc/environment.d/95-sunstone-video-sink.conf`
+  (`GST_PLUGIN_FEATURE_RANK=waylandsink:300,glimagesink:0`) and a `/usr/local/bin/clapper` wrapper,
+  installed from the templates in `usr/local/share/sunstone/video-fallback/`: hardware decode, CPU
+  detile, no crash. The source fix, for a Mesa rebuild or upstream, is
+  `usr/local/share/sunstone/mesa-mtk-detile/panfrost-mtk-detile-recursion.patch`. `pacman -Qkk
+  mesa` reports `libgallium` as altered: that is this. Check with `tools/video-check.sh` (on the
+  tablet). The 2026-12-19 user drop-in and Clapper wrapper are gone (an installed tablet keeps
+  the drop-in until it is deleted; it only costs the GL path).
 * Clock (2026-10-22; default changed to UTC 2026-12-19): `etc/localtime` → `UTC` (a symlink,
   copied with `cp -P`; the image ships a zone-neutral default — set yours with
   `timedatectl set-timezone`, or at first boot via `sunstone-setup-apply`) and

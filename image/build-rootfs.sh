@@ -249,6 +249,7 @@ if want finish; then
 		systemctl enable serial-getty@ttyGS0.service    # USB console = kernel console=ttyGS0 (g_serial)
 		systemctl enable NetworkManager.service
 		systemctl enable sunstone-usb-power.service       # 3 A input limit; else 500 mA charging
+		systemctl enable sunstone-mesa-mtk-detile.service  # panfrost detile fix for video, or the fallback
 		systemctl enable sunstone-vendor-dt-modules.service  # ConditionFirmware-gated
 		systemctl enable sunstone-pacman-init.service
 		systemctl enable sunstone-grow-root.service      # fill the userdata partition

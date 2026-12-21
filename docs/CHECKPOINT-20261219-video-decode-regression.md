@@ -1,5 +1,10 @@
 # Checkpoint — 2026-12-19: video playback regression (hardware decode crashes in the GL sink)
 
+> **Superseded 2026-12-20 by `docs/CHECKPOINT-20261220-video-decode-fix.md`.** The crash was
+> Mesa's panfrost detile recursing, not an import that cannot work; the fix is a one-instruction
+> patch applied at boot, and the env drop-in and Clapper wrapper below are removed. The Clapper
+> "flakiness" was a leftover clapper process holding the single-instance name. Kept as written.
+
 **Status: open. Hardware H.264 decode works to `waylandsink`; it segfaults when the
 frames reach a GL sink. Clapper is broken. Nothing flashed; this is a software-stack
 regression in the running rootfs (Mesa 26.3.2 + GStreamer 1.28.10).**

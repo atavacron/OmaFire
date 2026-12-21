@@ -1,0 +1,15 @@
+#!/bin/bash
+# sunstone video fallback (installed and removed by sunstone-mesa-mtk-detile)
+#
+# Clapper with a video sink that can take MediaTek's tiled NV12 (the only layout mtk-vcodec
+# decodes to) without Mesa's panfrost detile fix. Clapper hardcodes its own clappersink, which
+# imports the frame into GL, where Mesa recurses and dies with SIGSEGV; demoting it by rank does
+# not help, it is requested by name, so the --video-sink option is the lever.
+#
+# The sink is a pipeline, not a bare element: forcing the output format is what makes
+# videoconvert convert (it has a fast path that passes the tiled format through), and
+# gtk4paintablesink then embeds the frames in Clapper's own window. waylandsink plays too, but
+# pops the video out into a window of its own.
+#
+# 95-sunstone-video-sink.conf (same directory) covers the autovideosink-based players.
+exec /usr/bin/clapper --video-sink="videoconvert ! video/x-raw,format=I420 ! gtk4paintablesink" "$@"

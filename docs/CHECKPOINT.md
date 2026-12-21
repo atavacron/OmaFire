@@ -4,21 +4,26 @@
 > 15 W USB power fix (read that one for the "what and why"; the checkpoint below is the
 > forensic log).
 >
-> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261219-autorotate-reload.md`** (2026-12-19 20:47 UTC,
+> **NEWEST / RESUME HERE: `docs/CHECKPOINT-20261220-video-decode-fix.md`** (2026-12-20,
+> nothing flashed): **video decode is fixed and live.** The GL-sink crash was Mesa 26.3.2's:
+> panfrost's compute detile of the decoder's tiled NV12 recurses (upstream `19022985a132`, still
+> in `main`). One instruction in `libgallium`, applied by SHA-256 at boot and after every mesa
+> transaction by `sunstone-mesa-mtk-detile` (overlay), with a waylandsink fallback for an unknown
+> Mesa. `tools/video-check.sh` passes (H.264 720p/1080p60, HEVC, VP9, AV1: luma bit-exact on
+> both paths); stock Clapper and glimagesink play 1080p60 with 0 dropped frames at a quarter of a
+> core. mpv and browsers decode in software (real time at 1080p); hardware decode there is a
+> project of its own. Next: send the Mesa fix upstream.
+>
+> **Previous: `docs/CHECKPOINT-20261219-autorotate-reload.md`** (2026-12-19 20:47 UTC,
 > nothing flashed): **autorotate stuck in portrait after a Hyprland config reload.** Not inverted —
 > sensor `left-up` maps to transform 1; compositor had been reset to native 0 by `monitors.lua`
 > (no transform) and the follower only applies on an orientation *event*. Live correction
 > `sunstone-autorotate set 1` put DSI-1 back to transform 1. Lasting fix (re-apply `rotation-seen`
-> after load/reload) offered, not authorised. Cursor hide is done (`5a511a1`). Video is parked
-> (`docs/CHECKPOINT-20261219-video-decode-regression.md`). `go` = lasting autorotate fix only.
+> after load/reload) offered, not authorised. Cursor hide is done (`5a511a1`).
 >
 > **Previous: `docs/CHECKPOINT-20261219-video-decode-regression.md`** (2026-12-19,
-> nothing flashed): **video playback is broken in GStreamer players.** Cause pinned: `v4l2slh264dec`
-> emits MediaTek's *tiled* `NV12_16L32S`, and GStreamer's GL sink recurses infinitely importing it
-> into Mesa 26.3.2 Gallium (core: SEGV_MAPERR, thread `gstglcontext`, repeating frames) → SIGSEGV.
-> Forcing a linear format fixes it (`… ! videoconvert ! video/x-raw,format=I420 ! glimagesink` OK),
-> and decode itself is fine (`… ! videoconvert ! waylandsink` OK). Env drop-in is live; Clapper
-> wrapper installed but stale vs repo and flaky. Next: tiled-NV12 GL import; report to GStreamer/Mesa.
+> nothing flashed): the GL-sink crash as first seen. **Fixed 2026-12-20** (above); its "tiled
+> NV12 cannot be imported" diagnosis was wrong and its env drop-in and Clapper wrapper are gone.
 >
 > **Previous: `docs/CHECKPOINT-20261219-shutdown-hang.md`** (2026-12-19 13:41,
 > nothing flashed, overlay only): **"shutdown reboots" was two things.** (1) On USB the tablet

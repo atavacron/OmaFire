@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = mesa
+
+[Action]
+Description = Sunstone: apply the panfrost MediaTek detile fix to Mesa, or route video around it
+When = PostTransaction
+Exec = /usr/local/bin/sunstone-mesa-mtk-detile

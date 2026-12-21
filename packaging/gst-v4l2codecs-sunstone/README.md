@@ -1,5 +1,11 @@
 # gst-v4l2codecs-sunstone
 
+**Retired 2026-12-20: not needed with gst-plugins-bad 1.28.10 on kernel #29, and not
+installed.** The rebuilt rootfs carries the stock plugin, and `tools/video-check.sh` shows its
+frames bit-exact against ffmpeg for H.264 (720p and 1080p60), HEVC, VP9 and AV1, with no squeeze
+on 720p. The GL playback crash that followed the rebuild was Mesa's, not this plugin's:
+`docs/CHECKPOINT-20261220-video-decode-fix.md`. Kept as the record of the 1.28.8 fix.
+
 GStreamer's `v4l2codecs` plugin (gst-plugins-bad 1.28.8) with one fix, built natively on the
 tablet and dropped over the packaged plugin. Needed for correct pictures from the MT8188
 hardware decoder (checkpoint §50).

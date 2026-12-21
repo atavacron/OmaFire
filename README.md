@@ -46,7 +46,7 @@ display icons.](docs/media/omarchy-sunstone-hero.webp)
 | Touch, pen | ✅ | Native multi-touch and the pen digitizer; touch tracking survives the panel's orientation changes |
 | Wi-Fi, Bluetooth | ✅ | MT7902 over SDIO (`mt76` / `btmtksdio`), NetworkManager, BlueZ with A2DP through PipeWire |
 | Audio | ✅ | Speakers and microphones through the MT6359 codec and PipeWire (UCM profile) |
-| Video decode | ◐ | H.264 / HEVC / VP9 / AV1 through the SCP co-processor (`mtk-vcodec`). The GL sinks cannot take MediaTek's tiled NV12, so the port routes playback through `waylandsink` (an env drop-in plus a Clapper wrapper) — playback works and the hardware decoder still decodes; see `docs/CHECKPOINT-20261219-video-decode-regression.md` |
+| Video decode | ✅ | H.264 / HEVC / VP9 / AV1 through the SCP co-processor (`mtk-vcodec`), bit-exact against ffmpeg on every frame; Clapper and GStreamer's GL sinks take the frame straight into GL (1080p60, 0 dropped, a quarter of one core). mpv and browsers decode in software, which plays 1080p in real time; see `docs/CHECKPOINT-20261220-video-decode-fix.md` |
 | Battery, charging | ✅ | Percentage, status, current, temperature, time-to-empty in the bar; USB input raised from 0.5 A to 15 W |
 | Sensors | ✅ | Accelerometer (MC3416, new driver), ambient light (LTR-578); auto-rotate and auto-brightness |
 | Power key, volume keys, cover switch | ✅ | Lock, power menu, suspend on cover-close |
@@ -65,9 +65,8 @@ package, `linux-sunstone29-modules`); firewall on. 1,042 packages.
 
 Known rough edges: **a software power-off while USB power is attached turns the tablet back on**
 (the PMIC's charger auto-power-on — see `docs/CHECKPOINT-20261219-shutdown-hang.md`); the fuel
-gauge is voltage-estimated, not coulomb-counted; **GStreamer's GL video sinks crash on MediaTek's
-tiled NV12**, so the port routes playback through `waylandsink` (see
-`docs/CHECKPOINT-20261219-video-decode-regression.md`), and mpv falls back to software decoding.
+gauge is voltage-estimated, not coulomb-counted; mpv and the browsers decode video in software
+(1.3 to 2 cores for 1080p30), since nothing gives their ffmpeg the V4L2 stateless decoder.
 
 ## Try it
 

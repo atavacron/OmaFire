@@ -1,0 +1,100 @@
+#!/bin/bash
+# sunstone-mesa-mtk-detile: make panfrost's detile of MediaTek's tiled NV12 work, or route
+# video around it. Run at every boot (sunstone-mesa-mtk-detile.service) and after every mesa
+# transaction (etc/pacman.d/hooks/sunstone-mesa-mtk-detile.hook); idempotent.
+#
+# The mtk-vcodec decoder only outputs NV12 in MediaTek's 16L32 tile layout (modifier
+# 0x0b00000000000001). Mesa 26.3.2 panfrost imports such a frame and detiles it with a compute
+# pass, but that pass binds the still-tiled planes as shader images, and
+# panfrost_set_shader_images() converts every tiled image it is handed, which calls the detile
+# again: the first GL draw that samples a decoded frame recurses until the stack dies (SIGSEGV
+# in every GStreamer GL sink, Clapper, anything that imports the frame). Regression from Mesa
+# commit 19022985a132 "panfrost: Fix MTK tiled resources mapped as shader images" (MR 40124).
+#
+# For mesa 1:26.3.2-1 the fix is one instruction in libgallium: the mask of layout vendors that
+# panfrost_set_shader_images() converts, `movk x25, #1, lsl #48` at file offset 0x153ed4c, sets
+# the MediaTek bit. Clearing it leaves the detile's own image bindings alone. (It also stops
+# converting *application* image bindings on tiled resources, which the source patch next to
+# this script keeps doing: use that for a Mesa rebuild or an upstream fix.)
+#
+# Recognised by SHA-256, nothing else:
+#   pristine   -> patched (atomic replace), fallback removed
+#   patched    -> fallback removed
+#   other file -> left alone; the waylandsink fallback is installed and a warning is logged,
+#                 because an unknown Mesa may still carry the recursion
+#
+# See docs/CHECKPOINT-20261220-video-decode-fix.md.
+set -eu
+
+LIB=/usr/lib/libgallium-26.3.2-arch1.1.so
+PRISTINE=b497da5e427a6445b39b2ee9400ddb2624252393c5aafb7df74a0b05f18139ed
+PATCHED=f3c68749b7300f7aa73b3aa85c7bf2d227b301df721f0538a2858afb9a72026a
+# File offset of the movk, and the little-endian bytes of the word before and after.
+OFFSET=$((0x153ed4c))
+BEFORE='39 00 e0 f2'
+AFTER='\x19\x00\xe0\xf2'
+
+TEMPLATES=/usr/local/share/sunstone/video-fallback
+FALLBACK_ENV=/etc/environment.d/95-sunstone-video-sink.conf
+FALLBACK_CLAPPER=/usr/local/bin/clapper
+MARKER='# sunstone video fallback'
+
+sha() { sha256sum "$1" | cut -d' ' -f1; }
+
+state() {
+   [ -f "$LIB" ] || { echo unsupported; return; }
+   local s
+   s=$(sha "$LIB")
+   if [ "$s" = "$PRISTINE" ]; then echo pristine
+   elif [ "$s" = "$PATCHED" ]; then echo patched
+   else echo unsupported; fi
+}
+
+fallback_on() {
+   install -D -m0644 "$TEMPLATES/95-sunstone-video-sink.conf" "$FALLBACK_ENV"
+   install -D -m0755 "$TEMPLATES/clapper" "$FALLBACK_CLAPPER"
+   echo "video fallback installed: $FALLBACK_ENV and $FALLBACK_CLAPPER (take effect at next login)"
+}
+
+fallback_off() {
+   rm -f "$FALLBACK_ENV"
+   if grep -q -F "$MARKER" "$FALLBACK_CLAPPER" 2>/dev/null; then rm -f "$FALLBACK_CLAPPER"; fi
+}
+
+patch() {
+   local tmp
+   tmp=$(mktemp "$LIB.XXXXXX")
+   cp -a "$LIB" "$tmp"
+   # Patch the copy, verify the copy, then swap it in: a process that has the old file mapped
+   # never sees a half-patched page, and the rename only reaches new processes.
+   if [ "$(od -An -tx1 -j $OFFSET -N4 "$tmp")" != " $BEFORE" ]; then
+      rm -f "$tmp"
+      echo "ERROR: $LIB does not carry the expected instruction at $OFFSET; left untouched" >&2
+      return 1
+   fi
+   printf "$AFTER" | dd of="$tmp" bs=1 seek=$OFFSET conv=notrunc status=none
+   if [ "$(sha "$tmp")" != "$PATCHED" ]; then
+      rm -f "$tmp"
+      echo "ERROR: the patched copy of $LIB does not hash as expected; left untouched" >&2
+      return 1
+   fi
+   mv -f "$tmp" "$LIB"
+}
+
+case "$(state)" in
+pristine)
+   patch
+   fallback_off
+   echo "patched $LIB: panfrost MTK detile recursion removed"
+   ;;
+patched)
+   fallback_off
+   ;;
+*)
+   if [ -f "$LIB" ]; then h=$(sha "$LIB"); else h=none; fi
+   echo "WARNING: $LIB is not mesa 1:26.3.2-1 (sha256 $h)." >&2
+   echo "The panfrost MTK detile fix cannot be applied to it; video goes through waylandsink" >&2
+   echo "(hardware decode, CPU detile) until sunstone-mesa-mtk-detile knows this build." >&2
+   fallback_on
+   ;;
+esac

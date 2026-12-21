@@ -1,0 +1,15 @@
+[Unit]
+Description=Sunstone: panfrost detile fix for MediaTek tiled video frames (Mesa), or the waylandsink fallback
+# Patches Mesa on disk, by SHA-256; a Mesa build it does not know gets the fallback instead.
+# Idempotent, so it runs on every boot before the autologin getty can start the session
+# (anything that samples a decoded frame in GL before this would die with SIGSEGV), and the
+# pacman hook runs the same script after a mesa transaction.
+After=local-fs.target
+Before=getty@tty1.service display-manager.service graphical.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/sunstone-mesa-mtk-detile
+
+[Install]
+WantedBy=multi-user.target
