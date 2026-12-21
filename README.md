@@ -97,10 +97,31 @@ partition (p10) and the 8 firmware blobs named in `linux/initramfs/firmware.sha2
 Get the tablet-side inputs while it is unlocked in kaeru fastboot:
 
 ```sh
-fastboot fetch dtbo dtbo.img          # p10 device tree overlay
-mkdir -p firmware                     # put the 8 files named in linux/initramfs/firmware.sha256 here
-#   from a running install: /usr/lib/firmware; from Fire OS (root shell/TWRP): /vendor/firmware
+fastboot fetch dtbo dtbo.img          # p10 device tree overlay (read from your tablet)
 ```
+
+The 8 firmware blobs are the vendors' files for **your** tablet's panel/Wi-Fi/BT hardware; they
+are not redistributed. The exact filenames and SHA-256s are in `linux/initramfs/firmware.sha256`.
+Collect them from your tablet into a flat host directory `firmware/`:
+
+```sh
+mkdir -p firmware
+# From a running OmaFire/Omarchy install (search in case they are under mediatek/):
+#   for f in $(awk '{print $2}' linux/initramfs/firmware.sha256); do
+#     ssh alarm@<tablet> "find /usr/lib/firmware -name '$f' -exec cat {} \;" > "firmware/$f"
+#   done
+# From stock Fire OS: they are in /vendor/firmware/ but SELinux hides them from a normal
+# adb pull — use the root shell from the temp-root thread (or TWRP's root shell with /vendor
+# mounted) and copy the same 8 filenames to /sdcard, then adb pull them into firmware/.
+#
+# Provisioning verifies every blob against firmware.sha256 before using it:
+# tools/provision-initramfs.py --snapshot --firmware firmware/
+```
+
+The dtbo is passed to the DTB builder below; the firmware blobs are copied into
+`linux/initramfs/lib/firmware/` by `provision-initramfs.py` and packed into `boot.img` by
+`build-initramfs.sh` → `mk-boot-v2.py`. They are what make the built kernel bring up the display,
+touch and Wi-Fi/BT on your unit; without them the image boots but those devices will not work.
 
 Build the boot image from a fresh clone:
 
