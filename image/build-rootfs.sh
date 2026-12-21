@@ -288,7 +288,7 @@ if want finish; then
 	mkdir -p "$(dirname "$OUT")"
 	log "writing $OUT"
 	( cd "$ROOTFS" && bsdtar -cpf - . ) | zstd -T0 -19 -o "$OUT" -f
-	sha256sum "$OUT" | tee "$OUT.sha256"
+	( cd "$(dirname "$OUT")" && sha256sum "$(basename "$OUT")" | tee "$(basename "$OUT").sha256" )
 	du -sh "$ROOTFS"
 fi
 
