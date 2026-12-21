@@ -168,36 +168,35 @@ fi
 
 if want omarchy; then
 	log "omarchy: install $OMARCHY_BRANCH @ $OMARCHY_COMMIT into /usr/share/omarchy"
-	# Prefer the local pinned checkout (tools/omarchy-arm): it is the exact pinned commit and
-	# needs no Gitea credentials. Fall back to a network clone only if it is absent.
-	# Clone the pinned commit out of its object store rather than copying its working tree: that
-	# checkout may be on another branch or mid-change (an upstream integration was, 2026-10-21),
-	# and the image must carry exactly the pin.
-	LOCAL_OMARCHY="$ROOT/tools/omarchy-arm"
-	# safe.directory: the checkout belongs to the host user and the build runs as root (Docker).
-	# Git honours it only from a global or system config file (not "git -c" or GIT_CONFIG_*),
-	# so point the global config at a throwaway file holding just that.
-	GIT_CONFIG_GLOBAL=$(mktemp)
-	export GIT_CONFIG_GLOBAL
-	git config --global safe.directory '*'
-	git config --global uploadpack.allowAnySHA1InWant true   # fetch the pin by its hash
-	if [[ -d "$LOCAL_OMARCHY/.git" ]] && git -C "$LOCAL_OMARCHY" cat-file -e "$OMARCHY_COMMIT^{commit}" 2>/dev/null; then
+	# OMARCHY_REPO is either a path in this repo (vendor/omarchy-arm, the default)
+	# or a URL. The vendored snapshot is a plain tree; make it a git checkout on
+	# the pinned branch so Omarchy's scripts see the repository they expect.
+	OMARCHY_VENDOR="$ROOT/$OMARCHY_REPO"
+	if [[ $OMARCHY_REPO != *://* && -d $OMARCHY_VENDOR ]]; then
 		rm -rf "$ROOTFS/usr/share/omarchy"
 		mkdir -p "$ROOTFS/usr/share"
-		# Only the pinned commit (depth 1): the full history is 1.2 GB against a 77 MB tree.
-		# origin is the fork's own repo, so "git pull" can still update it.
+		cp -a "$OMARCHY_VENDOR" "$ROOTFS/usr/share/omarchy"
+		rm -rf "$ROOTFS/usr/share/omarchy/.git"
+		rm -rf "$ROOTFS/usr/share/omarchy/"*.pkg.tar.*
+		git -C "$ROOTFS/usr/share/omarchy" init -q
+		git -C "$ROOTFS/usr/share/omarchy" checkout -q -B "$OMARCHY_BRANCH"
+		git -C "$ROOTFS/usr/share/omarchy" add -A
+		GIT_AUTHOR_NAME=user GIT_AUTHOR_EMAIL=you@example.com \
+		GIT_COMMITTER_NAME=user GIT_COMMITTER_EMAIL=you@example.com \
+		GIT_AUTHOR_DATE='2026-11-05T15:34:43Z' GIT_COMMITTER_DATE='2026-11-05T15:34:43Z' \
+		git -C "$ROOTFS/usr/share/omarchy" commit -q -m "omarchy-arm $OMARCHY_COMMIT (vendored snapshot)"
+		echo "  omarchy-arm vendored snapshot $OMARCHY_COMMIT ($OMARCHY_BRANCH)"
+	# The legacy local checkout (tools/omarchy-arm, gitignored) and a network
+	# clone remain supported for working against a fork before vendoring.
+	elif [[ -d "$ROOT/tools/omarchy-arm/.git" ]] && git -C "$ROOT/tools/omarchy-arm" cat-file -e "$OMARCHY_COMMIT^{commit}" 2>/dev/null; then
+		LOCAL_OMARCHY="$ROOT/tools/omarchy-arm"
+		rm -rf "$ROOTFS/usr/share/omarchy"
+		mkdir -p "$ROOTFS/usr/share"
 		full=$(git -C "$LOCAL_OMARCHY" rev-parse "$OMARCHY_COMMIT^{commit}")
 		git init -q "$ROOTFS/usr/share/omarchy"
-		git -C "$ROOTFS/usr/share/omarchy" remote add origin "$OMARCHY_REPO"
 		git -C "$ROOTFS/usr/share/omarchy" fetch -q --depth 1 "file://$LOCAL_OMARCHY" "$full"
-		# On the pin's branch, tracking origin's: omarchy-update pulls the clone (omarchy-update-dev
-		# needs an upstream; a detached HEAD has none) and omarchy-update-available compares HEAD with
-		# origin's branch head. The tracking ref starts at the pin, so the first check is "up to date".
 		git -C "$ROOTFS/usr/share/omarchy" checkout -q -B "$OMARCHY_BRANCH" FETCH_HEAD
-		git -C "$ROOTFS/usr/share/omarchy" update-ref "refs/remotes/origin/$OMARCHY_BRANCH" FETCH_HEAD
-		git -C "$ROOTFS/usr/share/omarchy" branch -q --set-upstream-to="origin/$OMARCHY_BRANCH"
 		echo "  omarchy-arm $(git -C "$ROOTFS/usr/share/omarchy" rev-parse --short HEAD) (pin $OMARCHY_COMMIT)"
-		rm -f "$GIT_CONFIG_GLOBAL"; unset GIT_CONFIG_GLOBAL
 	else
 		in_chroot "rm -rf /usr/share/omarchy
 			git clone --branch $OMARCHY_BRANCH '$OMARCHY_REPO' /usr/share/omarchy

@@ -1,0 +1,168 @@
+#!/bin/bash
+
+# omarchy:summary=Send an Omarchy desktop notification
+# omarchy:args=[--exec <command>] [--app-name <app-name>] [-g <glyph>] [-u <low|normal|critical>] [--image <path-or-uri>] <headline> [description] [notify-send options]
+# omarchy:examples=omarchy notification send "Reminder" "5 minutes are up" -g 󰢌
+
+set -euo pipefail
+
+headline=""
+description=""
+glyph=
+urgency="low"
+app_name="omarchy-action"
+image=
+exec_command=
+args=()
+parsed_option_args=0
+
+parse_omarchy_option() {
+  case $1 in
+  -g | --glyph)
+    if (($# < 2)); then
+      echo "Missing value for $1" >&2
+      exit 1
+    fi
+    glyph=$2
+    parsed_option_args=2
+    return 0
+    ;;
+  -u | --urgency)
+    if (($# < 2)); then
+      echo "Missing value for $1" >&2
+      exit 1
+    fi
+    urgency="$2"
+    parsed_option_args=2
+    return 0
+    ;;
+  --app-name)
+    if (($# < 2)); then
+      echo "Missing value for $1" >&2
+      exit 1
+    fi
+    app_name=$2
+    parsed_option_args=2
+    return 0
+    ;;
+  --image)
+    if (($# < 2)); then
+      echo "Missing value for $1" >&2
+      exit 1
+    fi
+    image=$2
+    parsed_option_args=2
+    return 0
+    ;;
+  --exec)
+    if (($# < 2)); then
+      echo "Missing value for $1" >&2
+      exit 1
+    fi
+    exec_command=$2
+    parsed_option_args=2
+    return 0
+    ;;
+  esac
+
+  return 1
+}
+
+while (($# > 0)); do
+  if parse_omarchy_option "$@"; then
+    shift "$parsed_option_args"
+  else
+    break
+  fi
+done
+
+if (($# < 1)); then
+  echo "Usage: omarchy-notification-send [--exec <command>] [--app-name <app-name>] [-g <glyph>] [-u <low|normal|critical>] [--image <path-or-uri>] <headline> [description] [notify-send options]"
+  exit 1
+fi
+
+headline=$1
+shift
+
+if (($# > 0)) && [[ $1 != -* ]]; then
+  description=$1
+  shift
+fi
+
+while (($# > 0)); do
+  if parse_omarchy_option "$@"; then
+    shift "$parsed_option_args"
+  else
+    args+=("$1")
+    shift
+  fi
+done
+
+# Touch phrasing (after omarchy-mobile's 0020, MIT). On a touch screen a notification is tapped,
+# not clicked, and there may be no keyboard to follow a "Super + ..." hint, so the phrasings
+# that assume either are reworded; any other text passes through as written. The seat is a touch
+# one when Hyprland lists a touch device; OMARCHY_NOTIFICATION_PHRASING=touch|desktop overrides.
+phrasing=${OMARCHY_NOTIFICATION_PHRASING:-}
+if [[ -z $phrasing ]]; then
+  phrasing=desktop
+  if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] && hyprctl -j devices 2>/dev/null | jq -e '(.touch // []) | length > 0' >/dev/null 2>&1; then
+    phrasing=touch
+  fi
+fi
+
+touch_phrasing() {
+  local -n text=$1
+  local hint_re='^(.*) \([^)]*Super \+[^)]*\)(.*)$' line kept=() drop_lines=$2
+
+  case $text in
+  "Edit with "*" (or click this)") text="Tap to edit" ;;
+  "Open with "*" (or click this)") text="Tap to open" ;;
+  "Hold F9 to dictate (or toggle with Super + Ctrl + X).") text="Start dictation from the Omarchy menu." ;;
+  "Click to "*) text="Tap to ${text#Click to }" ;;
+  esac
+  text=${text//" (or click this)"/}
+
+  # "Do this (or press Super + X)." -> "Do this."
+  while [[ $text =~ $hint_re ]]; do
+    text=${BASH_REMATCH[1]}${BASH_REMATCH[2]}
+  done
+
+  # A body line that is only a keyboard hint ("Start it with Super + Space") has nothing to
+  # offer on a touch screen: drop it.
+  if ((drop_lines)) && [[ $text == *"Super + "* ]]; then
+    while IFS= read -r line; do
+      [[ $line == *"Super + "* ]] || kept+=("$line")
+    done <<<"$text"
+    text=$(printf '%s\n' "${kept[@]}")
+    ((${#kept[@]})) || text=""
+  fi
+}
+
+if [[ $phrasing == touch ]]; then
+  touch_phrasing headline 0
+  touch_phrasing description 1
+fi
+
+# Tag as a user-action toast so it pops through DND.
+args+=("-a" "$app_name" "-u" "$urgency")
+
+if [[ -n $glyph ]]; then
+  args+=("--hint=string:omarchy-glyph:$glyph")
+fi
+
+if [[ -n $image ]]; then
+  args+=("--hint=string:image-path:$image")
+fi
+
+# The shell runs the click command itself, from a copy it keeps alongside the
+# on-screen popup. A libnotify action would instead keep this process blocked
+# until the click, and die unanswered whenever the shell restarts underneath it.
+if [[ -n $exec_command ]]; then
+  args+=("--hint=string:omarchy-exec:$exec_command")
+fi
+
+if [[ -n $description ]]; then
+  notify-send "${args[@]}" "$headline" "$description"
+else
+  notify-send "${args[@]}" "$headline"
+fi

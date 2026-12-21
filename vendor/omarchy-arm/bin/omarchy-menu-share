@@ -1,0 +1,75 @@
+#!/bin/bash
+
+# omarchy:summary=Share clipboard, files, or folders with LocalSend, or by Quick Share where rqs-tablet is installed
+# omarchy:group=share
+# omarchy:name=
+# omarchy:args=<clipboard|file|folder> [path...]
+# omarchy:examples=omarchy share clipboard | omarchy share file ~/Downloads/example.txt
+
+if (($# == 0)); then
+  echo "Usage: omarchy-menu-share [clipboard|file|folder]"
+  exit 1
+fi
+
+MODE="$1"
+shift
+
+if [[ $MODE == "clipboard" ]]; then
+  TEMP_FILE=$(mktemp --suffix=.txt)
+  wl-paste >"$TEMP_FILE"
+  FILE_ARRAY=("$TEMP_FILE")
+elif (($# > 0)); then
+  FILE_ARRAY=("$@")
+else
+  if [[ $MODE == "folder" ]]; then
+    select_args=(--title "Share folder" --directory)
+  else
+    select_args=(--title "Share files" --multiple)
+  fi
+
+  # Command substitution so the chooser's exit status survives: reading it
+  # through a process substitution reports success for a chooser that never
+  # opened, which is indistinguishable here from someone deciding not to share.
+  picked=$(omarchy-file-select "${select_args[@]}") || status=$?
+
+  if ((${status:-0} > 1)); then
+    omarchy-notification-send -g "" -u critical "Could not share" "The file chooser did not open"
+    exit 1
+  fi
+
+  [[ -n $picked ]] || exit 0
+  readarray -t FILE_ARRAY <<<"$picked"
+fi
+
+# Without LocalSend (no package on some machines), Quick Share through rqs-tablet: the phone
+# has to be receiving (its Quick Share sheet open) to be found; the device is picked from a
+# short discovery, then the send runs detached and reports through a notification.
+if ! command -v localsend >/dev/null 2>&1 && command -v rqs-tablet >/dev/null 2>&1; then
+  if [[ $MODE == "folder" ]]; then
+    omarchy-notification-send -g "󰒗" "Quick Share sends files" "Pick the files inside the folder instead"
+    exit 1
+  fi
+  omarchy-notification-send -g "󰒗" "Looking for devices" "Open Quick Share on the phone to be found"
+  devices=$(rqs-tablet devices 8 2>/dev/null | cut -f2 | grep -v '^$' | sort -u)
+  if [[ -z $devices ]]; then
+    omarchy-notification-send -g "󰒗" -u critical "No Quick Share device found" "Open Quick Share on the phone, then try again"
+    exit 1
+  fi
+  readarray -t device_list <<<"$devices"
+  if (( ${#device_list[@]} == 1 )); then
+    device=${device_list[0]}
+  else
+    device=$(omarchy-menu-select "Send to" "${device_list[@]}") || exit 0
+  fi
+  [[ -n $device ]] || exit 0
+  systemd-run --user --quiet --collect omarchy-quickshare-send "$device" "${FILE_ARRAY[@]}"
+  exit 0
+fi
+
+# Run LocalSend in its own systemd service (detached from terminal)
+systemd-run --user --quiet --collect localsend --headless send "${FILE_ARRAY[@]}"
+
+# Note: Temporary file will remain until system cleanup for clipboard mode
+# This ensures the file content is available for the LocalSend GUI
+
+exit 0

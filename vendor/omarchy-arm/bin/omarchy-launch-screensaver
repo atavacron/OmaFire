@@ -1,0 +1,108 @@
+#!/bin/bash
+
+# omarchy:summary=Launch the Omarchy screensaver in the default terminal on the system with the correct font configuration.
+
+# Exit early if screensaver is already running
+pgrep -f '[o]rg.omarchy.screensaver' && exit 0
+
+# Allow screensaver to be turned off but also force started
+if omarchy-toggle-enabled screensaver-off && [[ $1 != "force" ]]; then
+  exit 1
+fi
+
+# The screensaver is drawn by ttfx, which has no aarch64 build. Spawning the
+# terminal anyway opens a window that exits the moment ttfx is not found, and
+# the idle service reads that closed window as the user dismissing the
+# screensaver, which cancels the pending lock. Leaving the step out entirely
+# keeps idle going straight to the lock at its own timeout.
+if omarchy-cmd-missing ttfx; then
+  [[ ${1-} == "force" ]] &&
+    omarchy-notification-send -g ✋ "Screensaver needs ttfx, which has no build for this architecture"
+  exit 1
+fi
+
+focused=$(omarchy-hyprland-monitor-focused)
+terminal=$(xdg-terminal-exec --print-id)
+
+case $terminal in
+*Alacritty* | *ghostty* | *foot* | *kitty*) ;;
+*)
+  omarchy-notification-send -g ✋ "Screensaver only runs in Alacritty, Foot, Ghostty, or Kitty"
+  exit 1
+  ;;
+esac
+
+hypr_focus_monitor() {
+  hyprctl dispatch "hl.dsp.focus({ monitor = \"$1\" })" >/dev/null 2>&1 || hyprctl dispatch focusmonitor "$1" >/dev/null
+}
+
+hypr_exec() {
+  local command
+  printf -v command '%q ' "$@"
+
+  hyprctl dispatch "hl.dsp.exec_cmd([[$command]])" >/dev/null 2>&1 || hyprctl dispatch exec -- bash -lc "$command" >/dev/null
+}
+
+SOCKET="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
+
+# Open Hyprland's event stream before spawning anything, so a terminal that maps
+# quickly can't emit its openwindow event before we are listening for it.
+exec {events}< <(socat -U - "UNIX-CONNECT:$SOCKET")
+
+# hypr_exec is async and a new window maps on whatever monitor is focused at that
+# moment. Block until this monitor's screensaver actually opens before moving
+# focus on -- otherwise slow-starting terminals all pile onto the last monitor.
+# The deadline is a safety net in case the window never appears.
+wait_for_screensaver_window() {
+  local line deadline=$((SECONDS + 5))
+  while ((SECONDS < deadline)) && IFS= read -r -t $((deadline - SECONDS)) -u "$events" line; do
+    [[ $line == openwindow\>\>*,org.omarchy.screensaver,* ]] && return 0
+  done
+}
+
+# The art is drawn at a fixed 18pt, sized for desktop monitors: on a small or high-scale display
+# (e.g. a 1000x600 logical tablet) its widest line no longer fits and is cut off. Use the largest
+# size up to 18pt at which it fits the monitor's logical width (a monospace cell is ~0.8 x pt wide).
+screensaver_font_size() {
+  local monitor=$1 width cols
+  width=$(hyprctl monitors -j | jq -r --arg m "$monitor" \
+    '.[] | select(.name == $m) | (if (.transform % 2) == 1 then .height else .width end) / .scale | floor')
+  cols=$(awk '{ if (length > m) m = length } END { print m + 2 }' ~/.config/omarchy/branding/screensaver.txt 2>/dev/null)
+  if [[ $width =~ ^[0-9]+$ && $cols =~ ^[0-9]+$ ]] && ((cols > 2)); then
+    local size=$((width * 10 / (cols * 8)))
+    ((size > 18)) && size=18
+    ((size < 4)) && size=4
+    echo "$size"
+  else
+    echo 18
+  fi
+}
+
+# On touch devices the terminal's text input would pop up the on-screen keyboard, which covers the
+# screensaver and shrinks its window. sunstone-osk is the Fire Max 11 port's OSK helper; the
+# screensaver turns auto-show back on when it exits.
+command -v sunstone-osk >/dev/null && sunstone-osk autoshow off >/dev/null 2>&1
+
+for m in $(hyprctl monitors -j | jq -r '.[] | .name'); do
+  hypr_focus_monitor "$m"
+  size=$(screensaver_font_size "$m")
+
+  case $terminal in
+  *Alacritty*)
+    hypr_exec alacritty --class=org.omarchy.screensaver --config-file "$OMARCHY_PATH/default/alacritty/screensaver.toml" -o "font.size=$size" -e omarchy-screensaver
+    ;;
+  *ghostty*)
+    hypr_exec ghostty --class=org.omarchy.screensaver --config-file="$OMARCHY_PATH/default/ghostty/screensaver" --font-size="$size" -e omarchy-screensaver
+    ;;
+  *foot*)
+    hypr_exec foot --app-id=org.omarchy.screensaver --config="$OMARCHY_PATH/default/foot/screensaver.ini" -o "main.font=JetBrainsMono Nerd Font:size=$size" -e omarchy-screensaver
+    ;;
+  *kitty*)
+    hypr_exec kitty --class=org.omarchy.screensaver --override font_size="$size" --override window_padding_width=0 -e omarchy-screensaver
+    ;;
+  esac
+
+  wait_for_screensaver_window
+done
+
+hypr_focus_monitor "$focused"

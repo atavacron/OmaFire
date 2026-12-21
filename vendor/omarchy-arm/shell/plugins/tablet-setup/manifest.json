@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "omarchy.tablet-setup",
+  "name": "Tablet setup",
+  "version": "1.0.0",
+  "author": "Omarchy",
+  "description": "First-boot setup for a touch-only tablet: password, Wi-Fi and time zone",
+  "kinds": [
+    "overlay"
+  ],
+  "keepLoaded": false,
+  "entryPoints": {
+    "overlay": "Setup.qml"
+  }
+}

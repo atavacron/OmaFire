@@ -47,9 +47,9 @@ tarball), run once from a recovery/initramfs environment.
 |-------|-------|-------|
 | p20 boot image builder | done | `tools/mk-boot-v2.py`, `tools/build-sunstone-dtb.sh`, `tools/build-initramfs.sh` |
 | initramfs (nodelalloc root) | done | `initramfs-25.cpio.gz` |
-| Repo package manifest | **done (this change)** | `image/packages.txt` (171 pkgs) |
+| Repo package manifest | **done (this change)** | `image/packages.txt` (173 pkgs) |
 | Custom packages | built, PKGBUILDs in repo | `packaging/*`, listed in `image/packages-custom.txt` |
-| Omarchy pin | **done (this change)** | `image/omarchy.pin` (omarchy-arm @ 202389d4) |
+| Omarchy pin | **done (this change)** | `image/omarchy.pin` (vendored `vendor/omarchy-arm`, upstream commit `b3e6a138`) |
 | Port overlay (units/scripts/configs) | done | `linux/sunstone-rootfs/` |
 | Console rootfs builder (host, Docker) | done but console-only | `linux/mkrootfs.sh` |
 | Full GUI rootfs builder | **done (Stage 1): builds + boot-tested** | `image/build-rootfs.sh` + `build-rootfs-docker.sh` + `build-one-pkg.sh`; 3.5 GB zstd tarball; `image/qemu-boot-test.sh` boots it to login in QEMU |
@@ -63,16 +63,16 @@ now *described*; nothing is built yet.
 
 **Stage 1 — rootfs build script.** `image/build-rootfs.sh` (done, declarative): from a stock
 ALARM aarch64 base it sets the mirror and keyring, `pacman -Syu`, installs the `image/packages.txt`
-manifest, builds+installs the `packaging/` packages, clones omarchy-arm at the pinned commit into
-`/usr/share/omarchy`, lays down `linux/sunstone-rootfs/` with the documented `install`/`cp -P`
+manifest, builds+installs the `packaging/` packages, copies the vendored `vendor/omarchy-arm`
+snapshot (at the pinned upstream commit) into `/usr/share/omarchy`, lays down `linux/sunstone-rootfs/` with the documented `install`/`cp -P`
 rules, and emits a `zstd` tarball + sha256. It runs under an aarch64 chroot (x86_64 host via the
 qemu-aarch64 binfmt F-flag, or native aarch64) and needs root; it never touches the tablet or a
 block device. `image/check-manifest.sh` validates the manifest against live mirrors first —
 **verified 2026-10-14: all 171 packages resolve** against core/extra/alarm/aur.
 Ran end-to-end 2026-10-15: from the ALARM base through `-Syu`, the 171-package manifest (1026
 packages installed, 12 GB), the four custom packages (squeekboard-sunstone replacing stock
-squeekboard via conflict removal), the Omarchy tree (copied from the local `tools/omarchy-arm`
-pin, no Gitea credentials needed), the `linux/sunstone-rootfs/` overlay, and a `zstd -19` tarball
+squeekboard via conflict removal), the Omarchy tree (copied from the vendored `vendor/omarchy-arm`
+snapshot), the `linux/sunstone-rootfs/` overlay, and a `zstd -19` tarball
 (`build/sunstone-rootfs.tar.zst`, 3.5 GB, sha256 `753f6fe3…`). Environment fixes the run needed,
 now in the script: dangling `/etc/resolv.conf`, pacman `DisableSandbox` + `CheckSpace` off
 (Landlock/statvfs unavailable under the emulated chroot), inline package list (tmpfs shadows

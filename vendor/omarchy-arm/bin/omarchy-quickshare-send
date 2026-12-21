@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# omarchy:summary=Send files to a Quick Share device through rqs-tablet, reporting by notification
+# omarchy:args=<device> <file>...
+# omarchy:hidden=true
+
+# What omarchy-menu-share runs, detached, once a device is picked: the send itself and one
+# notification with the outcome. The last line of rqs-tablet's output is its reason on failure.
+
+set -u
+
+if (($# < 2)); then
+  echo "Usage: omarchy-quickshare-send <device> <file>..." >&2
+  exit 1
+fi
+
+device=$1
+shift
+
+if out=$(rqs-tablet send "$device" "$@" 2>&1); then
+  if (($# == 1)); then
+    omarchy-notification-send -g "󰒗" "Sent to $device" "$(basename "$1")"
+  else
+    omarchy-notification-send -g "󰒗" "Sent to $device" "$# files"
+  fi
+else
+  reason=$(printf '%s\n' "$out" | tail -n 1)
+  omarchy-notification-send -g "󰒗" -u critical "Could not send to $device" "${reason:-rqs-tablet failed}"
+  exit 1
+fi

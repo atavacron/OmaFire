@@ -1,0 +1,35 @@
+#!/bin/bash
+
+# omarchy:summary=Ensure the Omarchy and Arch keyring packages are installed and populated
+# omarchy:requires-sudo=true
+
+pacman_conf="${OMARCHY_PACMAN_CONF:-/etc/pacman.conf}"
+
+# omarchy-keyring comes from the [omarchy] repository, which has no aarch64
+# tree; an ARM install has no such repository and nothing of Omarchy's to sign.
+if grep -qs '^\[omarchy\]' "$pacman_conf"; then
+  if omarchy-pkg-missing omarchy-keyring || ! sudo pacman-key --list-keys 40DFB630FF42BCFFB047046CF0134EE680CAC571 &>/dev/null; then
+    sudo pacman-key --recv-keys 40DFB630FF42BCFFB047046CF0134EE680CAC571 --keyserver keys.openpgp.org
+    sudo pacman-key --lsign-key 40DFB630FF42BCFFB047046CF0134EE680CAC571
+
+    # This is generally not a good idea, but this is a special case because we're going to be updating
+    # the full set of packages in omarchy-update-system-pkgs right after this (and it needs latest keyring)!
+    sudo pacman -Sy
+    omarchy-pkg-add omarchy-keyring
+
+    sudo pacman-key --list-keys 40DFB630FF42BCFFB047046CF0134EE680CAC571
+  fi
+fi
+
+# Ensure we have the latest keyrings, maintainer keys might have changed.
+# Always reinstall, as the keyring can be updated without a package version bump.
+# Arch Linux ARM signs with its own keyring beside Arch's.
+keyrings=()
+for keyring in archlinux-keyring archlinuxarm-keyring; do
+  pacman -Q "$keyring" &>/dev/null && keyrings+=("$keyring")
+done
+(( ${#keyrings[@]} > 0 )) || keyrings=(archlinux-keyring)
+
+echo -e "\e[32m\nUpdate Arch signing keys\e[0m"
+sudo pacman -Sy --noconfirm "${keyrings[@]}" >/dev/null 2> >(grep -vE '^warning: archlinux(arm)?-keyring-[^ ]+ is up to date -- reinstalling$' >&2)
+echo "Keys are correct"

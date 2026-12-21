@@ -15,7 +15,8 @@
 > driver `goodix-tee` (written, in `packaging/libfprint-sunstone/0001-goodix-tee-driver.patch`,
 > never compiled) and its package (staged on the tablet in `~/lab/fp/pkg/`, three build-option
 > fixes in, one clean `makepkg` run is the resume point); then fprintd, the onboarding panel
-> (planned, not started), Omarchy's setup scripts. Nothing of this committed yet.
+> (planned, not started), Omarchy's setup scripts. Committed as `d2cd199` and published on
+> GitHub as `3592794`.
 >
 > **Previous: `docs/CHECKPOINT-20261220-video-decode-fix.md`** (2026-12-20,
 > nothing flashed): **video decode is fixed and live.** The GL-sink crash was Mesa 26.3.2's:

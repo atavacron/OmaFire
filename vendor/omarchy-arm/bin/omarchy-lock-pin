@@ -1,0 +1,163 @@
+#!/bin/bash
+
+# omarchy:summary=Lock-screen PIN: set, remove, show status or verify (the number pad on touch devices)
+# omarchy:args=status|set|remove|verify
+# omarchy:examples=omarchy-lock-pin status | printf 1234 | omarchy-lock-pin set | printf 1234 | omarchy-lock-pin verify
+
+# A PIN for the lock screen, separate from the account password: the lock
+# shows a number pad instead of the password field and keyboard while one is
+# set (Setup > Security > Lock PIN). The PIN unlocks the session lock only;
+# sudo, polkit and login keep the password.
+#
+# ~/.local/state/omarchy/lock-pin holds a salted sha512crypt hash and, on the
+# second line, the PIN's length (the pad submits by itself at that length).
+# Wrong guesses are counted in lock-pin-failures: five in a row lock the PIN
+# out for 30 s, doubling each time after that up to 10 min, so a short PIN
+# cannot be walked through by hand.
+#
+# Exit codes for verify: 0 right, 1 wrong, 2 no PIN set, 3 locked out (the
+# seconds left are printed), 4 bad input.
+
+set -euo pipefail
+
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy"
+pin_file="$state_dir/lock-pin"
+failures_file="$state_dir/lock-pin-failures"
+
+min_length=4
+max_length=12
+lockout_after=5
+lockout_base=30
+lockout_max=600
+
+usage() {
+  cat <<USAGE >&2
+Usage: omarchy-lock-pin status|set|remove|verify
+
+  status   exit 0 and print the PIN's length when one is set, else exit 1
+  set      read a new PIN ($min_length-$max_length digits) from stdin
+  remove   forget the PIN; the lock asks for the password again
+  verify   read a PIN from stdin: exit 0 right, 1 wrong, 2 none set, 3 locked out
+USAGE
+  exit 2
+}
+
+read_pin() {
+  local pin
+  IFS= read -r pin || true
+  printf '%s' "$pin"
+}
+
+valid_pin() {
+  [[ $1 =~ ^[0-9]{$min_length,$max_length}$ ]]
+}
+
+pin_hash() {
+  [[ -s $pin_file ]] || return 1
+  sed -n '1p' "$pin_file"
+}
+
+pin_length() {
+  [[ -s $pin_file ]] || return 1
+  sed -n '2p' "$pin_file"
+}
+
+failures() {
+  local count=0 at=0
+  if [[ -s $failures_file ]]; then
+    read -r count at <"$failures_file" || true
+  fi
+  [[ $count =~ ^[0-9]+$ ]] || count=0
+  [[ $at =~ ^[0-9]+$ ]] || at=0
+  printf '%s %s' "$count" "$at"
+}
+
+# Seconds the lockout after $1 failures lasts (0 below the threshold).
+lockout_seconds() {
+  local count=$1 seconds
+  ((count >= lockout_after)) || { echo 0; return; }
+  seconds=$((lockout_base << (count - lockout_after)))
+  ((seconds > lockout_max || seconds <= 0)) && seconds=$lockout_max
+  echo "$seconds"
+}
+
+# Seconds still to wait, or 0.
+lockout_left() {
+  local count at seconds now
+  read -r count at <<<"$(failures)"
+  seconds=$(lockout_seconds "$count")
+  ((seconds > 0)) || { echo 0; return; }
+  now=$(date +%s)
+  if ((now - at >= seconds)); then
+    echo 0
+  else
+    echo $((seconds - (now - at)))
+  fi
+}
+
+record_failure() {
+  local count at
+  read -r count at <<<"$(failures)"
+  mkdir -p "$state_dir"
+  printf '%s %s\n' "$((count + 1))" "$(date +%s)" >"$failures_file"
+}
+
+clear_failures() {
+  rm -f "$failures_file"
+}
+
+hash_matches() {
+  local pin=$1 hash=$2
+  perl -e '
+    my ($pin, $hash) = @ARGV;
+    exit((crypt($pin, $hash) eq $hash) ? 0 : 1);
+  ' "$pin" "$hash"
+}
+
+case "${1:-}" in
+  status)
+    pin_length || exit 1
+    ;;
+  set)
+    pin=$(read_pin)
+    if ! valid_pin "$pin"; then
+      echo "omarchy-lock-pin: a PIN is $min_length to $max_length digits" >&2
+      exit 4
+    fi
+    mkdir -p "$state_dir"
+    hash=$(printf '%s' "$pin" | openssl passwd -6 -stdin)
+    (
+      umask 077
+      printf '%s\n%s\n' "$hash" "${#pin}" >"$pin_file.tmp"
+    )
+    mv -f "$pin_file.tmp" "$pin_file"
+    clear_failures
+    ;;
+  remove)
+    rm -f "$pin_file" "$pin_file.tmp"
+    clear_failures
+    ;;
+  verify)
+    hash=$(pin_hash) || exit 2
+    left=$(lockout_left)
+    if ((left > 0)); then
+      echo "$left"
+      exit 3
+    fi
+    pin=$(read_pin)
+    if valid_pin "$pin" && hash_matches "$pin" "$hash"; then
+      clear_failures
+      exit 0
+    fi
+    record_failure
+    left=$(lockout_left)
+    if ((left > 0)); then
+      echo "$left"
+      exit 3
+    fi
+    exit 1
+    ;;
+  *)
+    usage
+    ;;
+esac

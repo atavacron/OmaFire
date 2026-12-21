@@ -1,0 +1,61 @@
+#!/bin/bash
+
+# omarchy:summary=Enable, disable, or toggle a Hyprland input device
+# omarchy:args=<touchpad|touchscreen> [on|off|toggle]
+# omarchy:hidden=true
+
+KIND="${1:-}"
+ACTION="${2:-toggle}"
+
+case "$KIND" in
+  touchpad) LABEL="Touchpad" ICON="touchpad" ;;
+  touchscreen) LABEL="Touchscreen" ICON="touch" ;;
+  *)
+    echo "Usage: omarchy-toggle-input-device <touchpad|touchscreen> [on|off|toggle]" >&2
+    exit 1
+    ;;
+esac
+
+# Hyprland sources this directory on reload, so the disabled state survives restarts
+STATE_FILE="$HOME/.local/state/omarchy/toggles/hypr/$KIND-disabled.lua"
+
+device="$("omarchy-hw-$KIND")"
+
+if [[ -z $device ]]; then
+  echo "No $KIND device found" >&2
+  exit 1
+fi
+
+enable() {
+  hyprctl eval "hl.device({ name = \"$device\", enabled = true })" >/dev/null
+  rm -f "$STATE_FILE"
+  omarchy-osd -i "$ICON" -m "$LABEL enabled"
+}
+
+# A touch-only machine (a tablet with no mouse or touchpad attached) would lose its only way
+# to point, and the state file keeps it off after a reboot: refuse, and say why.
+last_pointer() {
+  [[ $KIND == "touchscreen" ]] || return 1
+  (( $(hyprctl devices -j | jq '[.mice[]?] | length') == 0 ))
+}
+
+disable() {
+  if last_pointer; then
+    omarchy-notification-send -g "󰆽" "Touchscreen stays on" "It is the only pointer here; attach a mouse or touchpad to turn it off."
+    exit 1
+  fi
+  hyprctl eval "hl.device({ name = \"$device\", enabled = false })" >/dev/null
+  mkdir -p "$(dirname "$STATE_FILE")"
+  printf 'hl.device({ name = "%s", enabled = false })\n' "$device" >"$STATE_FILE"
+  omarchy-osd -i "$ICON" -m "$LABEL disabled"
+}
+
+case "$ACTION" in
+  on) enable ;;
+  off) disable ;;
+  toggle) if [[ -f $STATE_FILE ]]; then enable; else disable; fi ;;
+  *)
+    echo "Usage: omarchy-toggle-input-device <touchpad|touchscreen> [on|off|toggle]" >&2
+    exit 1
+    ;;
+esac

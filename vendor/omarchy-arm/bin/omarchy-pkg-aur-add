@@ -1,0 +1,40 @@
+#!/bin/bash
+
+# omarchy:summary=Add the named packages to the system from the AUR if they're missing. Returns false if it couldn't be done.
+# omarchy:args=<packages...>
+
+# An ARM install leaves yay out unless asked for (install.sh --with-aur), so
+# the first AUR package anyone accepts builds it, the way install.sh does.
+bootstrap_yay() {
+  if (( EUID == 0 )); then
+    echo -e "\033[31mError: yay is not installed, and makepkg will not build it as root.\033[0m" >&2
+    return 1
+  fi
+
+  echo -e "\e[32m\nNo AUR helper found; building yay from source first\e[0m"
+  sudo pacman -S --needed --noconfirm base-devel git go || return 1
+
+  local build_dir status=0
+  build_dir=$(mktemp -d)
+  git clone --depth 1 https://aur.archlinux.org/yay.git "$build_dir/yay" &&
+    (cd "$build_dir/yay" && makepkg -si --noconfirm) || status=1
+  rm -rf "$build_dir"
+  ((status == 0)) && omarchy-cmd-present yay
+}
+
+if omarchy-pkg-missing "$@"; then
+  if omarchy-cmd-missing yay; then
+    bootstrap_yay || exit 1
+  fi
+  yay -S --noconfirm --needed "$@" || exit 1
+fi
+
+for pkg in "$@"; do
+  # Secondary check to handle states where pacman doesn't actually register an error
+  if ! pacman -Q "$pkg" &>/dev/null; then
+    echo -e "\033[31mError: Package '$pkg' did not install\033[0m" >&2
+    exit 1
+  fi
+done
+
+exit 0

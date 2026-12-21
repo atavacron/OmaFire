@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "omarchy.brightness",
+  "name": "Brightness",
+  "version": "1.0.0",
+  "author": "Omarchy",
+  "description": "Backlight slider with an auto (light sensor) switch",
+  "kinds": [
+    "panel"
+  ],
+  "entryPoints": {
+    "panel": "Panel.qml"
+  }
+}

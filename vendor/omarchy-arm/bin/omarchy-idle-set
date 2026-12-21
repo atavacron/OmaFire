@@ -1,0 +1,49 @@
+#!/bin/bash
+
+# omarchy:summary=Show or set an idle timeout: screensaver, display-off, lock or suspend.
+# omarchy:args=<screensaver|display-off|lock|suspend> [seconds|never]
+# omarchy:examples=omarchy idle set screensaver 120 | omarchy idle set display-off 300 | omarchy idle set lock never | omarchy idle set lock
+
+# Writes ~/.config/omarchy/shell.json "idle", which the shell's idle service reloads live.
+# Without a value, prints the effective setting (seconds, or "never"), defaults included.
+
+set -euo pipefail
+
+config="$HOME/.config/omarchy/shell.json"
+
+case ${1-} in
+screensaver) key=screensaver default=150 ;;
+display-off | displayOff) key=displayOff default=never ;;
+lock) key=lock default=300 ;;
+suspend) key=suspend default=never ;;
+*)
+  echo "Usage: omarchy-idle-set <screensaver|display-off|lock|suspend> [seconds|never]" >&2
+  exit 1
+  ;;
+esac
+
+current() {
+  local value=""
+  [[ -f $config ]] && value=$(jq -r --arg k "$key" '.idle[$k] // empty | if . == false then "never" else tostring end' "$config" 2>/dev/null)
+  echo "${value:-$default}"
+}
+
+if (($# < 2)); then
+  current
+  exit 0
+fi
+
+value=${2,,}
+if [[ $value == never || $value == off ]]; then
+  json='"never"'
+elif [[ $value =~ ^[0-9]+$ ]]; then
+  json=$value
+else
+  echo "omarchy-idle-set: value must be seconds or \"never\"" >&2
+  exit 1
+fi
+
+mkdir -p "$(dirname "$config")"
+[[ -s $config ]] || echo '{"version": 1}' >"$config"
+tmp=$(mktemp "$config.XXXXXX")
+jq --arg k "$key" --argjson v "$json" '.idle = ((.idle // {}) + {($k): $v})' "$config" >"$tmp" && mv "$tmp" "$config"

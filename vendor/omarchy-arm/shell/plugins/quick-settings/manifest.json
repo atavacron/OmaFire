@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "omarchy.quick-settings",
+  "name": "Quick settings",
+  "version": "1.0.0",
+  "author": "Omarchy",
+  "description": "Touch sheet of brightness and volume sliders and toggle tiles (Wi-Fi, Bluetooth, rotation lock, stay awake, do not disturb, night light, keyboard, screenshot) with lock, settings and power",
+  "kinds": [
+    "overlay"
+  ],
+  "keepLoaded": false,
+  "entryPoints": {
+    "overlay": "QuickSettings.qml"
+  }
+}

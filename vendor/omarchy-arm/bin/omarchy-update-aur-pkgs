@@ -1,0 +1,19 @@
+#!/bin/bash
+
+# omarchy:summary=Update AUR packages if any are installed
+
+if pacman -Qem >/dev/null; then
+  if omarchy-cmd-missing yay; then
+    # Locally built packages without yay (an ARM install's own builds) are
+    # not AUR packages it can rebuild, so there is nothing to update here.
+    echo -e "\e[33m\nSkip AUR packages (yay is not installed)\e[0m"
+    echo
+  elif omarchy-pkg-aur-accessible; then
+    echo -e "\e[32m\nUpdate AUR packages\e[0m"
+    yay -Sua --noconfirm --cleanafter --ignore gcc14,gcc14-libs
+    echo
+  else
+    echo -e "\e[31m\nAUR is unavailable (so skipping updates)\e[0m"
+    echo
+  fi
+fi

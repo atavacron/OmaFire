@@ -1,0 +1,55 @@
+#!/bin/bash
+
+# omarchy:summary=Check whether Omarchy updates are available.
+
+set -euo pipefail
+
+updates=()
+
+if checkout=$(omarchy-source-checkout); then
+  upstream=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+  if [[ -n $upstream ]]; then
+    fetched=0
+    GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$checkout" fetch --quiet 2>/dev/null && fetched=1 || true
+
+    behind=$(git -C "$checkout" rev-list --count "HEAD..$upstream" 2>/dev/null || echo 0)
+    if (( behind > 0 )); then
+      commit_label=commits
+      (( behind == 1 )) && commit_label=commit
+      updates+=("omarchy-dev-checkout $behind new $commit_label on $upstream")
+    elif (( ! fetched )); then
+      # A checkout root owns (the ARM install) cannot be fetched by the user
+      # running this check, so the remote's branch head stands in for the
+      # fetch: a head this checkout does not already contain is an update.
+      remote=${upstream%%/*}
+      branch=${upstream#*/}
+      head=$(GIT_TERMINAL_PROMPT=0 timeout 10 git -C "$checkout" ls-remote --quiet "$remote" "refs/heads/$branch" 2>/dev/null | awk '{ print $1; exit }' || true)
+      if [[ -n $head ]] && ! git -C "$checkout" merge-base --is-ancestor "$head" HEAD 2>/dev/null; then
+        updates+=("omarchy-dev-checkout new commits on $upstream (${head:0:8})")
+      fi
+    fi
+  fi
+fi
+
+package=""
+if pacman -Qq omarchy-dev >/dev/null 2>&1; then
+  package=omarchy-dev
+elif pacman -Qq omarchy >/dev/null 2>&1; then
+  package=omarchy
+fi
+
+if [[ -n $package ]]; then
+  update=$(checkupdates --nocolor 2>/dev/null | awk -v package="$package" '$1 == package { print; exit }' || true)
+fi
+
+if [[ -n ${update:-} ]]; then
+  updates+=("$update")
+fi
+
+if (( ${#updates[@]} > 0 )); then
+  printf '%s\n' "${updates[@]}"
+  exit 0
+else
+  echo "Omarchy is up to date"
+  exit 1
+fi

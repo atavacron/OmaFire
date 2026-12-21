@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "omarchy.lock-pin",
+  "name": "Lock PIN",
+  "version": "1.0.0",
+  "author": "Omarchy",
+  "description": "Set, change or remove the lock-screen PIN on a number pad",
+  "kinds": [
+    "overlay"
+  ],
+  "keepLoaded": false,
+  "entryPoints": {
+    "overlay": "Pin.qml"
+  }
+}

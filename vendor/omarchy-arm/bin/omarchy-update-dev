@@ -1,0 +1,49 @@
+#!/bin/bash
+
+# omarchy:summary=Update the Omarchy checkout the system runs from
+
+set -euo pipefail
+
+packaged=${OMARCHY_PACKAGED_PATH:-/usr/share/omarchy}
+
+if [[ ${OMARCHY_PATH:-$packaged} != "$packaged" ]]; then
+  # The dev channel: OMARCHY_PATH linked to a checkout elsewhere.
+  checkout=${OMARCHY_PATH%/}
+  if ! git -C "$checkout" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo "Error: OMARCHY_PATH is not a git checkout: $checkout" >&2
+    exit 1
+  fi
+else
+  # The ARM install is the clone itself; a package-backed install has nothing to pull.
+  checkout=$(omarchy-source-checkout) || exit 0
+fi
+
+upstream=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+if [[ -z $upstream ]]; then
+  echo -e "\e[33m\nSkip Omarchy checkout update (current branch has no upstream)\e[0m"
+  exit 0
+fi
+
+# The ARM install's clone at /usr/share/omarchy belongs to root, as the package
+# would: root runs scripts out of it. Pulling it is the one git write here.
+git_run=(git -C "$checkout")
+[[ -e $checkout/.git && ! -w $checkout/.git ]] && git_run=(sudo git -C "$checkout")
+
+echo -e "\e[32m\nUpdate Omarchy checkout ($upstream)\e[0m"
+before=$(git -C "$checkout" rev-parse HEAD 2>/dev/null || true)
+"${git_run[@]}" pull --ff-only
+after=$(git -C "$checkout" rev-parse HEAD 2>/dev/null || true)
+
+# On x86 the omarchy-settings package owns the files outside the checkout
+# (/etc drop-ins, units, the /usr/bin commands, /etc/skel) and pacman refreshes
+# them with the package. The ARM install replays that file map from the
+# checkout (install/arm/settings.sh), so a pull that brought new commits
+# replays it again, under the same reload guard the package transaction gets.
+if [[ $after != "$before" && $checkout == "$packaged" && -f $checkout/install/arm/settings.sh ]]; then
+  echo -e "\e[32m\nInstall the checkout's system files\e[0m"
+  sudo "$checkout/bin/omarchy-hyprland-reload-guard" pause 2>/dev/null || true
+  status=0
+  sudo env OMARCHY_PATH="$checkout" bash "$checkout/install/arm/settings.sh" || status=$?
+  sudo "$checkout/bin/omarchy-hyprland-reload-guard" resume 2>/dev/null || true
+  exit "$status"
+fi

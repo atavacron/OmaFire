@@ -1,0 +1,29 @@
+#!/bin/bash
+
+# omarchy:summary=Print the git checkout Omarchy runs from, when no package owns it
+# omarchy:hidden=true
+#
+# Two kinds of install run Omarchy out of a git checkout instead of the omarchy
+# package: the dev channel, where OMARCHY_PATH is linked to a checkout
+# elsewhere, and the ARM install, where there is no aarch64 omarchy package and
+# /usr/share/omarchy is itself the clone (the tablet image, install.sh --link).
+# Exits 1 on a package-backed install, so callers fall through to pacman.
+
+set -euo pipefail
+
+packaged=${OMARCHY_PACKAGED_PATH:-/usr/share/omarchy}
+checkout=${OMARCHY_PATH:-$packaged}
+checkout=${checkout%/}
+
+if [[ $checkout == "$packaged" ]]; then
+  if pacman -Qq omarchy >/dev/null 2>&1 || pacman -Qq omarchy-dev >/dev/null 2>&1; then
+    exit 1
+  fi
+  # install.sh's default copies the tree without its history; only the clone
+  # itself can be pulled.
+  [[ -e $checkout/.git ]] || exit 1
+fi
+
+git -C "$checkout" rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 1
+
+echo "$checkout"

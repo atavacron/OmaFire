@@ -27,10 +27,10 @@ display icons.](docs/media/omarchy-sunstone-hero.webp)
 - **Reproducible, not a prebuilt blob.** The boot image rebuilds byte-for-byte from the repo
   (the kernel `Image`, the DTB, the initramfs, the boot image). The rootfs is a declarative
   manifest: a stock Arch Linux ARM base plus 173 packages plus the port's own packages, built
-  by `image/build-rootfs.sh`, pinned to an Omarchy commit.
+  by `image/build-rootfs.sh`, pinned to a vendored Omarchy snapshot (`vendor/omarchy-arm`).
 - **Installed with the stock bootloader, without touching it.** Only two partitions are written
   (`boot`, `userdata`). The bootloader is unlocked with the community tooling, never replaced;
-  the installer saves the previous `boot` and restores Fire OS from the undo kit in one command.
+  the installer saves the previous `boot` and restores Fire OS from that backup in one command.
 - **It behaves like a tablet, not a desktop with a touchscreen.** Auto-rotate with touch
   following the panel, auto-brightness, a floating on-screen keyboard that appears only in text
   fields, tablet bar buttons, a power key that locks and blanks, a cover switch, suspend on
@@ -55,7 +55,7 @@ display icons.](docs/media/omarchy-sunstone-hero.webp)
 | USB-C | ◐ | TCPM sink, 5 V charging, role/status visible; no PD, no host mode yet |
 | Storage | ✅ | eMMC; zram swap; journalled root |
 | USB console | ✅ | CDC ACM gadget on the USB-C port, `console=ttyGS0`, getty on it |
-| Fingerprint (in the power key) | ⏸ | Goodix GF3626 behind OP-TEE; plumbing complete, paused (see `docs/FINGERPRINT.md`) |
+| Fingerprint (in the power key) | ◐ | Goodix GF3626 behind OP-TEE: the TA enrols and matches a finger; a libfprint driver (`packaging/libfprint-sunstone`, not yet compiled) and fprintd/PAM are the Linux stack in progress (see `docs/FINGERPRINT.md`) |
 | Cameras, keyboard cover, AI accelerator | ✗ | Not brought up (no MT8188 camsys upstream; the cover needs the accessory) |
 
 Software: the full Omarchy desktop — themes, menu, notification shade, bar, lock screen,
@@ -96,7 +96,7 @@ tools/mk-boot-v2.py                  # boot.img, byte-for-byte the one this was 
 tools/lk-dt-check.py boot.img        # runs LK's device-tree checks before you flash anything
 ```
 
-Build the rootfs (Docker; ~45 min; needs the omarchy-arm fork — see *Status of a fresh clone*):
+Build the rootfs (Docker; ~45 min; omarchy-arm is vendored under `vendor/omarchy-arm`):
 
 ```sh
 image/build-rootfs-docker.sh && image/make-release.sh       # rootfs → userdata.img + SHA256SUMS
@@ -125,9 +125,9 @@ the GitHub repo. It may drive the build, not the flash.
 
 | You can… | Because |
 |---|---|
-| read how every piece of hardware was brought up, with the measurements | `docs/CHECKPOINT-*.md` (60 dated checkpoints), `docs/lab-log.md` |
+| read how every piece of hardware was brought up, with the measurements | `docs/CHECKPOINT-*.md` (63 dated checkpoints), `docs/lab-log.md` |
 | rebuild `boot.img` from source, byte-for-byte | kernel patches + config in `linux/kernel-29/`, DTB sources, initramfs builder with pinned provenance (`linux/initramfs/PROVENANCE.toml`) |
-| build the rootfs tarball **if** you supply the Omarchy fork | `image/omarchy.pin` points at a private mirror; its `sunstone-touch-notifications` branch carries the tablet changes to Omarchy itself (the power-key menu, tablet bar buttons, the Setup pages). It has no public home yet — the single thing blocking a fresh clone from building the rootfs. Ask, and it is a tarball. |
+| build the rootfs tarball | `image/omarchy.pin` points at the vendored `vendor/omarchy-arm` snapshot (upstream commit `b3e6a138`, MIT), whose `sunstone-touch-notifications` branch carries the tablet changes to Omarchy itself (the power-key menu, tablet bar buttons, the Setup pages). It is a frozen snapshot, so menu-driven Omarchy updates from an external fork are not wired. |
 | **install it** | yes, on an unlocked tablet, with the boot image you built and a rootfs you built (previous row) |
 | download a prebuilt image | **no release yet** — a release bundle (boot + userdata + checksums) is the next milestone (`docs/IMAGE.md` stage 4) |
 
@@ -151,9 +151,8 @@ sunstone) onto a tablet they physically own.
 Repo: https://github.com/atavacron/OmaFire
 If the current workspace is not that repository, clone it:
   git clone https://github.com/atavacron/OmaFire.git
-and work inside the clone. If the clone fails because the repo is private, stop and ask
-the owner to grant access or to clone it themselves — do not hunt for a different URL
-and do not change visibility.
+and work inside the clone. If the clone fails, stop and ask the owner — do not hunt for a
+different URL and do not change the repository's visibility.
 
 WARNING: FLASHING THIS PORT CAN HARD-BRICK THE TABLET. THE AUTHOR HAS NEVER HARD-BRICKED
 THEIR OWN DEVICE, BUT A HARD BRICK IS POSSIBLE. THE OWNER ASSUMES THAT RISK.
@@ -181,8 +180,9 @@ Hard rules — violate none of these:
   - Never type, store, or echo passwords, tokens, or sudo secrets.
   - Distinguish proven (command output you just ran) from assumed. Do not claim a
     prebuilt image exists — README Status of a fresh clone says there is no release yet.
-  - image/omarchy.pin may point at a private or placeholder URL. If the rootfs cannot
-    be built because of that, say so and stop; do not invent a substitute fork.
+  - Omarchy itself is vendored at `vendor/omarchy-arm`; the rootfs build needs no external
+    fork. If a build tries to fetch a URL instead, stop and ask rather than inventing a
+    substitute fork.
   - Firmware blobs are not in the repo; they come from the owner's tablet
     (tools/provision-initramfs.py). Do not download random firmware.
   - If the session gets long, write HANDOFF.md (goal, done, left, key files, open
@@ -192,8 +192,7 @@ What you may automate without extra permission:
   - Inspect the tree, docs, and host toolchain.
   - Run the build scripts in README.md Try it (kernel, DTB, initramfs, boot.img,
     lk-dt-check). Tell the owner the time cost before starting a long build.
-  - image/build-rootfs-docker.sh and image/make-release.sh only if omarchy.pin is a
-    URL you can actually clone.
+  - image/build-rootfs-docker.sh and image/make-release.sh (omarchy-arm is vendored).
 
 Stop and ask when: the tablet is not in fastboot, dry-run fails, a write is next, or
 any hard rule would be crossed.
@@ -235,6 +234,7 @@ preloader → LK (Amazon, locked in place) → boot (p20): our Image + DTB + ini
 | `image/` | Rootfs manifests, builders, release packaging |
 | `installer/` | `install.sh` and its README |
 | `packaging/` | PKGBUILDs |
+| `vendor/omarchy-arm/` | Vendored omarchy-arm snapshot (upstream commit `b3e6a138`, MIT) copied into the rootfs |
 | `tools/` | Kernel/DTB/initramfs/boot-image builders, LK DT check, `boot-fastboot.sh`, test harness |
 
 ## Caveats and credits
@@ -242,14 +242,16 @@ preloader → LK (Amazon, locked in place) → boot (p20): our Image + DTB + ini
 - One device, one owner, one set of measurements. The accelerometer and light sensor parts
   vary across SKUs (STK8BA58 is described but untested); expect to read logs.
 - The port is a hobby effort, offered as-is. See the hard-brick warning under *Try it*. Back up first.
-- Vendor firmware is not included; its licence does not allow redistribution. The undo kit
-  (`docs/lab/undo-kit/`) holds Fire OS's own boot image for restoration.
+- Vendor firmware is not included; its licence does not allow redistribution. The undo kit's
+  checksums are in `docs/lab/undo-kit/`; its images are not shipped — the installer saves the
+  tablet's own boot image before writing.
 - Built on [Omarchy](https://omarchy.org) (Dylan Araps' Omarchy, adapted for ARM in
   `omarchy-arm`), [Arch Linux ARM](https://archlinuxarm.org), Hyprland, Mesa/Panfrost, and the
   MediaTek mainline work of many contributors. The bootloader unlock uses the community
   tooling for sunstone (Rortiz2's threads; see `installer/README.md`).
 - Kernel code and device tree are GPL-2.0-only, as the kernel tree they come from; the
-  rootfs packages keep their own licences.
+  rootfs packages keep their own licences; the vendored `vendor/omarchy-arm` tree keeps its
+  MIT licence (© David Heinemeier Hansson).
 
 ## License
 

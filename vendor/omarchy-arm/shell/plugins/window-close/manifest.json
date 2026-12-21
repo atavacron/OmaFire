@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "omarchy.window-close",
+  "name": "Window close button",
+  "version": "1.0.0",
+  "author": "Omarchy",
+  "description": "A floating close button over the active window for touch screens without window decorations (toggle window-close-button)",
+  "kinds": [
+    "service"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml"
+  }
+}

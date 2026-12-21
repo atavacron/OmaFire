@@ -8,9 +8,10 @@ checkpoint).
 
 Design, staged plan and acceptance: **`docs/IMAGE.md`**. The reproducible rootfs definition lives
 in **`image/`** (package manifests + the omarchy-arm commit pin). **Stage 0 done (2026-10-14):**
-the rootfs is now *described* reproducibly — `image/packages.txt` (171 repo packages),
+the rootfs is now *described* reproducibly — `image/packages.txt` (173 repo packages),
 `packages-custom.txt` (built from `packaging/`), `packages-device-provided.txt` (not bundled, for
-licensing: `fireos-optee-tas`, the lessac voice), `omarchy.pin` (omarchy-arm @ 202389d4). The p20
+licensing: `fireos-optee-tas`, the lessac voice), `omarchy.pin` (vendored `vendor/omarchy-arm`
+snapshot of upstream commit `b3e6a138`). The p20
 boot image and the port overlay (`linux/sunstone-rootfs/`) already build reproducibly. **Stage 1
 builds end-to-end (2026-10-15):** `image/build-rootfs.sh` (+ `build-rootfs-docker.sh`,
 `build-one-pkg.sh`, `check-manifest.sh`) produces the full Omarchy rootfs from a stock ALARM base
@@ -111,7 +112,7 @@ Remaining, in planned order:
 | 9 | ~~Hardware video decode / playback~~, encode | **done (§49-§50; 2026-12-20 `docs/CHECKPOINT-20261220-video-decode-fix.md`):** mtk-vcodec-dec on the geralt SCP firmware, H.264/HEVC/VP9/AV1 bit-exact against ffmpeg on every frame (`tools/video-check.sh`). Mesa 26.3.2 panfrost detiles the frames in a compute pass and the GL sinks import them directly; its detile recursion (upstream `19022985a132`) is patched on disk by `sunstone-mesa-mtk-detile`, with a waylandsink fallback for a Mesa it does not know. 1080p60 in glimagesink: 0 dropped frames, a quarter of one core; stock gst-plugins-bad 1.28.10 needs no patch (the old v4l2codecs one is retired). Open: mpv/ffmpeg/browsers have no stateless-V4L2 path (software decode plays 1080p in real time at 1.3 to 2 cores); encoder (video_encoder + larb19 disabled); send the Mesa fix upstream | mtk-vcodec, gst, mesa | venc; hardware decode for mpv/Chromium would need ffmpeg-v4l2-request with MM21 support plus a VA-API bridge; MDP3 only if a non-GL consumer needs it |
 | 10 | Real fuel gauge, charge policy | MT6359P gauge (CAR), battery ID ADC | no | battery stages 3-4 above |
 | 11 | Keyboard cover | `hid-sanidine`, pogo-pin extcon, keyboard hall (GPIO30) | no | needs the accessory to test |
-| 12 | Fingerprint (power key) | **paused 2026-10-14 (`docs/FINGERPRINT.md`, CHECKPOINT-20261014-fingerprint-paused.md):** plumbing complete — Goodix GF3626ZS1 behind **OP-TEE 3.14**; all three REE clock groups (`spi_fpr`/`gcpu`/`ecc`) answered by kernel #29 (v2-AQ); optee-client + Fire OS TAs packaged; `/dev/goodix_fp` (`goodix_fp_tee`: power 113, reset 117, IRQ 9); TA detects+inits the sensor. Capture path open: **AUTHENTICATE (no HAT) arms the sensor** (real touch → IRQ event mask 0x2), **ENROLL needs a gatekeeper-signed HAT** we can't produce | optee (built in) | decode the per-touch IRQ event sequence under authenticate; find a HAT-free enroll (GF_CMD_TEST_UNTRUSTED_ENROLL?); libfprint driver → install `goodix-tee.ready` → fprintd → PAM |
+| 12 | Fingerprint (power key) | **TA path working (2026-12-20, `docs/FINGERPRINT.md`):** Goodix GF3626ZS1 behind **OP-TEE 3.14**; optee-client + Fire OS TAs packaged; `/dev/goodix_fp` on group `teeclnt`. The TA enrols (15 swipes, secure storage persists) and matches (14/14, wrong finger 1064) through `tools/gf-probe.c`. Linux stack in progress: `goodix-tee` libfprint driver in `packaging/libfprint-sunstone` (never compiled), then fprintd → PAM → lock screen/sudo | optee (built in) | compile libfprint-sunstone on the tablet → fprintd → onboarding panel and setup scripts |
 | 13 | Cameras | `imgsensor`, MTK cam ISP, CCU, lens actuators `gt9769`/`gt9772s` | no MT8188 camsys upstream | very hard; maybe raw sensor via a minimal path |
 | — | AI accelerator (`apusys`) | vendor only | no | out of scope |
 

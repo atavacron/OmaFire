@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# omarchy:summary=Prompt for confirmation before starting an update
+
+whats_new="https://github.com/basecamp/omarchy/releases/latest"
+
+# A checkout-based install (the ARM clone) updates from its own remote, so
+# that is where what's new is.
+if checkout=$(omarchy-source-checkout 2>/dev/null); then
+  upstream=$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)
+  if [[ -n $upstream ]]; then
+    url=$(git -C "$checkout" remote get-url "${upstream%%/*}" 2>/dev/null | sed -E 's#//[^/@]*@#//#' || true)
+    [[ -z $url ]] || whats_new="$url (${upstream#*/})"
+  fi
+fi
+
+gum style --border normal --padding "1 2" \
+  "Ready to update?" \
+  "" \
+  "• You cannot stop the update once you start!" \
+  "• Make sure you're connected to power or have a full battery" \
+  "" \
+  "What's new: $whats_new"
+
+echo
+
+if ! gum confirm "Continue with update?"; then
+  echo "Update cancelled"
+  exit 1
+fi

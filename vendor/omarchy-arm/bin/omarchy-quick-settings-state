@@ -1,0 +1,51 @@
+#!/bin/bash
+
+# omarchy:summary=Print the quick-settings tiles' state as key=value lines (read-only)
+# omarchy:hidden=true
+
+# One read-only pass over the backends of the quick-settings tiles that have no Quickshell
+# service, printed as key=value lines for the sheet (shell/plugins/quick-settings). "none" means
+# the tile has no backend on this machine; each probe is bounded by timeout so a hung daemon
+# cannot hold the sheet's refresh. After omarchy-mobile's tile-state.sh (MIT).
+#
+#   rotation    on while the screen rotation is locked (sunstone-autorotate; none without it)
+#   stayawake   on while Omarchy's idle is on stay-awake
+#   nightlight  on while hyprsunset runs warmer than identity
+#   dnd         on while notifications are silenced
+#   osk         on while the on-screen keyboard is shown (squeekboard; none without it)
+
+t() { timeout 3 "$@" 2>/dev/null; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+if have sunstone-autorotate; then
+  case $(t sunstone-autorotate status) in
+    locked) echo "rotation=on" ;;
+    unlocked) echo "rotation=off" ;;
+    *) echo "rotation=none" ;;
+  esac
+else
+  echo "rotation=none"
+fi
+
+if [[ $(t omarchy-toggle-idle status | jq -r '.enabled' 2>/dev/null) == "true" ]]; then
+  echo "stayawake=on"
+else
+  echo "stayawake=off"
+fi
+
+if [[ $(t omarchy-toggle-nightlight --status | jq -r '.enabled' 2>/dev/null) == "true" ]]; then
+  echo "nightlight=on"
+else
+  echo "nightlight=off"
+fi
+
+case $(t omarchy-shell notifications dndState) in
+  true | on | 1) echo "dnd=on" ;;
+  *) echo "dnd=off" ;;
+esac
+
+case $(t busctl --user get-property sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 Visible) in
+  "b true") echo "osk=on" ;;
+  "b false") echo "osk=off" ;;
+  *) echo "osk=none" ;;
+esac
