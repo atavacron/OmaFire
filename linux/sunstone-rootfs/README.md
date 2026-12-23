@@ -105,10 +105,10 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   phone's code, a tap accepts, the files land in `~/Downloads` (a second toast opens them); text
   goes to the clipboard. Sending: the menu's Share rows (omarchy-arm `omarchy-menu-share` picks a
   device from `rqs-tablet devices`). The overlay's build rule installs it as 0644, as any file.
-* `home/alarm/.local/state/omarchy/toggles/window-close-button` (2026-10-31): turns on the
-  omarchy-arm `omarchy.window-close` plugin, a floating X under the bar's right end that closes
-  the active window (apps without their own close control: the image viewer from Files, TUIs).
-  Tap the window first if it is not the focused one. Remove the file to turn it off.
+* The floating close X is not shipped. It was `omarchy.window-close`, turned on by
+  an empty `home/alarm/.local/state/omarchy/toggles/window-close-button`, for apps
+  with no close control of their own. A three-finger swipe down still closes the
+  focused window (`sunstone-tablet.lua`).
 * sudo (2026-10-21): `etc/sudoers.d/10-sunstone-wheel` (install 0440) — `%wheel ALL=(ALL:ALL)
   ALL`. Stock `/etc/sudoers` leaves wheel commented out and Omarchy's drop-ins assume the
   installer enabled it, so `alarm` had no sudo at all.
@@ -265,8 +265,10 @@ the source of truth for the shareable image; install with `install -D -m 0644` t
   mouse on this tablet, so nothing moves it and it stays gone; `cursor:hide_on_touch` (Hyprland's
   own default, left alone) keeps a tap from bringing it back. Verified with
   `hyprctl getoption cursor:inactive_timeout` → `1.000000, set: true` after a reload.
-* Windows: Omarchy's single-window square aspect toggle switched off
-  (`omarchy-hyprland-window-single-square-aspect-toggle`); the bar's corners button maximizes
+* Windows: Omarchy's single-window square aspect toggle is not seeded
+  (`image/omarchy-install.sh` removes `single-window-aspect-ratio.lua` from
+  `/etc/skel` and the image user; a lone window was a centered square on the
+  1000×600 landscape screen). The bar's corners button maximizes
   (keeps the bar) instead of fullscreen (covered the bar; no Esc key to leave it).
 * `usr/local/bin/sunstone-hx`: run a command inside alarm's session (Wayland, Hyprland IPC,
   session bus, OMARCHY_PATH) from root, for maintenance over SSH.

@@ -33,12 +33,19 @@ printf 'export OMARCHY_PATH="%s"\n' "$OMARCHY_PATH" > /etc/omarchy.conf
 
 echo "== settings.sh"
 bash "$OMARCHY_INSTALL/arm/settings.sh"
+# settings.sh copies every Hyprland toggle into /etc/skel, including the laptop
+# 1:1 single-window ratio. On this panel that centers a lone window as a square
+# (1000x600 logical landscape; measured 574x574). Drop it before the home is seeded.
+rm -f /etc/skel/.local/state/omarchy/toggles/hypr/single-window-aspect-ratio.lua
 
 echo "== seed $home from /etc/skel"
 as_user "source $OMARCHY_INSTALL/arm/seed-home.sh; omarchy_arm_seed_home $home"
 # Its first pass backs up what it replaces (the stock shell files); an image has no user data
 # worth keeping, and the backups would ship to every install.
 find "$home" -name '*.omarchy-arm.bak' -delete
+# A re-run seeds a home that already has the laptop toggle. seed-home does not
+# delete files that are no longer in skel, so remove it here too.
+rm -f "$home/.local/state/omarchy/toggles/hypr/single-window-aspect-ratio.lua"
 
 echo "== omarchy-apply-system"
 # Its firewall step (and the SSH rule below) run ufw, which asks iptables for its version even
